@@ -19,6 +19,9 @@ namespace SlopeSmart
         public bool safety;      // true = safety gear, false = warmth gear (both are required when good)
         public string why;       // shown in the feedback toast
         public Sprite icon;      // optional custom art; falls back to the drawn shapes
+        public Color tint = Color.white; // clothing colour for greyscale custom art
+        public Material shade;   // UI Shade Tint material (art provides only shading), null for coloured art
+        public Material worldShade; // same, depth-tested, for gear cards standing in the 3D room
         public IconShape[] shapes;
     }
 
@@ -39,7 +42,90 @@ namespace SlopeSmart
         static GearItem B(string label, string why, params IconShape[] s) =>
             new GearItem { label = label, good = false, safety = false, why = why, shapes = s };
 
-        public const int GoodCount = 12;
+        // Art that already has its own colours; every other custom icon is greyscale and gets tinted.
+        static readonly string[] Coloured = { "Hand Warmers", "Jeans" };
+
+        // Gender-neutral outerwear colours (no pinks/purples).
+        static readonly Color32[] ClothingColours =
+        {
+            new Color32(0xe6, 0x39, 0x46, 255), // red
+            new Color32(0x2f, 0x6f, 0xe0, 255), // royal blue
+            new Color32(0x3a, 0x4f, 0x8f, 255), // navy
+            new Color32(0x2e, 0x9e, 0x5b, 255), // forest green
+            new Color32(0x1f, 0xa8, 0xa0, 255), // teal
+            new Color32(0x5a, 0x6f, 0x8c, 255), // slate blue
+            new Color32(0xb8, 0x55, 0x2e, 255), // rust
+            new Color32(0xf0, 0x7a, 0x2a, 255), // orange
+            new Color32(0xf2, 0xc1, 0x2e, 255), // mustard yellow
+            new Color32(0x9b, 0x2c, 0x3f, 255), // burgundy
+            new Color32(0x7a, 0x86, 0x4a, 255), // olive
+            new Color32(0x58, 0xb4, 0xf0, 255), // sky blue
+            new Color32(0x6b, 0x70, 0x7c, 255), // charcoal
+            new Color32(0xf4, 0xf1, 0xea, 255), // off-white
+        };
+
+        /// <summary>
+        /// Build a shading material per greyscale icon. Gain = 1 / median grey of the opaque pixels,
+        /// so the icon's mid-tone renders as the exact clothing colour. Needs Read/Write on the texture;
+        /// falls back to a typical gain if the texture isn't readable.
+        /// </summary>
+        public static void PrepareShading(Shader shadeShader)
+        {
+            foreach (var it in All)
+            {
+                it.shade = null;
+                it.worldShade = null;
+                if (shadeShader == null || !shadeShader.isSupported || it.icon == null || Array.IndexOf(Coloured, it.label) >= 0) continue;
+                float median = MedianGrey(it.icon);
+                it.shade = new Material(shadeShader) { name = "Shade " + it.label, hideFlags = HideFlags.DontSave };
+                it.shade.SetFloat("_Gain", Mathf.Clamp(1f / Mathf.Max(0.05f, median), 1f, 6f));
+                it.shade.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.Always);
+                it.worldShade = new Material(it.shade) { name = "World Shade " + it.label, hideFlags = HideFlags.DontSave };
+                it.worldShade.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
+            }
+        }
+
+        static float MedianGrey(Sprite s)
+        {
+            var tex = s.texture;
+            if (tex == null || !tex.isReadable) return 0.27f;
+            var r = s.textureRect;
+            var greys = new System.Collections.Generic.List<float>(4096);
+            const int N = 64;
+            for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                var c = tex.GetPixelBilinear((r.x + (x + 0.5f) * r.width / N) / tex.width, (r.y + (y + 0.5f) * r.height / N) / tex.height);
+                if (c.a > 0.8f) greys.Add(c.r * 0.299f + c.g * 0.587f + c.b * 0.114f);
+            }
+            if (greys.Count == 0) return 0.27f;
+            greys.Sort();
+            return greys[greys.Count / 2];
+        }
+
+        /// <summary>Wardrobe row: 0 hats/eyewear, 1 hanging clothes, 2 hands/neck/feet, 3 boots, warmers, skis, poles.</summary>
+        public static int RowOf(GearItem it)
+        {
+            switch (it.label)
+            {
+                case "Helmet": case "Goggles": case "Wool Hat": case "Sunglasses": return 0;
+                case "Jacket": case "Snow Pants": case "Jeans": case "Scarf": return 1;
+                case "Ski Gloves": case "Knit Mittens": case "Neck Warmer": case "Ski Socks": return 2;
+                default: return 3;
+            }
+        }
+
+        /// <summary>Give every greyscale icon a random clothing colour (call once per attempt).</summary>
+        public static void RandomizeTints()
+        {
+            foreach (var it in All)
+            {
+                bool coloured = it.icon == null || Array.IndexOf(Coloured, it.label) >= 0;
+                it.tint = coloured ? Color.white : (Color)ClothingColours[UnityEngine.Random.Range(0, ClothingColours.Length)];
+            }
+        }
+
+        public static int GoodCount => Array.FindAll(All, g => g.good).Length;
 
         public static readonly GearItem[] All =
         {
@@ -62,8 +148,6 @@ namespace SlopeSmart
                 R(0, 0, 5, 66, 0, "#ffffff"), R(0, 34, 40, 12, 0, "#9d1c27")),
             G("Hand Warmers", false, "Hand warmers beat frozen fingers.",
                 R(0, 0, 60, 40, 0, "#ff8a3d"), C(0, 0, 22, 22, 0, "#ffd23f"), C(-18, 0, 8, 8, 0, "#ffffffaa"), C(18, 0, 8, 8, 0, "#ffffffaa")),
-            G("Toe Warmers", false, "Toe warmers keep your feet toasty.",
-                C(0, 0, 78, 40, 0, "#ffe08a"), C(0, 0, 32, 18, 0, "#ff8a3d"), C(-24, 0, 8, 8, 0, "#ffffffaa")),
             G("Ski Socks", false, "Ski socks stay warm and wick sweat.",
                 R(-8, 16, 30, 56, 0, "#1fa8a0"), R(8, -18, 52, 26, 0, "#1fa8a0"),
                 R(-8, 36, 30, 8, 0, "#ffffff"), R(-8, 26, 30, 5, 0, "#ffd23f")),
@@ -82,8 +166,6 @@ namespace SlopeSmart
             B("Scarf", "Scarves can tangle in lifts. Use a neck warmer.",
                 R(0, 18, 84, 22, -8, "#d62839"), R(22, -14, 22, 60, -10, "#d62839"), R(0, 18, 10, 22, -8, "#ffffff"),
                 R(22, -46, 22, 6, -10, "#b01e2f")),
-            B("Cotton Socks", "Cotton gets damp and cold. Wear ski socks.",
-                R(-8, 16, 30, 56, 0, "#f4f4f4"), R(8, -18, 52, 26, 0, "#f4f4f4"), R(-8, 36, 30, 6, 0, "#9aa7bd")),
             B("Knit Mittens", "Knitted mittens soak up snow. Use ski gloves.",
                 C(-30, 0, 24, 30, 0, "#f28ab2"), R(0, -6, 54, 58, 0, "#f28ab2"), R(0, -36, 56, 18, 0, "#ffffff"),
                 R(0, 6, 30, 5, 0, "#ffffff99"), R(0, -6, 30, 5, 0, "#ffffff99")),

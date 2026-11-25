@@ -485,7 +485,16 @@ MonoBehaviour:
   iconSkiSocks: {fileID: 21300000, guid: eced8762eeeda2363b29257e5c713022, type: 3}
   iconSunglasses: {fileID: 21300000, guid: 5e33d62c8e85587f1a983348d9b14beb, type: 3}
   iconWoolHat: {fileID: 21300000, guid: 5b5ede518fdb278c6995610daf8d06ec, type: 3}
+  iconHandWarmers: {fileID: 21300000, guid: cff57269b68a910cfa87b6f0d32c0fc2, type: 3}
+  iconNeckWarmer: {fileID: 21300000, guid: 0e0a4808b6a13dd8eb7ab29dc0770637, type: 3}
+  iconPoles: {fileID: 21300000, guid: 02a5646d1c20353c28f55c741289d673, type: 3}
+  iconSkis: {fileID: 21300000, guid: 6b35e13de16000883936655e88341aeb, type: 3}
+  iconJeans: {fileID: 21300000, guid: a17debb7cfc746ef4884adf5f44cd81c, type: 3}
   popClip: {fileID: 8300000, guid: 95c322c2356efc67b8e9b3fd18d70a2e, type: 3}
+  wrongClip: {fileID: 8300000, guid: 5d72b852149cee5e8bd212dfa4f45d4b, type: 3}
+  snowTrailsShader: {fileID: 4800000, guid: 1a2b3c4d5e6f40718293a4b5c6d7e8f9, type: 3}
+  snowTrailUpdateShader: {fileID: 4800000, guid: 2b3c4d5e6f70418293a4b5c6d7e8f9a0, type: 3}
+  iconShadeShader: {fileID: 4800000, guid: 6f708192a3b44c5de6f708192a3b4c5d, type: 3}
   slopeHalfWidth: 6
   slopeLength: 520
   viewAhead: 125
