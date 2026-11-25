@@ -1,0 +1,19 @@
+{
+    "name": "SkiSafe.Editor",
+    "rootNamespace": "SkiSafe.EditorTools",
+    "references": [
+        "SkiSafe",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

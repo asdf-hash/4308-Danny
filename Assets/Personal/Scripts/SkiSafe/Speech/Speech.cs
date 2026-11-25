@@ -1,0 +1,75 @@
+using System;
+
+namespace SkiSafe
+{
+    /// <summary>
+    /// Speech facade. <c>Speech.Say(text)</c> speaks in <see cref="Loc.Current"/> and raises <see cref="Subtitle"/>
+    /// with <c>voiced</c> = whether a voice was used. The subtitle UI (1b, Instructor) shows the line when text
+    /// is on, and always when <c>voiced</c> is false.
+    /// Backends: WebGL = browser speechSynthesis, Android = TextToSpeech, editor/other = subtitle only.
+    /// iOS Safari only speaks after a user tap: the WebGL bridge unlocks speech on the first touch/click.
+    /// </summary>
+    public static class Speech
+    {
+        const string Area = "speech";
+        public const float KidRate = 0.9f;
+
+        static ISpeech backend;
+
+        /// <summary>text, voiced</summary>
+        public static event Action<string, bool> Subtitle;
+
+        public static ISpeech Backend
+        {
+            get
+            {
+                if (backend == null)
+                {
+                    backend = CreateDefault();
+                    Log.Info(Area, "backend " + backend.Name);
+                }
+                return backend;
+            }
+            set { backend = value; Log.Info(Area, "backend set to " + (value == null ? "default" : value.Name)); }
+        }
+
+        public static string BackendName => backend == null ? "(not started)" : backend.Name;
+
+        public static bool IsSpeaking => backend != null && backend.IsSpeaking;
+
+        static ISpeech CreateDefault()
+        {
+#if UNITY_EDITOR
+            return new SubtitleSpeech();
+#elif UNITY_WEBGL
+            return new WebGLSpeech();
+#elif UNITY_ANDROID
+            return new AndroidSpeech();
+#else
+            return new SubtitleSpeech();
+#endif
+        }
+
+        /// <summary>Starts the backend early (call from the start button so the voice list is loading).</summary>
+        public static void Warmup() { var _ = Backend; }
+
+        public static bool Say(string text) => Say(text, Loc.Current);
+
+        public static bool Say(string text, Lang lang)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            bool voiced = Backend.Speak(text, lang, KidRate);
+            Log.Info(Area, (voiced ? "say " : "subtitle ") + LangInfo.Code(lang) + ": " + text);
+            Subtitle?.Invoke(text, voiced);
+            return voiced;
+        }
+
+        /// <summary>Speaks a string-table line in the current language.</summary>
+        public static bool SayKey(string key) => Say(Loc.Get(key));
+
+        public static void Stop()
+        {
+            if (backend != null) backend.Stop();
+        }
+    }
+}

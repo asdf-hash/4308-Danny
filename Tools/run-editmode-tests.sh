@@ -1,0 +1,25 @@
+#!/bin/bash
+# Runs the SkiSafe edit-mode tests in batchmode. Unity must be CLOSED (batchmode can't open a project the editor has open).
+# Usage: Tools/run-editmode-tests.sh   -> prints a summary; full log + XML in ${TMPDIR:-/tmp}/skisafe-tests
+set -u
+cd "$(dirname "$0")/.."
+UNITY=/mnt/NvME/Unity/6000.6.7f1/Editor/Unity
+OUT="${TMPDIR:-/tmp}/skisafe-tests"; mkdir -p "$OUT"
+if pgrep -f "Unity.*-projectpath.*4308-Danny" >/dev/null || pgrep -x Unity >/dev/null; then
+  echo "Unity is running: close it first (or compile-check only with Tools/compile-check.sh)"; exit 2
+fi
+"$UNITY" -batchmode -nographics -projectPath "$PWD" -runTests -testPlatform EditMode \
+  -assemblyNames SkiSafe.Tests.EditMode -testResults "$OUT/results.xml" -logFile "$OUT/test.log" >/dev/null 2>&1
+echo "unity exit=$? log=$OUT/test.log"
+python3 - "$OUT/results.xml" <<'PY'
+import sys, xml.etree.ElementTree as ET
+r = ET.parse(sys.argv[1]).getroot()
+print(r.attrib.get('result'), 'total', r.attrib.get('total'), 'passed', r.attrib.get('passed'),
+      'failed', r.attrib.get('failed'), 'skipped', r.attrib.get('skipped'))
+for t in r.iter('test-case'):
+    if t.attrib['result'] != 'Passed':
+        m = t.find('failure/message')
+        if m is None: m = t.find('reason/message')
+        print(t.attrib['result'], t.attrib['fullname'], (m.text or '').strip()[:300] if m is not None else '')
+PY
+grep -h "^\[SkiSafe\]" "$OUT/test.log" | grep -i "missing\|warn" | cut -c1-200

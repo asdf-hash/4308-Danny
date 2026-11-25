@@ -1,0 +1,70 @@
+key,en,fr,zh-Hans,notes
+# ── shared UI ──
+ui.done,DONE,TERMINÉ,完成,draft fr/zh: needs native review
+ui.try_again,TRY AGAIN,RÉESSAYER,再试一次,draft fr/zh: needs native review
+ui.next,NEXT,SUIVANT,下一个,draft fr/zh: needs native review
+ui.home,HOME,ACCUEIL,主页,draft fr/zh: needs native review
+ui.start,START!,,,
+ui.play_again,PLAY AGAIN,,,
+ui.new_best,NEW BEST!,,,
+ui.remember,REMEMBER,,,
+ui.tips_header,PIP'S TIPS,,,plan: Pip gives no instructions; rename in 1c
+ui.score,Score: {0},,,{0} = number
+# ── Gear Up: screens ──
+gearup.title,Gear Up!,,穿好装备！,draft zh: needs native review
+gearup.subtitle,Drag the right gear onto me!,,,
+gearup.wardrobe,WARDROBE,,,
+gearup.worn,Worn: {0},,,{0} = number of items worn
+gearup.finish_anyway,FINISH ANYWAY,,,
+gearup.tip.1,Dress warm and dry.,,,
+gearup.tip.2,"Protect head, eyes, hands.",,,
+gearup.tip.3,Check you have it all!,,,
+gearup.hint,Drag each item onto the skier.\nCareful: not everything belongs on the slopes!,,,
+# ── Gear Up: toasts ──
+gearup.toast.back_on_rack,{0} is back on the rack.,,,{0} = item name
+gearup.toast.wrong_penalty,{0} (-{1}),,,{0} = why text; {1} = points lost
+gearup.toast.missing_one,"Wait, 1 important item is missing! Check again.",,,
+gearup.toast.missing_many,"Wait, {0} important items are missing! Check again.",,,{0} = count (2+)
+# ── Gear Up: results ──
+gearup.result.3,FULLY GEARED!,,,
+gearup.result.2,ALMOST READY!,,,
+gearup.result.1,MISSING GEAR!,,,
+gearup.result.0,NOT READY YET!,,,
+gearup.remember.forgot_safety,Never ski without safety gear! You forgot: {0}.,,,{0} = list of items
+gearup.remember.forgot_warm,Stay warm and dry! You forgot: {0}.,,,{0} = list of items
+gearup.remember.leave_out,All set! But leave out: {0}.,,,{0} = list of items
+gearup.remember.all_good,"Safe and warm: helmet, goggles, gloves, boots, skis and warm layers!",,,
+gearup.remember.also_warm," Also warm: {0}.",,,leading space; appended to forgot_safety
+# ── Gear Up: items (name + why) ──
+gear.helmet.name,Helmet,,,
+gear.helmet.why,Helmet! It protects your head.,,,
+gear.goggles.name,Goggles,,,
+gear.goggles.why,Goggles protect your eyes from sun and snow.,,,
+gear.ski_gloves.name,Ski Gloves,,,
+gear.ski_gloves.why,Ski gloves keep your hands warm and dry.,,,
+gear.snow_pants.name,Snow Pants,,,
+gear.snow_pants.why,Snow pants keep you dry and warm.,,,
+gear.ski_boots.name,Ski Boots,,,
+gear.ski_boots.why,Ski boots hold your feet to your skis.,,,
+gear.jacket.name,Jacket,,,
+gear.jacket.why,A warm waterproof jacket. Nice!,,,
+gear.hand_warmers.name,Hand Warmers,,,
+gear.hand_warmers.why,Hand warmers beat frozen fingers.,,,
+gear.ski_socks.name,Ski Socks,,,
+gear.ski_socks.why,Ski socks stay warm and wick sweat.,,,
+gear.skis.name,Skis,,,
+gear.skis.why,Skis! You can't ski without them.,,,
+gear.poles.name,Poles,,,
+gear.poles.why,Poles help you balance and turn.,,,
+gear.neck_warmer.name,Neck Warmer,,,
+gear.neck_warmer.why,A neck warmer is warm and can't catch on lifts.,,,
+gear.scarf.name,Scarf,,,
+gear.scarf.why,Scarves can tangle in lifts. Use a neck warmer.,,,
+gear.knit_mittens.name,Knit Mittens,,,
+gear.knit_mittens.why,Knitted mittens soak up snow. Use ski gloves.,,,
+gear.wool_hat.name,Wool Hat,,,
+gear.wool_hat.why,A wool hat can't protect your head like a helmet.,,,
+gear.jeans.name,Jeans,,,
+gear.jeans.why,Jeans soak up water and freeze. Use snow pants.,,,
+gear.sunglasses.name,Sunglasses,,,
+gear.sunglasses.why,Sunglasses can fall off. Use goggles.,,,
