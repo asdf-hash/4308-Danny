@@ -1,0 +1,501 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1baaa22befeba5f31b6585550f3493de, type: 3}
+  m_Name: LocTable
+  m_EditorClassIdentifier: SkiSafe::SkiSafe.LocTable
+  entries:
+  - key: ui.done
+    en: DONE
+    fr: "TERMIN\xC9"
+    zh: "\u5B8C\u6210"
+  - key: ui.try_again
+    en: TRY AGAIN
+    fr: "R\xC9ESSAYER"
+    zh: "\u518D\u8BD5\u4E00\u6B21"
+  - key: ui.next
+    en: NEXT
+    fr: SUIVANT
+    zh: "\u4E0B\u4E00\u4E2A"
+  - key: ui.home
+    en: HOME
+    fr: ACCUEIL
+    zh: "\u4E3B\u9875"
+  - key: ui.start
+    en: START!
+    fr: 
+    zh: 
+  - key: ui.play_again
+    en: PLAY AGAIN
+    fr: 
+    zh: 
+  - key: ui.new_best
+    en: NEW BEST!
+    fr: 
+    zh: 
+  - key: ui.remember
+    en: REMEMBER
+    fr: 
+    zh: 
+  - key: ui.tips_header
+    en: PIP'S TIPS
+    fr: 
+    zh: 
+  - key: ui.score
+    en: 'Score: {0}'
+    fr: 
+    zh: 
+  - key: gearup.title
+    en: Gear Up!
+    fr: 
+    zh: "\u7A7F\u597D\u88C5\u5907\uFF01"
+  - key: gearup.subtitle
+    en: Drag the right gear onto me!
+    fr: 
+    zh: 
+  - key: gearup.wardrobe
+    en: WARDROBE
+    fr: 
+    zh: 
+  - key: gearup.worn
+    en: 'Worn: {0}'
+    fr: 
+    zh: 
+  - key: gearup.finish_anyway
+    en: FINISH ANYWAY
+    fr: 
+    zh: 
+  - key: gearup.tip.1
+    en: Dress warm and dry.
+    fr: 
+    zh: 
+  - key: gearup.tip.2
+    en: Protect head, eyes, hands.
+    fr: 
+    zh: 
+  - key: gearup.tip.3
+    en: Check you have it all!
+    fr: 
+    zh: 
+  - key: gearup.hint
+    en: 'Drag each item onto the skier.
+
+      Careful: not everything belongs on the slopes!'
+    fr: 
+    zh: 
+  - key: gearup.toast.back_on_rack
+    en: '{0} is back on the rack.'
+    fr: 
+    zh: 
+  - key: gearup.toast.wrong_penalty
+    en: '{0} (-{1})'
+    fr: 
+    zh: 
+  - key: gearup.toast.missing_one
+    en: Wait, 1 important item is missing! Check again.
+    fr: 
+    zh: 
+  - key: gearup.toast.missing_many
+    en: Wait, {0} important items are missing! Check again.
+    fr: 
+    zh: 
+  - key: gearup.result.3
+    en: FULLY GEARED!
+    fr: 
+    zh: 
+  - key: gearup.result.2
+    en: ALMOST READY!
+    fr: 
+    zh: 
+  - key: gearup.result.1
+    en: MISSING GEAR!
+    fr: 
+    zh: 
+  - key: gearup.result.0
+    en: NOT READY YET!
+    fr: 
+    zh: 
+  - key: gearup.remember.forgot_safety
+    en: 'Never ski without safety gear! You forgot: {0}.'
+    fr: 
+    zh: 
+  - key: gearup.remember.forgot_warm
+    en: 'Stay warm and dry! You forgot: {0}.'
+    fr: 
+    zh: 
+  - key: gearup.remember.leave_out
+    en: 'All set! But leave out: {0}.'
+    fr: 
+    zh: 
+  - key: gearup.remember.all_good
+    en: 'Safe and warm: helmet, goggles, gloves, boots, skis and warm layers!'
+    fr: 
+    zh: 
+  - key: gearup.remember.also_warm
+    en: ' Also warm: {0}.'
+    fr: 
+    zh: 
+  - key: gear.helmet.name
+    en: Helmet
+    fr: 
+    zh: 
+  - key: gear.helmet.why
+    en: Helmet! It protects your head.
+    fr: 
+    zh: 
+  - key: gear.goggles.name
+    en: Goggles
+    fr: 
+    zh: 
+  - key: gear.goggles.why
+    en: Goggles protect your eyes from sun and snow.
+    fr: 
+    zh: 
+  - key: gear.ski_gloves.name
+    en: Ski Gloves
+    fr: 
+    zh: 
+  - key: gear.ski_gloves.why
+    en: Ski gloves keep your hands warm and dry.
+    fr: 
+    zh: 
+  - key: gear.snow_pants.name
+    en: Snow Pants
+    fr: 
+    zh: 
+  - key: gear.snow_pants.why
+    en: Snow pants keep you dry and warm.
+    fr: 
+    zh: 
+  - key: gear.ski_boots.name
+    en: Ski Boots
+    fr: 
+    zh: 
+  - key: gear.ski_boots.why
+    en: Ski boots hold your feet to your skis.
+    fr: 
+    zh: 
+  - key: gear.jacket.name
+    en: Jacket
+    fr: 
+    zh: 
+  - key: gear.jacket.why
+    en: A warm waterproof jacket. Nice!
+    fr: 
+    zh: 
+  - key: gear.hand_warmers.name
+    en: Hand Warmers
+    fr: 
+    zh: 
+  - key: gear.hand_warmers.why
+    en: Hand warmers beat frozen fingers.
+    fr: 
+    zh: 
+  - key: gear.ski_socks.name
+    en: Ski Socks
+    fr: 
+    zh: 
+  - key: gear.ski_socks.why
+    en: Ski socks stay warm and wick sweat.
+    fr: 
+    zh: 
+  - key: gear.skis.name
+    en: Skis
+    fr: 
+    zh: 
+  - key: gear.skis.why
+    en: Skis! You can't ski without them.
+    fr: 
+    zh: 
+  - key: gear.poles.name
+    en: Poles
+    fr: 
+    zh: 
+  - key: gear.poles.why
+    en: Poles help you balance and turn.
+    fr: 
+    zh: 
+  - key: gear.neck_warmer.name
+    en: Neck Warmer
+    fr: 
+    zh: 
+  - key: gear.neck_warmer.why
+    en: A neck warmer is warm and can't catch on lifts.
+    fr: 
+    zh: 
+  - key: gear.scarf.name
+    en: Scarf
+    fr: 
+    zh: 
+  - key: gear.scarf.why
+    en: Scarves can tangle in lifts. Use a neck warmer.
+    fr: 
+    zh: 
+  - key: gear.knit_mittens.name
+    en: Knit Mittens
+    fr: 
+    zh: 
+  - key: gear.knit_mittens.why
+    en: Knitted mittens soak up snow. Use ski gloves.
+    fr: 
+    zh: 
+  - key: gear.wool_hat.name
+    en: Wool Hat
+    fr: 
+    zh: 
+  - key: gear.wool_hat.why
+    en: A wool hat can't protect your head like a helmet.
+    fr: 
+    zh: 
+  - key: gear.jeans.name
+    en: Jeans
+    fr: 
+    zh: 
+  - key: gear.jeans.why
+    en: Jeans soak up water and freeze. Use snow pants.
+    fr: 
+    zh: 
+  - key: gear.sunglasses.name
+    en: Sunglasses
+    fr: 
+    zh: 
+  - key: gear.sunglasses.why
+    en: Sunglasses can fall off. Use goggles.
+    fr: 
+    zh: 
+  - key: ui.ok
+    en: OK
+    fr: 
+    zh: 
+  - key: ui.close
+    en: CLOSE
+    fr: 
+    zh: 
+  - key: instructor.hello
+    en: Hi! I'm your ski instructor. Stay close to me!
+    fr: 
+    zh: 
+  - key: instructor.look
+    en: Look over here!
+    fr: 
+    zh: 
+  - key: instructor.good
+    en: Great choice!
+    fr: 
+    zh: 
+  - key: instructor.try_again
+    en: Let's try that again.
+    fr: 
+    zh: 
+  - key: freeze.demo.question
+    en: What keeps your head safe?
+    fr: 
+    zh: 
+  - key: stars.unlocked
+    en: You unlocked a new prize!
+    fr: 
+    zh: 
+  - key: parent.gate.title
+    en: Grown-ups only
+    fr: 
+    zh: 
+  - key: parent.gate.question
+    en: "Forgot PIN? What is {0} \xD7 {1}?"
+    fr: 
+    zh: 
+  - key: parent.gate.wrong
+    en: Not quite. Here's a new one.
+    fr: 
+    zh: 
+  - key: parent.pin.enter
+    en: Enter the parent PIN
+    fr: 
+    zh: 
+  - key: parent.pin.create
+    en: "Grown-up: choose a PIN ({0}\u2013{1} digits)"
+    fr: 
+    zh: 
+  - key: parent.pin.confirm
+    en: Type the same PIN again
+    fr: 
+    zh: 
+  - key: parent.pin.wrong
+    en: Wrong PIN.
+    fr: 
+    zh: 
+  - key: parent.pin.length
+    en: Use {0} to {1} digits.
+    fr: 
+    zh: 
+  - key: parent.pin.mismatch
+    en: The PINs didn't match. Start again.
+    fr: 
+    zh: 
+  - key: parent.pin.forgot
+    en: Forgot PIN?
+    fr: 
+    zh: 
+  - key: settings.title
+    en: Settings
+    fr: 
+    zh: 
+  - key: settings.no_profile
+    en: No player yet.
+    fr: 
+    zh: 
+  - key: settings.profile
+    en: '{0}: {1} stars ({2} players on this device)'
+    fr: 
+    zh: 
+  - key: settings.switch_profile
+    en: Switch player
+    fr: 
+    zh: 
+  - key: settings.tier
+    en: Age
+    fr: 
+    zh: 
+  - key: settings.tier.little
+    en: "Little (4\u20137)"
+    fr: 
+    zh: 
+  - key: settings.tier.big
+    en: "Big (8\u201310)"
+    fr: 
+    zh: 
+  - key: settings.text
+    en: Text on screen
+    fr: 
+    zh: 
+  - key: settings.on
+    en: On
+    fr: 
+    zh: 
+  - key: settings.off
+    en: Off
+    fr: 
+    zh: 
+  - key: settings.language
+    en: Language
+    fr: 
+    zh: 
+  - key: settings.lost_rule
+    en: If your child gets lost
+    fr: 
+    zh: 
+  - key: settings.more
+    en: More
+    fr: 
+    zh: 
+  - key: settings.skip_level
+    en: Skip this level
+    fr: 
+    zh: 
+  - key: settings.reset_progress
+    en: Reset progress
+    fr: 
+    zh: 
+  - key: settings.delete_profile
+    en: Delete player
+    fr: 
+    zh: 
+  - key: settings.tap_again
+    en: Tap again to confirm
+    fr: 
+    zh: 
+  - key: settings.savecode
+    en: Save code
+    fr: 
+    zh: 
+  - key: settings.change_pin
+    en: Change PIN
+    fr: 
+    zh: 
+  - key: settings.savecode.help
+    en: 'Copy this code to keep progress safe or move it to another device. To load a code: paste it in the box and press Import.'
+    fr: 
+    zh: 
+  - key: settings.savecode.export
+    en: Copy code
+    fr: 
+    zh: 
+  - key: settings.savecode.import
+    en: Import
+    fr: 
+    zh: 
+  - key: settings.savecode.copied
+    en: Code copied.
+    fr: 
+    zh: 
+  - key: settings.savecode.empty
+    en: Paste a code first.
+    fr: 
+    zh: 
+  - key: settings.savecode.confirm
+    en: This replaces every player on this device. Press Import again.
+    fr: 
+    zh: 
+  - key: settings.savecode.imported
+    en: Progress loaded!
+    fr: 
+    zh: 
+  - key: settings.savecode.bad
+    en: That code doesn't work.
+    fr: 
+    zh: 
+  - key: avatar.fox
+    en: Fox
+    fr: 
+    zh: 
+  - key: avatar.bear
+    en: Bear
+    fr: 
+    zh: 
+  - key: avatar.rabbit
+    en: Rabbit
+    fr: 
+    zh: 
+  - key: avatar.owl
+    en: Owl
+    fr: 
+    zh: 
+  - key: avatar.penguin
+    en: Penguin
+    fr: 
+    zh: 
+  - key: avatar.moose
+    en: Moose
+    fr: 
+    zh: 
+  - key: avatar.beaver
+    en: Beaver
+    fr: 
+    zh: 
+  - key: avatar.raccoon
+    en: Raccoon
+    fr: 
+    zh: 
+  - key: lost.rule.default.name
+    en: 'Default: on a trail wait at the side; at the base tell the lift operator'
+    fr: 
+    zh: 
+  - key: lost.rule.default
+    en: Tell a grown-up in uniform. On a trail, stop at the side, stay put and wait for your grown-up. At the bottom or a lift, tell the lift operator you're lost.
+    fr: 
+    zh: 
+  - key: lost.rule.meeting_spot.name
+    en: Go to our family meeting spot
+    fr: 
+    zh: 
+  - key: lost.rule.meeting_spot
+    en: Tell a grown-up in uniform, then go to your family's meeting spot and wait there.
+    fr: 
+    zh: 

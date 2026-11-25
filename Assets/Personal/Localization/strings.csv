@@ -68,3 +68,66 @@ gear.jeans.name,Jeans,,,
 gear.jeans.why,Jeans soak up water and freeze. Use snow pants.,,,
 gear.sunglasses.name,Sunglasses,,,
 gear.sunglasses.why,Sunglasses can fall off. Use goggles.,,,
+# ── shared UI (1b) ──
+ui.ok,OK,,,
+ui.close,CLOSE,,,
+# ── instructor (1b) ──
+instructor.hello,Hi! I'm your ski instructor. Stay close to me!,,,
+instructor.look,Look over here!,,,
+instructor.good,Great choice!,,,
+instructor.try_again,Let's try that again.,,,
+freeze.demo.question,What keeps your head safe?,,,dev scene question
+stars.unlocked,You unlocked a new prize!,,,
+# ── parent gate (1b) ──
+parent.gate.title,Grown-ups only,,,
+parent.gate.question,Forgot PIN? What is {0} × {1}?,,,{0} {1} = two-digit numbers; answer lets the parent set a new PIN
+parent.gate.wrong,Not quite. Here's a new one.,,,
+parent.pin.enter,Enter the parent PIN,,,
+parent.pin.create,Grown-up: choose a PIN ({0}–{1} digits),,,{0} {1} = min/max digits
+parent.pin.confirm,Type the same PIN again,,,
+parent.pin.wrong,Wrong PIN.,,,
+parent.pin.length,Use {0} to {1} digits.,,,{0} {1} = min/max digits
+parent.pin.mismatch,The PINs didn't match. Start again.,,,
+parent.pin.forgot,Forgot PIN?,,,
+# ── settings (1b; parents only) ──
+settings.title,Settings,,,
+settings.no_profile,No player yet.,,,
+settings.profile,"{0}: {1} stars ({2} players on this device)",,,{0} = avatar animal; {1} = total stars; {2} = profile count
+settings.switch_profile,Switch player,,,
+settings.tier,Age,,,
+settings.tier.little,Little (4–7),,,
+settings.tier.big,Big (8–10),,,
+settings.text,Text on screen,,,
+settings.on,On,,,
+settings.off,Off,,,
+settings.language,Language,,,
+settings.lost_rule,If your child gets lost,,,
+settings.more,More,,,
+settings.skip_level,Skip this level,,,
+settings.reset_progress,Reset progress,,,
+settings.delete_profile,Delete player,,,
+settings.tap_again,Tap again to confirm,,,
+settings.savecode,Save code,,,
+settings.change_pin,Change PIN,,,
+settings.savecode.help,Copy this code to keep progress safe or move it to another device. To load a code: paste it in the box and press Import.,,,
+settings.savecode.export,Copy code,,,
+settings.savecode.import,Import,,,
+settings.savecode.copied,Code copied.,,,
+settings.savecode.empty,Paste a code first.,,,
+settings.savecode.confirm,This replaces every player on this device. Press Import again.,,,
+settings.savecode.imported,Progress loaded!,,,
+settings.savecode.bad,That code doesn't work.,,,
+# ── avatar animals ──
+avatar.fox,Fox,,,
+avatar.bear,Bear,,,
+avatar.rabbit,Rabbit,,,
+avatar.owl,Owl,,,
+avatar.penguin,Penguin,,,
+avatar.moose,Moose,,,
+avatar.beaver,Beaver,,,
+avatar.raccoon,Raccoon,,,
+# ── lost-child rule variants (parent setting; Help! lesson speaks lost.rule.<id>) ──
+lost.rule.default.name,Default: on a trail wait at the side; at the base tell the lift operator,,,
+lost.rule.default,"Tell a grown-up in uniform. On a trail, stop at the side, stay put and wait for your grown-up. At the bottom or a lift, tell the lift operator you're lost.",,,needs ski-instructor review
+lost.rule.meeting_spot.name,Go to our family meeting spot,,,
+lost.rule.meeting_spot,"Tell a grown-up in uniform, then go to your family's meeting spot and wait there.",,,needs ski-instructor review

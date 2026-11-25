@@ -65,6 +65,20 @@ namespace SkiSafe
             if (!string.IsNullOrEmpty(item) && !unlocks.Contains(item)) unlocks.Add(item);
         }
 
+        /// <summary>Parent "reset progress": clears stars and unlocks; keeps avatar, tier, language and settings.</summary>
+        public void ResetProgress()
+        {
+            stars.Clear();
+            unlocks.Clear();
+        }
+
+        public int TotalStars()
+        {
+            int n = 0;
+            foreach (var s in stars) n += s.stars;
+            return n;
+        }
+
         /// <summary>Fixes nulls left by old or hand-pasted saves.</summary>
         public void Sanitize()
         {

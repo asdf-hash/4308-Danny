@@ -64,6 +64,12 @@ namespace SkiSafe
             return voiced;
         }
 
+        /// <summary>Raises <see cref="Subtitle"/> without speaking (e.g. a pre-recorded clip is playing: voiced = true).</summary>
+        public static void ShowSubtitle(string text, bool voiced)
+        {
+            if (!string.IsNullOrEmpty(text)) Subtitle?.Invoke(text, voiced);
+        }
+
         /// <summary>Speaks a string-table line in the current language.</summary>
         public static bool SayKey(string key) => Say(Loc.Get(key));
 

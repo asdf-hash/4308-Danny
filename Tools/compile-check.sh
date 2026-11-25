@@ -17,7 +17,17 @@ run() { # out defines rspextra-file
   { base; echo "-define:$defs"; echo "-out:\"$S/$out.dll\""; cat "$extra"; } > "$S/$out.rsp"
   echo "== $out"; $CSC @"$S/$out.rsp" 2>&1 | grep -E "error|warning" | sed "s|$PWD/||" | head -40
 }
+# Animation Rigging: use Unity's compiled DLL, or build it from the built-in package source if Unity hasn't yet
+RIG="$SA/Unity.Animation.Rigging.dll"
+if [ ! -f "$RIG" ]; then
+  RIG="$S/Unity.Animation.Rigging.dll"
+  RP="$U/Resources/PackageManager/BuiltInPackages/com.unity.animation.rigging/Runtime"
+  { base; echo "-unsafe -nowarn:0618,0649,0414 -define:UNITY_EDITOR;UNITY_6000_3_OR_NEWER"; echo "-r:\"$SA/Unity.Burst.dll\""; echo "-r:\"$U/Managed/UnityEditor.dll\""; echo "-out:\"$RIG\""
+    find "$RP" -name "*.cs" | sed 's/.*/"&"/'; } > "$S/rig.rsp"
+  echo "== rigging (from package source)"; $CSC @"$S/rig.rsp" 2>&1 | grep -E "error" | head -10
+fi
 find Assets/Personal/Scripts/SkiSafe -name "*.cs" -not -path "*/Editor/*" | sed 's/.*/"&"/' > "$S/rt.src"
+echo "-r:\"$RIG\"" >> "$S/rt.src"
 run rt_editor  "UNITY_EDITOR"  "$S/rt.src"
 run rt_webgl   "UNITY_WEBGL"   "$S/rt.src"
 run rt_android "UNITY_ANDROID" "$S/rt.src"
