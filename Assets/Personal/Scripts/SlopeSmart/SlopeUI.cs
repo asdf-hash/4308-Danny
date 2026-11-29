@@ -1,4 +1,6 @@
+using TMPro;
 using System;
+using SkiSafe;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -21,7 +23,6 @@ namespace SlopeSmart
         static readonly Color PaleBlue = new Color32(0xdc, 0xeb, 0xff, 255);
 
         readonly SteeringInput input;
-        Font font;
         Canvas canvas;
         RectTransform safe;
 
@@ -29,18 +30,18 @@ namespace SlopeSmart
 
         // HUD
         Image[] hearts;
-        Text scoreText, speedText, toastText, bannerText;
+        TMP_Text scoreText, speedText, toastText, bannerText;
         Image progressFill, toastBg, bannerBg, leftArrow, rightArrow, brakeImg;
         float toastTimer, toastLife;
         bool bannerOn;
 
         // tips
-        Text tiltLabel, tipsTitle, tipsHint, resLeftLabel, resRightLabel;
-        readonly Text[] tipTexts = new Text[3];
+        TMP_Text tiltLabel, tipsTitle, tipsHint, resLeftLabel, resRightLabel;
+        readonly TMP_Text[] tipTexts = new TMP_Text[3];
         GameObject tiltButton, startButton;
 
         // results
-        Text resultTitle, resultScore, rememberText;
+        TMP_Text resultTitle, resultScore, rememberText;
         Image[] resultStars;
         GameObject newBestTag;
 
@@ -50,7 +51,6 @@ namespace SlopeSmart
 
         public void Build()
         {
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             if (UnityEngine.Object.FindAnyObjectByType<EventSystem>() == null)
             {
@@ -120,33 +120,16 @@ namespace SlopeSmart
             return im;
         }
 
-        Text Txt(Transform parent, string content, int size, Color color, TextAnchor align,
+        TMP_Text Txt(Transform parent, string content, int size, Color color, TextAnchor align,
             Vector2 anchorMin, Vector2 anchorMax, Vector2 oMin, Vector2 oMax, bool outline = false, Color? outlineColor = null)
         {
             var rt = Stretch(parent, "Text", anchorMin, anchorMax, oMin, oMax);
-            var t = rt.gameObject.AddComponent<Text>();
-            t.font = font;
-            t.fontStyle = FontStyle.Bold;
-            t.text = content;
-            t.color = color;
-            t.alignment = align;
-            t.fontSize = size;
-            t.resizeTextForBestFit = true;
-            t.resizeTextMinSize = Mathf.Max(12, size / 3);
-            t.resizeTextMaxSize = size;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap;
-            t.verticalOverflow = VerticalWrapMode.Truncate;
-            t.raycastTarget = false;
-            if (outline)
-            {
-                var o = rt.gameObject.AddComponent<Outline>();
-                o.effectColor = outlineColor ?? Blue;
-                o.effectDistance = new Vector2(size / 14f, -size / 14f);
-            }
+            var t = SkiSafe.UiText.Make(rt.gameObject, content, size, color, align);
+            if (outline) SkiSafe.UiText.Outline(t, outlineColor ?? Blue, 0.25f);
             return t;
         }
 
-        Text FillText(Transform parent, string content, int size, Color color, TextAnchor align, bool outline = false, Color? oc = null)
+        TMP_Text FillText(Transform parent, string content, int size, Color color, TextAnchor align, bool outline = false, Color? oc = null)
             => Txt(parent, content, size, color, align, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, outline, oc);
 
         GameObject Button(Transform parent, string name, string label, Color color, Vector2 anchor, Vector2 pivot,
@@ -276,7 +259,7 @@ namespace SlopeSmart
 
             var card = Anchored(root, "Card", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 340), new Vector2(960, 560));
             Img(card, SlopeSprites.Round, Color.white, true);
-            Txt(card, "PIP'S TIPS", 34, Blue, TextAnchor.MiddleCenter, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -64), new Vector2(0, -12));
+            LocLabel.Bind(Txt(card, Loc.Get("ui.tips_header"), 34, Blue, TextAnchor.MiddleCenter, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -64), new Vector2(0, -12)), "ui.tips_header");
 
             string[] tips = { "Stay in control.", "People ahead go first.", "Slow down in slow zones." };
             for (int i = 0; i < 3; i++)
@@ -294,11 +277,12 @@ namespace SlopeSmart
 
             tiltButton = Button(root, "TiltToggle", "TILT: ON", Blue, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
                 new Vector2(-250, 50), new Vector2(430, 140), () => OnToggleTilt?.Invoke());
-            tiltLabel = tiltButton.GetComponentInChildren<Text>();
-            tiltLabel.resizeTextMaxSize = 52;
+            tiltLabel = tiltButton.GetComponentInChildren<TMP_Text>();
+            tiltLabel.fontSizeMax = 52;
 
-            startButton = Button(root, "Start", "START!", Green, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
+            startButton = Button(root, "Start", Loc.Get("ui.start"), Green, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
                 new Vector2(250, 50), new Vector2(430, 140), () => OnStart?.Invoke());
+            LocLabel.Bind(startButton.GetComponentInChildren<TMP_Text>(), "ui.start");
         }
 
         // ───────────────────────────── Results ─────────────────────────────
@@ -328,20 +312,20 @@ namespace SlopeSmart
 
             var tag = Anchored(card, "NewBest", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(330, -232), new Vector2(240, 56));
             Img(tag, SlopeSprites.Round, Red, true);
-            FillText(tag, "NEW BEST!", 32, Color.white, TextAnchor.MiddleCenter);
+            LocLabel.Bind(FillText(tag, Loc.Get("ui.new_best"), 32, Color.white, TextAnchor.MiddleCenter), "ui.new_best");
             newBestTag = tag.gameObject;
 
             var rem = Anchored(card, "Remember", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(880, 250));
             Img(rem, SlopeSprites.Round, new Color32(0xdf, 0xf5, 0xe6, 255), true);
-            Txt(rem, "REMEMBER", 32, Green * 0.85f, TextAnchor.MiddleCenter, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -52), new Vector2(0, -8));
+            LocLabel.Bind(Txt(rem, Loc.Get("ui.remember"), 32, Green * 0.85f, TextAnchor.MiddleCenter, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -52), new Vector2(0, -8)), "ui.remember");
             rememberText = Txt(rem, "", 50, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, new Vector2(24, 12), new Vector2(-24, -56));
 
-            var bl = Button(root, "PlayAgain", "PLAY AGAIN", Green, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
+            var bl = Button(root, "PlayAgain", Loc.Get("ui.play_again"), Green, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
                 new Vector2(-250, 50), new Vector2(430, 140), () => resLeft?.Invoke());
-            resLeftLabel = bl.GetComponentInChildren<Text>();
-            var br = Button(root, "Home", "HOME", Blue, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
+            resLeftLabel = bl.GetComponentInChildren<TMP_Text>();
+            var br = Button(root, "Home", Loc.Get("ui.home"), Blue, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
                 new Vector2(250, 50), new Vector2(430, 140), () => resRight?.Invoke());
-            resRightLabel = br.GetComponentInChildren<Text>();
+            resRightLabel = br.GetComponentInChildren<TMP_Text>();
         }
 
         // ───────────────────────────── public API ─────────────────────────────
@@ -383,15 +367,16 @@ namespace SlopeSmart
             toastBg.gameObject.SetActive(false);
         }
 
-        public void ShowResults(int stars, int score, bool newBest, string title, Color titleColor, string remember)
+        public void ShowResults(int stars, int score, bool newBest, string title, Color titleColor, string remember, bool showScore = true)
         {
             HideAll();
             resultsRoot.SetActive(true);
             resultTitle.text = title;
-            resultTitle.GetComponent<Outline>().effectColor = titleColor;
-            resultScore.text = "Score: " + score;
+            SkiSafe.UiText.Outline(resultTitle, titleColor, 0.25f);
+            resultScore.text = Loc.Format("ui.score", score);
             rememberText.text = remember;
-            newBestTag.SetActive(newBest);
+            newBestTag.SetActive(newBest && showScore);
+            resultScore.gameObject.SetActive(showScore);
             for (int i = 0; i < 3; i++)
                 resultStars[i].color = i < stars ? Gold : new Color(0.8f, 0.84f, 0.9f, 1f);
         }

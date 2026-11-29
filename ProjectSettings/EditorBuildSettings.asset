@@ -6,9 +6,15 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Personal/Scenes/Boot.unity
+    guid: 692998635091df6728ee454f9b102897
+  - enabled: 1
+    path: Assets/Personal/Scenes/Map.unity
+    guid: 61e9541bf0627f06bb9ff3d72c609b01
+  - enabled: 1
     path: Assets/Personal/Scenes/Gear Up.unity
     guid: fb7eafdcc37101ee5aa1f2d13e21a830
-  - enabled: 1
+  - enabled: 0
     path: Assets/Personal/Scenes/Main Scene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:

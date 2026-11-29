@@ -22,7 +22,7 @@ public static class GearUpSceneBuilder
     const string Lpi = "Assets/Imported/LowPolyInteriorsFree/";
     const string MatDir = "Assets/Personal/Materials";
     const string Log = "GEARUP_BUILDER ";
-    const string Version = "lodge-2";
+    const string Version = "lodge-4";
     const string VersionKey = "SlopeSmart.GearUpScene.Version";
 
     static GearUpSceneBuilder()
@@ -66,10 +66,8 @@ public static class GearUpSceneBuilder
                 prevActive = SceneManager.GetActiveScene();
             }
             ConvertFireParticleMaterial();
-            if (File.Exists(ScenePath)) AssetDatabase.DeleteAsset(ScenePath);
-
-            scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-            SceneManager.SetActiveScene(scene);
+            scene = BuildScenes.NewBuildScene();
+            if (File.Exists(ScenePath)) AssetDatabase.DeleteAsset(ScenePath);   // only once the new scene exists
             root = new GameObject("Gear Up Room").transform;
 
             // ── ski-lodge lounge hall: plaster walls, timber posts/beams, tile floor, cafeteria tables ──
@@ -109,15 +107,23 @@ public static class GearUpSceneBuilder
             var pip = new GameObject("Pip Spot").transform;
             pip.SetParent(spots, false);
             pip.SetPositionAndRotation(new Vector3(pipPos.x, 0f, pipPos.z), Quaternion.Euler(0, pipYaw, 0));
+            // instructor: in the gap between the right rack (its edge is ~27° right of the station line) and the
+            // skier (44°), a step behind the skier, facing the camera; standing straight he's taller than the racks
+            Vector3 instrDir = Quaternion.Euler(0, stationYawFromCam + 35f, 0) * Vector3.forward;
+            Vector3 instrPos = camPos + instrDir * 4.3f; instrPos.y = 0;
+            Vector3 toCamFromInstr = camPos - instrPos; toCamFromInstr.y = 0;
+            var instructor = new GameObject("Instructor Spot").transform;
+            instructor.SetParent(spots, false);
+            instructor.SetPositionAndRotation(instrPos, Quaternion.LookRotation(toCamFromInstr));
             var dressCam = new GameObject("Dress Camera Spot").transform;
             dressCam.SetParent(spots, false);
             dressCam.SetPositionAndRotation(camPos, camRot);
-            BuildGame(skier, pip, dressCam, slots);
+            BuildGame(skier, pip, instructor, dressCam, slots);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings();
             ok = true;
-            Debug.Log(Log + "ok: built " + ScenePath + " fire=" + fire + " skier=" + skierPos + " pip=" + pipPos);
+            Debug.Log(Log + "ok: built " + ScenePath + " fire=" + fire + " skier=" + skierPos + " pip=" + pipPos + " instructor=" + instrPos);
         }
         catch (System.Exception e)
         {
@@ -565,25 +571,24 @@ public static class GearUpSceneBuilder
         }
     }
 
-    static void BuildGame(Transform skierSpot, Transform pipSpot, Transform dressCam, Transform slots)
+    static void BuildGame(Transform skierSpot, Transform pipSpot, Transform instructorSpot, Transform dressCam, Transform slots)
     {
-        var go = new GameObject("Gear Up Game");
-        var g = go.AddComponent<SlopeSmartGame>();
-        g.indoorScene = true;
-        g.enableSlopeLesson = false;
+        var go = new GameObject("Gear Up Lesson");
+        var g = go.AddComponent<GearUpLesson>();
         g.skierSpot = skierSpot;
         g.pipSpot = pipSpot;
-        g.indoorPipScale = 0.55f;
-        g.indoorSkierScale = 1f;
-        g.indoorDressDistance = 3.2f;
+        g.instructorSpot = instructorSpot;
+        g.pipScale = 0.55f;
+        g.skierScale = 1f;
         g.dressCameraSpot = dressCam;
         g.gearSlots = slots;
-        g.indoorDressHFov = 100f;
+        g.dressHFov = 100f;
 
         const string ski = "Assets/Imported/Ski - Props for Winter Runner/models/";
-        g.playerSkierPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ski + "prefab/skier_1.prefab");
-        g.npcSkierPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ski + "prefab/skier_2.prefab");
-        g.snowMaterial = AssetDatabase.LoadAssetAtPath<Material>(ski + "Materials/snow.mat");
+        g.skierPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ski + "prefab/skier_1.prefab");
+        g.instructorPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ski + "prefab/skier_2.prefab");
+        if (g.instructorPrefab == null) throw new System.Exception("skier_2.prefab not found");
+        g.baseMaterial = AssetDatabase.LoadAssetAtPath<Material>(ski + "Materials/snow.mat");
         g.sparkleMaterial = AssetDatabase.LoadAssetAtPath<Material>(Lpi + "Prefabs/FX/M_LPI_FireParticle.mat");
         g.helmetModel = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Imported/Models/helmet.obj");
         g.helmetShading = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Imported/Models/helmet shading.png");
@@ -599,18 +604,10 @@ public static class GearUpSceneBuilder
         g.popClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Imported/Sounds/pop.wav");
         g.wrongClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Imported/Sounds/wrong.wav");
         g.iconShadeShader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Personal/Shaders/UIShadeTint.shader");
-        g.snowTrailsShader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Personal/Shaders/SnowTrails.shader");
-        g.snowTrailUpdateShader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Personal/Shaders/SnowTrailUpdate.shader");
         EditorUtility.SetDirty(g);
     }
 
-    static void AddToBuildSettings()
-    {
-        var list = EditorBuildSettings.scenes.ToList();
-        list.RemoveAll(s => s.path == ScenePath);
-        list.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
-        EditorBuildSettings.scenes = list.ToArray();
-    }
+    static void AddToBuildSettings() => BuildScenes.Ensure();
 
     /// <summary>The asset's fire particles use the Built-in particle shader (pink in URP): switch to URP Particles/Unlit, additive.</summary>
     static void ConvertFireParticleMaterial()

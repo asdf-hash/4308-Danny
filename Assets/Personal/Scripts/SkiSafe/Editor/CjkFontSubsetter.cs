@@ -48,6 +48,26 @@ namespace SkiSafe.EditorTools
                 return;
             }
             if (changed || forceBake || !File.Exists(OutPath)) Bake(src, chars);
+            RegisterFallback();
+        }
+
+        /// <summary>
+        /// Puts the subset in TMP Settings' global fallback list, so every TMP text (UI and 3D) shows Chinese
+        /// with the default Latin font. Safe to call repeatedly.
+        /// </summary>
+        public static void RegisterFallback()
+        {
+            var fa = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(OutPath);
+            if (fa == null) return;
+            var settings = TMP_Settings.instance;
+            if (settings == null) { Log.Warn(Area, "no TMP Settings asset: import TMP Essential Resources"); return; }
+            var list = TMP_Settings.fallbackFontAssets;
+            if (list == null) { list = new List<TMP_FontAsset>(); TMP_Settings.fallbackFontAssets = list; }
+            if (list.Contains(fa)) return;
+            list.Add(fa);
+            EditorUtility.SetDirty(settings);
+            AssetDatabase.SaveAssets();
+            Log.Info(Area, "registered " + fa.name + " as TMP global fallback");
         }
 
         public static string FindSourceFont()

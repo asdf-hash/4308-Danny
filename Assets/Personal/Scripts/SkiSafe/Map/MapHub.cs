@@ -1,0 +1,149 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace SkiSafe
+{
+    /// <summary>
+    /// Map hub stub (milestone 1c): lesson spots on a path with the active player's stars per spot; only
+    /// lessons with a scene (Gear Up) can be opened, the rest show as "soon". The player's avatar and Pip stand
+    /// by the first spot. Placeholder look (no map art yet): sky background, snow band, coloured discs.
+    /// Portrait = path goes down the screen, landscape = across.
+    /// </summary>
+    public class MapHub : MonoBehaviour
+    {
+        const string Area = "map";
+
+        Canvas canvas;
+        Transform pip;
+        Camera cam;
+        Vector2Int builtFor;
+        float pollAt;
+
+        void Awake()
+        {
+            Application.targetFrameRate = 60;
+            cam = Camera.main;
+            var p = ActiveProfile.Get;
+            if (p != null) Loc.Current = p.Lang;
+            Log.Info(Area, "player " + (p != null ? p.avatar + " stars " + p.TotalStars() : "none") + ", tier " + ActiveProfile.Tier);
+            pip = PipBuilder.Build(null);
+            pip.gameObject.AddComponent<PipIdle>();
+            Loc.Changed += Rebuild;
+            SettingsPanel.Closed += Rebuild;
+        }
+
+        void OnDestroy()
+        {
+            Loc.Changed -= Rebuild;
+            SettingsPanel.Closed -= Rebuild;
+        }
+
+        void Rebuild(Lang _) => Rebuild();
+
+        void Rebuild()
+        {
+            if (canvas != null) Destroy(canvas.gameObject);
+            Build();
+        }
+
+        void Update()
+        {
+            var size = new Vector2Int(Screen.width, Screen.height);
+            if (size != builtFor) { builtFor = size; Rebuild(); }
+            if (Time.unscaledTime >= pollAt) { pollAt = Time.unscaledTime + 0.5f; MotionPermission.Poll(); }
+        }
+
+        void Build()
+        {
+            bool portrait = Screen.height >= Screen.width;
+            canvas = UiKit.Canvas("Map UI", 10);
+            var root = canvas.transform;
+            UiKit.Image(UiKit.Rect(root, "Snow", Vector2.zero, new Vector2(1, 0.45f)), new Color(0.95f, 0.97f, 1f));
+
+            var mapTitle = UiKit.Text(UiKit.Box(root, "Title", new Vector2(0.5f, 1), new Vector2(0, -80), new Vector2(900, 110)), Loc.Get("map.title"), 76, UiKit.Blue);
+            UiText.Outline(mapTitle, Color.white);
+
+            var spots = LessonCatalog.Spots;
+            var profile = ActiveProfile.Get;
+            Vector2 first = Vector2.zero;
+            for (int i = 0; i < spots.Length; i++)
+            {
+                float f = spots.Length == 1 ? 0.5f : i / (float)(spots.Length - 1);
+                Vector2 a = portrait
+                    ? new Vector2(i % 2 == 0 ? 0.32f : 0.68f, Mathf.Lerp(0.78f, 0.2f, f))
+                    : new Vector2(Mathf.Lerp(0.12f, 0.88f, f), i % 2 == 0 ? 0.6f : 0.4f);
+                if (i == 0) first = a;
+                if (i > 0) PathDots(root, Prev(spots.Length, i, portrait), a);
+                Spot(root, spots[i], a, profile != null ? profile.GetStars(spots[i].id) : 0);
+            }
+
+            // the player's avatar next to the first spot (Pip stands beside it in 3D)
+            if (profile != null)
+            {
+                var holder = UiKit.Rect(root, "Player", first, first);
+                holder.anchoredPosition = portrait ? new Vector2(-250, 0) : new Vector2(0, 230);
+                holder.sizeDelta = new Vector2(130, 130);
+                AvatarBadge.Create(holder, profile.avatar, 130, null, out _);
+            }
+
+            var sw = UiKit.Box(root, "Switch", new Vector2(0, 0), new Vector2(170, 70), new Vector2(300, 90));
+            UiKit.Button(sw, UiKit.Blue, Loc.Get("map.switch_player"), 32, SceneFlow.ToBoot);
+            var grown = UiKit.Box(root, "GrownUps", new Vector2(1, 0), new Vector2(-150, 70), new Vector2(260, 90));
+            UiKit.Button(grown, UiKit.Grey, Loc.Get("ui.grownups"), 32, SettingsPanel.OpenWithGate);
+            PlacePip(first, portrait);
+            Log.Info(Area, "built " + (portrait ? "portrait" : "landscape") + " " + Screen.width + "x" + Screen.height);
+        }
+
+        static Vector2 Prev(int n, int i, bool portrait)
+        {
+            float f = (i - 1) / (float)(n - 1);
+            return portrait ? new Vector2((i - 1) % 2 == 0 ? 0.32f : 0.68f, Mathf.Lerp(0.78f, 0.2f, f))
+                            : new Vector2(Mathf.Lerp(0.12f, 0.88f, f), (i - 1) % 2 == 0 ? 0.6f : 0.4f);
+        }
+
+        static void PathDots(Transform root, Vector2 from, Vector2 to)
+        {
+            for (int k = 1; k < 6; k++)
+            {
+                var a = Vector2.Lerp(from, to, k / 6f);
+                var d = UiKit.Rect(root, "Dot", a, a);
+                d.sizeDelta = new Vector2(22, 22);
+                UiKit.Image(d, new Color(0.55f, 0.65f, 0.8f), UiSprites.Circle);
+            }
+        }
+
+        void Spot(Transform root, LessonCatalog.Spot s, Vector2 anchor, int stars)
+        {
+            var rt = UiKit.Rect(root, "Spot " + s.id, anchor, anchor);
+            rt.sizeDelta = new Vector2(170, 170);
+            var disc = UiKit.Image(rt, s.Playable ? UiKit.Green : UiKit.Grey, UiSprites.Circle, true);
+            var b = rt.gameObject.AddComponent<Button>();
+            b.targetGraphic = disc;
+            b.interactable = s.Playable;
+            string scene = s.scene, id = s.id;
+            if (s.Playable) b.onClick.AddListener(() => { Log.Info(Area, "open " + id); SceneFlow.Go(scene); });
+            var name = UiKit.Text(rt, Loc.Get(s.NameKey), 30, Color.white);
+            name.rectTransform.offsetMin = new Vector2(12, 12);
+            name.rectTransform.offsetMax = new Vector2(-12, -12);
+            UiText.Outline(name, new Color(0, 0, 0, 0.4f));
+            var starRow = UiKit.Rect(rt, "StarRow", new Vector2(0.5f, 0), new Vector2(0.5f, 0));
+            starRow.anchoredPosition = new Vector2(0, -34);
+            starRow.sizeDelta = new Vector2(170, 50);
+            if (s.Playable) StarsDisplay.Create(starRow).Show(stars, false);
+            else UiKit.Text(starRow, Loc.Get("map.soon"), 30, UiKit.Grey);
+        }
+
+        void PlacePip(Vector2 spotAnchor, bool portrait)
+        {
+            if (cam == null || pip == null) return;
+            var sp = new Vector2(spotAnchor.x * Screen.width, spotAnchor.y * Screen.height);
+            sp += portrait ? new Vector2(-Screen.width * 0.27f, -Screen.height * 0.07f) : new Vector2(-Screen.width * 0.07f, Screen.height * 0.14f);
+            var w = cam.ScreenToWorldPoint(new Vector3(sp.x, sp.y, 7f));
+            Vector3 face = -cam.transform.forward;
+            face.y = 0;
+            pip.SetPositionAndRotation(w, Quaternion.LookRotation(face.sqrMagnitude > 0.001f ? face : Vector3.back));
+            pip.localScale = Vector3.one * 0.45f;
+            pip.GetComponent<PipIdle>().Rebase();
+        }
+    }
+}

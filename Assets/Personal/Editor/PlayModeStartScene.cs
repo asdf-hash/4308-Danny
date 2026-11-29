@@ -3,8 +3,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 /// <summary>
-/// Play always starts from the first enabled scene in Build Settings (Gear Up for now), whatever scene is open
-/// in the editor; after Play stops, the editor returns to the scene that was open. Toggle in the Slope Smart menu.
+/// Play always starts from the first enabled scene in Build Settings (Boot), whatever scene is open
+/// in the editor; after Play stops, the editor returns to the scene that was open. Toggle in the Slope Smart menu (off = play the open scene, e.g. Gear Up directly).
 /// </summary>
 [InitializeOnLoad]
 public static class PlayModeStartScene
@@ -12,7 +12,11 @@ public static class PlayModeStartScene
     const string Key = "SkiSafe.PlayFromFirstScene";
     const string MenuPath = "Slope Smart/Play From First Build Scene";
 
-    static PlayModeStartScene() => EditorApplication.delayCall += Apply;
+    static PlayModeStartScene()
+    {
+        EditorApplication.delayCall += Apply;
+        EditorBuildSettings.sceneListChanged += Apply;   // scene builders reorder the list
+    }
 
     static void Apply()
     {

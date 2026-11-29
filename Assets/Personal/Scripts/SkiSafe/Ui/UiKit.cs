@@ -1,3 +1,4 @@
+using TMPro;
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -92,19 +93,23 @@ namespace SkiSafe
             return rt;
         }
 
-        public static Text Text(Transform parent, string content, int size, Color color, TextAnchor align = TextAnchor.MiddleCenter)
+        /// <summary>TextMesh Pro label filling the parent (Chinese via the CJK fallback, see <see cref="UiText"/>).</summary>
+        public static TMP_Text Text(Transform parent, string content, int size, Color color, TextAnchor align = TextAnchor.MiddleCenter)
+        {
+            var rt = Fill(parent, "Text");
+            return UiText.Make(rt.gameObject, content, size, color, align);
+        }
+
+        /// <summary>Legacy uGUI Text, only for the legacy InputField (save code: ASCII only).</summary>
+        public static Text LegacyText(Transform parent, string content, int size, Color color, TextAnchor align = TextAnchor.MiddleCenter)
         {
             var rt = Fill(parent, "Text");
             var t = rt.gameObject.AddComponent<Text>();
             t.font = Font;
-            t.fontStyle = FontStyle.Bold;
             t.text = content;
             t.color = color;
             t.alignment = align;
             t.fontSize = size;
-            t.resizeTextForBestFit = true;
-            t.resizeTextMinSize = Mathf.Max(12, size / 3);
-            t.resizeTextMaxSize = size;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Truncate;
             t.raycastTarget = false;

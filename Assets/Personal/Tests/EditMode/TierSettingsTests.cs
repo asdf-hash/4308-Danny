@@ -59,5 +59,19 @@ namespace SkiSafe.Tests
             Assert.AreEqual(LostRules.Default, id, "cycles back");
             Assert.AreEqual("lost.rule.default", LostRules.Key("bogus"));
         }
+
+        [Test]
+        public void ReadAloud_TierDefaults_AndExplicitChoice()
+        {
+            var p = new ProfileData { tier = AgeTier.Little };
+            Assert.AreEqual(ReadAloudMode.Everything, AgeTierRules.ReadAloud(p));
+            p.tier = AgeTier.Big;
+            Assert.AreEqual(ReadAloudMode.Instructor, AgeTierRules.ReadAloud(p));
+            p.readAloud = ReadAloudMode.Off;
+            Assert.AreEqual(ReadAloudMode.Off, AgeTierRules.ReadAloud(p));
+            AgeTierRules.Apply(p, AgeTier.Little);   // tier change resets to the tier default
+            Assert.AreEqual(ReadAloudMode.Everything, AgeTierRules.ReadAloud(p));
+            Assert.AreEqual(ReadAloudMode.Instructor, AgeTierRules.ReadAloud(null));
+        }
     }
 }

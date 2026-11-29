@@ -1,0 +1,126 @@
+using UnityEngine;
+using UnityEngine.Animations.Rigging;
+
+namespace SkiSafe
+{
+    /// <summary>
+    /// Stands the skier_2 model up straight. Its bind pose is a ski crouch: spine (Body) leaning ~30° forward,
+    /// knees bent, hips at ~64% of the leg length. Every frame, before the rig evaluates: raise the hips
+    /// (Bone.002) so the legs are nearly straight, rotate the spine back by <see cref="Straighten"/> degrees, and
+    /// solve each leg (leg.X → shin.X → shin.X_end) with Two Bone IK onto the ankle, which stays planted
+    /// (the feet hang off separate ik.X bones under the root). <see cref="HeadCorrection"/> lets the head keep its
+    /// original tilt instead of leaning back with the spine.
+    /// </summary>
+    [DefaultExecutionOrder(-50)]
+    public class InstructorPosture : MonoBehaviour
+    {
+        const string Area = "instructor.posture";
+
+        /// <summary>Degrees the spine is rotated back toward upright (the model leans ~30°).</summary>
+        public float Straighten = 24f;
+        /// <summary>How straight the legs get, as a share of their full length (1 = locked knees).</summary>
+        public float LegExtension = 0.96f;
+
+        Transform hips, spine, body;
+        Vector3 hipsRestPos;
+        Quaternion hipsRestRot, spineRestRot;
+        float raise;
+        Leg legL, legR;
+
+        class Leg { public Transform root, mid, tip, target, hint; public Vector3 ankle; public Quaternion rr, mr; }
+
+        /// <summary>World rotation to apply on top of the head's pose so it doesn't tilt back with the spine.</summary>
+        public Quaternion HeadCorrection => spine != null ? Quaternion.AngleAxis(Straighten, body.right) : Quaternion.identity;
+
+        /// <summary>Adds the posture (and its leg IK layer) to an instructor. Null when the bones aren't there.</summary>
+        public static InstructorPosture Build(Transform character)
+        {
+            var anim = character.GetComponentInChildren<Animator>();
+            if (anim == null) return null;
+            var root = anim.transform;
+            var hips = InstructorArmIK.FindDeep(root, "Bone.002");
+            var spine = InstructorArmIK.FindDeep(root, "Body");
+            if (hips == null || spine == null) { Log.Warn(Area, "no hips/spine bones: posture off"); return null; }
+
+            var p = root.gameObject.AddComponent<InstructorPosture>();
+            p.body = character;
+            p.hips = hips; p.spine = spine;
+            p.hipsRestPos = hips.localPosition; p.hipsRestRot = hips.localRotation;
+            p.spineRestRot = spine.localRotation;
+
+            var rigGo = new GameObject("Posture Rig");
+            rigGo.transform.SetParent(root, false);
+            var rig = rigGo.AddComponent<Rig>();
+            rig.weight = 1;
+            p.legL = p.MakeLeg(root, rigGo.transform, "L");
+            p.legR = p.MakeLeg(root, rigGo.transform, "R");
+
+            // hip raise: how far up the hips can go with the legs at LegExtension of their length
+            var lg = p.legL ?? p.legR;
+            if (lg != null)
+            {
+                float len = Vector3.Distance(lg.root.position, lg.mid.position) + Vector3.Distance(lg.mid.position, lg.tip.position);
+                Vector3 ankleW = lg.tip.position;            // still the bind pose here
+                Vector3 d = lg.root.position - ankleW;
+                float horiz = new Vector2(d.x, d.z).magnitude;
+                float reach = len * p.LegExtension;
+                float vertical = reach > horiz ? Mathf.Sqrt(reach * reach - horiz * horiz) : 0;
+                p.raise = Mathf.Max(0, ankleW.y + vertical - lg.root.position.y);
+            }
+
+            var builder = root.GetComponent<RigBuilder>() ?? root.gameObject.AddComponent<RigBuilder>();
+            builder.layers.Insert(0, new RigLayer(rig, true));   // legs first, arms after (arms see the raised shoulders)
+            bool ok = builder.Build();
+            Log.Info(Area, "built=" + ok + " legs=" + (p.legL != null) + "/" + (p.legR != null) + " raise=" + p.raise.ToString("F3"));
+            return p;
+        }
+
+        Leg MakeLeg(Transform search, Transform rigRoot, string side)
+        {
+            var r = InstructorArmIK.FindDeep(search, "leg." + side);
+            var m = InstructorArmIK.FindDeep(search, "shin." + side);
+            var t = InstructorArmIK.FindDeep(search, "shin." + side + "_end");
+            if (r == null || m == null || t == null || m.parent != r || t.parent != m) return null;
+            var lg = new Leg { root = r, mid = m, tip = t, rr = r.localRotation, mr = m.localRotation };
+            var c = new GameObject("Leg IK " + side);
+            c.transform.SetParent(rigRoot, false);
+            lg.target = new GameObject("Ankle " + side).transform;
+            lg.target.SetParent(c.transform, false);
+            lg.hint = new GameObject("Knee " + side).transform;
+            lg.hint.SetParent(c.transform, false);
+            var ik = c.AddComponent<TwoBoneIKConstraint>();
+            ik.data.root = r; ik.data.mid = m; ik.data.tip = t;
+            ik.data.target = lg.target; ik.data.hint = lg.hint;
+            ik.data.targetPositionWeight = 1; ik.data.targetRotationWeight = 0; ik.data.hintWeight = 1;
+            ik.weight = 1;
+            // remember the ankle in the character's space, so it follows when the character turns or moves
+            lg.ankle = body.InverseTransformPoint(t.position);
+            return lg;
+        }
+
+        void Update()
+        {
+            if (hips == null) return;
+            // start from the bind pose every frame (no animation clip resets it), then apply the posture
+            hips.localRotation = hipsRestRot;
+            hips.localPosition = hipsRestPos;
+            hips.position += Vector3.up * raise;
+            spine.localRotation = spineRestRot;
+            spine.rotation = Quaternion.AngleAxis(-Straighten, body.right) * spine.rotation;
+            Place(legL);
+            Place(legR);
+        }
+
+        void Place(Leg lg)
+        {
+            if (lg == null) return;
+            lg.root.localRotation = lg.rr;
+            lg.mid.localRotation = lg.mr;
+            Vector3 ankle = body.TransformPoint(lg.ankle);
+            lg.target.position = ankle;
+            // knee: in front, halfway down the leg
+            Vector3 hip = lg.root.position;
+            lg.hint.position = Vector3.Lerp(hip, ankle, 0.5f) + body.forward * Vector3.Distance(hip, ankle) * 0.5f;
+        }
+    }
+}

@@ -19,7 +19,7 @@ MonoBehaviour:
     zh: "\u5B8C\u6210"
   - key: ui.try_again
     en: TRY AGAIN
-    fr: "R\xC9ESSAYER"
+    fr: ENCORE UNE FOIS
     zh: "\u518D\u8BD5\u4E00\u6B21"
   - key: ui.next
     en: NEXT
@@ -31,471 +31,609 @@ MonoBehaviour:
     zh: "\u4E3B\u9875"
   - key: ui.start
     en: START!
-    fr: 
-    zh: 
+    fr: C'EST PARTI!
+    zh: "\u5F00\u59CB\uFF01"
   - key: ui.play_again
     en: PLAY AGAIN
-    fr: 
-    zh: 
+    fr: REJOUER
+    zh: "\u518D\u73A9\u4E00\u6B21"
   - key: ui.new_best
     en: NEW BEST!
-    fr: 
-    zh: 
+    fr: NOUVEAU RECORD!
+    zh: "\u65B0\u7EAA\u5F55\uFF01"
   - key: ui.remember
     en: REMEMBER
-    fr: 
-    zh: 
+    fr: "\xC0 RETENIR"
+    zh: "\u8BB0\u4F4F"
   - key: ui.tips_header
-    en: PIP'S TIPS
-    fr: 
-    zh: 
+    en: TIPS
+    fr: CONSEILS
+    zh: "\u5C0F\u8D34\u58EB"
   - key: ui.score
     en: 'Score: {0}'
-    fr: 
-    zh: 
+    fr: 'Points : {0}'
+    zh: "\u5F97\u5206\uFF1A{0}"
   - key: gearup.title
     en: Gear Up!
-    fr: 
+    fr: On s'habille!
     zh: "\u7A7F\u597D\u88C5\u5907\uFF01"
   - key: gearup.subtitle
-    en: Drag the right gear onto me!
-    fr: 
-    zh: 
+    en: Drag the right gear onto the skier!
+    fr: "Glisse le bon \xE9quipement sur le skieur!"
+    zh: "\u628A\u5BF9\u7684\u88C5\u5907\u62D6\u5230\u6ED1\u96EA\u8005\u8EAB\u4E0A\uFF01"
   - key: gearup.wardrobe
     en: WARDROBE
-    fr: 
-    zh: 
+    fr: VESTIAIRE
+    zh: "\u8863\u67DC"
   - key: gearup.worn
     en: 'Worn: {0}'
-    fr: 
-    zh: 
+    fr: "Port\xE9s : {0}"
+    zh: "\u5DF2\u7A7F\uFF1A{0}"
   - key: gearup.finish_anyway
     en: FINISH ANYWAY
-    fr: 
-    zh: 
+    fr: "TERMINER QUAND M\xCAME"
+    zh: "\u8FD8\u662F\u5B8C\u6210"
   - key: gearup.tip.1
     en: Dress warm and dry.
-    fr: 
-    zh: 
+    fr: Habille-toi chaudement et au sec.
+    zh: "\u7A7F\u5F97\u6696\u6696\u7684\u3001\u5E72\u5E72\u7684\u3002"
   - key: gearup.tip.2
     en: Protect head, eyes, hands.
-    fr: 
-    zh: 
+    fr: "Prot\xE8ge ta t\xEAte, tes yeux, tes mains."
+    zh: "\u4FDD\u62A4\u5934\u3001\u773C\u775B\u548C\u624B\u3002"
   - key: gearup.tip.3
     en: Check you have it all!
-    fr: 
-    zh: 
+    fr: "V\xE9rifie que tu as tout!"
+    zh: "\u68C0\u67E5\u4E1C\u897F\u5E26\u9F50\u4E86\u6CA1\u6709\uFF01"
   - key: gearup.hint
     en: 'Drag each item onto the skier.
 
       Careful: not everything belongs on the slopes!'
-    fr: 
-    zh: 
-  - key: gearup.toast.back_on_rack
-    en: '{0} is back on the rack.'
-    fr: 
-    zh: 
+    fr: 'Glisse chaque objet sur le skieur.
+
+      Attention : tout ne va pas sur les pentes!'
+    zh: "\u628A\u6BCF\u6837\u4E1C\u897F\u62D6\u5230\u6ED1\u96EA\u8005\u8EAB\u4E0A\u3002\n\u5C0F\u5FC3\uFF1A\u4E0D\u662F\u6240\u6709\u4E1C\u897F\u90FD\u9002\u5408\u4E0A\u96EA\u9053\uFF01"
+  - key: gearup.hint.little
+    en: 'Two things at a time: pick the right one!'
+    fr: "Deux choses \xE0 la fois : choisis la bonne!"
+    zh: "\u6BCF\u6B21\u4E24\u6837\u4E1C\u897F\uFF1A\u9009\u5BF9\u7684\u90A3\u4E00\u4E2A\uFF01"
   - key: gearup.toast.wrong_penalty
     en: '{0} (-{1})'
-    fr: 
-    zh: 
+    fr: '{0} (-{1})'
+    zh: "{0}\uFF08-{1}\uFF09"
   - key: gearup.toast.missing_one
     en: Wait, 1 important item is missing! Check again.
-    fr: 
-    zh: 
+    fr: Attends, il manque une chose importante! Regarde encore.
+    zh: "\u7B49\u4E00\u4E0B\uFF0C\u8FD8\u5C11\u4E00\u6837\u91CD\u8981\u7684\u4E1C\u897F\uFF01\u518D\u770B\u770B\u3002"
   - key: gearup.toast.missing_many
     en: Wait, {0} important items are missing! Check again.
-    fr: 
-    zh: 
+    fr: Attends, il manque {0} choses importantes! Regarde encore.
+    zh: "\u7B49\u4E00\u4E0B\uFF0C\u8FD8\u5C11{0}\u6837\u91CD\u8981\u7684\u4E1C\u897F\uFF01\u518D\u770B\u770B\u3002"
   - key: gearup.result.3
     en: FULLY GEARED!
-    fr: 
-    zh: 
+    fr: "TOUT \xC9QUIP\xC9!"
+    zh: "\u88C5\u5907\u9F50\u5168\uFF01"
   - key: gearup.result.2
     en: ALMOST READY!
-    fr: 
-    zh: 
+    fr: "PRESQUE PR\xCAT!"
+    zh: "\u5FEB\u597D\u4E86\uFF01"
   - key: gearup.result.1
     en: MISSING GEAR!
-    fr: 
-    zh: 
+    fr: "IL MANQUE DE L'\xC9QUIPEMENT!"
+    zh: "\u8FD8\u7F3A\u88C5\u5907\uFF01"
   - key: gearup.result.0
     en: NOT READY YET!
-    fr: 
-    zh: 
+    fr: "PAS ENCORE PR\xCAT!"
+    zh: "\u8FD8\u6CA1\u51C6\u5907\u597D\uFF01"
   - key: gearup.remember.forgot_safety
     en: 'Never ski without safety gear! You forgot: {0}.'
-    fr: 
-    zh: 
+    fr: "Ne skie jamais sans ton \xE9quipement de s\xE9curit\xE9! Tu as oubli\xE9 : {0}."
+    zh: "\u6CA1\u6709\u5B89\u5168\u88C5\u5907\u5343\u4E07\u4E0D\u8981\u6ED1\u96EA\uFF01\u4F60\u5FD8\u4E86\uFF1A{0}\u3002"
   - key: gearup.remember.forgot_warm
     en: 'Stay warm and dry! You forgot: {0}.'
-    fr: 
-    zh: 
+    fr: "Reste au chaud et au sec! Tu as oubli\xE9 : {0}."
+    zh: "\u8981\u4FDD\u6696\u3001\u4FDD\u6301\u5E72\u723D\uFF01\u4F60\u5FD8\u4E86\uFF1A{0}\u3002"
   - key: gearup.remember.leave_out
     en: 'All set! But leave out: {0}.'
-    fr: 
-    zh: 
+    fr: "C'est pr\xEAt! Mais laisse de c\xF4t\xE9 : {0}."
+    zh: "\u51C6\u5907\u597D\u4E86\uFF01\u4F46\u662F\u4E0D\u8981\u5E26\uFF1A{0}\u3002"
   - key: gearup.remember.all_good
     en: 'Safe and warm: helmet, goggles, gloves, boots, skis and warm layers!'
-    fr: 
-    zh: 
+    fr: "En s\xE9curit\xE9 et au chaud : casque, lunettes de ski, gants, bottes, skis et v\xEAtements chauds!"
+    zh: "\u53C8\u5B89\u5168\u53C8\u6696\u548C\uFF1A\u5934\u76D4\u3001\u6ED1\u96EA\u955C\u3001\u624B\u5957\u3001\u96EA\u9774\u3001\u96EA\u677F\u548C\u4FDD\u6696\u8863\u670D\uFF01"
   - key: gearup.remember.also_warm
     en: ' Also warm: {0}.'
-    fr: 
-    zh: 
+    fr: ' Pour la chaleur aussi : {0}.'
+    zh: "\u4FDD\u6696\u7684\u4E5F\u5FD8\u4E86\uFF1A{0}\u3002"
   - key: gear.helmet.name
     en: Helmet
-    fr: 
-    zh: 
+    fr: Casque
+    zh: "\u5934\u76D4"
   - key: gear.helmet.why
     en: Helmet! It protects your head.
-    fr: 
-    zh: 
+    fr: "Un casque! Il prot\xE8ge ta t\xEAte."
+    zh: "\u5934\u76D4\uFF01\u5B83\u4FDD\u62A4\u4F60\u7684\u5934\u3002"
   - key: gear.goggles.name
     en: Goggles
-    fr: 
-    zh: 
+    fr: Lunettes de ski
+    zh: "\u6ED1\u96EA\u955C"
   - key: gear.goggles.why
     en: Goggles protect your eyes from sun and snow.
-    fr: 
-    zh: 
+    fr: "Les lunettes de ski prot\xE8gent tes yeux du soleil et de la neige."
+    zh: "\u6ED1\u96EA\u955C\u4FDD\u62A4\u773C\u775B\uFF0C\u6321\u4F4F\u9633\u5149\u548C\u96EA\u3002"
   - key: gear.ski_gloves.name
     en: Ski Gloves
-    fr: 
-    zh: 
+    fr: Gants de ski
+    zh: "\u6ED1\u96EA\u624B\u5957"
   - key: gear.ski_gloves.why
     en: Ski gloves keep your hands warm and dry.
-    fr: 
-    zh: 
+    fr: Les gants de ski gardent tes mains au chaud et au sec.
+    zh: "\u6ED1\u96EA\u624B\u5957\u8BA9\u624B\u53C8\u6696\u53C8\u5E72\u3002"
   - key: gear.snow_pants.name
     en: Snow Pants
-    fr: 
-    zh: 
+    fr: Pantalon de neige
+    zh: "\u6ED1\u96EA\u88E4"
   - key: gear.snow_pants.why
     en: Snow pants keep you dry and warm.
-    fr: 
-    zh: 
+    fr: Le pantalon de neige te garde au sec et au chaud.
+    zh: "\u6ED1\u96EA\u88E4\u8BA9\u4F60\u53C8\u5E72\u53C8\u6696\u3002"
   - key: gear.ski_boots.name
     en: Ski Boots
-    fr: 
-    zh: 
+    fr: Bottes de ski
+    zh: "\u6ED1\u96EA\u9774"
   - key: gear.ski_boots.why
     en: Ski boots hold your feet to your skis.
-    fr: 
-    zh: 
+    fr: Les bottes de ski tiennent tes pieds sur tes skis.
+    zh: "\u6ED1\u96EA\u9774\u628A\u811A\u56FA\u5B9A\u5728\u96EA\u677F\u4E0A\u3002"
   - key: gear.jacket.name
     en: Jacket
-    fr: 
-    zh: 
+    fr: Manteau
+    zh: "\u5916\u5957"
   - key: gear.jacket.why
     en: A warm waterproof jacket. Nice!
-    fr: 
-    zh: 
+    fr: "Un manteau chaud et imperm\xE9able. Bravo!"
+    zh: "\u53C8\u6696\u53C8\u9632\u6C34\u7684\u5916\u5957\u3002\u771F\u68D2\uFF01"
   - key: gear.hand_warmers.name
     en: Hand Warmers
-    fr: 
-    zh: 
+    fr: Chaufferettes
+    zh: "\u6696\u624B\u5B9D"
   - key: gear.hand_warmers.why
     en: Hand warmers beat frozen fingers.
-    fr: 
-    zh: 
+    fr: "Les chaufferettes, c'est fini les doigts gel\xE9s!"
+    zh: "\u6709\u4E86\u6696\u624B\u5B9D\uFF0C\u624B\u6307\u4E0D\u4F1A\u51BB\u50F5\uFF01"
   - key: gear.ski_socks.name
     en: Ski Socks
-    fr: 
-    zh: 
+    fr: Bas de ski
+    zh: "\u6ED1\u96EA\u889C"
   - key: gear.ski_socks.why
     en: Ski socks stay warm and wick sweat.
-    fr: 
-    zh: 
+    fr: "Les bas de ski restent chauds et s\xE8chent la sueur."
+    zh: "\u6ED1\u96EA\u889C\u4FDD\u6696\u53C8\u5438\u6C57\u3002"
   - key: gear.skis.name
     en: Skis
-    fr: 
-    zh: 
+    fr: Skis
+    zh: "\u96EA\u677F"
   - key: gear.skis.why
     en: Skis! You can't ski without them.
-    fr: 
-    zh: 
+    fr: Des skis! Tu ne peux pas skier sans eux.
+    zh: "\u96EA\u677F\uFF01\u6CA1\u6709\u96EA\u677F\u53EF\u6CA1\u6CD5\u6ED1\u96EA\u3002"
   - key: gear.poles.name
     en: Poles
-    fr: 
-    zh: 
+    fr: "B\xE2tons"
+    zh: "\u96EA\u6756"
   - key: gear.poles.why
     en: Poles help you balance and turn.
-    fr: 
-    zh: 
+    fr: "Les b\xE2tons t'aident \xE0 garder l'\xE9quilibre et \xE0 tourner."
+    zh: "\u96EA\u6756\u5E2E\u4F60\u4FDD\u6301\u5E73\u8861\u548C\u8F6C\u5F2F\u3002"
   - key: gear.neck_warmer.name
     en: Neck Warmer
-    fr: 
-    zh: 
+    fr: Cache-cou
+    zh: "\u56F4\u8116"
   - key: gear.neck_warmer.why
     en: A neck warmer is warm and can't catch on lifts.
-    fr: 
-    zh: 
+    fr: "Un cache-cou est chaud et ne peut pas s'accrocher au t\xE9l\xE9si\xE8ge."
+    zh: "\u56F4\u8116\u5F88\u6696\u548C\uFF0C\u4E5F\u4E0D\u4F1A\u88AB\u7F06\u8F66\u6302\u4F4F\u3002"
   - key: gear.scarf.name
     en: Scarf
-    fr: 
-    zh: 
+    fr: Foulard
+    zh: "\u56F4\u5DFE"
   - key: gear.scarf.why
     en: Scarves can tangle in lifts. Use a neck warmer.
-    fr: 
-    zh: 
+    fr: "Un foulard peut s'accrocher au t\xE9l\xE9si\xE8ge. Prends un cache-cou."
+    zh: "\u56F4\u5DFE\u4F1A\u88AB\u7F06\u8F66\u7F20\u4F4F\u3002\u7528\u56F4\u8116\u5427\u3002"
   - key: gear.knit_mittens.name
     en: Knit Mittens
-    fr: 
-    zh: 
+    fr: Mitaines en laine
+    zh: "\u6BDB\u7EBF\u624B\u5957"
   - key: gear.knit_mittens.why
     en: Knitted mittens soak up snow. Use ski gloves.
-    fr: 
-    zh: 
+    fr: Les mitaines en laine se mouillent dans la neige. Prends des gants de ski.
+    zh: "\u6BDB\u7EBF\u624B\u5957\u4F1A\u88AB\u96EA\u6D78\u6E7F\u3002\u7528\u6ED1\u96EA\u624B\u5957\u5427\u3002"
   - key: gear.wool_hat.name
     en: Wool Hat
-    fr: 
-    zh: 
+    fr: Tuque
+    zh: "\u6BDB\u7EBF\u5E3D"
   - key: gear.wool_hat.why
     en: A wool hat can't protect your head like a helmet.
-    fr: 
-    zh: 
+    fr: "Une tuque ne prot\xE8ge pas ta t\xEAte comme un casque."
+    zh: "\u6BDB\u7EBF\u5E3D\u4E0D\u80FD\u50CF\u5934\u76D4\u4E00\u6837\u4FDD\u62A4\u4F60\u7684\u5934\u3002"
   - key: gear.jeans.name
     en: Jeans
-    fr: 
-    zh: 
+    fr: Jeans
+    zh: "\u725B\u4ED4\u88E4"
   - key: gear.jeans.why
     en: Jeans soak up water and freeze. Use snow pants.
-    fr: 
-    zh: 
+    fr: "Les jeans se mouillent et g\xE8lent. Prends un pantalon de neige."
+    zh: "\u725B\u4ED4\u88E4\u4F1A\u6E7F\u900F\u8FD8\u4F1A\u7ED3\u51B0\u3002\u7A7F\u6ED1\u96EA\u88E4\u5427\u3002"
   - key: gear.sunglasses.name
     en: Sunglasses
-    fr: 
-    zh: 
+    fr: Lunettes de soleil
+    zh: "\u592A\u9633\u955C"
   - key: gear.sunglasses.why
     en: Sunglasses can fall off. Use goggles.
-    fr: 
-    zh: 
+    fr: Les lunettes de soleil peuvent tomber. Prends des lunettes de ski.
+    zh: "\u592A\u9633\u955C\u5BB9\u6613\u6389\u3002\u6234\u6ED1\u96EA\u955C\u5427\u3002"
   - key: ui.ok
     en: OK
-    fr: 
-    zh: 
+    fr: OK
+    zh: "\u597D"
   - key: ui.close
     en: CLOSE
-    fr: 
-    zh: 
+    fr: FERMER
+    zh: "\u5173\u95ED"
   - key: instructor.hello
     en: Hi! I'm your ski instructor. Stay close to me!
-    fr: 
-    zh: 
+    fr: "Salut! Je suis ton moniteur de ski. Reste pr\xE8s de moi!"
+    zh: "\u4F60\u597D\uFF01\u6211\u662F\u4F60\u7684\u6ED1\u96EA\u6559\u7EC3\u3002\u5F85\u5728\u6211\u65C1\u8FB9\u54E6\uFF01"
   - key: instructor.look
     en: Look over here!
-    fr: 
-    zh: 
+    fr: Regarde ici!
+    zh: "\u770B\u8FD9\u91CC\uFF01"
   - key: instructor.good
     en: Great choice!
-    fr: 
-    zh: 
+    fr: Excellent choix!
+    zh: "\u9009\u5F97\u597D\uFF01"
   - key: instructor.try_again
     en: Let's try that again.
-    fr: 
-    zh: 
+    fr: On essaie encore une fois.
+    zh: "\u6211\u4EEC\u518D\u8BD5\u4E00\u6B21\u3002"
   - key: freeze.demo.question
     en: What keeps your head safe?
-    fr: 
-    zh: 
+    fr: "Qu'est-ce qui prot\xE8ge ta t\xEAte?"
+    zh: "\u4EC0\u4E48\u80FD\u4FDD\u62A4\u4F60\u7684\u5934\uFF1F"
   - key: stars.unlocked
     en: You unlocked a new prize!
-    fr: 
-    zh: 
+    fr: "Tu as d\xE9bloqu\xE9 un nouveau prix!"
+    zh: "\u4F60\u89E3\u9501\u4E86\u4E00\u4E2A\u65B0\u5956\u54C1\uFF01"
   - key: parent.gate.title
     en: Grown-ups only
-    fr: 
-    zh: 
+    fr: Pour les adultes seulement
+    zh: "\u4EC5\u9650\u5BB6\u957F"
   - key: parent.gate.question
     en: "Forgot PIN? What is {0} \xD7 {1}?"
-    fr: 
-    zh: 
+    fr: "NIP oubli\xE9? Combien font {0} \xD7 {1}?"
+    zh: "\u5FD8\u8BB0\u5BC6\u7801\uFF1F{0} \xD7 {1} \u7B49\u4E8E\u591A\u5C11\uFF1F"
   - key: parent.gate.wrong
     en: Not quite. Here's a new one.
-    fr: 
-    zh: 
+    fr: "Pas tout \xE0 fait. En voici un autre."
+    zh: "\u4E0D\u5BF9\u54E6\u3002\u6362\u4E00\u9898\u3002"
   - key: parent.pin.enter
     en: Enter the parent PIN
-    fr: 
-    zh: 
+    fr: Entrez le NIP parent
+    zh: "\u8F93\u5165\u5BB6\u957F\u5BC6\u7801"
   - key: parent.pin.create
     en: "Grown-up: choose a PIN ({0}\u2013{1} digits)"
-    fr: 
-    zh: 
+    fr: "Adulte : choisissez un NIP ({0} \xE0 {1} chiffres)"
+    zh: "\u5BB6\u957F\uFF1A\u8BBE\u7F6E\u5BC6\u7801\uFF08{0}\u2013{1}\u4F4D\u6570\u5B57\uFF09"
   - key: parent.pin.confirm
     en: Type the same PIN again
-    fr: 
-    zh: 
+    fr: "Entrez le m\xEAme NIP encore une fois"
+    zh: "\u518D\u8F93\u5165\u4E00\u6B21\u76F8\u540C\u7684\u5BC6\u7801"
   - key: parent.pin.wrong
     en: Wrong PIN.
-    fr: 
-    zh: 
+    fr: Mauvais NIP.
+    zh: "\u5BC6\u7801\u9519\u8BEF\u3002"
   - key: parent.pin.length
     en: Use {0} to {1} digits.
-    fr: 
-    zh: 
+    fr: "Utilisez de {0} \xE0 {1} chiffres."
+    zh: "\u8BF7\u4F7F\u7528{0}\u5230{1}\u4F4D\u6570\u5B57\u3002"
   - key: parent.pin.mismatch
     en: The PINs didn't match. Start again.
-    fr: 
-    zh: 
+    fr: Les NIP ne sont pas pareils. Recommencez.
+    zh: "\u4E24\u6B21\u5BC6\u7801\u4E0D\u4E00\u6837\u3002\u8BF7\u91CD\u6765\u3002"
   - key: parent.pin.forgot
     en: Forgot PIN?
-    fr: 
-    zh: 
+    fr: "NIP oubli\xE9?"
+    zh: "\u5FD8\u8BB0\u5BC6\u7801\uFF1F"
   - key: settings.title
     en: Settings
-    fr: 
-    zh: 
+    fr: "R\xE9glages"
+    zh: "\u8BBE\u7F6E"
   - key: settings.no_profile
     en: No player yet.
-    fr: 
-    zh: 
+    fr: Aucun joueur pour l'instant.
+    zh: "\u8FD8\u6CA1\u6709\u73A9\u5BB6\u3002"
   - key: settings.profile
     en: '{0}: {1} stars ({2} players on this device)'
-    fr: 
-    zh: 
+    fr: "{0} : {1} \xE9toiles ({2} joueurs sur cet appareil)"
+    zh: "{0}\uFF1A{1}\u9897\u661F\uFF08\u672C\u8BBE\u5907\u5171{2}\u4E2A\u73A9\u5BB6\uFF09"
   - key: settings.switch_profile
     en: Switch player
-    fr: 
-    zh: 
+    fr: Changer de joueur
+    zh: "\u5207\u6362\u73A9\u5BB6"
   - key: settings.tier
     en: Age
-    fr: 
-    zh: 
+    fr: "\xC2ge"
+    zh: "\u5E74\u9F84"
   - key: settings.tier.little
     en: "Little (4\u20137)"
-    fr: 
-    zh: 
+    fr: "Petits (4\u20137)"
+    zh: "\u5C0F\u670B\u53CB\uFF084\u20137\u5C81\uFF09"
   - key: settings.tier.big
     en: "Big (8\u201310)"
-    fr: 
-    zh: 
+    fr: "Grands (8\u201310)"
+    zh: "\u5927\u670B\u53CB\uFF088\u201310\u5C81\uFF09"
   - key: settings.text
     en: Text on screen
-    fr: 
-    zh: 
+    fr: "Texte \xE0 l'\xE9cran"
+    zh: "\u5C4F\u5E55\u6587\u5B57"
+  - key: settings.read_aloud
+    en: Read aloud
+    fr: "Lecture \xE0 voix haute"
+    zh: "\u6717\u8BFB"
+  - key: settings.read_aloud.off
+    en: Off
+    fr: Non
+    zh: "\u5173"
+  - key: settings.read_aloud.instructor
+    en: Instructor
+    fr: Moniteur
+    zh: "\u6559\u7EC3"
+  - key: settings.read_aloud.everything
+    en: Everything
+    fr: Tout
+    zh: "\u5168\u90E8"
   - key: settings.on
     en: On
-    fr: 
-    zh: 
+    fr: Oui
+    zh: "\u5F00"
   - key: settings.off
     en: Off
-    fr: 
-    zh: 
+    fr: Non
+    zh: "\u5173"
   - key: settings.language
     en: Language
-    fr: 
-    zh: 
+    fr: Langue
+    zh: "\u8BED\u8A00"
   - key: settings.lost_rule
     en: If your child gets lost
-    fr: 
-    zh: 
+    fr: Si votre enfant se perd
+    zh: "\u5982\u679C\u5B69\u5B50\u8D70\u4E22\u4E86"
   - key: settings.more
     en: More
-    fr: 
-    zh: 
+    fr: Plus
+    zh: "\u66F4\u591A"
   - key: settings.skip_level
     en: Skip this level
-    fr: 
-    zh: 
+    fr: Passer ce niveau
+    zh: "\u8DF3\u8FC7\u8FD9\u4E00\u5173"
   - key: settings.reset_progress
     en: Reset progress
-    fr: 
-    zh: 
+    fr: "Recommencer \xE0 z\xE9ro"
+    zh: "\u91CD\u7F6E\u8FDB\u5EA6"
   - key: settings.delete_profile
     en: Delete player
-    fr: 
-    zh: 
+    fr: Supprimer le joueur
+    zh: "\u5220\u9664\u73A9\u5BB6"
   - key: settings.tap_again
     en: Tap again to confirm
-    fr: 
-    zh: 
+    fr: Touchez encore pour confirmer
+    zh: "\u518D\u70B9\u4E00\u6B21\u786E\u8BA4"
   - key: settings.savecode
     en: Save code
-    fr: 
-    zh: 
+    fr: Code de sauvegarde
+    zh: "\u5B58\u6863\u4EE3\u7801"
   - key: settings.change_pin
     en: Change PIN
-    fr: 
-    zh: 
+    fr: Changer le NIP
+    zh: "\u4FEE\u6539\u5BC6\u7801"
   - key: settings.savecode.help
     en: 'Copy this code to keep progress safe or move it to another device. To load a code: paste it in the box and press Import.'
-    fr: 
-    zh: 
+    fr: "Copiez ce code pour garder la progression en s\xE9curit\xE9 ou la transf\xE9rer sur un autre appareil. Pour charger un code : collez-le dans la case et appuyez sur Importer."
+    zh: "\u590D\u5236\u8FD9\u4E2A\u4EE3\u7801\u53EF\u4EE5\u4FDD\u5B58\u8FDB\u5EA6\uFF0C\u6216\u8F6C\u5230\u53E6\u4E00\u53F0\u8BBE\u5907\u3002\u8981\u8BFB\u53D6\u4EE3\u7801\uFF1A\u628A\u5B83\u7C98\u8D34\u5230\u6846\u91CC\uFF0C\u7136\u540E\u70B9\u201C\u5BFC\u5165\u201D\u3002"
   - key: settings.savecode.export
     en: Copy code
-    fr: 
-    zh: 
+    fr: Copier le code
+    zh: "\u590D\u5236\u4EE3\u7801"
   - key: settings.savecode.import
     en: Import
-    fr: 
-    zh: 
+    fr: Importer
+    zh: "\u5BFC\u5165"
   - key: settings.savecode.copied
     en: Code copied.
-    fr: 
-    zh: 
+    fr: "Code copi\xE9."
+    zh: "\u4EE3\u7801\u5DF2\u590D\u5236\u3002"
   - key: settings.savecode.empty
     en: Paste a code first.
-    fr: 
-    zh: 
+    fr: Collez d'abord un code.
+    zh: "\u8BF7\u5148\u7C98\u8D34\u4EE3\u7801\u3002"
   - key: settings.savecode.confirm
     en: This replaces every player on this device. Press Import again.
-    fr: 
-    zh: 
+    fr: Ceci remplace tous les joueurs sur cet appareil. Appuyez encore sur Importer.
+    zh: "\u8FD9\u4F1A\u66FF\u6362\u672C\u8BBE\u5907\u4E0A\u7684\u6240\u6709\u73A9\u5BB6\u3002\u8BF7\u518D\u70B9\u4E00\u6B21\u201C\u5BFC\u5165\u201D\u3002"
   - key: settings.savecode.imported
     en: Progress loaded!
-    fr: 
-    zh: 
+    fr: "Progression charg\xE9e!"
+    zh: "\u8FDB\u5EA6\u5DF2\u8BFB\u53D6\uFF01"
   - key: settings.savecode.bad
     en: That code doesn't work.
-    fr: 
-    zh: 
+    fr: Ce code ne fonctionne pas.
+    zh: "\u8FD9\u4E2A\u4EE3\u7801\u65E0\u6548\u3002"
   - key: avatar.fox
     en: Fox
-    fr: 
-    zh: 
+    fr: Renard
+    zh: "\u72D0\u72F8"
   - key: avatar.bear
     en: Bear
-    fr: 
-    zh: 
+    fr: Ours
+    zh: "\u718A"
   - key: avatar.rabbit
     en: Rabbit
-    fr: 
-    zh: 
+    fr: Lapin
+    zh: "\u5154\u5B50"
   - key: avatar.owl
     en: Owl
-    fr: 
-    zh: 
+    fr: Hibou
+    zh: "\u732B\u5934\u9E70"
   - key: avatar.penguin
     en: Penguin
-    fr: 
-    zh: 
+    fr: Pingouin
+    zh: "\u4F01\u9E45"
   - key: avatar.moose
     en: Moose
-    fr: 
-    zh: 
+    fr: Orignal
+    zh: "\u9A7C\u9E7F"
   - key: avatar.beaver
     en: Beaver
-    fr: 
-    zh: 
+    fr: Castor
+    zh: "\u6D77\u72F8"
   - key: avatar.raccoon
     en: Raccoon
-    fr: 
-    zh: 
+    fr: Raton laveur
+    zh: "\u6D63\u718A"
   - key: lost.rule.default.name
     en: 'Default: on a trail wait at the side; at the base tell the lift operator'
-    fr: 
-    zh: 
+    fr: "Par d\xE9faut : sur une piste, attendre sur le c\xF4t\xE9; en bas, aller voir le pr\xE9pos\xE9 au remonte-pente"
+    zh: "\u9ED8\u8BA4\uFF1A\u5728\u96EA\u9053\u4E0A\u5C31\u5728\u8DEF\u8FB9\u7B49\uFF1B\u5728\u5C71\u811A\u5C31\u544A\u8BC9\u7F06\u8F66\u5DE5\u4F5C\u4EBA\u5458"
   - key: lost.rule.default
     en: Tell a grown-up in uniform. On a trail, stop at the side, stay put and wait for your grown-up. At the bottom or a lift, tell the lift operator you're lost.
-    fr: 
-    zh: 
+    fr: "Parle \xE0 un adulte en uniforme. Sur une piste, arr\xEAte-toi sur le c\xF4t\xE9, ne bouge pas et attends ton adulte. En bas ou \xE0 un remonte-pente, dis au pr\xE9pos\xE9 que tu es perdu."
+    zh: "\u544A\u8BC9\u7A7F\u5236\u670D\u7684\u5927\u4EBA\u3002\u5728\u96EA\u9053\u4E0A\uFF0C\u505C\u5728\u8DEF\u8FB9\uFF0C\u5F85\u7740\u522B\u52A8\uFF0C\u7B49\u4F60\u7684\u5BB6\u4EBA\u3002\u5728\u5C71\u811A\u6216\u7F06\u8F66\u65C1\uFF0C\u544A\u8BC9\u7F06\u8F66\u5DE5\u4F5C\u4EBA\u5458\u4F60\u8D70\u4E22\u4E86\u3002"
   - key: lost.rule.meeting_spot.name
     en: Go to our family meeting spot
-    fr: 
-    zh: 
+    fr: "Aller \xE0 notre point de rencontre familial"
+    zh: "\u53BB\u6211\u4EEC\u5BB6\u7684\u96C6\u5408\u70B9"
   - key: lost.rule.meeting_spot
     en: Tell a grown-up in uniform, then go to your family's meeting spot and wait there.
-    fr: 
-    zh: 
+    fr: "Parle \xE0 un adulte en uniforme, puis va au point de rencontre de ta famille et attends l\xE0."
+    zh: "\u544A\u8BC9\u7A7F\u5236\u670D\u7684\u5927\u4EBA\uFF0C\u7136\u540E\u53BB\u4F60\u4EEC\u5BB6\u7684\u96C6\u5408\u70B9\u7B49\u7740\u3002"
+  - key: ui.map
+    en: MAP
+    fr: CARTE
+    zh: "\u5730\u56FE"
+  - key: ui.grownups
+    en: Grown-ups
+    fr: Adultes
+    zh: "\u5BB6\u957F"
+  - key: ui.cancel
+    en: CANCEL
+    fr: ANNULER
+    zh: "\u53D6\u6D88"
+  - key: ui.list_sep
+    en: ', '
+    fr: ', '
+    zh: "\u3001"
+  - key: gearup.coach.intro.big
+    en: 'Let''s get ready to ski! Drag the right gear onto the skier. Careful: not everything belongs on the slopes!'
+    fr: "On se pr\xE9pare pour skier! Glisse le bon \xE9quipement sur le skieur. Attention : tout ne va pas sur les pentes!"
+    zh: "\u6211\u4EEC\u51C6\u5907\u53BB\u6ED1\u96EA\u5427\uFF01\u628A\u5BF9\u7684\u88C5\u5907\u62D6\u5230\u6ED1\u96EA\u8005\u8EAB\u4E0A\u3002\u5C0F\u5FC3\uFF1A\u4E0D\u662F\u6240\u6709\u4E1C\u897F\u90FD\u9002\u5408\u4E0A\u96EA\u9053\uFF01"
+  - key: gearup.coach.intro.little
+    en: Let's get dressed for skiing! Each time I show you two things. Pick the right one!
+    fr: On s'habille pour skier! Chaque fois, je te montre deux choses. Choisis la bonne!
+    zh: "\u6211\u4EEC\u7A7F\u597D\u8863\u670D\u53BB\u6ED1\u96EA\u5427\uFF01\u6BCF\u6B21\u6211\u7ED9\u4F60\u770B\u4E24\u6837\u4E1C\u897F\uFF0C\u9009\u5BF9\u7684\u90A3\u4E00\u4E2A\uFF01"
+  - key: gearup.coach.try_other
+    en: Try the other one!
+    fr: Essaie l'autre!
+    zh: "\u8BD5\u8BD5\u53E6\u4E00\u4E2A\uFF01"
+  - key: gearup.coach.missing_one
+    en: One important thing is still missing. Look again!
+    fr: Il manque encore une chose importante. Regarde encore!
+    zh: "\u8FD8\u5C11\u4E00\u6837\u91CD\u8981\u7684\u4E1C\u897F\u3002\u518D\u770B\u770B\uFF01"
+  - key: gearup.coach.missing_many
+    en: Some important things are still missing. Look again!
+    fr: Il manque encore des choses importantes. Regarde encore!
+    zh: "\u8FD8\u5C11\u51E0\u6837\u91CD\u8981\u7684\u4E1C\u897F\u3002\u518D\u770B\u770B\uFF01"
+  - key: gearup.pair.helmet
+    en: Which one keeps your head safe?
+    fr: "Lequel prot\xE8ge ta t\xEAte?"
+    zh: "\u54EA\u4E00\u4E2A\u80FD\u4FDD\u62A4\u4F60\u7684\u5934\uFF1F"
+  - key: gearup.pair.goggles
+    en: Which one protects your eyes?
+    fr: "Lesquelles prot\xE8gent tes yeux?"
+    zh: "\u54EA\u4E00\u4E2A\u80FD\u4FDD\u62A4\u4F60\u7684\u773C\u775B\uFF1F"
+  - key: gearup.pair.ski_gloves
+    en: Which ones keep your hands warm and dry?
+    fr: Lesquels gardent tes mains au chaud et au sec?
+    zh: "\u54EA\u4E00\u526F\u80FD\u8BA9\u624B\u53C8\u6696\u53C8\u5E72\uFF1F"
+  - key: gearup.pair.snow_pants
+    en: Which pants keep you dry in the snow?
+    fr: Quel pantalon te garde au sec dans la neige?
+    zh: "\u54EA\u6761\u88E4\u5B50\u5728\u96EA\u91CC\u80FD\u4FDD\u6301\u5E72\u723D\uFF1F"
+  - key: gearup.pair.neck_warmer
+    en: Which one keeps your neck warm and safe on the lift?
+    fr: "Lequel garde ton cou au chaud, en s\xE9curit\xE9 au t\xE9l\xE9si\xE8ge?"
+    zh: "\u54EA\u4E00\u4E2A\u80FD\u8BA9\u8116\u5B50\u6696\u548C\uFF0C\u5750\u7F06\u8F66\u4E5F\u5B89\u5168\uFF1F"
+  - key: boot.title
+    en: Ski Safe with Pip
+    fr: Skie prudemment avec Pip
+    zh: "\u548CPip\u4E00\u8D77\u5B89\u5168\u6ED1\u96EA"
+  - key: boot.who
+    en: Who's skiing?
+    fr: Qui fait du ski?
+    zh: "\u8C01\u6765\u6ED1\u96EA\uFF1F"
+  - key: boot.start
+    en: LET'S GO!
+    fr: ON Y VA!
+    zh: "\u51FA\u53D1\uFF01"
+  - key: boot.first_time
+    en: 'A grown-up adds the first player: tap +'
+    fr: 'Un adulte ajoute le premier joueur : touche +'
+    zh: "\u8BF7\u5BB6\u957F\u6DFB\u52A0\u7B2C\u4E00\u4E2A\u73A9\u5BB6\uFF1A\u70B9 +"
+  - key: boot.new_player
+    en: New player
+    fr: Nouveau joueur
+    zh: "\u65B0\u73A9\u5BB6"
+  - key: boot.create
+    en: ADD PLAYER
+    fr: AJOUTER
+    zh: "\u6DFB\u52A0\u73A9\u5BB6"
+  - key: boot.welcome
+    en: Hi! Let's learn to ski safely, together with Pip!
+    fr: "Salut! Apprenons \xE0 skier prudemment, avec Pip!"
+    zh: "\u4F60\u597D\uFF01\u6211\u4EEC\u548CPip\u4E00\u8D77\u5B66\u4E60\u5B89\u5168\u6ED1\u96EA\u5427\uFF01"
+  - key: map.title
+    en: Ski Map
+    fr: Carte de la montagne
+    zh: "\u6ED1\u96EA\u5730\u56FE"
+  - key: map.soon
+    en: Soon
+    fr: "Bient\xF4t"
+    zh: "\u656C\u8BF7\u671F\u5F85"
+  - key: map.switch_player
+    en: Switch player
+    fr: Changer de joueur
+    zh: "\u5207\u6362\u73A9\u5BB6"
+  - key: lesson.gearup.name
+    en: Gear Up
+    fr: On s'habille
+    zh: "\u7A7F\u597D\u88C5\u5907"
+  - key: lesson.falling.name
+    en: Falling
+    fr: Tomber
+    zh: "\u6454\u5012"
+  - key: lesson.lift_on.name
+    en: 'Lift: on'
+    fr: "Monter au t\xE9l\xE9si\xE8ge"
+    zh: "\u4E0A\u7F06\u8F66"
+  - key: lesson.lift_off.name
+    en: 'Lift: off'
+    fr: "Descendre du t\xE9l\xE9si\xE8ge"
+    zh: "\u4E0B\u7F06\u8F66"
+  - key: lesson.slope.name
+    en: Slope Smart
+    fr: Sur la piste
+    zh: "\u96EA\u9053\u5B89\u5168"
+  - key: lesson.help.name
+    en: Help!
+    fr: "\xC0 l'aide!"
+    zh: "\u6C42\u52A9\uFF01"

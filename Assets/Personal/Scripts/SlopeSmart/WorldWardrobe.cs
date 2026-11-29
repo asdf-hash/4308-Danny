@@ -1,4 +1,6 @@
+using TMPro;
 using System.Collections.Generic;
+using SkiSafe;
 using UnityEngine;
 
 namespace SlopeSmart
@@ -34,7 +36,6 @@ namespace SlopeSmart
         readonly List<Slot>[] rows = { new List<Slot>(), new List<Slot>(), new List<Slot>(), new List<Slot>() };
         readonly Card[] cards;
         readonly Transform root;
-        readonly Font font;
 
         public bool Valid { get; }
 
@@ -52,7 +53,6 @@ namespace SlopeSmart
                 rows[row].Add(new Slot { t = t, hang = t.name.EndsWith("Hang") });
             }
 
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             root = new GameObject("Gear Cards").transform;
             cards = new Card[GearItems.All.Length];
             for (int i = 0; i < cards.Length; i++) cards[i] = MakeCard(i, ui);
@@ -80,23 +80,16 @@ namespace SlopeSmart
             col.size = new Vector3(1f, 1f, 0.15f);
 
             // small name tag under the item
-            var tag = new GameObject("Tag", typeof(TextMesh));
-            tag.transform.SetParent(go.transform, false);
-            tag.transform.localPosition = new Vector3(0, -0.56f, -0.01f);
-            var tm = tag.GetComponent<TextMesh>();
-            tm.font = font;
-            tm.text = item.label;
-            tm.fontSize = 64;
-            tm.characterSize = 0.018f;
-            tm.anchor = TextAnchor.UpperCenter;
-            tm.alignment = TextAlignment.Center;
-            tm.fontStyle = FontStyle.Bold;
-            tm.color = new Color(1f, 0.96f, 0.88f);
-            tag.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            // TextMesh Pro (Chinese via the CJK fallback); same size as the old TextMesh (64 × 0.018 → 0.115 line)
+            var tm = SkiSafe.UiText.World(go.transform, item.Name, 0.08f, new Color(1f, 0.96f, 0.88f), new Vector2(0.5f, 1f));
+            tm.gameObject.name = "Tag";
+            // on the front edge of the shelf board: TMP respects depth (the old TextMesh drew through the board)
+            tm.transform.localPosition = new Vector3(0, -0.52f, -0.75f);
 
             var tile = go.AddComponent<GearTile>();
             tile.index = idx;
             tile.Begin = ui.WorldBeginDrag;
+            tile.Click = i => SkiSafe.Speech.ReadTapped(GearItems.All[i].Name);   // Read aloud = Everything
             tile.Drag = ui.WorldDrag;
             tile.End = ui.WorldEndDrag;
 
@@ -106,6 +99,7 @@ namespace SlopeSmart
         /// <summary>Put every item on its category's slots; 'order' shuffles items within a row.</summary>
         public void Show(int[] order)
         {
+            foreach (var c in cards) c.go.SetActive(false);   // items not in 'order' stay off the racks (Little tier pairs)
             var used = new int[4];
             foreach (int idx in order)
             {
@@ -121,6 +115,8 @@ namespace SlopeSmart
                 // stand on the shelf / hang below the hook
                 c.home = slot.t.position + Vector3.up * (slot.hang ? -h * 0.5f : h * 0.5f + 0.01f);
                 c.go.transform.position = c.home;
+                var tag = c.go.transform.Find("Tag");
+                if (tag != null) tag.GetComponent<TMP_Text>().text = it.Name;   // language may have changed
                 c.baseColor = it.tint;
                 c.sr.color = it.tint;
                 c.rejected = c.hidden = false;
@@ -135,6 +131,20 @@ namespace SlopeSmart
             foreach (var r in c.go.GetComponentsInChildren<Renderer>()) r.enabled = on;
             c.go.GetComponent<Collider>().enabled = on && !c.rejected;
         }
+
+        /// <summary>Language changed: re-read every card's name tag.</summary>
+        public void RefreshLabels()
+        {
+            if (!Valid) return;
+            for (int i = 0; i < cards.Length; i++)
+            {
+                var tag = cards[i].go.transform.Find("Tag");
+                if (tag != null) tag.GetComponent<TMP_Text>().text = GearItems.All[i].Name;
+            }
+        }
+
+        /// <summary>The card of an item (for the instructor to point at), or null when it is not on a rack.</summary>
+        public Transform CardOf(int idx) => Valid && cards[idx].go.activeSelf && !cards[idx].hidden ? cards[idx].go.transform : null;
 
         public void SetDragging(int idx, bool dragging)
         {
@@ -161,32 +171,6 @@ namespace SlopeSmart
             c.hidden = true;
             c.tile.locked = true;
             SetVisible(c, false);
-        }
-
-        /// <summary>Item taken off the skier: back on its shelf/hook.</summary>
-        public void Unworn(int idx)
-        {
-            var c = cards[idx];
-            c.hidden = false;
-            c.tile.locked = false;
-            c.go.transform.position = c.home;
-            SetVisible(c, true);
-        }
-
-        /// <summary>Is the screen point over the furniture holding the gear (slots plus a margin)?</summary>
-        public bool ContainsScreenPoint(Camera cam, Vector2 screen)
-        {
-            if (!Valid || cam == null) return false;
-            Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = new Vector2(float.MinValue, float.MinValue);
-            foreach (var row in rows)
-            foreach (var s in row)
-            foreach (var o in new[] { new Vector3(-0.35f, -0.35f, 0), new Vector3(0.35f, 0.55f, 0), new Vector3(0, -0.6f, 0), new Vector3(0, 0.6f, 0) })
-            {
-                var sp = cam.WorldToScreenPoint(s.t.position + cam.transform.right * o.x + Vector3.up * o.y);
-                if (sp.z < 0) continue;
-                min = Vector2.Min(min, sp); max = Vector2.Max(max, sp);
-            }
-            return min.x <= max.x && screen.x >= min.x && screen.x <= max.x && screen.y >= min.y && screen.y <= max.y;
         }
 
         public void MarkRejected(int idx)

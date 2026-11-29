@@ -21,6 +21,8 @@ namespace SkiSafe
         public int skinTone;
         /// <summary>Lost-child rule variant (a setting so a resort can swap in its own). "default" = plan default.</summary>
         public string lostRule = "default";
+        /// <summary>Read aloud setting (0 = tier default, so older saves keep working).</summary>
+        public ReadAloudMode readAloud;
 
         public static ProfileData Create(ProfileAvatar avatar, AgeTier tier, Lang lang)
         {

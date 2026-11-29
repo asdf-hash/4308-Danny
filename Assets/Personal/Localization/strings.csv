@@ -1,133 +1,172 @@
 key,en,fr,zh-Hans,notes
+# All fr and zh-Hans text is a machine draft (Quebec French tu-form; kid-level Simplified Chinese) - needs native review before release.
 # ── shared UI ──
-ui.done,DONE,TERMINÉ,完成,draft fr/zh: needs native review
-ui.try_again,TRY AGAIN,RÉESSAYER,再试一次,draft fr/zh: needs native review
-ui.next,NEXT,SUIVANT,下一个,draft fr/zh: needs native review
-ui.home,HOME,ACCUEIL,主页,draft fr/zh: needs native review
-ui.start,START!,,,
-ui.play_again,PLAY AGAIN,,,
-ui.new_best,NEW BEST!,,,
-ui.remember,REMEMBER,,,
-ui.tips_header,PIP'S TIPS,,,plan: Pip gives no instructions; rename in 1c
-ui.score,Score: {0},,,{0} = number
+ui.done,DONE,TERMINÉ,完成,
+ui.try_again,TRY AGAIN,ENCORE UNE FOIS,再试一次,
+ui.next,NEXT,SUIVANT,下一个,
+ui.home,HOME,ACCUEIL,主页,
+ui.start,START!,C'EST PARTI!,开始！,
+ui.play_again,PLAY AGAIN,REJOUER,再玩一次,
+ui.new_best,NEW BEST!,NOUVEAU RECORD!,新纪录！,
+ui.remember,REMEMBER,À RETENIR,记住,
+ui.tips_header,TIPS,CONSEILS,小贴士,
+ui.score,Score: {0},Points : {0},得分：{0},{0} = number
 # ── Gear Up: screens ──
-gearup.title,Gear Up!,,穿好装备！,draft zh: needs native review
-gearup.subtitle,Drag the right gear onto me!,,,
-gearup.wardrobe,WARDROBE,,,
-gearup.worn,Worn: {0},,,{0} = number of items worn
-gearup.finish_anyway,FINISH ANYWAY,,,
-gearup.tip.1,Dress warm and dry.,,,
-gearup.tip.2,"Protect head, eyes, hands.",,,
-gearup.tip.3,Check you have it all!,,,
-gearup.hint,Drag each item onto the skier.\nCareful: not everything belongs on the slopes!,,,
+gearup.title,Gear Up!,On s'habille!,穿好装备！,
+gearup.subtitle,Drag the right gear onto the skier!,Glisse le bon équipement sur le skieur!,把对的装备拖到滑雪者身上！,
+gearup.wardrobe,WARDROBE,VESTIAIRE,衣柜,
+gearup.worn,Worn: {0},Portés : {0},已穿：{0},{0} = number of items worn
+gearup.finish_anyway,FINISH ANYWAY,TERMINER QUAND MÊME,还是完成,
+gearup.tip.1,Dress warm and dry.,Habille-toi chaudement et au sec.,穿得暖暖的、干干的。,
+gearup.tip.2,"Protect head, eyes, hands.","Protège ta tête, tes yeux, tes mains.",保护头、眼睛和手。,
+gearup.tip.3,Check you have it all!,Vérifie que tu as tout!,检查东西带齐了没有！,
+gearup.hint,Drag each item onto the skier.\nCareful: not everything belongs on the slopes!,Glisse chaque objet sur le skieur.\nAttention : tout ne va pas sur les pentes!,把每样东西拖到滑雪者身上。\n小心：不是所有东西都适合上雪道！,
+gearup.hint.little,Two things at a time: pick the right one!,Deux choses à la fois : choisis la bonne!,每次两样东西：选对的那一个！,Little tier title hint
 # ── Gear Up: toasts ──
-gearup.toast.back_on_rack,{0} is back on the rack.,,,{0} = item name
-gearup.toast.wrong_penalty,{0} (-{1}),,,{0} = why text; {1} = points lost
-gearup.toast.missing_one,"Wait, 1 important item is missing! Check again.",,,
-gearup.toast.missing_many,"Wait, {0} important items are missing! Check again.",,,{0} = count (2+)
+gearup.toast.wrong_penalty,{0} (-{1}),{0} (-{1}),{0}（-{1}）,{0} = why text; {1} = points lost
+gearup.toast.missing_one,"Wait, 1 important item is missing! Check again.","Attends, il manque une chose importante! Regarde encore.",等一下，还少一样重要的东西！再看看。,
+gearup.toast.missing_many,"Wait, {0} important items are missing! Check again.","Attends, il manque {0} choses importantes! Regarde encore.",等一下，还少{0}样重要的东西！再看看。,{0} = count (2+)
 # ── Gear Up: results ──
-gearup.result.3,FULLY GEARED!,,,
-gearup.result.2,ALMOST READY!,,,
-gearup.result.1,MISSING GEAR!,,,
-gearup.result.0,NOT READY YET!,,,
-gearup.remember.forgot_safety,Never ski without safety gear! You forgot: {0}.,,,{0} = list of items
-gearup.remember.forgot_warm,Stay warm and dry! You forgot: {0}.,,,{0} = list of items
-gearup.remember.leave_out,All set! But leave out: {0}.,,,{0} = list of items
-gearup.remember.all_good,"Safe and warm: helmet, goggles, gloves, boots, skis and warm layers!",,,
-gearup.remember.also_warm," Also warm: {0}.",,,leading space; appended to forgot_safety
+gearup.result.3,FULLY GEARED!,TOUT ÉQUIPÉ!,装备齐全！,
+gearup.result.2,ALMOST READY!,PRESQUE PRÊT!,快好了！,
+gearup.result.1,MISSING GEAR!,IL MANQUE DE L'ÉQUIPEMENT!,还缺装备！,
+gearup.result.0,NOT READY YET!,PAS ENCORE PRÊT!,还没准备好！,
+gearup.remember.forgot_safety,Never ski without safety gear! You forgot: {0}.,Ne skie jamais sans ton équipement de sécurité! Tu as oublié : {0}.,没有安全装备千万不要滑雪！你忘了：{0}。,{0} = list of items
+gearup.remember.forgot_warm,Stay warm and dry! You forgot: {0}.,Reste au chaud et au sec! Tu as oublié : {0}.,要保暖、保持干爽！你忘了：{0}。,{0} = list of items
+gearup.remember.leave_out,All set! But leave out: {0}.,C'est prêt! Mais laisse de côté : {0}.,准备好了！但是不要带：{0}。,{0} = list of items
+gearup.remember.all_good,"Safe and warm: helmet, goggles, gloves, boots, skis and warm layers!","En sécurité et au chaud : casque, lunettes de ski, gants, bottes, skis et vêtements chauds!",又安全又暖和：头盔、滑雪镜、手套、雪靴、雪板和保暖衣服！,
+gearup.remember.also_warm," Also warm: {0}."," Pour la chaleur aussi : {0}.",保暖的也忘了：{0}。,leading space; appended to forgot_safety
 # ── Gear Up: items (name + why) ──
-gear.helmet.name,Helmet,,,
-gear.helmet.why,Helmet! It protects your head.,,,
-gear.goggles.name,Goggles,,,
-gear.goggles.why,Goggles protect your eyes from sun and snow.,,,
-gear.ski_gloves.name,Ski Gloves,,,
-gear.ski_gloves.why,Ski gloves keep your hands warm and dry.,,,
-gear.snow_pants.name,Snow Pants,,,
-gear.snow_pants.why,Snow pants keep you dry and warm.,,,
-gear.ski_boots.name,Ski Boots,,,
-gear.ski_boots.why,Ski boots hold your feet to your skis.,,,
-gear.jacket.name,Jacket,,,
-gear.jacket.why,A warm waterproof jacket. Nice!,,,
-gear.hand_warmers.name,Hand Warmers,,,
-gear.hand_warmers.why,Hand warmers beat frozen fingers.,,,
-gear.ski_socks.name,Ski Socks,,,
-gear.ski_socks.why,Ski socks stay warm and wick sweat.,,,
-gear.skis.name,Skis,,,
-gear.skis.why,Skis! You can't ski without them.,,,
-gear.poles.name,Poles,,,
-gear.poles.why,Poles help you balance and turn.,,,
-gear.neck_warmer.name,Neck Warmer,,,
-gear.neck_warmer.why,A neck warmer is warm and can't catch on lifts.,,,
-gear.scarf.name,Scarf,,,
-gear.scarf.why,Scarves can tangle in lifts. Use a neck warmer.,,,
-gear.knit_mittens.name,Knit Mittens,,,
-gear.knit_mittens.why,Knitted mittens soak up snow. Use ski gloves.,,,
-gear.wool_hat.name,Wool Hat,,,
-gear.wool_hat.why,A wool hat can't protect your head like a helmet.,,,
-gear.jeans.name,Jeans,,,
-gear.jeans.why,Jeans soak up water and freeze. Use snow pants.,,,
-gear.sunglasses.name,Sunglasses,,,
-gear.sunglasses.why,Sunglasses can fall off. Use goggles.,,,
+gear.helmet.name,Helmet,Casque,头盔,
+gear.helmet.why,Helmet! It protects your head.,Un casque! Il protège ta tête.,头盔！它保护你的头。,
+gear.goggles.name,Goggles,Lunettes de ski,滑雪镜,
+gear.goggles.why,Goggles protect your eyes from sun and snow.,Les lunettes de ski protègent tes yeux du soleil et de la neige.,滑雪镜保护眼睛，挡住阳光和雪。,
+gear.ski_gloves.name,Ski Gloves,Gants de ski,滑雪手套,
+gear.ski_gloves.why,Ski gloves keep your hands warm and dry.,Les gants de ski gardent tes mains au chaud et au sec.,滑雪手套让手又暖又干。,
+gear.snow_pants.name,Snow Pants,Pantalon de neige,滑雪裤,
+gear.snow_pants.why,Snow pants keep you dry and warm.,Le pantalon de neige te garde au sec et au chaud.,滑雪裤让你又干又暖。,
+gear.ski_boots.name,Ski Boots,Bottes de ski,滑雪靴,
+gear.ski_boots.why,Ski boots hold your feet to your skis.,Les bottes de ski tiennent tes pieds sur tes skis.,滑雪靴把脚固定在雪板上。,
+gear.jacket.name,Jacket,Manteau,外套,
+gear.jacket.why,A warm waterproof jacket. Nice!,Un manteau chaud et imperméable. Bravo!,又暖又防水的外套。真棒！,
+gear.hand_warmers.name,Hand Warmers,Chaufferettes,暖手宝,
+gear.hand_warmers.why,Hand warmers beat frozen fingers.,"Les chaufferettes, c'est fini les doigts gelés!",有了暖手宝，手指不会冻僵！,
+gear.ski_socks.name,Ski Socks,Bas de ski,滑雪袜,
+gear.ski_socks.why,Ski socks stay warm and wick sweat.,Les bas de ski restent chauds et sèchent la sueur.,滑雪袜保暖又吸汗。,
+gear.skis.name,Skis,Skis,雪板,
+gear.skis.why,Skis! You can't ski without them.,Des skis! Tu ne peux pas skier sans eux.,雪板！没有雪板可没法滑雪。,
+gear.poles.name,Poles,Bâtons,雪杖,
+gear.poles.why,Poles help you balance and turn.,Les bâtons t'aident à garder l'équilibre et à tourner.,雪杖帮你保持平衡和转弯。,
+gear.neck_warmer.name,Neck Warmer,Cache-cou,围脖,
+gear.neck_warmer.why,A neck warmer is warm and can't catch on lifts.,Un cache-cou est chaud et ne peut pas s'accrocher au télésiège.,围脖很暖和，也不会被缆车挂住。,
+gear.scarf.name,Scarf,Foulard,围巾,
+gear.scarf.why,Scarves can tangle in lifts. Use a neck warmer.,Un foulard peut s'accrocher au télésiège. Prends un cache-cou.,围巾会被缆车缠住。用围脖吧。,
+gear.knit_mittens.name,Knit Mittens,Mitaines en laine,毛线手套,
+gear.knit_mittens.why,Knitted mittens soak up snow. Use ski gloves.,Les mitaines en laine se mouillent dans la neige. Prends des gants de ski.,毛线手套会被雪浸湿。用滑雪手套吧。,
+gear.wool_hat.name,Wool Hat,Tuque,毛线帽,
+gear.wool_hat.why,A wool hat can't protect your head like a helmet.,Une tuque ne protège pas ta tête comme un casque.,毛线帽不能像头盔一样保护你的头。,
+gear.jeans.name,Jeans,Jeans,牛仔裤,
+gear.jeans.why,Jeans soak up water and freeze. Use snow pants.,Les jeans se mouillent et gèlent. Prends un pantalon de neige.,牛仔裤会湿透还会结冰。穿滑雪裤吧。,
+gear.sunglasses.name,Sunglasses,Lunettes de soleil,太阳镜,
+gear.sunglasses.why,Sunglasses can fall off. Use goggles.,Les lunettes de soleil peuvent tomber. Prends des lunettes de ski.,太阳镜容易掉。戴滑雪镜吧。,
 # ── shared UI (1b) ──
-ui.ok,OK,,,
-ui.close,CLOSE,,,
+ui.ok,OK,OK,好,
+ui.close,CLOSE,FERMER,关闭,
 # ── instructor (1b) ──
-instructor.hello,Hi! I'm your ski instructor. Stay close to me!,,,
-instructor.look,Look over here!,,,
-instructor.good,Great choice!,,,
-instructor.try_again,Let's try that again.,,,
-freeze.demo.question,What keeps your head safe?,,,dev scene question
-stars.unlocked,You unlocked a new prize!,,,
+instructor.hello,Hi! I'm your ski instructor. Stay close to me!,Salut! Je suis ton moniteur de ski. Reste près de moi!,你好！我是你的滑雪教练。待在我旁边哦！,
+instructor.look,Look over here!,Regarde ici!,看这里！,
+instructor.good,Great choice!,Excellent choix!,选得好！,
+instructor.try_again,Let's try that again.,On essaie encore une fois.,我们再试一次。,
+freeze.demo.question,What keeps your head safe?,Qu'est-ce qui protège ta tête?,什么能保护你的头？,dev scene question
+stars.unlocked,You unlocked a new prize!,Tu as débloqué un nouveau prix!,你解锁了一个新奖品！,
 # ── parent gate (1b) ──
-parent.gate.title,Grown-ups only,,,
-parent.gate.question,Forgot PIN? What is {0} × {1}?,,,{0} {1} = two-digit numbers; answer lets the parent set a new PIN
-parent.gate.wrong,Not quite. Here's a new one.,,,
-parent.pin.enter,Enter the parent PIN,,,
-parent.pin.create,Grown-up: choose a PIN ({0}–{1} digits),,,{0} {1} = min/max digits
-parent.pin.confirm,Type the same PIN again,,,
-parent.pin.wrong,Wrong PIN.,,,
-parent.pin.length,Use {0} to {1} digits.,,,{0} {1} = min/max digits
-parent.pin.mismatch,The PINs didn't match. Start again.,,,
-parent.pin.forgot,Forgot PIN?,,,
+parent.gate.title,Grown-ups only,Pour les adultes seulement,仅限家长,
+parent.gate.question,Forgot PIN? What is {0} × {1}?,NIP oublié? Combien font {0} × {1}?,忘记密码？{0} × {1} 等于多少？,{0} {1} = two-digit numbers; answer lets the parent set a new PIN
+parent.gate.wrong,Not quite. Here's a new one.,Pas tout à fait. En voici un autre.,不对哦。换一题。,
+parent.pin.enter,Enter the parent PIN,Entrez le NIP parent,输入家长密码,
+parent.pin.create,Grown-up: choose a PIN ({0}–{1} digits),Adulte : choisissez un NIP ({0} à {1} chiffres),家长：设置密码（{0}–{1}位数字）,{0} {1} = min/max digits
+parent.pin.confirm,Type the same PIN again,Entrez le même NIP encore une fois,再输入一次相同的密码,
+parent.pin.wrong,Wrong PIN.,Mauvais NIP.,密码错误。,
+parent.pin.length,Use {0} to {1} digits.,Utilisez de {0} à {1} chiffres.,请使用{0}到{1}位数字。,{0} {1} = min/max digits
+parent.pin.mismatch,The PINs didn't match. Start again.,Les NIP ne sont pas pareils. Recommencez.,两次密码不一样。请重来。,
+parent.pin.forgot,Forgot PIN?,NIP oublié?,忘记密码？,
 # ── settings (1b; parents only) ──
-settings.title,Settings,,,
-settings.no_profile,No player yet.,,,
-settings.profile,"{0}: {1} stars ({2} players on this device)",,,{0} = avatar animal; {1} = total stars; {2} = profile count
-settings.switch_profile,Switch player,,,
-settings.tier,Age,,,
-settings.tier.little,Little (4–7),,,
-settings.tier.big,Big (8–10),,,
-settings.text,Text on screen,,,
-settings.on,On,,,
-settings.off,Off,,,
-settings.language,Language,,,
-settings.lost_rule,If your child gets lost,,,
-settings.more,More,,,
-settings.skip_level,Skip this level,,,
-settings.reset_progress,Reset progress,,,
-settings.delete_profile,Delete player,,,
-settings.tap_again,Tap again to confirm,,,
-settings.savecode,Save code,,,
-settings.change_pin,Change PIN,,,
-settings.savecode.help,Copy this code to keep progress safe or move it to another device. To load a code: paste it in the box and press Import.,,,
-settings.savecode.export,Copy code,,,
-settings.savecode.import,Import,,,
-settings.savecode.copied,Code copied.,,,
-settings.savecode.empty,Paste a code first.,,,
-settings.savecode.confirm,This replaces every player on this device. Press Import again.,,,
-settings.savecode.imported,Progress loaded!,,,
-settings.savecode.bad,That code doesn't work.,,,
+settings.title,Settings,Réglages,设置,
+settings.no_profile,No player yet.,Aucun joueur pour l'instant.,还没有玩家。,
+settings.profile,{0}: {1} stars ({2} players on this device),{0} : {1} étoiles ({2} joueurs sur cet appareil),{0}：{1}颗星（本设备共{2}个玩家）,{0} = avatar animal; {1} = total stars; {2} = profile count
+settings.switch_profile,Switch player,Changer de joueur,切换玩家,
+settings.tier,Age,Âge,年龄,
+settings.tier.little,Little (4–7),Petits (4–7),小朋友（4–7岁）,
+settings.tier.big,Big (8–10),Grands (8–10),大朋友（8–10岁）,
+settings.text,Text on screen,Texte à l'écran,屏幕文字,
+settings.read_aloud,Read aloud,Lecture à voix haute,朗读,
+settings.read_aloud.off,Off,Non,关,nothing spoken; subtitles only
+settings.read_aloud.instructor,Instructor,Moniteur,教练,only the instructor's lines
+settings.read_aloud.everything,Everything,Tout,全部,instructor + anything tapped (item names)
+settings.on,On,Oui,开,
+settings.off,Off,Non,关,
+settings.language,Language,Langue,语言,
+settings.lost_rule,If your child gets lost,Si votre enfant se perd,如果孩子走丢了,
+settings.more,More,Plus,更多,
+settings.skip_level,Skip this level,Passer ce niveau,跳过这一关,
+settings.reset_progress,Reset progress,Recommencer à zéro,重置进度,
+settings.delete_profile,Delete player,Supprimer le joueur,删除玩家,
+settings.tap_again,Tap again to confirm,Touchez encore pour confirmer,再点一次确认,
+settings.savecode,Save code,Code de sauvegarde,存档代码,
+settings.change_pin,Change PIN,Changer le NIP,修改密码,
+settings.savecode.help,Copy this code to keep progress safe or move it to another device. To load a code: paste it in the box and press Import.,Copiez ce code pour garder la progression en sécurité ou la transférer sur un autre appareil. Pour charger un code : collez-le dans la case et appuyez sur Importer.,复制这个代码可以保存进度，或转到另一台设备。要读取代码：把它粘贴到框里，然后点“导入”。,
+settings.savecode.export,Copy code,Copier le code,复制代码,
+settings.savecode.import,Import,Importer,导入,
+settings.savecode.copied,Code copied.,Code copié.,代码已复制。,
+settings.savecode.empty,Paste a code first.,Collez d'abord un code.,请先粘贴代码。,
+settings.savecode.confirm,This replaces every player on this device. Press Import again.,Ceci remplace tous les joueurs sur cet appareil. Appuyez encore sur Importer.,这会替换本设备上的所有玩家。请再点一次“导入”。,
+settings.savecode.imported,Progress loaded!,Progression chargée!,进度已读取！,
+settings.savecode.bad,That code doesn't work.,Ce code ne fonctionne pas.,这个代码无效。,
 # ── avatar animals ──
-avatar.fox,Fox,,,
-avatar.bear,Bear,,,
-avatar.rabbit,Rabbit,,,
-avatar.owl,Owl,,,
-avatar.penguin,Penguin,,,
-avatar.moose,Moose,,,
-avatar.beaver,Beaver,,,
-avatar.raccoon,Raccoon,,,
+avatar.fox,Fox,Renard,狐狸,
+avatar.bear,Bear,Ours,熊,
+avatar.rabbit,Rabbit,Lapin,兔子,
+avatar.owl,Owl,Hibou,猫头鹰,
+avatar.penguin,Penguin,Pingouin,企鹅,
+avatar.moose,Moose,Orignal,驼鹿,
+avatar.beaver,Beaver,Castor,海狸,
+avatar.raccoon,Raccoon,Raton laveur,浣熊,
 # ── lost-child rule variants (parent setting; Help! lesson speaks lost.rule.<id>) ──
-lost.rule.default.name,Default: on a trail wait at the side; at the base tell the lift operator,,,
-lost.rule.default,"Tell a grown-up in uniform. On a trail, stop at the side, stay put and wait for your grown-up. At the bottom or a lift, tell the lift operator you're lost.",,,needs ski-instructor review
-lost.rule.meeting_spot.name,Go to our family meeting spot,,,
-lost.rule.meeting_spot,"Tell a grown-up in uniform, then go to your family's meeting spot and wait there.",,,needs ski-instructor review
+lost.rule.default.name,Default: on a trail wait at the side; at the base tell the lift operator,"Par défaut : sur une piste, attendre sur le côté; en bas, aller voir le préposé au remonte-pente",默认：在雪道上就在路边等；在山脚就告诉缆车工作人员,
+lost.rule.default,"Tell a grown-up in uniform. On a trail, stop at the side, stay put and wait for your grown-up. At the bottom or a lift, tell the lift operator you're lost.","Parle à un adulte en uniforme. Sur une piste, arrête-toi sur le côté, ne bouge pas et attends ton adulte. En bas ou à un remonte-pente, dis au préposé que tu es perdu.",告诉穿制服的大人。在雪道上，停在路边，待着别动，等你的家人。在山脚或缆车旁，告诉缆车工作人员你走丢了。,needs ski-instructor review
+lost.rule.meeting_spot.name,Go to our family meeting spot,Aller à notre point de rencontre familial,去我们家的集合点,
+lost.rule.meeting_spot,"Tell a grown-up in uniform, then go to your family's meeting spot and wait there.","Parle à un adulte en uniforme, puis va au point de rencontre de ta famille et attends là.",告诉穿制服的大人，然后去你们家的集合点等着。,needs ski-instructor review
+# ── shared UI (1c) ──
+ui.map,MAP,CARTE,地图,
+ui.grownups,Grown-ups,Adultes,家长,opens the parent gate
+ui.cancel,CANCEL,ANNULER,取消,
+ui.list_sep,", ",", ",、,separator between listed items
+# ── Gear Up: instructor lines (1c) ──
+gearup.coach.intro.big,Let's get ready to ski! Drag the right gear onto the skier. Careful: not everything belongs on the slopes!,On se prépare pour skier! Glisse le bon équipement sur le skieur. Attention : tout ne va pas sur les pentes!,我们准备去滑雪吧！把对的装备拖到滑雪者身上。小心：不是所有东西都适合上雪道！,needs ski-instructor review
+gearup.coach.intro.little,Let's get dressed for skiing! Each time I show you two things. Pick the right one!,"On s'habille pour skier! Chaque fois, je te montre deux choses. Choisis la bonne!",我们穿好衣服去滑雪吧！每次我给你看两样东西，选对的那一个！,needs ski-instructor review
+gearup.coach.try_other,Try the other one!,Essaie l'autre!,试试另一个！,Little tier: after a wrong pick the instructor points at the right card
+gearup.coach.missing_one,One important thing is still missing. Look again!,Il manque encore une chose importante. Regarde encore!,还少一样重要的东西。再看看！,
+gearup.coach.missing_many,Some important things are still missing. Look again!,Il manque encore des choses importantes. Regarde encore!,还少几样重要的东西。再看看！,
+gearup.pair.helmet,Which one keeps your head safe?,Lequel protège ta tête?,哪一个能保护你的头？,Little pair question
+gearup.pair.goggles,Which one protects your eyes?,Lesquelles protègent tes yeux?,哪一个能保护你的眼睛？,Little pair question
+gearup.pair.ski_gloves,Which ones keep your hands warm and dry?,Lesquels gardent tes mains au chaud et au sec?,哪一副能让手又暖又干？,Little pair question
+gearup.pair.snow_pants,Which pants keep you dry in the snow?,Quel pantalon te garde au sec dans la neige?,哪条裤子在雪里能保持干爽？,Little pair question
+gearup.pair.neck_warmer,Which one keeps your neck warm and safe on the lift?,"Lequel garde ton cou au chaud, en sécurité au télésiège?",哪一个能让脖子暖和，坐缆车也安全？,Little pair question
+# ── boot screen (1c) ──
+boot.title,Ski Safe with Pip,Skie prudemment avec Pip,和Pip一起安全滑雪,game title
+boot.who,Who's skiing?,Qui fait du ski?,谁来滑雪？,
+boot.start,LET'S GO!,ON Y VA!,出发！,start tap also unlocks voice and tilt
+boot.first_time,A grown-up adds the first player: tap +,Un adulte ajoute le premier joueur : touche +,请家长添加第一个玩家：点 +,
+boot.new_player,New player,Nouveau joueur,新玩家,
+boot.create,ADD PLAYER,AJOUTER,添加玩家,
+boot.welcome,"Hi! Let's learn to ski safely, together with Pip!","Salut! Apprenons à skier prudemment, avec Pip!",你好！我们和Pip一起学习安全滑雪吧！,first spoken line (start tap)
+# ── map hub (1c) ──
+map.title,Ski Map,Carte de la montagne,滑雪地图,
+map.soon,Soon,Bientôt,敬请期待,locked lesson spot
+map.switch_player,Switch player,Changer de joueur,切换玩家,
+lesson.gearup.name,Gear Up,On s'habille,穿好装备,
+lesson.falling.name,Falling,Tomber,摔倒,
+lesson.lift_on.name,Lift: on,Monter au télésiège,上缆车,
+lesson.lift_off.name,Lift: off,Descendre du télésiège,下缆车,
+lesson.slope.name,Slope Smart,Sur la piste,雪道安全,
+lesson.help.name,Help!,À l'aide!,求助！,

@@ -56,5 +56,15 @@ namespace SkiSafe.Tests
                 if (LocCharset.IsCjk(cp) && !fa.characterLookupTable.ContainsKey((uint)cp)) missing.Append(char.ConvertFromUtf32(cp));
             Assert.AreEqual("", missing.ToString(), "font subset lacks these (run Ski Safe > Rebuild CJK Font Subset)");
         }
+
+        [Test]
+        public void FontSubset_IsTmpGlobalFallback()
+        {
+            var fa = UnityEditor.AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(SkiSafe.EditorTools.CjkFontSubsetter.OutPath);
+            if (fa == null) Assert.Ignore("no font subset yet");
+            var list = TMPro.TMP_Settings.fallbackFontAssets;
+            Assert.IsNotNull(list, "TMP Settings has no fallback list");
+            Assert.IsTrue(list.Contains(fa), "CJK subset is not in TMP Settings' fallback list (run Ski Safe > Rebuild CJK Font Subset)");
+        }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using SkiSafe;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -14,10 +15,15 @@ namespace SlopeSmart
 
     public class GearItem
     {
+        /// <summary>English name; also the internal key used by the layout/outfit code (never shown: use <see cref="Name"/>).</summary>
         public string label;
+        /// <summary>String-table id: gear.&lt;id&gt;.name / .why (see SkiSafe.GearUpRules).</summary>
+        public string id;
+        public string Name => Loc.Get(GearUpRules.NameKey(id));
+        public string Why => Loc.Get(GearUpRules.WhyKey(id));
         public bool good;
         public bool safety;      // true = safety gear, false = warmth gear (both are required when good)
-        public string why;       // shown in the feedback toast
+        public string why;       // English why text (kept for reference; UI uses Why)
         public Sprite icon;      // optional custom art; falls back to the drawn shapes
         public Color tint = Color.white; // clothing colour for greyscale custom art
         public Material shade;   // UI Shade Tint material (art provides only shading), null for coloured art
@@ -36,11 +42,13 @@ namespace SlopeSmart
             return new IconShape { circle = circle, x = x, y = y, w = w, h = h, rot = rot, color = c };
         }
 
+        static string Id(string label) => label.ToLowerInvariant().Replace(' ', '_');
+
         static GearItem G(string label, bool safety, string why, params IconShape[] s) =>
-            new GearItem { label = label, good = true, safety = safety, why = why, shapes = s };
+            new GearItem { label = label, id = Id(label), good = true, safety = safety, why = why, shapes = s };
 
         static GearItem B(string label, string why, params IconShape[] s) =>
-            new GearItem { label = label, good = false, safety = false, why = why, shapes = s };
+            new GearItem { label = label, id = Id(label), good = false, safety = false, why = why, shapes = s };
 
         // Art that already has its own colours; every other custom icon is greyscale and gets tinted.
         static readonly string[] Coloured = { "Hand Warmers", "Jeans" };
@@ -181,11 +189,15 @@ namespace SlopeSmart
     }
 
     /// <summary>Drag source for a wardrobe tile. Forwards drag events to the UI.</summary>
-    public class GearTile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+    public class GearTile : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
     {
         public int index;
         public bool locked;
         public Action<int, PointerEventData> Begin, Drag, End;
+        /// <summary>Tap without dragging (e.g. read the item's name out).</summary>
+        public Action<int> Click;
+
+        public void OnPointerClick(PointerEventData e) { if (!e.dragging) Click?.Invoke(index); }
 
         public void OnBeginDrag(PointerEventData e) { if (!locked) Begin?.Invoke(index, e); }
         public void OnDrag(PointerEventData e) { if (!locked) Drag?.Invoke(index, e); }

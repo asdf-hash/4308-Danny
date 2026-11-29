@@ -80,6 +80,11 @@ namespace SkiSafe
                 Buttons(new[] { Loc.Get("settings.on"), Loc.Get("settings.off") }, p.textOn ? 0 : 1,
                     i => Change("textOn", () => p.textOn = i == 0));
 
+                Header("settings.read_aloud");
+                Buttons(new[] { Loc.Get("settings.read_aloud.off"), Loc.Get("settings.read_aloud.instructor"), Loc.Get("settings.read_aloud.everything") },
+                    (int)AgeTierRules.ReadAloud(p) - 1,
+                    i => Change("readAloud", () => p.readAloud = (ReadAloudMode)(i + 1)));
+
                 Header("settings.language");
                 var names = new string[LangInfo.All.Length];
                 for (int i = 0; i < names.Length; i++) names[i] = LangInfo.NativeName(LangInfo.All[i]);

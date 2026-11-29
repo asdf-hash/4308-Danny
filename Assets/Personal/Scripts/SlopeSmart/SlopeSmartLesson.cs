@@ -4,15 +4,17 @@ using UnityEngine;
 
 namespace SlopeSmart
 {
-    public enum GameState { Tips, Dressing, Playing, Results }
+    public enum GameState { Tips, Playing, Results }
 
     /// <summary>
+    /// PARKED (milestone 1c): the old "Slope Smart" run, kept for the lesson 5 redesign. Gear Up moved to
+    /// GearUpLesson. Only runs when enableSlopeLesson is on (Main Scene, not in the build); otherwise it hands over to Boot.
     /// "Slope Smart" lesson from Ski Safe with Pip.
     /// Steer down a fenced run (tilt or tap screen edges), hold BRAKE in slow zones,
     /// give skiers ahead space, avoid trees and rocks. Lose a heart per mistake; 0-3 stars at the end.
     /// Everything (slope, props, Pip, UI) is built at runtime from the imported ski prefabs.
     /// </summary>
-    public class SlopeSmartGame : MonoBehaviour
+    public class SlopeSmartLesson : MonoBehaviour
     {
         [Header("Imported prefabs (Assets/Imported/Ski - Props for Winter Runner)")]
         public GameObject playerSkierPrefab;
@@ -22,19 +24,6 @@ namespace SlopeSmart
         public GameObject fenceAPrefab;
         public GameObject fenceBPrefab;
         public Material snowMaterial;
-        [Tooltip("Additive particle material for sparkles/confetti when gearing up (LPI fire particle).")]
-        public Material sparkleMaterial;
-        [Tooltip("Helmet model shown on the skier (Assets/Imported/Models/helmet.obj) and its greyscale shading texture.")]
-        public GameObject helmetModel;
-        public Texture2D helmetShading;
-        public GameObject neckWarmerModel;
-        public Texture2D neckWarmerShading;
-
-        [Header("Custom gear icons (Assets/Imported/Icons)")]
-        public Sprite iconHelmet;
-        public Sprite iconGoggles, iconGloves, iconSnowPants, iconBoots, iconJacket;
-        public Sprite iconKnitMittens, iconScarf, iconSkiSocks, iconSunglasses, iconWoolHat;
-        public Sprite iconHandWarmers, iconNeckWarmer, iconPoles, iconSkis, iconJeans;
 
         [Header("Sound")]
         public AudioClip popClip;
@@ -44,26 +33,9 @@ namespace SlopeSmart
         public Shader snowTrailsShader;
         public Shader snowTrailUpdateShader;
 
-        [Header("UI")]
-        public Shader iconShadeShader;
-
-        [Header("Indoor Gear Up scene (set by the Gear Up scene builder)")]
-        [Tooltip("Gear Up in a furnished room: no slope world, Pip and the skier stand at the spots below.")]
-        public bool indoorScene;
-        public Transform skierSpot;
-        public Transform pipSpot;
-        public float indoorPipScale = 0.55f;
-        public float indoorSkierScale = 1f;
-        public float indoorDressDistance = 3.2f;
-        [Tooltip("Fixed room view while dressing. Move it in the scene to reframe the shot.")]
-        public Transform dressCameraSpot;
-        [Tooltip("Horizontal field of view of the dressing shot (vertical FOV adapts to the screen shape).")]
-        public float indoorDressHFov = 92f;
-        [Tooltip("Slots on the room's wardrobe/shelves where the gear cards stand or hang (from the scene builder).")]
-        public Transform gearSlots;
 
         [Header("Lessons")]
-        [Tooltip("Lesson 2 (Slope Smart run) is being redesigned; off = Gear Up is the only lesson.")]
+        [Tooltip("Parked until the Slope Smart redesign; off = this scene hands over to Boot.")]
         public bool enableSlopeLesson = false;
 
         [Header("Slope")]
@@ -117,18 +89,6 @@ namespace SlopeSmart
         readonly List<Zone> zones = new List<Zone>();
         int nextStatic;
 
-        // ───────────── level 1: gear up ─────────────
-        int level;                       // 0 = Gear Up, 1 = Slope Smart
-        Transform dressSkier;
-        WorldWardrobe world;
-        SkierOutfit outfit;
-        bool finishing;
-        AudioSource sfx;
-        bool[] worn, tried;
-        int wrongTries;
-        bool doneArmed;
-        const int PointsPerItem = 100, WrongPenalty = 50, MissingPenalty = 50;
-
         // ───────────── runtime state ─────────────
         GameState state = GameState.Tips;
         SteeringInput input;
@@ -153,30 +113,25 @@ namespace SlopeSmart
         bool camInit;
 
         const float PipOffset = 3.2f;
-        const float DressDist = 4.2f;
         const int MaxHearts = 3;
         const string BestKey = "SlopeSmart.Best";
-        const string GearBestKey = "SlopeSmart.GearBest";
         const string TiltKey = "SlopeSmart.Tilt";
 
         // ═════════════════════════════ lifecycle ═════════════════════════════
 
-        const string GearUpScene = "Gear Up";
-
         void Awake()
         {
-            // Lesson 1 lives in its own room scene now. While the slope lesson is being redesigned,
-            // the outdoor scene just hands over to it (also when you press Play with Main Scene open).
-            if (!indoorScene && !enableSlopeLesson && Application.CanStreamedLevelBeLoaded(GearUpScene))
+            // Parked: with the slope lesson off, this scene just hands over to the boot screen.
+            if (!enableSlopeLesson)
             {
                 enabled = false;
-                UnityEngine.SceneManagement.SceneManager.LoadScene(GearUpScene);
+                SkiSafe.SceneFlow.ToBoot();
                 return;
             }
 
             Application.targetFrameRate = 60;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
-            SetupOrientation(indoorScene);
+            SetupOrientation();
 
             cam = Camera.main;
             if (cam == null)
@@ -185,52 +140,32 @@ namespace SlopeSmart
                 cgo.tag = "MainCamera";
                 cam = cgo.GetComponent<Camera>();
             }
-            if (indoorScene)
-            {
-                enableSlopeLesson = false;        // the room scene is lesson 1 only; lighting comes from the scene
-                cam.nearClipPlane = 0.1f;
-            }
-            else
-            {
-                cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = new Color(0.62f, 0.8f, 0.96f);
-                cam.farClipPlane = 420f;
-                cam.nearClipPlane = 0.3f;
-
-                RenderSettings.fog = true;
-                RenderSettings.fogMode = FogMode.Linear;
-                RenderSettings.fogColor = new Color(0.78f, 0.88f, 0.98f);
-                RenderSettings.fogStartDistance = 120f;
-                RenderSettings.fogEndDistance = 380f;
-            }
-
-            AssignGearIcons();
-            GearItems.PrepareShading(iconShadeShader);
-            sfx = gameObject.AddComponent<AudioSource>();
-            sfx.playOnAwake = false;
-            sfx.spatialBlend = 0f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.62f, 0.8f, 0.96f);
+            cam.farClipPlane = 420f;
+            cam.nearClipPlane = 0.3f;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.78f, 0.88f, 0.98f);
+            RenderSettings.fogStartDistance = 120f;
+            RenderSettings.fogEndDistance = 380f;
 
             input = new SteeringInput();
             input.Init();
             input.TiltEnabled = PlayerPrefs.GetInt(TiltKey, 1) == 1;
 
             worldRoot = new GameObject("SlopeWorld").transform;
-            if (!indoorScene)
-            {
-                BuildGroundAndBackdrop();
-                snow = new SnowTrails(snowTrailsShader, snowTrailUpdateShader, worldRoot);
-                if (snow.Valid) ground.gameObject.SetActive(false);   // flat quad stays only as fallback
-            }
+            BuildGroundAndBackdrop();
+            snow = new SnowTrails(snowTrailsShader, snowTrailUpdateShader, worldRoot);
+            if (snow.Valid) ground.gameObject.SetActive(false);   // flat quad stays only as fallback
             BuildPlayer();
-            BuildPip();
-            BuildDressSkier();
+            pip = SkiSafe.PipBuilder.Build(worldRoot, c => FlatMat(c, 0.3f));
+            pipFlipperL = SkiSafe.InstructorArmIK.FindDeep(pip, "FlipperL");
+            pipFlipperR = SkiSafe.InstructorArmIK.FindDeep(pip, "FlipperR");
 
             ui = new SlopeUI(input)
             {
-                OnStart = () => { if (level == 0) StartDressing(); else StartRun(); },
-                OnGearDrop = HandleGearDrop,
-                OnGearDone = HandleGearDone,
-                OnGearReturn = HandleGearReturn,
+                OnStart = StartRun,
                 OnToggleTilt = () =>
                 {
                     input.TiltEnabled = !input.TiltEnabled;
@@ -239,93 +174,9 @@ namespace SlopeSmart
                 }
             };
             ui.Build();
-
-            if (indoorScene && gearSlots != null)
-            {
-                // gear lives on the room's real wardrobe/shelves; drag cards straight onto the skier
-                if (cam.GetComponent<UnityEngine.EventSystems.PhysicsRaycaster>() == null)
-                    cam.gameObject.AddComponent<UnityEngine.EventSystems.PhysicsRaycaster>();
-                world = new WorldWardrobe(gearSlots, ui);
-                if (world.Valid)
-                {
-                    ui.OnDragState = (i, dragging) =>
-                    {
-                        world.SetDragging(i, dragging);
-                        if (!dragging) world.FlyBack(i, ui.LastDropScreen, cam);   // changed their mind: flies home (hidden again if it gets worn)
-                        if (outfit != null) outfit.Highlight(dragging ? GearItems.All[i] : null);   // glow where it goes
-                    };
-                    // only a drop on the glowing target counts (else the item flies back to the wardrobe)
-                    ui.DropTest = p => outfit != null ? outfit.IsOverTarget(p, cam) : IsOverSkier(p);
-                    ui.ReturnTest = p => world.ContainsScreenPoint(cam, p);
-                    world.Hide();
-                }
-                else world = null;
-            }
-
-            ShowTips(0);
+            ShowTips();
         }
 
-#if UNITY_EDITOR
-        // Editor safety net: if the open scene is stale (e.g. edited on disk while open), fill any empty
-        // asset references by path so the scene still works until it is reloaded/saved.
-        void OnValidate()
-        {
-            const string icons = "Assets/Imported/Icons/";
-            Sprite S(string f) => UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(icons + f + ".png");
-            if (iconHelmet == null) iconHelmet = S("helmet");
-            if (iconGoggles == null) iconGoggles = S("goggles");
-            if (iconGloves == null) iconGloves = S("gloves");
-            if (iconSnowPants == null) iconSnowPants = S("snowpants");
-            if (iconBoots == null) iconBoots = S("boots");
-            if (iconJacket == null) iconJacket = S("jacket");
-            if (iconKnitMittens == null) iconKnitMittens = S("knitted gloves");
-            if (iconScarf == null) iconScarf = S("scarf");
-            if (iconSkiSocks == null) iconSkiSocks = S("ski-socks");
-            if (iconSunglasses == null) iconSunglasses = S("sunglasses");
-            if (iconWoolHat == null) iconWoolHat = S("toque");
-            if (iconHandWarmers == null) iconHandWarmers = S("handwarmer");
-            if (iconNeckWarmer == null) iconNeckWarmer = S("neck-warmer");
-            if (iconPoles == null) iconPoles = S("poles");
-            if (iconSkis == null) iconSkis = S("skis");
-            if (iconJeans == null) iconJeans = S("jeans");
-            if (helmetModel == null) helmetModel = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Imported/Models/helmet.obj");
-            if (helmetShading == null) helmetShading = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Imported/Models/helmet shading.png");
-            if (neckWarmerModel == null) neckWarmerModel = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Imported/Models/neckwarmer.obj");
-            if (neckWarmerShading == null) neckWarmerShading = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Imported/Models/neckwarmer.png");
-            if (sparkleMaterial == null) sparkleMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/Imported/LowPolyInteriorsFree/Prefabs/FX/M_LPI_FireParticle.mat");
-            if (iconShadeShader == null) iconShadeShader = UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>("Assets/Personal/Shaders/UIShadeTint.shader");
-            if (snowTrailsShader == null) snowTrailsShader = UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>("Assets/Personal/Shaders/SnowTrails.shader");
-            if (snowTrailUpdateShader == null) snowTrailUpdateShader = UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>("Assets/Personal/Shaders/SnowTrailUpdate.shader");
-            if (popClip == null) popClip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Imported/Sounds/pop.wav");
-            if (wrongClip == null) wrongClip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Imported/Sounds/wrong.wav");
-        }
-#endif
-
-        void AssignGearIcons()
-        {
-            foreach (var it in GearItems.All)
-            {
-                switch (it.label)
-                {
-                    case "Helmet": it.icon = iconHelmet; break;
-                    case "Goggles": it.icon = iconGoggles; break;
-                    case "Ski Gloves": it.icon = iconGloves; break;
-                    case "Snow Pants": it.icon = iconSnowPants; break;
-                    case "Ski Boots": it.icon = iconBoots; break;
-                    case "Jacket": it.icon = iconJacket; break;
-                    case "Knit Mittens": it.icon = iconKnitMittens; break;
-                    case "Scarf": it.icon = iconScarf; break;
-                    case "Ski Socks": it.icon = iconSkiSocks; break;
-                    case "Sunglasses": it.icon = iconSunglasses; break;
-                    case "Wool Hat": it.icon = iconWoolHat; break;
-                    case "Hand Warmers": it.icon = iconHandWarmers; break;
-                    case "Neck Warmer": it.icon = iconNeckWarmer; break;
-                    case "Poles": it.icon = iconPoles; break;
-                    case "Skis": it.icon = iconSkis; break;
-                    case "Jeans": it.icon = iconJeans; break;
-                }
-            }
-        }
 
         void OnDestroy()
         {
@@ -333,19 +184,9 @@ namespace SlopeSmart
             snow?.Release();
         }
 
-        static void SetupOrientation(bool indoor)
+        static void SetupOrientation()
         {
 #if !UNITY_EDITOR
-            if (indoor)
-            {
-                // the room scene is a wide shot (skier + wardrobe): landscape on phones and tablets
-                Screen.autorotateToPortrait = false;
-                Screen.autorotateToPortraitUpsideDown = false;
-                Screen.autorotateToLandscapeLeft = true;
-                Screen.autorotateToLandscapeRight = true;
-                Screen.orientation = ScreenOrientation.AutoRotation;
-                return;
-            }
             float dpi = Screen.dpi > 0 ? Screen.dpi : 160f;
             float diagonalInches = Mathf.Sqrt(Screen.width * (float)Screen.width + Screen.height * (float)Screen.height) / dpi;
             if (diagonalInches < 6.9f)
@@ -446,46 +287,6 @@ namespace SlopeSmart
                 playerVisual = cap.transform;
                 playerRenderers = cap.GetComponentsInChildren<Renderer>();
             }
-        }
-
-        void BuildPip()
-        {
-            pip = new GameObject("Pip").transform;
-            pip.SetParent(worldRoot, false);
-            Material black = FlatMat(new Color(0.1f, 0.13f, 0.28f), 0.3f);
-            Material white = FlatMat(Color.white, 0.3f);
-            Material orange = FlatMat(new Color(1f, 0.6f, 0.15f), 0.3f);
-            Material red = FlatMat(new Color(0.9f, 0.18f, 0.22f), 0.3f);
-            Material yellow = FlatMat(new Color(1f, 0.8f, 0.1f), 0.3f);
-            Material goggle = FlatMat(new Color(0.2f, 0.65f, 0.95f), 0.8f);
-            Material cheek = FlatMat(new Color(1f, 0.65f, 0.7f), 0.2f);
-
-            Prim(PrimitiveType.Sphere, "Body", pip, new Vector3(0, 0.78f, 0), new Vector3(1.0f, 1.3f, 0.85f), black);
-            Prim(PrimitiveType.Sphere, "Belly", pip, new Vector3(0, 0.74f, 0.2f), new Vector3(0.78f, 1.05f, 0.5f), white);
-            Prim(PrimitiveType.Sphere, "Head", pip, new Vector3(0, 1.62f, 0.02f), new Vector3(0.82f, 0.74f, 0.76f), black);
-            Prim(PrimitiveType.Sphere, "Face", pip, new Vector3(0, 1.58f, 0.2f), new Vector3(0.58f, 0.46f, 0.36f), white);
-            Prim(PrimitiveType.Sphere, "EyeL", pip, new Vector3(-0.15f, 1.64f, 0.36f), new Vector3(0.1f, 0.13f, 0.06f), black);
-            Prim(PrimitiveType.Sphere, "EyeR", pip, new Vector3(0.15f, 1.64f, 0.36f), new Vector3(0.1f, 0.13f, 0.06f), black);
-            Prim(PrimitiveType.Sphere, "CheekL", pip, new Vector3(-0.27f, 1.54f, 0.33f), new Vector3(0.1f, 0.07f, 0.04f), cheek);
-            Prim(PrimitiveType.Sphere, "CheekR", pip, new Vector3(0.27f, 1.54f, 0.33f), new Vector3(0.1f, 0.07f, 0.04f), cheek);
-            Prim(PrimitiveType.Sphere, "Beak", pip, new Vector3(0, 1.55f, 0.43f), new Vector3(0.2f, 0.11f, 0.2f), orange);
-            Prim(PrimitiveType.Sphere, "Scarf", pip, new Vector3(0, 1.24f, 0.03f), new Vector3(0.82f, 0.2f, 0.72f), yellow);
-            Prim(PrimitiveType.Sphere, "Hat", pip, new Vector3(0, 1.95f, -0.02f), new Vector3(0.88f, 0.42f, 0.82f), red);
-            Prim(PrimitiveType.Cube, "Goggles", pip, new Vector3(0, 1.84f, 0.34f), new Vector3(0.58f, 0.2f, 0.12f), goggle);
-            Prim(PrimitiveType.Sphere, "FootL", pip, new Vector3(-0.22f, 0.05f, 0.18f), new Vector3(0.32f, 0.1f, 0.46f), orange);
-            Prim(PrimitiveType.Sphere, "FootR", pip, new Vector3(0.22f, 0.05f, 0.18f), new Vector3(0.32f, 0.1f, 0.46f), orange);
-
-            // flippers pivot at the shoulder
-            pipFlipperL = new GameObject("FlipperL").transform;
-            pipFlipperL.SetParent(pip, false);
-            pipFlipperL.localPosition = new Vector3(-0.5f, 1.1f, 0);
-            Prim(PrimitiveType.Sphere, "Wing", pipFlipperL, new Vector3(-0.07f, -0.3f, 0), new Vector3(0.16f, 0.7f, 0.34f), black);
-            pipFlipperR = new GameObject("FlipperR").transform;
-            pipFlipperR.SetParent(pip, false);
-            pipFlipperR.localPosition = new Vector3(0.5f, 1.1f, 0);
-            Prim(PrimitiveType.Sphere, "Wing", pipFlipperR, new Vector3(0.07f, -0.3f, 0), new Vector3(0.16f, 0.7f, 0.34f), black);
-
-            pip.localScale = Vector3.one * 1.15f;
         }
 
         // ═════════════════════════════ level generation ═════════════════════════════
@@ -640,19 +441,9 @@ namespace SlopeSmart
             Prim(PrimitiveType.Cube, "PostR", root.transform, new Vector3(hw, h * 0.5f, 0), new Vector3(0.5f, h, 0.5f), post);
             Prim(PrimitiveType.Cube, "Bar", root.transform, new Vector3(0, h - 0.5f, 0), new Vector3(hw * 2f + 0.5f, 1.3f, 0.35f), bar);
 
-            var txt = new GameObject("Label", typeof(TextMesh));
-            txt.transform.SetParent(root.transform, false);
-            txt.transform.localPosition = new Vector3(0, h - 0.5f, -0.22f);
-            var tm = txt.GetComponent<TextMesh>();
-            tm.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            tm.text = finish ? "FINISH" : (scale < 1f ? "SLOW ZONE ENDS" : "SLOW ZONE");
-            tm.anchor = TextAnchor.MiddleCenter;
-            tm.alignment = TextAlignment.Center;
-            tm.fontSize = 64;
-            tm.characterSize = 0.16f;
-            tm.fontStyle = FontStyle.Bold;
-            tm.color = finish ? Color.white : new Color(0.25f, 0.1f, 0f);
-            txt.GetComponent<MeshRenderer>().sharedMaterial = tm.font.material;
+            var tm = SkiSafe.UiText.World(root.transform, finish ? "FINISH" : (scale < 1f ? "SLOW ZONE ENDS" : "SLOW ZONE"),
+                0.72f, finish ? Color.white : new Color(0.25f, 0.1f, 0f), new Vector2(0.5f, 0.5f));
+            tm.transform.localPosition = new Vector3(0, h - 0.5f, -0.22f);
             return root;
         }
 
@@ -702,37 +493,23 @@ namespace SlopeSmart
         void PlacePip(float atZ, float atX)
         {
             pip.gameObject.SetActive(true);
-            if (indoorScene && pipSpot != null)
-            {
-                pip.SetPositionAndRotation(pipSpot.position, Quaternion.Euler(0, pipSpot.eulerAngles.y, 0));
-                pip.localScale = Vector3.one * indoorPipScale;
-            }
-            else
-            {
-                pip.position = new Vector3(atX, 0, atZ + PipOffset);
-                pip.rotation = Quaternion.Euler(0, 180f, 0);
-            }
+            pip.position = new Vector3(atX, 0, atZ + PipOffset);
+            pip.rotation = Quaternion.Euler(0, 180f, 0);
             pipBaseY = pip.position.y;
         }
 
         float pipBaseY;
-        Vector3 dressBase;
-        float dressYaw, dressDist;
 
         void ResetWorld()
         {
-            if (indoorScene) return;
             ClearLive();
             BuildLevel();
             snow?.Clear();
         }
 
-        void ShowTips(int lvl)
+        void ShowTips()
         {
-            level = lvl;
             state = GameState.Tips;
-            world?.Hide();
-            dressSkier.gameObject.SetActive(false);
             input.ResetAll();
             ResetWorld();
             px = 0; pz = 0; speed = 0; steer = 0; elapsed = 0;
@@ -741,13 +518,7 @@ namespace SlopeSmart
             playerRoot.gameObject.SetActive(false);
             PlacePip(0, 0);
             SpawnVisible();
-            if (level == 0)
-                ui.ShowTips("Gear Up!",
-                    new[] { "Dress warm and dry.", "Protect head, eyes, hands.", "Check you have it all!" },
-                    "Drag each item onto the skier.\nCareful: not everything belongs on the slopes!",
-                    false, false);
-            else
-                ui.ShowTips("Slope Smart",
+            ui.ShowTips("Slope Smart",
                     new[] { "Stay in control.", "People ahead go first.", "Slow down in slow zones." },
                     "Tilt your device or tap the screen edges to steer.\nHold BRAKE to slow down.",
                     input.TiltAvailable, input.TiltEnabled);
@@ -814,234 +585,10 @@ namespace SlopeSmart
 
             playerRoot.gameObject.SetActive(false);
             PlacePip(pz, px);
-            ui.SetResultButtons("PLAY AGAIN", StartRun, "HOME", () => ShowTips(0));
+            ui.SetResultButtons("PLAY AGAIN", StartRun, "HOME", ShowTips);
             ui.ShowResults(stars, total, newBest, title, tc, remember);
         }
 
-        // ═════════════════════════════ level 1: gear up ═════════════════════════════
-
-        void BuildDressSkier()
-        {
-            GameObject go;
-            if (playerSkierPrefab != null)
-            {
-                go = Instantiate(playerSkierPrefab, worldRoot);
-                StripColliders(go);
-                go.transform.localScale = Vector3.one * (indoorScene ? indoorSkierScale : 1.25f);
-            }
-            else
-            {
-                go = Prim(PrimitiveType.Capsule, "PlaceholderSkier", worldRoot, new Vector3(0, 1f, 0), new Vector3(0.7f, 1f, 0.7f), FlatMat(Color.red));
-            }
-            dressSkier = go.transform;
-            outfit = go.AddComponent<SkierOutfit>();
-            outfit.SetNeckWarmerModel(neckWarmerModel, neckWarmerShading);
-            outfit.Setup(c => FlatMat(c, 0.35f), sparkleMaterial, helmetModel, helmetShading);
-            go.SetActive(false);
-        }
-
-        /// <summary>Drop test for room cards: is the screen point over the skier (its on-screen bounds, a bit generous)?</summary>
-        bool IsOverSkier(Vector2 screen)
-        {
-            if (dressSkier == null || !dressSkier.gameObject.activeInHierarchy) return false;
-            var rs = dressSkier.GetComponentsInChildren<Renderer>();
-            if (rs.Length == 0) return false;
-            var b = rs[0].bounds;
-            for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
-            Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = new Vector2(float.MinValue, float.MinValue);
-            for (int i = 0; i < 8; i++)
-            {
-                var corner = new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
-                var sp = cam.WorldToScreenPoint(corner);
-                if (sp.z < 0) continue;
-                min = Vector2.Min(min, sp); max = Vector2.Max(max, sp);
-            }
-            if (min.x > max.x) return false;
-            Vector2 pad = (max - min) * 0.15f;
-            return screen.x >= min.x - pad.x && screen.x <= max.x + pad.x && screen.y >= min.y - pad.y && screen.y <= max.y + pad.y;
-        }
-
-        void AnimateDressSkier()
-        {
-            // the skier stays on its spot; the camera slides sideways so the skier sits left of the wardrobe UI
-            float t = Time.time;
-            float hop = outfit != null ? outfit.Hop : 0f, extraYaw = outfit != null ? outfit.YawOffset : 0f;
-            dressSkier.position = dressBase + Vector3.up * (Mathf.Abs(Mathf.Sin(t * 2f)) * 0.04f + hop);
-            dressSkier.rotation = Quaternion.Euler(0, dressYaw + Mathf.Sin(t * 0.9f) * 12f + extraYaw, 0);
-        }
-
-        void StartDressing()
-        {
-            state = GameState.Dressing;
-            input.ResetAll();
-            worn = new bool[GearItems.All.Length];
-            tried = new bool[GearItems.All.Length];
-            wrongTries = 0;
-            doneArmed = false;
-
-            PlacePip(0, 0);
-            pip.gameObject.SetActive(false);
-            if (indoorScene && skierSpot != null)
-            {
-                dressBase = skierSpot.position;
-                dressYaw = skierSpot.eulerAngles.y;
-                dressDist = indoorDressDistance;
-            }
-            else
-            {
-                dressBase = new Vector3(pip.position.x, 0, pip.position.z);
-                dressYaw = 180f;
-                dressDist = DressDist;
-            }
-            dressSkier.gameObject.SetActive(true);
-            finishing = false;
-            if (outfit != null) outfit.ResetPlain();   // start in a plain base layer
-            AnimateDressSkier();
-
-            // shuffle the wardrobe so good and bad items are mixed
-            int n = GearItems.All.Length;
-            var order = new int[n];
-            for (int i = 0; i < n; i++) order[i] = i;
-            for (int i = n - 1; i > 0; i--)
-            {
-                int j = UnityEngine.Random.Range(0, i + 1);
-                (order[i], order[j]) = (order[j], order[i]);
-            }
-            GearItems.RandomizeTints();
-            if (world != null) { world.Activate(); world.Show(order); }
-            ui.ShowDress(order, world != null);
-        }
-
-        int WornGoodCount()
-        {
-            int c = 0;
-            for (int i = 0; i < GearItems.All.Length; i++) if (worn[i]) c++;
-            return c;
-        }
-
-        void HandleGearDrop(int idx)
-        {
-            if (state != GameState.Dressing || finishing || worn[idx] || tried[idx]) return;
-            var item = GearItems.All[idx];
-            // pop for gear that belongs on the skier, buzzer for red herrings
-            var clip = item.good ? popClip : wrongClip;
-            if (clip != null && sfx != null) sfx.PlayOneShot(clip);
-            if (item.good)
-            {
-                worn[idx] = true;
-                ui.MarkWorn(idx);
-                world?.MarkWorn(idx);
-                ui.SetWornCount(WornGoodCount());
-                ui.GearToast(item.why, true, 2.2f);
-                doneArmed = false;
-                ui.SetDoneLabel("DONE");
-                if (outfit != null) outfit.FlyIn(item, ui.LastDropScreen, cam);   // flies on, sparkles, appears on the skier
-            }
-            else
-            {
-                tried[idx] = true;
-                wrongTries++;
-                ui.MarkRejected(idx);
-                world?.MarkRejected(idx);
-                ui.GearToast(item.why + " (-" + WrongPenalty + ")", false, 3.2f);
-                if (outfit != null) outfit.Shake(item);
-            }
-        }
-
-        /// <summary>Changed their mind: a worn item dragged back to the wardrobe comes off (no penalty).</summary>
-        void HandleGearReturn(int idx)
-        {
-            if (state != GameState.Dressing || finishing || !worn[idx]) return;
-            var item = GearItems.All[idx];
-            worn[idx] = false;
-            ui.UnmarkWorn(idx);
-            world?.Unworn(idx);
-            if (outfit != null) outfit.Unequip(item);
-            ui.SetWornCount(WornGoodCount());
-            ui.GearToast(item.label + " is back on the rack.", true, 1.8f);
-            if (popClip != null && sfx != null) sfx.PlayOneShot(popClip, 0.6f);
-        }
-
-        void HandleGearDone()
-        {
-            if (state != GameState.Dressing || finishing) return;
-            int missing = GearItems.GoodCount - WornGoodCount();
-            if (missing > 0 && !doneArmed)
-            {
-                doneArmed = true;
-                ui.SetDoneLabel("FINISH ANYWAY");
-                ui.GearToast("Wait, " + missing + " important item" + (missing > 1 ? "s are" : " is") + " missing! Check again.", false, 3.4f);
-                return;
-            }
-            EndDressing();
-        }
-
-        void EndDressing()
-        {
-            // happy finale on the skier first, then the results
-            if (outfit != null && !finishing)
-            {
-                finishing = true;
-                outfit.Finale(() => { if (state == GameState.Dressing) FinishDressing(); });
-                return;
-            }
-            FinishDressing();
-        }
-
-        void FinishDressing()
-        {
-            finishing = false;
-            state = GameState.Results;
-            world?.Hide();
-            int goodWorn = WornGoodCount();
-            int missing = GearItems.GoodCount - goodWorn;
-            int raw = goodWorn * PointsPerItem - wrongTries * WrongPenalty - missing * MissingPenalty;
-            int total = Mathf.Max(0, raw);
-            float frac = total / (float)(GearItems.GoodCount * PointsPerItem);
-            int stars = frac >= 0.9f ? 3 : frac >= 0.6f ? 2 : 1;   // finishing always earns at least 1 star
-
-            int best = PlayerPrefs.GetInt(GearBestKey, 0);
-            bool newBest = total > best;
-            if (newBest) { PlayerPrefs.SetInt(GearBestKey, total); PlayerPrefs.Save(); }
-
-            string title; Color tc;
-            switch (stars)
-            {
-                case 3: title = "FULLY GEARED!"; tc = new Color32(0x2f, 0xb8, 0x4f, 255); break;
-                case 2: title = "ALMOST READY!"; tc = new Color32(0x2f, 0x8f, 0xf0, 255); break;
-                case 1: title = "MISSING GEAR!"; tc = new Color32(0xf0, 0x7a, 0x2a, 255); break;
-                default: title = "NOT READY YET!"; tc = new Color32(0xf0, 0x3c, 0x4b, 255); break;
-            }
-
-            var forgotSafety = new List<string>();
-            var forgotWarm = new List<string>();
-            var wrong = new List<string>();
-            for (int i = 0; i < GearItems.All.Length; i++)
-            {
-                var it = GearItems.All[i];
-                if (it.good && !worn[i]) (it.safety ? forgotSafety : forgotWarm).Add(it.label.ToLower());
-                if (!it.good && tried[i]) wrong.Add(it.label.ToLower());
-            }
-            string remember;
-            if (forgotSafety.Count > 0)
-                remember = "Never ski without safety gear! You forgot: " + string.Join(", ", forgotSafety) + ".";
-            else if (forgotWarm.Count > 0)
-                remember = "Stay warm and dry! You forgot: " + string.Join(", ", forgotWarm) + ".";
-            else if (wrong.Count > 0)
-                remember = "All set! But leave out: " + string.Join(", ", wrong) + ".";
-            else
-                remember = "Safe and warm: helmet, goggles, gloves, boots, skis and warm layers!";
-            if (forgotSafety.Count > 0 && forgotWarm.Count > 0)
-                remember += " Also warm: " + string.Join(", ", forgotWarm) + ".";
-
-            dressSkier.gameObject.SetActive(false);
-            PlacePip(0, 0);
-            if (enableSlopeLesson)
-                ui.SetResultButtons("TRY AGAIN", StartDressing, "NEXT", () => ShowTips(1));
-            else
-                ui.SetResultButtons("TRY AGAIN", StartDressing, "HOME", () => ShowTips(0));
-            ui.ShowResults(stars, total, newBest, title, tc, remember);
-        }
 
         // ═════════════════════════════ update ═════════════════════════════
 
@@ -1051,13 +598,11 @@ namespace SlopeSmart
             if (ui == null) return;
 
             if (state == GameState.Playing) StepPlay(dt);
-            else if (state == GameState.Dressing) AnimateDressSkier();
             else AnimatePip(dt);
 
             UpdateWorldAnchors();
             UpdateCamera(dt);
             ui.Tick(dt);
-            world?.Tick(dt, cam);
         }
 
         void StepPlay(float dt)
@@ -1257,7 +802,6 @@ namespace SlopeSmart
 
         void SpawnVisible()
         {
-            if (indoorScene) return;
             float focus = pz;
             while (nextStatic < statics.Count && statics[nextStatic].z < focus + viewAhead)
             {
@@ -1281,7 +825,6 @@ namespace SlopeSmart
 
         void UpdateWorldAnchors()
         {
-            if (indoorScene) return;
             // follow
             float focus = pz;
             ground.position = new Vector3(0, 0, focus + 150f);
@@ -1320,14 +863,17 @@ namespace SlopeSmart
             }
         }
 
+
         void AnimatePip(float dt)
         {
             if (pip == null || !pip.gameObject.activeSelf) return;
+            var mascot = pip.GetComponent<SkiSafe.PipMascot>();
+            if (mascot != null && mascot.Current != SkiSafe.PipMascot.Mood.Idle) return;   // a reaction owns the flippers
             float t = Time.time;
             pip.position = new Vector3(pip.position.x, pipBaseY + Mathf.Abs(Mathf.Sin(t * 3f)) * 0.08f * pip.localScale.y, pip.position.z);
-            float wave = Mathf.Sin(t * 6f);
-            pipFlipperR.localRotation = Quaternion.Euler(0, 0, 120f + wave * 22f);
-            pipFlipperL.localRotation = Quaternion.Euler(0, 0, -18f);
+            float flap = 14f + Mathf.Sin(t * 4f) * 6f;   // flippers down, gentle flap
+            pipFlipperR.localRotation = Quaternion.Euler(0, 0, flap);
+            pipFlipperL.localRotation = Quaternion.Euler(0, 0, -flap);
         }
 
         // ═════════════════════════════ camera ═════════════════════════════
@@ -1340,30 +886,7 @@ namespace SlopeSmart
             Vector3 wantPos;
             Quaternion wantRot;
 
-            if (state == GameState.Dressing && indoorScene && dressCameraSpot != null)
-            {
-                // fixed room view; widen the vertical FOV on narrow screens so skier and wardrobe both fit
-                wantPos = dressCameraSpot.position;
-                if (outfit != null && outfit.PushAmount > 0f)   // little push toward the part that just got gear
-                    wantPos += (outfit.PushTarget - wantPos).normalized * 0.25f * outfit.PushAmount;
-                wantRot = dressCameraSpot.rotation;
-                float vfov = 2f * Mathf.Atan(Mathf.Tan(indoorDressHFov * 0.5f * Mathf.Deg2Rad) / Mathf.Max(0.3f, cam.aspect)) * Mathf.Rad2Deg;
-                cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, Mathf.Clamp(vfov, 35f, 100f), dt * 3f);
-            }
-            else if (state == GameState.Dressing)
-            {
-                // straight-on shot; the camera shifts right so the skier sits in the free area left of the wardrobe
-                Vector3 toCam = Quaternion.Euler(0, dressYaw, 0) * Vector3.forward;   // skier faces the camera
-                Vector3 camFwd = -toCam;
-                Vector3 camRight = Vector3.Cross(Vector3.up, camFwd).normalized;
-                float scale = dressSkier.localScale.y;
-                float halfW = dressDist * Mathf.Tan(baseFov * 0.5f * Mathf.Deg2Rad) * cam.aspect;
-                float ndc = ui != null ? ui.DressSkierFrac * 2f - 1f : -0.4f;
-                wantPos = dressBase + toCam * dressDist + Vector3.up * (1.0f * scale) - camRight * (ndc * halfW);
-                wantRot = Quaternion.LookRotation(camFwd * dressDist + Vector3.down * 0.2f);
-                cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, baseFov, dt * 3f);
-            }
-            else if (state == GameState.Playing)
+            if (state == GameState.Playing)
             {
                 float t = Mathf.Clamp01(speed / maxSpeed);
                 wantPos = new Vector3(px * 0.7f, 3.5f, pz - 7.4f - t * 0.8f);

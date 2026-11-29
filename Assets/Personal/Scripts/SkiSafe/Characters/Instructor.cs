@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SkiSafe
 {
     /// <summary>
-    /// The instructor: the rigged skier_2 model scaled up to adult size. Talks (recorded clip or TTS in
+    /// The instructor: the rigged skier_2 model scaled up to adult size. Talks (TTS only, no recorded lines, in
     /// <see cref="Loc.Current"/>, plus subtitle), explains after a wrong choice then calls a retry, and cues a
     /// target (glow, turn toward it, point with arm IK). Stands for "your grown-up"; never the answer to a
     /// real-world safety rule. Uses unscaled time so it works during a freeze.
@@ -24,6 +24,9 @@ namespace SkiSafe
         /// <summary>Share of the full turn toward a cued target (1 = face it, lower keeps the face toward the camera).</summary>
         public float turnShare = 0.6f;
         public float turnSpeed = 4f;
+        /// <summary>The body turns at least enough that the arm never has to point more than this far off its facing.</summary>
+        public float maxPointOffset = 65f;
+        int pointSide;
 
         public bool IsTalking { get; private set; }
         public string CurrentLine { get; private set; }
@@ -32,7 +35,16 @@ namespace SkiSafe
         public event Action<string> LineEnded;
 
         InstructorArmIK arms;
-        AudioSource voice;
+        Quaternion look = Quaternion.identity;
+        InstructorPosture posture;
+
+        /// <summary>Wave / reach-out arm gestures (null when the model has no arm bones).</summary>
+        public InstructorGestures Gestures { get; private set; }
+
+        /// <summary>What the head turns toward; null = the cue target, else the main camera.</summary>
+        public Transform LookTarget;
+        /// <summary>Head turn limits (degrees) relative to the body's facing.</summary>
+        public float LookYawLimit = 50f, LookPitchLimit = 25f, LookSpeed = 6f;
         Transform head, mouth;
         Quaternion headRest, mouthRest;
         float homeYaw;
@@ -52,14 +64,13 @@ namespace SkiSafe
         {
             Current = this;
             homeYaw = transform.eulerAngles.y;
-            voice = gameObject.AddComponent<AudioSource>();
-            voice.playOnAwake = false;
-            voice.spatialBlend = 0;
             head = InstructorArmIK.FindDeep(transform, "head");
             mouth = InstructorArmIK.FindDeep(transform, "mouth");
             if (head != null) headRest = head.localRotation;
             if (mouth != null) mouthRest = mouth.localRotation;
             arms = InstructorArmIK.Build(transform);
+            Gestures = InstructorGestures.Attach(gameObject, arms);
+            posture = InstructorPosture.Build(transform);
             SubtitleBar.Ensure();
             SetState("idle");
         }
@@ -81,7 +92,7 @@ namespace SkiSafe
 
         // ───────────── talking ─────────────
 
-        /// <summary>Speaks a string-table line: recorded clip for the Little tier if one exists, else TTS.</summary>
+        /// <summary>Speaks a string-table line with TTS (subtitle only when Read aloud is Off or no voice exists).</summary>
         public void Say(string lineId) => Say(lineId, null);
 
         public void Say(string lineId, Action done)
@@ -105,24 +116,10 @@ namespace SkiSafe
             if (state == "idle") SetState("talk");
             LineStarted?.Invoke(lineId);
 
-            float seconds;
-            var clip = FindClip(lineId);
-            if (clip != null)
-            {
-                voice.clip = clip;
-                voice.Play();
-                Speech.ShowSubtitle(text, true);
-                Log.Info(Area, "clip " + clip.name + " for " + lineId);
-                seconds = clip.length;
-                yield return Wait(seconds, () => voice.isPlaying);
-            }
-            else
-            {
-                bool voiced = Speech.Say(text);
-                seconds = Mathf.Clamp(text.Length * SecondsPerChar, MinLineSeconds, MaxLineSeconds);
-                if (voiced) yield return Wait(MaxLineSeconds, () => Speech.IsSpeaking, seconds * 0.5f);
-                else yield return Wait(seconds, null);
-            }
+            bool voiced = Speech.Say(text);
+            float seconds = Mathf.Clamp(text.Length * SecondsPerChar, MinLineSeconds, MaxLineSeconds);
+            if (voiced) yield return Wait(MaxLineSeconds, () => Speech.IsSpeaking, seconds * 0.5f);
+            else yield return Wait(seconds, null);
             EndLine();
             done?.Invoke();
         }
@@ -148,16 +145,9 @@ namespace SkiSafe
             }
         }
 
-        AudioClip FindClip(string lineId)
-        {
-            if (ActiveProfile.Tier != AgeTier.Little) return null;   // plan: Big tier = TTS + subtitles
-            return Resources.Load<AudioClip>("SkiSafe/Voice/" + LangInfo.Code(Loc.Current) + "/" + lineId);
-        }
-
         public void StopTalking()
         {
             if (lineRoutine != null) StopCoroutine(lineRoutine);
-            voice.Stop();
             Speech.Stop();
             EndLine();
         }
@@ -167,6 +157,7 @@ namespace SkiSafe
         /// <summary>Glows the target, turns toward it and points at it until <see cref="ClearCue"/>.</summary>
         public void Cue(Transform target)
         {
+            if (Gestures != null) Gestures.Stop();
             if (CueTarget != null && CueTarget != target) Glow.Off(CueTarget);
             CueTarget = target;
             if (target == null) { ClearCue(); return; }
@@ -189,20 +180,40 @@ namespace SkiSafe
             DebugInfo.Set(Area + ".cue", "none");
         }
 
+        /// <summary>Show or hide the model's skis and poles (skis_2 mesh): hidden indoors, so gestures don't swing poles.</summary>
+        public void ShowSkiGear(bool on)
+        {
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+                if (r.name.StartsWith("skis")) r.enabled = on;
+        }
+
         public bool IsPointing => arms != null && arms.IsPointing;
 
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
             float wantYaw = homeYaw;
+            int side = 0;
             if (CueTarget != null)
             {
                 Vector3 to = CueTarget.position - transform.position;
                 to.y = 0;
                 if (to.sqrMagnitude > 0.0001f)
-                    wantYaw = homeYaw + Mathf.DeltaAngle(homeYaw, Quaternion.LookRotation(to).eulerAngles.y) * turnShare;
-                if (arms != null) arms.PointAt(TargetPoint(CueTarget));
+                {
+                    // turn part of the way; for targets far to the side or behind, turn enough that the arm stays
+                    // within maxPointOffset of the facing (never pointing back through the body)
+                    float delta = Mathf.DeltaAngle(homeYaw, Quaternion.LookRotation(to).eulerAngles.y);
+                    // pick the side from where the target is relative to the instructor's home facing (stable while
+                    // the body turns); right behind him, keep the side he already chose so he doesn't swing back
+                    if (Mathf.Abs(delta) > 165f && pointSide != 0) delta = pointSide * Mathf.Abs(delta);
+                    side = pointSide = delta >= 0 ? 1 : -1;
+                    float rest = Mathf.Clamp(delta * (1 - turnShare), -maxPointOffset, maxPointOffset);
+                    wantYaw = homeYaw + delta - rest;
+                }
+                // point right away; the arm eases toward the target while the body turns
+                if (arms != null) arms.PointAt(TargetPoint(CueTarget), side);
             }
+            else pointSide = 0;
             var e = transform.eulerAngles;
             e.y = Mathf.LerpAngle(e.y, wantYaw, 1 - Mathf.Exp(-turnSpeed * dt));
             transform.eulerAngles = e;
@@ -214,6 +225,29 @@ namespace SkiSafe
             return r != null ? r.bounds.center : t.position;
         }
 
+        /// <summary>World rotation that turns the body's forward toward the look target, clamped to the limits.</summary>
+        Quaternion LookDelta()
+        {
+            Transform target = LookTarget != null ? LookTarget : CueTarget;
+            Vector3 p;
+            if (target != null) p = TargetPoint(target);
+            else if (Camera.main != null) p = Camera.main.transform.position;
+            else return Quaternion.identity;
+
+            Vector3 fwd = transform.forward; fwd.y = 0;
+            if (fwd.sqrMagnitude < 1e-6f) return Quaternion.identity;
+            fwd.Normalize();
+            Vector3 right = Vector3.Cross(Vector3.up, fwd);
+            Vector3 d = p - head.position;
+            float horiz = new Vector2(Vector3.Dot(d, fwd), Vector3.Dot(d, right)).magnitude;
+            float yaw = Mathf.Atan2(Vector3.Dot(d, right), Vector3.Dot(d, fwd)) * Mathf.Rad2Deg;
+            float pitch = Mathf.Atan2(d.y, Mathf.Max(0.001f, horiz)) * Mathf.Rad2Deg;
+            yaw = Mathf.Clamp(yaw, -LookYawLimit, LookYawLimit);
+            pitch = Mathf.Clamp(pitch, -LookPitchLimit, LookPitchLimit);
+            Vector3 dir = Quaternion.AngleAxis(yaw, Vector3.up) * (Quaternion.AngleAxis(-pitch, right) * fwd);
+            return Quaternion.FromToRotation(fwd, dir);
+        }
+
         // talk bob after animation/IK: absolute rotations from the rest pose, so nothing accumulates
         void LateUpdate()
         {
@@ -222,6 +256,9 @@ namespace SkiSafe
             {
                 float nod = IsTalking ? Mathf.Sin(t * 7f) * 4f + Mathf.Sin(t * 2.3f) * 2f : Mathf.Sin(t * 1.2f) * 1f;
                 head.localRotation = headRest * Quaternion.Euler(nod, 0, 0);
+                if (posture != null) head.rotation = posture.HeadCorrection * head.rotation;   // spine was straightened
+                look = Quaternion.Slerp(look, LookDelta(), 1 - Mathf.Exp(-LookSpeed * Time.unscaledDeltaTime));
+                head.rotation = look * head.rotation;
             }
             if (mouth != null)
             {

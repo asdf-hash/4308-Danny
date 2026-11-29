@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,7 +13,7 @@ namespace SkiSafe
         const string Area = "savecode";
 
         InputField field;
-        Text status;
+        TMP_Text status;
         System.Action onClosed;
         bool confirmImport;
 
@@ -37,9 +38,7 @@ namespace SkiSafe
 
             var fr = UiKit.Rect(card, "Code", new Vector2(0.06f, 0.42f), new Vector2(0.94f, 0.72f));
             UiKit.Image(fr, new Color(0.9f, 0.93f, 0.97f), null, true);
-            var txt = UiKit.Text(fr, "", 30, Color.black, TextAnchor.UpperLeft);
-            txt.fontStyle = FontStyle.Normal;
-            txt.resizeTextForBestFit = false;
+            var txt = UiKit.LegacyText(fr, "", 30, Color.black, TextAnchor.UpperLeft);
             txt.rectTransform.offsetMin = new Vector2(20, 14);
             txt.rectTransform.offsetMax = new Vector2(-20, -14);
             field = fr.gameObject.AddComponent<InputField>();

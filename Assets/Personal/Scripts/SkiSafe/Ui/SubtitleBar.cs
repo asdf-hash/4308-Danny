@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,7 +17,7 @@ namespace SkiSafe
         public static SubtitleBar Instance { get; private set; }
 
         RectTransform box;
-        Text text;
+        TMP_Text text;
         CanvasGroup group;
         float hideAt;
 

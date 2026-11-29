@@ -18,7 +18,7 @@ namespace SlopeSmart
     public class SkierOutfit : MonoBehaviour
     {
         enum Region { Jacket, Trim, Face, Shins, Hat, Pants, Gloves, Boots, Other }
-        enum Part { Head, Neck, Chest, Hips, HandL, HandR, Feet }
+        enum Part { Head, Neck, Chest, Hips, HandL, HandR, Feet, Carry }
 
         // plain base layer
         static readonly Color Thermal = new Color(0.84f, 0.86f, 0.9f);
@@ -42,7 +42,7 @@ namespace SlopeSmart
         Vector3 neckPoint, neckAxis = Vector3.up;   // root-local: centre of the neck and its direction toward the head
         Color skin = new Color(0.95f, 0.72f, 0.58f);
 
-        GameObject helmet, goggles, neckWarmer, poles, warmers;
+        GameObject helmet, goggles, neckWarmer, poles, warmers, carriedSkis;
         Transform glowQuad;
         Material glowMat;
         ParticleSystem sparkle, confetti;
@@ -606,14 +606,14 @@ namespace SlopeSmart
             neckWarmer = nw.gameObject;
             }
 
-            // poles: from each hand down to the snow behind the boots
+            // poles (indoors): both held together in the right hand, tips on the floor just outside the right foot;
+            // the left hand carries the skis (BuildCarriedSkis)
             var po = Piece("Poles");
             float floorY = anchor[Part.Feet].y - 0.1f;
-            foreach (var part in new[] { Part.HandL, Part.HandR })
+            for (int k = 0; k < 2; k++)
             {
-                Vector3 grip = anchor[part];
-                float side = part == Part.HandL ? -1f : 1f;
-                Vector3 tip = new Vector3(grip.x + side * 0.15f, floorY, grip.z - 0.3f);
+                Vector3 grip = anchor[Part.HandR] + new Vector3(0, 0, (k - 0.5f) * 0.035f);
+                Vector3 tip = new Vector3(grip.x + 0.1f + k * 0.05f, floorY, grip.z - 0.12f - k * 0.08f);
                 Vector3 mid = (grip + tip) * 0.5f;
                 float len = (grip - tip).magnitude;
                 var rot = Quaternion.FromToRotation(Vector3.up, (grip - tip).normalized);
@@ -622,6 +622,67 @@ namespace SlopeSmart
                 Prim(PrimitiveType.Cylinder, po, tip + (grip - tip).normalized * 0.1f, new Vector3(0.1f, 0.006f, 0.1f), dark, rot);
             }
             poles = po.gameObject;
+            BuildCarriedSkis(dark);
+        }
+
+        [Header("Carried skis (under the left arm; tweak live in Play mode)")]
+        [Tooltip("Sideways position as a share of the left hand's x (1 = at the hand, smaller = closer to the body).")]
+        public float carryX = 0.62f;
+        [Tooltip("Height above the chest anchor (skier-local units).")]
+        public float carryY = 0.04f;
+        [Tooltip("Forward (+) / back (-) from the chest anchor.")]
+        public float carryZ = -0.02f;
+        [Tooltip("Tips down (degrees).")]
+        public float carryPitch = 4f;
+        [Tooltip("Tips outward to the left (degrees).")]
+        public float carryYaw = 4f;
+        [Tooltip("Share of the ski length in front of the armpit (the rest sticks out behind).")]
+        [Range(0.1f, 0.9f)] public float carryFront = 0.35f;
+
+        Transform carryRoot, carryPlanks;
+        float carryLen;
+
+        /// <summary>
+        /// Indoors you don't wear skis: the pair (base to base, on edge) is tucked under the left arm in the armpit,
+        /// between the upper arm and the body, nearly level, tips forward, most of the length behind.
+        /// Built from the skis model's own material; the feet skis (skis_1) stay hidden. Placement: carry* fields.
+        /// </summary>
+        void BuildCarriedSkis(Material dark)
+        {
+            carryRoot = Piece("Carried Skis");
+            carryPlanks = new GameObject("Planks").transform;
+            carryPlanks.SetParent(carryRoot, false);
+            float floorY = anchor[Part.Feet].y - 0.1f;
+            float headTop = Mathf.Max(hatB.max.y, faceB.max.y);
+            const float w = 0.075f, th = 0.022f;
+            carryLen = Mathf.Clamp((headTop - floorY) * 0.9f, 0.7f, 1.2f);
+            float half = carryLen * 0.5f;
+            var mat = skis != null && skis.sharedMaterial != null ? skis.sharedMaterial : makeMat(new Color(0.9f, 0.2f, 0.25f));
+            for (int k = 0; k < 2; k++)
+            {
+                float x = (k - 0.5f) * (th + 0.004f);
+                Prim(PrimitiveType.Cube, carryPlanks, new Vector3(x, 0, 0), new Vector3(th, w, carryLen), mat);
+                float bend = k == 0 ? -25f : 25f;   // tip curls bend away from each other
+                Prim(PrimitiveType.Cube, carryPlanks, new Vector3(x + (k == 0 ? -0.012f : 0.012f), 0, half + 0.03f), new Vector3(th, w * 0.9f, 0.08f), mat, Quaternion.Euler(0, bend, 0));
+            }
+            Prim(PrimitiveType.Cube, carryPlanks, new Vector3(0, 0, -0.05f), new Vector3(th * 2f + 0.03f, w * 1.1f, 0.18f), dark);   // bindings
+            Prim(PrimitiveType.Cube, carryPlanks, new Vector3(0, 0, half * 0.5f), new Vector3(th * 2f + 0.02f, w * 1.15f, 0.03f), dark); // strap
+            PlaceCarriedSkis();
+            carriedSkis = carryRoot.gameObject;
+            carriedSkis.SetActive(false);
+            Debug.Log("SKIER_OUTFIT carried skis (armpit): len=" + carryLen.ToString("0.00") + " hand=" + anchor[Part.HandL] + " chest=" + anchor[Part.Chest]);
+        }
+
+        /// <summary>Applies the carry* fields (called every frame while the skis are shown, so Inspector edits show live).</summary>
+        void PlaceCarriedSkis()
+        {
+            if (carryRoot == null) return;
+            var chest = anchor[Part.Chest];
+            var at = new Vector3(anchor[Part.HandL].x * carryX, chest.y + carryY, chest.z + carryZ);
+            carryRoot.localPosition = at;
+            carryRoot.localRotation = Quaternion.Euler(carryPitch, -carryYaw, 0f);
+            carryPlanks.localPosition = new Vector3(0, 0, (carryFront - 0.5f) * carryLen);
+            anchor[Part.Carry] = at;
         }
 
         static Bounds LocalBounds(Transform t, Transform space)
@@ -748,7 +809,8 @@ namespace SlopeSmart
             Tint(Region.Gloves, skin);
             Tint(Region.Boots, Sock);
             Tint(Region.Hat, Hair);
-            if (skis != null) skis.enabled = false;
+            if (skis != null) skis.enabled = false;   // never on the feet indoors
+            if (carriedSkis != null) carriedSkis.SetActive(false);
             helmet.SetActive(false);
             goggles.SetActive(false);
             neckWarmer.SetActive(false);
@@ -772,7 +834,7 @@ namespace SlopeSmart
                 case "Ski Gloves": Tint(Region.Gloves, c); break;
                 case "Ski Boots": Tint(Region.Boots, c); break;
                 case "Ski Socks": Tint(Region.Shins, c); break;
-                case "Skis": if (skis != null) skis.enabled = true; break;
+                case "Skis": if (carriedSkis != null) carriedSkis.SetActive(true); break;   // carried, not worn
                 case "Helmet": SetColor(helmetMat, c); helmet.SetActive(true); break;
                 case "Goggles": goggles.SetActive(true); break;
                 case "Neck Warmer": SetColor(neckMat, c); neckWarmer.SetActive(true); break;
@@ -792,7 +854,7 @@ namespace SlopeSmart
                 case "Ski Gloves": Tint(Region.Gloves, skin); break;
                 case "Ski Boots": Tint(Region.Boots, Sock); break;
                 case "Ski Socks": Tint(Region.Shins, Leggings); break;
-                case "Skis": if (skis != null) skis.enabled = false; break;
+                case "Skis": if (carriedSkis != null) carriedSkis.SetActive(false); break;
                 case "Helmet": helmet.SetActive(false); break;
                 case "Goggles": goggles.SetActive(false); break;
                 case "Neck Warmer": neckWarmer.SetActive(false); break;
@@ -811,6 +873,7 @@ namespace SlopeSmart
                 case "Jacket": return Part.Chest;
                 case "Snow Pants": case "Jeans": return Part.Hips;
                 case "Ski Gloves": case "Knit Mittens": case "Hand Warmers": case "Poles": return Part.HandR;
+                case "Skis": return Part.Carry;   // the left hand / shoulder, where the skis are carried
                 default: return Part.Feet;
             }
         }
@@ -980,6 +1043,7 @@ namespace SlopeSmart
         void Update()
         {
             if (!ready) return;
+            if (carriedSkis != null && carriedSkis.activeSelf) PlaceCarriedSkis();
             float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 7f);
 
             if (hiPart.HasValue && glowQuad != null)

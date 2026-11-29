@@ -1,6 +1,7 @@
 #!/bin/bash
 # Runs the SkiSafe edit-mode tests in batchmode. Unity must be CLOSED (batchmode can't open a project the editor has open).
-# Usage: Tools/run-editmode-tests.sh   -> prints a summary; full log + XML in ${TMPDIR:-/tmp}/skisafe-tests
+# Usage: Tools/run-editmode-tests.sh [PlayMode]   -> prints a summary; full log + XML in ${TMPDIR:-/tmp}/skisafe-tests
+# PlayMode = scene smoke tests (Boot, Map, Gear Up both tiers) with a temporary profile store.
 set -u
 cd "$(dirname "$0")/.."
 UNITY=/mnt/NvME/Unity/6000.6.7f1/Editor/Unity
@@ -8,8 +9,9 @@ OUT="${TMPDIR:-/tmp}/skisafe-tests"; mkdir -p "$OUT"
 if pgrep -f "Unity.*-projectpath.*4308-Danny" >/dev/null || pgrep -x Unity >/dev/null; then
   echo "Unity is running: close it first (or compile-check only with Tools/compile-check.sh)"; exit 2
 fi
-"$UNITY" -batchmode -nographics -projectPath "$PWD" -runTests -testPlatform EditMode \
-  -assemblyNames SkiSafe.Tests.EditMode -testResults "$OUT/results.xml" -logFile "$OUT/test.log" >/dev/null 2>&1
+PLATFORM="${1:-EditMode}"
+"$UNITY" -batchmode -nographics -projectPath "$PWD" -runTests -testPlatform "$PLATFORM" \
+  -assemblyNames "SkiSafe.Tests.$PLATFORM" -testResults "$OUT/results.xml" -logFile "$OUT/test.log" >/dev/null 2>&1
 echo "unity exit=$? log=$OUT/test.log"
 python3 - "$OUT/results.xml" <<'PY'
 import sys, xml.etree.ElementTree as ET

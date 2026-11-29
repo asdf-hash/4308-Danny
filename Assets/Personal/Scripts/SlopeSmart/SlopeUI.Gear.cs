@@ -1,5 +1,7 @@
+using TMPro;
 using System;
 using System.Collections.Generic;
+using SkiSafe;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -23,7 +25,7 @@ namespace SlopeSmart
         {
             public RectTransform rt;
             public Image bg;
-            public Text label;
+            public TMP_Text label;
             public Image art;
             public GearTile drag;
             public float flash;
@@ -57,16 +59,10 @@ namespace SlopeSmart
         GameObject dressRoot;
         RectTransform dropZone, ghost;
         Image dropGlow;
-        Text wornText, gearToastText, doneLabel;
+        TMP_Text wornText, gearToastText, doneLabel;
         Image gearToastBg;
         float gearToastTimer;
         TileView[] tiles;
-        readonly List<GameObject> chips = new List<GameObject>();
-        readonly List<int> chipItems = new List<int>();   // item index for each chip, in order
-        /// <summary>A worn item was dragged back onto the wardrobe (take it off).</summary>
-        public Action<int> OnGearReturn;
-        /// <summary>World mode: is this screen point over the room's wardrobe? (2D mode uses the wardrobe panel)</summary>
-        public Func<Vector2, bool> ReturnTest;
         bool dragging;
         RectTransform wardrobeCard, doneRt;
 
@@ -109,13 +105,13 @@ namespace SlopeSmart
             dropGlow = Img(dropZone, SlopeSprites.Round, new Color(1, 1, 1, 0f), true);
 
             var title = Anchored(root, "Title", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(760, 110));
-            Txt(title, "Gear Up!", 100, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, true, Blue);
-            Txt(root, "Drag the right gear onto me!", 40, Ink, TextAnchor.MiddleCenter, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                new Vector2(-440, -190), new Vector2(440, -130), true, Color.white);
+            LocLabel.Bind(Txt(title, Loc.Get("gearup.title"), 100, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, true, Blue), "gearup.title");
+            LocLabel.Bind(Txt(root, Loc.Get("gearup.subtitle"), 40, Ink, TextAnchor.MiddleCenter, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
+                new Vector2(-440, -190), new Vector2(440, -130), true, Color.white), "gearup.subtitle");
 
             var pill = Anchored(root, "WornPill", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -30), new Vector2(250, 80));
             Img(pill, SlopeSprites.Round, new Color(1, 1, 1, 0.85f), true);
-            wornText = FillText(pill, "Worn: 0", 42, Ink, TextAnchor.MiddleCenter);
+            wornText = FillText(pill, Loc.Format("gearup.worn", 0), 42, Ink, TextAnchor.MiddleCenter);
 
             var toast = Anchored(root, "GearToast", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -215), new Vector2(940, 120));
             gearToastBg = Img(toast, SlopeSprites.Round, Green, true);
@@ -142,8 +138,8 @@ namespace SlopeSmart
                 // name tag hangs below the item, clear of the icon
                 var tag = Anchored(rt, "Tag", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, RowTagY[row] - RowIconY[row]), new Vector2(128, 36));
                 Img(tag, SlopeSprites.Round, new Color32(0xf6, 0xea, 0xd2, 255), true);
-                var label = FillText(tag, item.label, 24, Ink, TextAnchor.MiddleCenter);
-                label.resizeTextMinSize = 14;
+                var label = FillText(tag, item.Name, 24, Ink, TextAnchor.MiddleCenter);
+                label.fontSizeMin = 14;
                 label.rectTransform.offsetMin = new Vector2(6, 2);
                 label.rectTransform.offsetMax = new Vector2(-6, -2);
                 var gt = rt.gameObject.AddComponent<GearTile>();
@@ -154,10 +150,10 @@ namespace SlopeSmart
                 tiles[i] = new TileView { rt = rt, bg = bg, label = label, drag = gt, art = iconRt.Find("Art")?.GetComponent<Image>() };
             }
 
-            var done = Button(root, "Done", "DONE", Green, new Vector2(1, 0), new Vector2(1, 0),
+            var done = Button(root, "Done", Loc.Get("ui.done"), Green, new Vector2(1, 0), new Vector2(1, 0),
                 new Vector2(-20, 40), new Vector2(520, 124), () => OnGearDone?.Invoke());
             doneRt = (RectTransform)done.transform;
-            doneLabel = done.GetComponentInChildren<Text>();
+            doneLabel = done.GetComponentInChildren<TMP_Text>();
         }
 
         void BuildWardrobeBody(RectTransform card)
@@ -182,7 +178,7 @@ namespace SlopeSmart
             for (int i = 1; i < 4; i++) Box("Board", 22 + i * 139f - 1f, -70, 3, 890, board);           // back panel boards
             Box("Crown", -10, 8, WardW + 20, 72, crown, true);
             var plaque = Box("Plaque", WardW * 0.5f - 130f, -14, 260, 44, plank, true);
-            FillText(plaque, "WARDROBE", 28, new Color32(0xf6, 0xea, 0xd2, 255), TextAnchor.MiddleCenter);
+            LocLabel.Bind(FillText(plaque, Loc.Get("gearup.wardrobe"), 28, new Color32(0xf6, 0xea, 0xd2, 255), TextAnchor.MiddleCenter), "gearup.wardrobe");
 
             // shelves under rows 0, 1 (rail row) and 2
             foreach (float y in new[] { -272f, -530f, -732f })
@@ -268,9 +264,6 @@ namespace SlopeSmart
             worldMode = worldWardrobe;
             wardrobeCard.gameObject.SetActive(!worldMode);
             dropZone.gameObject.SetActive(!worldMode);
-            foreach (var c in chips) UnityEngine.Object.Destroy(c);
-            chips.Clear();
-            chipItems.Clear();
             dragging = false;
             if (ghost != null) UnityEngine.Object.Destroy(ghost.gameObject);
             ghost = null;
@@ -283,6 +276,8 @@ namespace SlopeSmart
             wardrobeCard.localScale = Vector3.one * scale;
             float wardW = WardW * scale;
             doneRt.sizeDelta = new Vector2(Mathf.Clamp(wardW, 360f, 520f), 124);
+            // DONE sits above the instructor's subtitle bar (SubtitleBar: bottom 2%..13% of the screen)
+            doneRt.anchoredPosition = new Vector2(-20, Mathf.Max(40f, ch * 0.13f + 16f));
             float freeW = Mathf.Max(260f, cw - wardW - 40f);
             dropZone.offsetMax = new Vector2(freeW, dropZone.offsetMax.y);
             DressSkierFrac = Mathf.Clamp(freeW * 0.6f / cw, 0.18f, 0.42f);
@@ -299,13 +294,14 @@ namespace SlopeSmart
                 tv.rt.gameObject.SetActive(true);
                 tv.bg.color = TileBase;
                 tv.label.color = Ink;
+                tv.label.text = it.Name;
                 if (tv.art != null) tv.art.color = it.tint;
                 tv.drag.locked = false;
                 tv.rejected = tv.worn = false;
                 tv.flash = 0;
             }
             SetWornCount(0);
-            SetDoneLabel("DONE");
+            SetDoneLabel(Loc.Get("ui.done"));
             gearToastBg.gameObject.SetActive(false);
             gearToastTimer = 0;
         }
@@ -317,88 +313,7 @@ namespace SlopeSmart
             tv.drag.locked = true;
             tv.rt.gameObject.SetActive(false);
 
-            // chip for the worn item; drag it back onto the wardrobe to take the item off
-            var chip = Anchored(dressRoot.transform, "Chip", Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero, worldMode ? new Vector2(86, 86) : new Vector2(92, 92));
-            Img(chip, SlopeSprites.Circle, new Color(1, 1, 1, 0.92f), false, true);
-            BuildIcon(chip, GearItems.All[idx], 64f, Vector2.zero, new Vector2(0.5f, 0.5f));
-            var gt = chip.gameObject.AddComponent<GearTile>();
-            gt.index = idx;
-            gt.Begin = ChipBeginDrag;
-            gt.Drag = DragTile;
-            gt.End = ChipEndDrag;
-            chips.Add(chip.gameObject);
-            chipItems.Add(idx);
-            LayoutChips();
-        }
-
-        void LayoutChips()
-        {
-            for (int n = 0; n < chips.Count; n++)
-            {
-                var rt = (RectTransform)chips[n].transform;
-                if (worldMode)
-                {
-                    // a row along the bottom-left (the room fills the rest of the screen)
-                    rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
-                    rt.anchoredPosition = new Vector2(66 + n * 96, 66);
-                }
-                else
-                {
-                    // 2-column strip along the left edge, beside the skier
-                    rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
-                    rt.anchoredPosition = new Vector2(58 + (n % 2) * 100, -330 - (n / 2) * 104);
-                }
-            }
-        }
-
-        int dragChip = -1;
-
-        void ChipBeginDrag(int idx, PointerEventData e)
-        {
-            dragging = true;
-            dragChip = chipItems.IndexOf(idx);
-            if (dragChip >= 0) chips[dragChip].SetActive(false);
-            var go = new GameObject("DragGhost", typeof(RectTransform));
-            ghost = (RectTransform)go.transform;
-            ghost.SetParent(safe, false);
-            ghost.SetAsLastSibling();
-            ghost.sizeDelta = new Vector2(100, 100);
-            var icon = BuildIcon(ghost, GearItems.All[idx], 170f, Vector2.zero, new Vector2(0.5f, 0.5f));
-            icon.anchorMin = icon.anchorMax = new Vector2(0.5f, 0.5f);
-            MoveGhost(e);
-        }
-
-        void ChipEndDrag(int idx, PointerEventData e)
-        {
-            Vector2 at = ghost != null ? (Vector2)ghost.position : e.position;
-            if (ghost != null) UnityEngine.Object.Destroy(ghost.gameObject);
-            ghost = null;
-            dragging = false;
-            bool back = ReturnTest != null
-                ? ReturnTest(at)
-                : (wardrobeCard.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(wardrobeCard, at, null));
-            int k = chipItems.IndexOf(idx);
-            if (back) OnGearReturn?.Invoke(idx);
-            else if (k >= 0) chips[k].SetActive(true);   // dropped elsewhere: stays on
-            dragChip = -1;
-        }
-
-        /// <summary>Item came off the skier: remove its chip and put it back in the wardrobe panel.</summary>
-        public void UnmarkWorn(int idx)
-        {
-            int k = chipItems.IndexOf(idx);
-            if (k >= 0)
-            {
-                UnityEngine.Object.Destroy(chips[k]);
-                chips.RemoveAt(k);
-                chipItems.RemoveAt(k);
-                LayoutChips();
-            }
-            var tv = tiles[idx];
-            tv.worn = false;
-            tv.drag.locked = false;
-            tv.bg.color = TileBase;
-            tv.rt.gameObject.SetActive(true);
+            // worn items stay worn: no chips, no taking them off (milestone 1c, user request)
         }
 
         public void MarkRejected(int idx)
@@ -411,8 +326,18 @@ namespace SlopeSmart
             tv.label.color = new Color(0.65f, 0.15f, 0.2f, 1f);
         }
 
-        public void SetWornCount(int n) { wornText.text = "Worn: " + n; }
+        public void SetWornCount(int n) { wornCount = n; wornText.text = Loc.Format("gearup.worn", n); }
+        int wornCount;
+
+        /// <summary>Language changed mid-lesson: state-dependent gear texts (count, tile names).</summary>
+        public void RefreshGearTexts()
+        {
+            SetWornCount(wornCount);
+            for (int i = 0; i < tiles.Length; i++) tiles[i].label.text = GearItems.All[i].Name;
+        }
         public void SetDoneLabel(string s) { doneLabel.text = s; }
+        /// <summary>Little tier finishes by itself after the last pair, so it has no DONE button.</summary>
+        public void SetDoneVisible(bool on) { doneRt.gameObject.SetActive(on); }
 
         public void GearToast(string msg, bool good, float seconds = 2.6f)
         {

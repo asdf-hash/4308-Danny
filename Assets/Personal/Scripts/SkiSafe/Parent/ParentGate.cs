@@ -1,3 +1,4 @@
+using TMPro;
 using System;
 using System.Collections;
 using UnityEngine;
@@ -21,7 +22,7 @@ namespace SkiSafe
         GateProblem problem;
         readonly System.Random rng = new System.Random();
         string typed = "", firstPin = "";
-        Text prompt, display, note;
+        TMP_Text prompt, display, note;
         RectTransform displayBox;
         GameObject forgot;
 

@@ -58,7 +58,8 @@ namespace SkiSafe
         public static bool Say(string text, Lang lang)
         {
             if (string.IsNullOrEmpty(text)) return false;
-            bool voiced = Backend.Speak(text, lang, KidRate);
+            // Read aloud = Off: nothing is spoken, the line still shows (as an unvoiced subtitle)
+            bool voiced = ActiveProfile.ReadAloud != ReadAloudMode.Off && Backend.Speak(text, lang, KidRate);
             Log.Info(Area, (voiced ? "say " : "subtitle ") + LangInfo.Code(lang) + ": " + text);
             Subtitle?.Invoke(text, voiced);
             return voiced;
@@ -68,6 +69,19 @@ namespace SkiSafe
         public static void ShowSubtitle(string text, bool voiced)
         {
             if (!string.IsNullOrEmpty(text)) Subtitle?.Invoke(text, voiced);
+        }
+
+        /// <summary>
+        /// Reads out something the kid tapped (an item name, ...) only when Read aloud is Everything. No subtitle:
+        /// the text is already on screen. Interrupts whatever was being read before.
+        /// </summary>
+        public static bool ReadTapped(string text)
+        {
+            if (string.IsNullOrEmpty(text) || ActiveProfile.ReadAloud != ReadAloudMode.Everything) return false;
+            Backend.Stop();
+            bool voiced = Backend.Speak(text, Loc.Current, KidRate);
+            Log.Info(Area, "read tapped " + LangInfo.Code(Loc.Current) + ": " + text + (voiced ? "" : " (no voice)"));
+            return voiced;
         }
 
         /// <summary>Speaks a string-table line in the current language.</summary>

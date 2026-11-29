@@ -39,6 +39,9 @@ namespace SkiSafe
             if (instructorPrefab != null && spot != null)
             {
                 instructor = Instructor.Spawn(instructorPrefab, spot.transform);
+                instructor.ShowSkiGear(false);
+                var armIK = instructor.GetComponentInChildren<InstructorArmIK>();
+                if (armIK != null) armIK.Diagnostics = true;   // dev scene: log arm poses for tuning
                 instructor.Say("instructor.hello");
             }
             else Log.Error(Area, "missing instructor prefab or 'Instructor Spot'");
@@ -137,11 +140,24 @@ namespace SkiSafe
             var c = UiKit.Canvas("[Dev Buttons]", 20);
             var col = UiKit.Rect(c.transform, "Column", new Vector2(0, 0.35f), new Vector2(0.34f, 1));
             UiKit.Column(col, 8, 16);
-            void B(string label, System.Action a) => UiKit.Button(UiKit.Row(col, label, 82), new Color(0.1f, 0.2f, 0.4f, 0.85f), label, 34, a);
+            void B(string label, System.Action a) => UiKit.Button(UiKit.Row(col, label, 68), new Color(0.1f, 0.2f, 0.4f, 0.85f), label, 30, a);
             B("Cue next", () => { autoCue = false; CueNext(); });
             B("Auto cue on/off", () => { autoCue = !autoCue; if (!autoCue && instructor) instructor.ClearCue(); });
             B("Stop cue", () => { autoCue = false; if (instructor) instructor.ClearCue(); });
             B("Say hello", () => { if (instructor) instructor.Say("instructor.hello"); });
+            B("Wave", () => { if (instructor && instructor.Gestures) { autoCue = false; instructor.ClearCue(); instructor.Gestures.Wave(); } });
+            B("Reach out on/off", () =>
+            {
+                var g = instructor ? instructor.Gestures : null;
+                if (g == null) return;
+                autoCue = false; instructor.ClearCue();
+                g.ReachOut(g.Current != InstructorGestures.Kind.ReachOut);
+            });
+            B("Look: camera/Pip", () =>
+            {
+                if (!instructor) return;
+                instructor.LookTarget = instructor.LookTarget == null && pip ? pip.transform : null;
+            });
             B("Explain", () => { if (instructor) instructor.Explain("gear.scarf.why", () => instructor.Say("instructor.try_again")); });
             B("Pip cheer", () => { if (pip) pip.Cheer(); });
             B("Pip sad", () => { if (pip) pip.Sad(); });
