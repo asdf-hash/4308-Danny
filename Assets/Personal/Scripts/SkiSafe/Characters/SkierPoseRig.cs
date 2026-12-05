@@ -1,0 +1,241 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SkiSafe
+{
+    /// <summary>
+    /// Poses the kid skier (skier_1; same bones as skier_2) in code, with no animation clip and no ragdoll.
+    /// Every LateUpdate it resets the hips (Bone.002), spine (Body), legs and arms to the bind pose (nothing else
+    /// resets them, so they would drift), then applies the current <see cref="SkierPose"/>: hip offset and tilt,
+    /// spine tilt, legs solved with <see cref="TwoBoneIK"/> onto the feet (foot.X hang off ik.X under the root, so
+    /// the skis stay planted) and hands reaching their targets. <see cref="Play"/> runs a key sequence as one eased motion
+    /// (unscaled time, so it also runs during a freeze).
+    /// </summary>
+    public class SkierPoseRig : MonoBehaviour
+    {
+        const string Area = "skier.pose";
+
+        class Bone { public Transform t; public Vector3 pos; public Quaternion rot; public void Reset() { t.localPosition = pos; t.localRotation = rot; } }
+
+        class Limb
+        {
+            public Bone root, mid, tip;
+            public Transform goal;          // legs: the foot bone (ankle)
+            public Vector3 bendDir;         // bind-pose knee/elbow direction, character space
+            public float side;              // -1 left, +1 right
+            public float length;            // upper + lower bone length, character space (scale 1)
+            public Vector3 alongLocal, palmLocal;   // hand (tip) axes in its own frame: toward the fingers, palm side
+        }
+
+        Transform body;
+        Bone hips, spine;
+        Limb legL, legR, armL, armR;
+        readonly List<Bone> all = new List<Bone>();
+
+        SkierPose current;
+        // one timeline per Play: poses[0] = where it started, then the keys; ends[i] = time share where key i is reached
+        readonly List<SkierPose> poses = new List<SkierPose>();
+        readonly List<float> ends = new List<float>();
+        float total, timeT;
+        bool tweening;
+        Action done;
+
+        public SkierPose Current => current;
+        public bool Busy => tweening;
+
+        /// <summary>Adds the rig to a skier_1 instance. Null (logged) when the bones aren't there.</summary>
+        public static SkierPoseRig Build(Transform character)
+        {
+            var hips = InstructorArmIK.FindDeep(character, "Bone.002");
+            var spine = InstructorArmIK.FindDeep(character, "Body");
+            if (hips == null || spine == null) { Log.Warn(Area, "no hips/spine bones under " + character.name + ": poses off"); return null; }
+            var r = character.gameObject.AddComponent<SkierPoseRig>();
+            r.body = character;
+            r.hips = r.Keep(hips);
+            r.spine = r.Keep(spine);
+            r.legL = r.MakeLimb("leg.L", "shin.L", "shin.L_end", "foot.L", -1);
+            r.legR = r.MakeLimb("leg.R", "shin.R", "shin.R_end", "foot.R", 1);
+            r.armL = r.MakeLimb("hand.L", "hand_2.L", "fingers.L", null, -1);
+            r.armR = r.MakeLimb("hand.R", "hand_2.R", "fingers.R", null, 1);
+            Log.Info(Area, "built legs=" + (r.legL != null) + "/" + (r.legR != null) + " arms=" + (r.armL != null) + "/" + (r.armR != null));
+            return r;
+        }
+
+        Bone Keep(Transform t)
+        {
+            var b = new Bone { t = t, pos = t.localPosition, rot = t.localRotation };
+            all.Add(b);
+            return b;
+        }
+
+        Limb MakeLimb(string r, string m, string t, string goal, float side)
+        {
+            var rt = InstructorArmIK.FindDeep(body, r);
+            var mt = InstructorArmIK.FindDeep(body, m);
+            var tt = InstructorArmIK.FindDeep(body, t);
+            if (rt == null || mt == null || tt == null || mt.parent != rt || tt.parent != mt) return null;
+            var l = new Limb { root = Keep(rt), mid = Keep(mt), tip = Keep(tt), side = side };
+            if (goal != null) l.goal = InstructorArmIK.FindDeep(body, goal);
+            // which way the joint bends at rest: the mid joint's offset from the root→tip line
+            Vector3 a = rt.position, b = mt.position, c = tt.position;
+            Vector3 line = (c - a).normalized;
+            Vector3 off = (b - a) - line * Vector3.Dot(b - a, line);
+            l.length = (Vector3.Distance(a, b) + Vector3.Distance(b, c)) / Mathf.Max(1e-4f, body.lossyScale.y);
+            l.bendDir = off.sqrMagnitude > 1e-10f ? body.InverseTransformDirection(off.normalized) : Vector3.forward;
+            if (goal == null)
+            {
+                // hand axes: along = toward the finger end bone; palm = toward the body's middle in the bind pose
+                // (the hands grip poles there, palms facing in)
+                Vector3 alongW = tt.childCount > 0 ? tt.GetChild(0).position - tt.position : tt.position - mt.position;
+                Vector3 palmW = Vector3.ProjectOnPlane(-body.right * side, alongW.normalized);
+                if (palmW.sqrMagnitude < 1e-8f) palmW = Vector3.ProjectOnPlane(-body.up, alongW.normalized);
+                l.alongLocal = tt.InverseTransformDirection(alongW.normalized);
+                l.palmLocal = tt.InverseTransformDirection(palmW.normalized);
+            }
+            return l;
+        }
+
+        /// <summary>Jumps to a pose (stops any sequence).</summary>
+        public void Set(SkierPose p)
+        {
+            tweening = false;
+            done = null;
+            current = p;
+        }
+
+        /// <summary>
+        /// Moves from the current pose through the keys as ONE motion: a single ease-in/ease-out over the whole
+        /// sequence (key seconds only set how much of the time each part gets), passing through the in-between
+        /// poses without stopping, then calls <paramref name="onDone"/>.
+        /// </summary>
+        public void Play(IList<SkierPose.Key> sequence, Action onDone = null)
+        {
+            poses.Clear(); ends.Clear();
+            poses.Add(current);
+            total = 0;
+            foreach (var k in sequence) { total += Mathf.Max(0.01f, k.seconds); poses.Add(k.pose); ends.Add(total); }
+            for (int i = 0; i < ends.Count; i++) ends[i] /= total;
+            done = onDone;
+            timeT = 0;
+            tweening = sequence.Count > 0;
+            if (!tweening) Finish();
+        }
+
+        /// <summary>Pose along a timeline at eased progress e (0..1): straight blends between keys (pure, tested).</summary>
+        public static SkierPose Sample(IList<SkierPose> poses, IList<float> ends, float e)
+        {
+            float start = 0;
+            for (int i = 0; i < ends.Count; i++)
+            {
+                if (e <= ends[i] || i == ends.Count - 1)
+                {
+                    float u = ends[i] > start ? (e - start) / (ends[i] - start) : 1f;
+                    return SkierPose.Lerp(poses[i], poses[i + 1], u);
+                }
+                start = ends[i];
+            }
+            return poses[poses.Count - 1];
+        }
+
+        void Finish()
+        {
+            tweening = false;
+            var d = done; done = null;
+            d?.Invoke();
+        }
+
+        void LateUpdate()
+        {
+            if (tweening)
+            {
+                timeT += Time.unscaledDeltaTime / total;
+                current = Sample(poses, ends, Mathf.SmoothStep(0, 1, Mathf.Clamp01(timeT)));
+                if (timeT >= 1f) { current = poses[poses.Count - 1]; Finish(); }
+            }
+            Apply(current);
+        }
+
+        Quaternion World(Vector3 euler) => body.rotation * Quaternion.Euler(euler) * Quaternion.Inverse(body.rotation);
+
+        void Apply(SkierPose p)
+        {
+            foreach (var b in all) b.Reset();
+            hips.t.position += body.TransformVector(p.hips);
+            hips.t.rotation = World(p.hipsTilt) * hips.t.rotation;
+            spine.t.rotation = World(p.spineTilt) * spine.t.rotation;
+            Leg(legL, p.kneeUp);
+            Leg(legR, p.kneeUp);
+            Arm(armL, p.handL, p.handLWeight);
+            Arm(armR, p.handR, p.handRWeight);
+        }
+
+        void Leg(Limb l, float kneeUp)
+        {
+            if (l == null || l.goal == null) return;
+            Vector3 hip = l.root.t.position, ankle = l.goal.position;
+            Vector3 up = new Vector3(0.35f * l.side, 1f, 0.45f).normalized;
+            Vector3 line = (ankle - hip).normalized;
+            Vector3 dir = Vector3.ProjectOnPlane(body.TransformDirection(Vector3.Slerp(l.bendDir, up, Mathf.Clamp01(kneeUp))), line);
+            if (dir.sqrMagnitude < 0.04f) dir = Vector3.ProjectOnPlane(body.forward, line);   // knee hint never on the leg line
+            dir.Normalize();
+            float len = Vector3.Distance(hip, ankle);
+            TwoBoneIK.Solve(l.root.t, l.mid.t, l.tip.t, ankle, Vector3.Lerp(hip, ankle, 0.5f) + dir * Mathf.Max(0.2f, len));
+        }
+
+        /// <summary>
+        /// Slides a hand target outward along the snow (same height, same direction from the shoulder) when it is
+        /// closer than <see cref="PropReach"/> of the arm length, so the elbow only bends a little. Never pulls in.
+        /// </summary>
+        Vector3 PropTarget(Limb l, Vector3 target)
+        {
+            Vector3 s = body.InverseTransformPoint(l.root.t.position);
+            float reach = l.length * PropReach;
+            float dy = target.y - s.y;
+            Vector3 flat = new Vector3(target.x - s.x, 0, target.z - s.z);
+            float have = flat.magnitude;
+            // only ever push the hand OUT (never pull it in): continuous in every case. The old version moved the
+            // hand right under the shoulder as the shoulder neared arm's length above the snow, then back to the
+            // far target past that point: a half-metre jump in one frame mid-move.
+            float need = Mathf.Sqrt(Mathf.Max(0f, reach * reach - dy * dy));
+            if (have >= need) return target;
+            Vector3 dir = have > 1e-3f ? flat / have : new Vector3(l.side, 0, -1f).normalized;
+            flat = dir * need;
+            return new Vector3(s.x + flat.x, target.y, s.z + flat.z);
+        }
+
+        /// <summary>Share of the arm length a planted hand sits from the shoulder (1 = locked straight).</summary>
+        public float PropReach = 0.92f;
+
+        void Arm(Limb l, Vector3 target, float w)
+        {
+            if (l == null || w <= 0.001f) return;
+            Vector3 shoulder = l.root.t.position;
+            Vector3 goal = body.TransformPoint(PropTarget(l, target));
+            // planted arm = a nearly straight prop, soft elbow out to the side and a bit back. The hint is made
+            // perpendicular to the shoulder→hand line: a hint pointing back lay almost ON that line for hands behind
+            // the hips, so the elbow flipped from frame to frame (snapping, broken-looking elbow).
+            // aim from the arm's actual (weight-blended) line; the twist toward the hint is weighted inside the solver
+            Vector3 line = (Vector3.Lerp(l.tip.t.position, goal, w) - shoulder).normalized;
+            // elbow direction: hanging arms point the elbow BACK (natural soft bend, forearm a little forward); hands
+            // down on the snow point it out to the side (back would lie along the arm for hands behind the hips)
+            float hangArm = Mathf.InverseLerp(0.15f, 0.35f, target.y);
+            Vector3 want = body.TransformDirection(Vector3.Slerp(new Vector3(l.side, 0f, -0.4f).normalized,
+                                                                 new Vector3(0.2f * l.side, 0f, -1f).normalized, hangArm));
+            Vector3 dir = Vector3.ProjectOnPlane(want, line);
+            if (dir.sqrMagnitude < 0.04f) dir = Vector3.ProjectOnPlane(body.right * l.side, line);
+            dir.Normalize();
+            float len = Vector3.Distance(shoulder, goal);
+            TwoBoneIK.Solve(l.root.t, l.mid.t, l.tip.t, goal, Vector3.Lerp(shoulder, goal, 0.5f) + dir * Mathf.Max(0.2f, len), w);
+            // the IK only places the wrist; orient the hand too instead of keeping the bind-pose pole grip (which bent
+            // the wrist backwards): low targets = flat on the snow (palm down, fingers out and a little forward),
+            // high targets = hanging (fingers down, palm toward the thigh), blended by the target height
+            float hang = Mathf.InverseLerp(0.15f, 0.35f, target.y);
+            Vector3 fingersLocal = Vector3.Slerp(new Vector3(0.8f * l.side, 0, 0.45f).normalized, new Vector3(0, -1f, 0.15f).normalized, hang);
+            Vector3 fingers = body.TransformDirection(fingersLocal);
+            Vector3 palm = Vector3.ProjectOnPlane(body.TransformDirection(Vector3.Slerp(Vector3.down, new Vector3(-l.side, 0, 0), hang)), fingers).normalized;
+            Quaternion flat = Quaternion.LookRotation(fingers, palm) * Quaternion.Inverse(Quaternion.LookRotation(l.alongLocal, l.palmLocal));
+            l.tip.t.rotation = Quaternion.Slerp(l.tip.t.rotation, flat, w);
+        }
+    }
+}

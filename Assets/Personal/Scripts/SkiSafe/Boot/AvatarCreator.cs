@@ -37,6 +37,7 @@ namespace SkiSafe
             Log.State(Area, "closed", "open");
             UiKit.Blocker(transform);
             var card = UiKit.Box(transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000, 1040));
+            UiKit.Fit(card);
             UiKit.Image(card, UiKit.Card);
             UiKit.Text(UiKit.Box(card, "Title", new Vector2(0.5f, 1), new Vector2(0, -60), new Vector2(900, 90)), Loc.Get("boot.new_player"), 56, UiKit.Blue);
 

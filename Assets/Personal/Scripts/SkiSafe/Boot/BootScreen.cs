@@ -58,6 +58,7 @@ namespace SkiSafe
         {
             canvas = UiKit.Canvas("Boot UI", 10);
             var card = UiKit.Box(canvas.transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000, 1040));
+            UiKit.Fit(card);
             UiKit.Image(card, UiKit.Card);
 
             UiKit.Text(UiKit.Box(card, "Title", new Vector2(0.5f, 1), new Vector2(0, -80), new Vector2(940, 120)), Loc.Get("boot.title"), 80, UiKit.Blue);
@@ -80,7 +81,7 @@ namespace SkiSafe
             var startRt = UiKit.Box(card, "Start", new Vector2(0.5f, 0), new Vector2(0, 110), new Vector2(620, 150));
             start = UiKit.Button(startRt, UiKit.Green, Loc.Get("boot.start"), 72, StartPressed);
 
-            var grown = UiKit.Box(canvas.transform, "GrownUps", new Vector2(1, 0), new Vector2(-150, 70), new Vector2(260, 90));
+            var grown = UiKit.Box(UiKit.SafeRoot(canvas.transform), "GrownUps", new Vector2(1, 0), new Vector2(-150, 70), new Vector2(260, 90));
             UiKit.Button(grown, UiKit.Grey, Loc.Get("ui.grownups"), 32, SettingsPanel.OpenWithGate);
             RefreshProfiles();
         }

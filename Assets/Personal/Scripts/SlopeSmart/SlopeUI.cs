@@ -63,11 +63,7 @@ namespace SlopeSmart
             canvas = cgo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 10;
-            var scaler = cgo.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1080, 1920);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            SkiSafe.UiScreenScaler.Attach(cgo.GetComponent<CanvasScaler>());   // short side = 1080 units in both orientations
 
             safe = Stretch(cgo.transform, "SafeArea", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             ApplySafeArea();
@@ -95,6 +91,18 @@ namespace SlopeSmart
             var rt = (RectTransform)go.transform;
             rt.SetParent(parent, false);
             rt.anchorMin = aMin; rt.anchorMax = aMax; rt.offsetMin = oMin; rt.offsetMax = oMax;
+            return rt;
+        }
+
+        /// <summary>
+        /// Fixed-size column (1000 wide, bottom centre) holding a title/tips or results stack laid out from the bottom;
+        /// scaled down to fit when the screen is short (landscape phone: canvas 1080 tall, the stack ~1150).
+        /// </summary>
+        static RectTransform Stack(Transform parent, float height)
+        {
+            var rt = Anchored(parent, "Stack", new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, new Vector2(1000, height));
+            var fit = SkiSafe.UiKit.Fit(rt, 8f);
+            fit.UseSafeArea = false;   // already inside the SafeArea rect
             return rt;
         }
 
@@ -252,7 +260,7 @@ namespace SlopeSmart
         void BuildTips()
         {
             tipsRoot = Stretch(safe, "Tips", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
-            var root = (RectTransform)tipsRoot.transform;
+            var root = Stack(tipsRoot.transform, 1110);
 
             var title = Anchored(root, "Title", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 930), new Vector2(980, 170));
             tipsTitle = Txt(title, "Slope Smart", 140, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, true, Blue);
@@ -290,7 +298,7 @@ namespace SlopeSmart
         void BuildResults()
         {
             resultsRoot = Stretch(safe, "Results", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
-            var root = (RectTransform)resultsRoot.transform;
+            var root = Stack(resultsRoot.transform, 1160);
 
             var title = Anchored(root, "Title", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 1000), new Vector2(980, 150));
             resultTitle = Txt(title, "AMAZING!", 130, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, true, Green);

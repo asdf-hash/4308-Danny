@@ -16,7 +16,7 @@ namespace SkiSafe
         public static readonly Spot[] Spots =
         {
             new Spot(GearUpRules.Lesson, SceneFlow.GearUp),
-            new Spot("falling", null),
+            new Spot(FallRules.Lesson, SceneFlow.Falling),
             new Spot("lift_on", null),
             new Spot("lift_off", null),
             new Spot("slope", null),

@@ -9,8 +9,9 @@ namespace SkiSafe
 {
     /// <summary>
     /// Small uGUI factory for the shared panels (subtitles, freeze-and-choose, parent gate, settings), all built in
-    /// code. Portrait reference 1080×1920, text auto-sizes and wraps (French is longer, Chinese shorter).
-    /// 1c moves text to TMP with the CJK subset fallback; until then legacy Text with the built-in font.
+    /// code. Canvases scale by the screen's short side (<see cref="UiScreenScaler"/>: 1080 units in either
+    /// orientation); fixed-size cards use <see cref="Fit"/> so they never clip on a landscape phone or an iPad.
+    /// Text is TMP (CJK subset fallback), auto-sizes and wraps (French is longer, Chinese shorter).
     /// </summary>
     public static class UiKit
     {
@@ -33,12 +34,25 @@ namespace SkiSafe
             var c = go.GetComponent<Canvas>();
             c.renderMode = RenderMode.ScreenSpaceOverlay;
             c.sortingOrder = sortOrder;
-            var s = go.GetComponent<CanvasScaler>();
-            s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            s.referenceResolution = new Vector2(1080, 1920);
-            s.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            s.matchWidthOrHeight = 0.5f;
+            UiScreenScaler.Attach(go.GetComponent<CanvasScaler>());
             return c;
+        }
+
+        /// <summary>Scales a fixed-size panel down to fit the safe area (see <see cref="UiFit"/>).</summary>
+        public static UiFit Fit(RectTransform rt, float margin = 24f, float maxHeightShare = 1f)
+        {
+            var f = rt.GetComponent<UiFit>() ?? rt.gameObject.AddComponent<UiFit>();
+            f.Margin = margin;
+            f.MaxHeightShare = maxHeightShare;
+            return f;
+        }
+
+        /// <summary>Full-screen child that follows <see cref="Screen.safeArea"/>; parent corner buttons to it.</summary>
+        public static RectTransform SafeRoot(Transform canvas)
+        {
+            var rt = Fill(canvas, "Safe Area");
+            rt.gameObject.AddComponent<UiSafeArea>();
+            return rt;
         }
 
         public static void EnsureEventSystem()

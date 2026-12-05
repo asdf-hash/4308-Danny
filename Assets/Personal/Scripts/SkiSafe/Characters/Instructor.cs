@@ -68,6 +68,7 @@ namespace SkiSafe
             mouth = InstructorArmIK.FindDeep(transform, "mouth");
             if (head != null) headRest = head.localRotation;
             if (mouth != null) mouthRest = mouth.localRotation;
+            SkiPoles.Remove(transform);   // never carries poles: pointing and gestures look clean, skis stay
             arms = InstructorArmIK.Build(transform);
             Gestures = InstructorGestures.Attach(gameObject, arms);
             posture = InstructorPosture.Build(transform);
@@ -180,7 +181,7 @@ namespace SkiSafe
             DebugInfo.Set(Area + ".cue", "none");
         }
 
-        /// <summary>Show or hide the model's skis and poles (skis_2 mesh): hidden indoors, so gestures don't swing poles.</summary>
+        /// <summary>Show or hide the model's skis (skis_2 mesh; its poles are removed in Awake): hidden indoors.</summary>
         public void ShowSkiGear(bool on)
         {
             foreach (var r in GetComponentsInChildren<Renderer>(true))

@@ -170,3 +170,48 @@ lesson.lift_on.name,Lift: on,Monter au télésiège,上缆车,
 lesson.lift_off.name,Lift: off,Descendre du télésiège,下缆车,
 lesson.slope.name,Slope Smart,Sur la piste,雪道安全,
 lesson.help.name,Help!,À l'aide!,求助！,
+# ── Falling & getting up (lesson 2) ──
+falling.title,Falling & getting up,Tomber et se relever,摔倒和站起来,
+falling.tip.1,Everyone falls. That's OK!,Tout le monde tombe. C'est correct!,每个人都会摔倒，没关系！,
+falling.tip.2,"Sit down to the side, skis across the hill below you.","Assieds-toi sur le côté, les skis en travers de la pente, sous toi.",往旁边坐下，雪板横放在你下面的坡上。,
+falling.tip.3,"Push up, then move to the side of the trail.","Pousse pour te relever, puis va sur le côté de la piste.",撑起来，然后移到雪道边上。,
+falling.hint,Tap where you should go. Think first!,Touche l'endroit où tu dois aller. Réfléchis d'abord!,点一点你该去的地方。先想一想！,
+falling.hint.little,Tap the glowing spots to help!,Touche les endroits qui brillent pour aider!,点一点发光的地方来帮忙！,Little tier title hint
+falling.coach.intro,Let's practise falling safely. Everyone falls sometimes!,On pratique comment tomber sans se faire mal. Tout le monde tombe des fois!,我们来练习安全地摔倒。每个人有时候都会摔倒！,needs ski-instructor review
+falling.coach.wobble,"Whoa, you're losing your balance!","Oh là là, tu perds l'équilibre!",哎呀，你快站不稳了！,
+falling.step.sit.little,Sit down to the side. Tap the glowing snow beside you.,Assieds-toi sur le côté. Touche la neige qui brille à côté de toi.,往旁边坐下。点一点你旁边发光的雪。,needs ski-instructor review
+falling.step.sit.big,You're falling! Where do you go down?,Tu tombes! Où est-ce que tu t'assois?,你要摔倒了！你往哪里坐？,
+falling.step.skis.little,"Now put your skis across the hill, below you. Which skis are right?","Maintenant, mets tes skis en travers de la pente, sous toi. Lesquels sont les bons?",现在把雪板横放在你下面的坡上。哪一副是对的？,needs ski-instructor review
+falling.step.skis.big,Which way should your skis point?,Dans quelle direction tes skis doivent-ils pointer?,你的雪板应该朝哪个方向？,
+falling.step.push.little,Put your hands on the snow on the uphill side and push up. Tap your hands!,Mets tes mains dans la neige du côté du haut de la pente et pousse. Touche tes mains!,把手放在坡上面那一边的雪上，用力撑起来。点一点你的手！,needs ski-instructor review
+falling.step.push.big,Time to get up. Where do your hands go?,C'est le temps de te relever. Où vont tes mains?,该站起来了。你的手放在哪里？,
+falling.step.aside.little,"You're up! Now move to the side of the trail, out of the way. Tap the glowing spot.","Tu es debout! Maintenant, va sur le côté de la piste, hors du chemin. Touche l'endroit qui brille.",你站起来了！现在移到雪道边上，别挡路。点一点发光的地方。,needs ski-instructor review
+falling.step.aside.big,You're up! Where do you go now?,Tu es debout! Où vas-tu maintenant?,你站起来了！现在去哪里？,
+falling.ask.skis,Which way should your skis point?,Dans quelle direction tes skis doivent-ils pointer?,你的雪板应该朝哪个方向？,Big freeze-and-choose question
+falling.opt.across_below,"Across the hill, below me","En travers, sous moi",横着，在我下面,
+falling.opt.across_above,"Across the hill, above me","En travers, au-dessus de moi",横着，在我上面,
+falling.opt.downhill,Pointing down the hill,Vers le bas de la pente,朝坡下,
+falling.opt.uphill,Pointing up the hill,Vers le haut de la pente,朝坡上,
+falling.good.sit,"Nice and gentle, on your bottom.","Tout doucement, sur les fesses.",轻轻地，屁股先着地。,
+falling.good.skis,"Skis across the hill, so you won't slide.","Les skis en travers, comme ça tu ne glisses pas.",雪板横着放，这样就不会滑走。,
+falling.good.push,Push... and up you get!,Pousse... et hop! Debout!,用力撑……站起来啦！,
+falling.good.aside,"Safe at the side, where others can see you.","En sécurité sur le côté, où les autres te voient.",在边上很安全，别人也看得见你。,
+falling.wrong.forward,"Not forward! Sit down to the side, it's softer and safer.","Pas vers l'avant! Assieds-toi sur le côté, c'est plus doux et plus sûr.",别往前摔！往旁边坐，更软也更安全。,
+falling.wrong.across_above,Skis above you make it hard to get up. Put them below you.,"Des skis au-dessus de toi, c'est dur pour te relever. Mets-les sous toi.",雪板在你上面，很难站起来。把它们放到你下面。,
+falling.wrong.downhill,Skis pointing down the hill slide away. Turn them across the hill.,"Des skis qui pointent vers le bas, ça glisse. Mets-les en travers.",雪板朝坡下会滑走。把它们横过来。,
+falling.wrong.uphill,Skis pointing up the hill slide backwards. Turn them across the hill.,"Des skis qui pointent vers le haut, ça recule. Mets-les en travers.",雪板朝坡上会往后滑。把它们横过来。,
+falling.wrong.hands,Put your hands on the snow on the uphill side.,Mets tes mains dans la neige du côté du haut de la pente.,把手放在坡上面那一边的雪上。,
+falling.wrong.trail_middle,"The middle of the trail is busy. Move to the side, where it's safe.","Le milieu de la piste, c'est occupé. Va sur le côté, c'est plus sûr.",雪道中间人很多。移到边上，那里安全。,
+falling.wrong.side,Sit down to the side.,Assieds-toi sur le côté.,往旁边坐下。,
+falling.wrong.across_below,Put your skis across the hill below you.,"Mets tes skis en travers, sous toi.",把雪板横放在你下面。,
+falling.wrong.trail_side,Move to the side of the trail.,Va sur le côté de la piste.,移到雪道边上。,
+falling.opt.side,Beside me,À côté de moi,我旁边,
+falling.opt.forward,In front of me,Devant moi,我前面,
+falling.opt.hands,Hands on the snow,Les mains dans la neige,手放在雪上,
+falling.opt.trail_side,Side of the trail,Côté de la piste,雪道边上,
+falling.opt.trail_middle,Middle of the trail,Milieu de la piste,雪道中间,
+falling.coach.finale,"Great job! Sit to the side, skis across below you, push up, then move to the side.","Bravo! Assieds-toi sur le côté, skis en travers sous toi, pousse, puis va sur le côté.",做得好！往旁边坐，雪板横在下面，撑起来，再移到边上。,needs ski-instructor review
+falling.result.3,GREAT GETTING UP!,BIEN RELEVÉ!,站起来真棒！,
+falling.result.2,ALMOST THERE!,PRESQUE!,差一点点！,
+falling.result.1,KEEP PRACTISING!,CONTINUE DE PRATIQUER!,继续练习！,
+falling.remember.all_good,"Sit to the side, skis across the hill below you, push up, and move to the side.","Assieds-toi sur le côté, skis en travers sous toi, pousse, puis va sur le côté.",往旁边坐，雪板横在下面，撑起来，再移到边上。,

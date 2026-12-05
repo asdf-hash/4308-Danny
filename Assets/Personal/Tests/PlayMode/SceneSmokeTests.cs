@@ -10,7 +10,7 @@ using UnityEngine.TestTools;
 namespace SkiSafe.Tests
 {
     /// <summary>
-    /// Smoke tests in play mode: Boot, Map and Gear Up load without errors, and Gear Up runs Title → Play → Finale →
+    /// Smoke tests in play mode: Boot, Map, Gear Up and Falling load without errors; Gear Up and Falling run Title → Play → Finale →
     /// Results in both tiers (drops driven by reflection: GearUpLesson lives in Assembly-CSharp). Uses a temporary
     /// profile store, so the real profiles on this machine are never touched. Any logged error fails the test.
     /// </summary>
@@ -91,6 +91,66 @@ namespace SkiSafe.Tests
             }
             yield return WaitFor(lesson, LessonPhase.Results, 15f);
             Assert.AreEqual(GearUpRules.LittleStars(GearUpRules.Pairs.Length - 1), p.GetStars(GearUpRules.Lesson));
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Falling_Big_FullRun_Awards()
+        {
+            var p = ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Fox, 3), AgeTier.Big);
+            yield return Load(SceneFlow.Falling);
+            var lesson = Lesson();
+            Assert.AreEqual(LessonPhase.Title, Flow(lesson).Phase);
+            Assert.IsNotNull(Instructor.Current, "instructor spawned");
+            Assert.IsNotNull(Object.FindAnyObjectByType<SkierPoseRig>(), "kid pose rig built");
+            foreach (var f in typeof(FallingLesson).GetFields(BindingFlags.Public | BindingFlags.Instance))
+                if (f.FieldType == typeof(AudioClip)) Assert.IsNotNull(f.GetValue(lesson), "sound not assigned: " + f.Name);
+            Flow(lesson).Go(LessonPhase.Play);
+            yield return WaitTap(lesson);
+            Call(lesson, "HandleTap", FallRules.Forward);          // one wrong pick: fall forward
+            yield return WaitTap(lesson);
+            Call(lesson, "HandleTap", FallRules.Side);
+            float t = 0;
+            while (t < 25f && FreezeAndChoose.Active == null) { t += Time.unscaledDeltaTime; yield return null; }
+            Assert.IsNotNull(FreezeAndChoose.Active, "Big skis step is a freeze-and-choose");
+            Assert.AreEqual(4, FreezeAndChoose.Active.Round.Options.Count);
+            var right = FreezeAndChoose.Active.Round.Right;
+            typeof(FreezeAndChoose).GetMethod("OnPick", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(FreezeAndChoose.Active, new object[] { right });
+            yield return WaitTap(lesson);
+            Call(lesson, "HandleTap", FallRules.Hands);
+            yield return WaitTap(lesson);
+            Call(lesson, "HandleTap", FallRules.TrailSide);
+            yield return WaitFor(lesson, LessonPhase.Results, 30f);
+            Assert.AreEqual(FallRules.Stars(3), p.GetStars(FallRules.Lesson), "3 of 4 steps first try");
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Falling_Little_GuidedRun_Awards()
+        {
+            var p = ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Bear, 4), AgeTier.Little);
+            yield return Load(SceneFlow.Falling);
+            var lesson = Lesson();
+            Flow(lesson).Go(LessonPhase.Play);
+            yield return WaitTap(lesson);
+            Assert.IsNotNull(Instructor.Current.CueTarget, "Little: the instructor points at the target");
+            Call(lesson, "HandleTap", FallRules.Side);
+            yield return WaitTap(lesson);
+            Assert.IsNull(FreezeAndChoose.Active, "Little taps ghost skis, no freeze panel");
+            Call(lesson, "HandleTap", FallRules.AcrossAbove);      // one wrong pick: skis above
+            yield return WaitTap(lesson);
+            Call(lesson, "HandleTap", FallRules.AcrossBelow);
+            yield return WaitTap(lesson);
+            Call(lesson, "HandleTap", FallRules.Hands);
+            yield return WaitTap(lesson);
+            Call(lesson, "HandleTap", FallRules.TrailSide);
+            yield return WaitFor(lesson, LessonPhase.Results, 30f);
+            Assert.AreEqual(FallRules.Stars(3), p.GetStars(FallRules.Lesson));
+        }
+
+        static IEnumerator WaitTap(MonoBehaviour l, float seconds = 30f)
+        {
+            float t = 0;
+            while (t < seconds && !(bool)Field(l, "awaitingTap")) { t += Time.unscaledDeltaTime; yield return null; }
+            Assert.IsTrue((bool)Field(l, "awaitingTap"), "lesson never waited for a tap");
         }
 
         // ───────────── reflection helpers ─────────────

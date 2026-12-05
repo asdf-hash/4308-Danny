@@ -1,0 +1,266 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+
+namespace SkiSafe
+{
+    /// <summary>Lesson 2 play: glide and wobble, then the four steps (targets, taps, poses, freeze for Big skis).</summary>
+    public partial class FallingLesson
+    {
+        const float GlideSeconds = 3.2f;
+        const float SwingSeconds = 1.5f;
+        const float AsideSeconds = 2.4f;
+
+        FallRun run;
+        readonly List<FallTarget> targets = new List<FallTarget>();
+        bool awaitingTap;
+        float idle;
+        bool hinted;
+        int runId;
+
+        void StartPlay()
+        {
+            ui.HideAll();
+            ShowPip(false);
+            ClearStep();
+            Coach?.ClearCue();
+            ResetKid();
+            run = new FallRun(Tier);
+            runId++;
+            DebugInfo.Set("falling.step", "intro");
+            StartCoroutine(Intro());
+        }
+
+        IEnumerator Intro()
+        {
+            Say("falling.coach.intro");
+            if (Coach != null && Coach.Gestures != null) Coach.Gestures.Wave();
+            StartGlideSound();   // swoosh + glide loop, through the wobble until the tip-over
+            Vector3 a = kidPos, b = kidStopSpot != null ? kidStopSpot.position : new Vector3(-1f, 0, 3.5f);
+            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / GlideSeconds)
+            {
+                float e = 1f - (1f - t) * (1f - t);   // slows to a stop
+                PlaceKid(Vector3.Lerp(a, b, e), SlopeGeo.DownhillYaw);
+                yield return null;
+            }
+            PlaceKid(b, SlopeGeo.DownhillYaw);
+            yield return WaitTalk(12f);
+            Say("falling.coach.wobble");
+            bool wobbled = false;
+            pose?.Play(new[]
+            {
+                new SkierPose.Key(FallPoses.Wobble(1), 0.35f), new SkierPose.Key(FallPoses.Wobble(-1), 0.4f),
+                new SkierPose.Key(FallPoses.Wobble(1), 0.4f), new SkierPose.Key(FallPoses.Wobble(0), 0.3f),
+            }, () => wobbled = true);
+            while (pose != null && !wobbled) yield return null;
+            BeginStep();
+        }
+
+        void BeginStep()
+        {
+            var s = run.Step;
+            ClearStep();
+            idle = 0;
+            hinted = false;
+            Log.State("lesson." + LessonId + ".step", run.Index == 0 ? "intro" : FallRules.Id(FallRules.Steps[run.Index - 1]), FallRules.Id(s));
+            DebugInfo.Set("falling.step", FallRules.Id(s) + " (" + (run.Index + 1) + "/" + FallRules.Steps.Length + ")");
+            if (FallRules.UsesFreeze(s, Tier)) { AskSkisDirection(); return; }
+
+            Spawn(run.Right);
+            foreach (var d in run.Decoys) Spawn(d);
+            awaitingTap = true;
+            var right = Find(run.Right);
+            if (FallRules.CueAtStart(s, Tier) && Coach != null && right != null) Coach.Cue(right.transform, FallRules.PromptKey(s, Tier));
+            else Say(FallRules.PromptKey(s, Tier));
+        }
+
+        void AskSkisDirection()
+        {
+            var right = Option(FallRules.Right(FallStep.Skis));
+            var decoys = new List<ChoiceOption>();
+            foreach (var d in FallRules.Decoys(FallStep.Skis, Tier)) decoys.Add(Option(d));
+            var round = new ChoiceRound(right, decoys, Tier);
+            int id = runId;
+            FreezeAndChoose.Show(round, FallRules.QuestionSkis, new[] { kid }, r =>
+            {
+                if (id != runId || !Flow.Is(LessonPhase.Play)) return;
+                run.Record(r);
+                StartCoroutine(Solved(FallStep.Skis));
+            });
+        }
+
+        static ChoiceOption Option(string id) =>
+            new ChoiceOption(id, FallIcons.For(id), FallRules.OptionKey(id), FallRules.WrongKey(id));
+
+        /// <summary>A tap on a target (from <see cref="TickPlay"/>; tests call it directly).</summary>
+        void HandleTap(string id)
+        {
+            if (!awaitingTap || run == null) return;
+            var step = run.Step;
+            var res = run.Tap(id);
+            if (res == ChoiceResult.Ignored) return;
+            PlayAnswer(res);
+            Log.Info("lesson." + LessonId, "tap " + id + " -> " + res + " (step " + FallRules.Id(step) + ")");
+            awaitingTap = false;
+            if (res == ChoiceResult.Right)
+            {
+                Coach?.ClearCue();
+                ClearStep();
+                StartCoroutine(Solved(step));
+                return;
+            }
+            var wrong = Find(id);
+            if (wrong != null) { targets.Remove(wrong); Destroy(wrong.gameObject); }
+            int rid = runId;
+            void Retry()
+            {
+                if (rid != runId || !Flow.Is(LessonPhase.Play)) return;
+                awaitingTap = true;
+                var right = Find(run.Right);
+                if (Coach != null && right != null) Coach.Cue(right.transform);
+            }
+            if (Coach != null) Coach.Explain(FallRules.WrongKey(id), Retry);
+            else { Speech.SayKey(FallRules.WrongKey(id)); Retry(); }
+        }
+
+        IEnumerator Solved(FallStep s)
+        {
+            Say(FallRules.GoodKey(s));
+            switch (s)
+            {
+                case FallStep.Sit:
+                    StopGlideSound();
+                    yield return PlayPose(FallPoses.TipAndSit);
+                    Sfx(snowThumpClip);
+                    break;
+                case FallStep.Skis:
+                    yield return SwingSkis();
+                    Sfx(skisClickClip);
+                    break;
+                case FallStep.PushUp:
+                    Sfx(snowCrunchClip);
+                    yield return PlayPose(FallPoses.PushUp);
+                    break;
+                case FallStep.MoveAside: yield return MoveAside(); break;
+            }
+            yield return WaitTalk(8f);
+            if (run.Advance()) BeginStep();
+            else Flow.Go(LessonPhase.Finale);
+        }
+
+        IEnumerator PlayPose(SkierPose.Key[] keys)
+        {
+            if (pose == null) yield break;
+            bool done = false;
+            pose.Play(keys, () => done = true);
+            while (!done) yield return null;
+        }
+
+        /// <summary>Seated: swing the skis around the hips until they lie across the hill, below (downhill of) the kid.</summary>
+        IEnumerator SwingSkis()
+        {
+            Vector3 pivot = kidPos + SlopeGeo.Stand(kidYaw) * (FallPoses.SitPivot * skierScale);
+            float from = kidYaw, to = SlopeGeo.AcrossYaw;
+            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / SwingSeconds)
+            {
+                float yaw = Mathf.LerpAngle(from, to, Mathf.SmoothStep(0, 1, t));
+                PlaceKid(pivot - SlopeGeo.Stand(yaw) * (FallPoses.SitPivot * skierScale), yaw);
+                yield return null;
+            }
+            PlaceKid(pivot - SlopeGeo.Stand(to) * (FallPoses.SitPivot * skierScale), to);
+        }
+
+        IEnumerator MoveAside()
+        {
+            Vector3 a = kidPos;
+            float x = trailSideSpot != null ? trailSideSpot.position.x : SlopeGeo.TrailHalfWidth - 0.8f;
+            Vector3 b = new Vector3(x, 0, a.z);
+            pose?.Play(new[] { new SkierPose.Key(FallPoses.Stand, 0.4f) });
+            int steps = 0;
+            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / AsideSeconds)
+            {
+                if (steps < 3 && t >= 0.12f + steps * 0.3f) { StepSound(); steps++; }   // 3 snow steps along the move
+                PlaceKid(Vector3.Lerp(a, b, Mathf.SmoothStep(0, 1, t)), kidYaw);
+                yield return null;
+            }
+            PlaceKid(b, kidYaw);
+        }
+
+        IEnumerator WaitTalk(float max)
+        {
+            for (float t = 0; t < max && Coach != null && Coach.IsTalking; t += Time.unscaledDeltaTime) yield return null;
+        }
+
+        // ───────────── targets ─────────────
+
+        Vector3 KidPoint(float x, float z, float yaw) => SlopeGeo.On(kidPos + SlopeGeo.Stand(yaw) * (new Vector3(x, 0, z) * skierScale));
+
+        void Spawn(string id)
+        {
+            var sit = SlopeGeo.Stand(kidYaw);
+            var across = SlopeGeo.Stand(SlopeGeo.AcrossYaw);
+            // where the skis end up after the swing (the hips stay put)
+            Vector3 pivot = kidPos + sit * (FallPoses.SitPivot * skierScale);
+            Vector3 below = pivot - across * (FallPoses.SitPivot * skierScale);
+            FallTarget t;
+            switch (id)
+            {
+                case FallRules.Side: t = FallTarget.Disc(id, KidPoint(-0.45f, -0.55f, kidYaw), sit, 0.8f, c => FlatMat(c, 0.3f)); break;
+                case FallRules.Forward: t = FallTarget.Disc(id, KidPoint(0, 1.3f, kidYaw), sit, 0.8f, c => FlatMat(c, 0.3f)); break;
+                case FallRules.AcrossBelow: t = FallTarget.GhostSkis(id, SlopeGeo.On(below), across, c => FlatMat(c, 0.3f)); break;
+                case FallRules.AcrossAbove: t = FallTarget.GhostSkis(id, SlopeGeo.On(pivot + (pivot - below)), across, c => FlatMat(c, 0.3f)); break;
+                // hands: behind the seated kid (screen-left once the skis point across), where the body can't hide it
+                case FallRules.Hands: t = FallTarget.Disc(id, KidPoint(-0.25f, -0.95f, kidYaw), sit, 0.65f, c => FlatMat(c, 0.3f)); break;
+                case FallRules.TrailSide:
+                    float x = trailSideSpot != null ? trailSideSpot.position.x : SlopeGeo.TrailHalfWidth - 0.8f;
+                    t = FallTarget.Disc(id, SlopeGeo.On(x, kidPos.z), sit, 1.1f, c => FlatMat(c, 0.3f)); break;
+                case FallRules.TrailMiddle: t = FallTarget.Disc(id, SlopeGeo.On(0.6f, kidPos.z - 2.2f), sit, 1.1f, c => FlatMat(c, 0.3f)); break;
+                default: Log.Warn("lesson." + LessonId, "no target for " + id); return;
+            }
+            targets.Add(t);
+        }
+
+        FallTarget Find(string id) => targets.Find(t => t != null && t.Id == id);
+
+        void ClearStep()
+        {
+            awaitingTap = false;
+            foreach (var t in targets) if (t != null) { Glow.Off(t.transform); Destroy(t.gameObject); }
+            targets.Clear();
+        }
+
+        // ───────────── input ─────────────
+
+        void TickPlay(float dt)
+        {
+            if (!awaitingTap) return;
+            if (Tier == AgeTier.Big && !hinted)
+            {
+                idle += dt;
+                if (idle > FallRules.BigHintSeconds && !(Coach != null && Coach.IsTalking))
+                {
+                    hinted = true;
+                    var right = Find(run.Right);
+                    if (Coach != null && right != null) Coach.Cue(right.transform, FallRules.HelpKey(run.Step));
+                    Log.Info("lesson." + LessonId, "hint after " + FallRules.BigHintSeconds + " s");
+                }
+            }
+            var p = Pointer.current;
+            if (p == null || !p.press.wasPressedThisFrame) return;
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+            Vector2 at = p.position.ReadValue();
+            float tolerance = 0.07f * Mathf.Min(Screen.width, Screen.height);
+            FallTarget best = null;
+            float bestD = tolerance;
+            foreach (var t in targets)
+            {
+                if (t == null) continue;
+                float d = t.ScreenDistance(Cam, at);
+                if (d <= bestD) { bestD = d; best = t; }
+            }
+            if (best != null) HandleTap(best.Id);
+        }
+    }
+}

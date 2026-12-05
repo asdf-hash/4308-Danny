@@ -74,7 +74,7 @@ namespace SkiSafe
 
         public const int PointsPerItem = 100, WrongPenalty = 50, MissingPenalty = 50;
 
-        /// <summary>Big tier (unchanged from the first Gear Up): points, then 90% → 3, 60% → 2, else 1.</summary>
+        /// <summary>Big tier: points (100 per good item, −50 per wrong try, −50 per good item left out).</summary>
         public static int BigPoints(int goodWorn, int wrongTries, int goodTotal)
         {
             int missing = goodTotal - goodWorn;
@@ -83,8 +83,10 @@ namespace SkiSafe
 
         public static int BigStars(int points, int goodTotal)
         {
+            // lenient (same idea as StarRules): 3 = near perfect (90% of the points), 1 = everything went wrong
+            // (no points left), anything in between = 2
             float frac = goodTotal <= 0 ? 1f : points / (float)(goodTotal * PointsPerItem);
-            return frac >= 0.9f ? 3 : frac >= 0.6f ? 2 : 1;   // finishing always earns at least 1 star
+            return frac >= StarRules.ThreeStarShare ? 3 : points > 0 ? 2 : 1;
         }
 
         /// <summary>Little tier: shared star rule over the pairs (right on the first try per pair).</summary>

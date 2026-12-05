@@ -63,23 +63,23 @@ namespace SkiSafe
         {
             bool textOn = ActiveProfile.TextOn;
             int n = round.Options.Count;
-            var card = UiKit.Rect(transform, "Question", new Vector2(0.05f, 0.80f), new Vector2(0.95f, 0.94f));
+            // question across the top, clear of the MAP / Grown-ups corner (top-left, 240 units wide) and the notch
+            var safe = UiKit.SafeRoot(transform);
+            var card = UiKit.Rect(safe, "Question", new Vector2(0f, 0.82f), new Vector2(1f, 1f), new Vector2(270, 0), new Vector2(-30, -20));
             UiKit.Image(card, UiKit.Card);
             var q = UiKit.Text(card, questionKey != null ? Loc.Get(questionKey) : "", 60, UiKit.Blue);
             q.rectTransform.offsetMin = new Vector2(30, 10);
             q.rectTransform.offsetMax = new Vector2(-30, -10);
             card.gameObject.SetActive(textOn && questionKey != null);
 
-            // 2 options: one row; 4 options: 2×2. Big squares in the lower half so the world stays visible.
-            int cols = 2, rows = (n + 1) / 2;
-            float size = rows == 1 ? 420 : 360, gap = 40;
+            // big square options between the subtitle bar and the question; UiTiles picks one row or 2×2 by space
+            var area = UiKit.Rect(safe, "Options", new Vector2(0.03f, 0.15f), new Vector2(0.97f, 0.8f));
+            var tiles = area.gameObject.AddComponent<UiTiles>();
+            tiles.MaxSize = n <= 2 ? 420 : 380;
             for (int i = 0; i < n; i++)
             {
                 var o = round.Options[i];
-                int cx = i % cols, cy = i / cols;
-                float x = (cx - (cols - 1) * 0.5f) * (size + gap);
-                float y = 560 + ((rows - 1) * 0.5f - cy) * (size + gap) * (rows == 1 ? 0 : 1);
-                var rt = UiKit.Box(transform, "Option " + o.id, new Vector2(0.5f, 0f), new Vector2(x, y), new Vector2(size, size));
+                var rt = UiKit.Box(area, "Option " + o.id, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360, 360));
                 var b = UiKit.Button(rt, Color.white, null, 0, () => OnPick(o));
                 var icon = UiKit.Rect(rt, "Icon", new Vector2(0.1f, textOn ? 0.24f : 0.1f), new Vector2(0.9f, 0.9f));
                 if (o.icon != null) UiKit.Image(icon, Color.white, o.icon);

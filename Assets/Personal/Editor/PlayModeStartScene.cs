@@ -21,7 +21,8 @@ public static class PlayModeStartScene
     static void Apply()
     {
         SceneAsset start = null;
-        if (EditorPrefs.GetBool(Key, true))
+        // batchmode (test runner): never redirect play mode, or the play-mode tests start in Boot and hang
+        if (EditorPrefs.GetBool(Key, true) && !Application.isBatchMode)
             foreach (var s in EditorBuildSettings.scenes)
                 if (s.enabled && (start = AssetDatabase.LoadAssetAtPath<SceneAsset>(s.path)) != null) break;
         EditorSceneManager.playModeStartScene = start;

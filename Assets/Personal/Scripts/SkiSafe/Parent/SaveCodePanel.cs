@@ -30,6 +30,7 @@ namespace SkiSafe
         {
             UiKit.Blocker(transform);
             var card = UiKit.Box(transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960, 1300));
+            UiKit.Fit(card);
             UiKit.Image(card, UiKit.Card);
             var title = UiKit.Rect(card, "Title", new Vector2(0.05f, 0.88f), new Vector2(0.95f, 0.97f));
             UiKit.Text(title, Loc.Get("settings.savecode"), 60, UiKit.Blue);

@@ -1,0 +1,217 @@
+using UnityEngine;
+
+namespace SkiSafe
+{
+    /// <summary>
+    /// Lesson 2, Falling &amp; getting up, on a gentle practice slope (scene built by FallingSceneBuilder). The kid
+    /// skier (skier_1) glides down, wobbles, and the kid guides the fall and get-up with taps on big targets on the
+    /// snow: sit down to the side, skis across the hill below you, push up, move to the side of the trail.
+    /// Little: one glowing target per step, the instructor points at it (the skis step asks first). Big: decoys,
+    /// a freeze-and-choose for the skis direction, a cue only after a long wait. Poses: <see cref="SkierPoseRig"/>
+    /// with <see cref="FallPoses"/> (scripted, no ragdoll). The instructor (skier_2, adult size) stands beside the
+    /// trail; Pip only on the title and results. This file: setup, phases, camera. Steps: FallingLesson.Steps.cs.
+    /// </summary>
+    public partial class FallingLesson : LessonBase
+    {
+        public override string LessonId => FallRules.Lesson;
+
+        [Header("Characters")]
+        public GameObject skierPrefab;        // skier_1 (the kid)
+        public GameObject instructorPrefab;   // skier_2 (scaled to adult by Instructor.AdultScale)
+        public Material baseMaterial;         // lit material copied for flat colours (snow.mat)
+
+        [Header("Spots (from the scene builder)")]
+        public Transform kidStartSpot;
+        public Transform kidStopSpot;
+        public Transform trailSideSpot;
+        public Transform instructorSpot;
+        public Transform pipSpot;
+        public Transform cameraSpot;
+        public float pipScale = 0.55f;
+        public float skierScale = 1f;
+        [Tooltip("Horizontal field of view of the lesson shot (vertical FOV adapts to the screen shape).")]
+        public float lessonHFov = 75f;
+
+        FallingUi ui;
+        Transform kid;
+        SkierPoseRig pose;
+        Vector3 kidPos;      // on the slope (y follows SlopeGeo)
+        float kidYaw;
+        int resultStars;
+        string resultRemember;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            Application.targetFrameRate = 60;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            Cam.nearClipPlane = 0.1f;
+            BuildPip(c => FlatMat(c, 0.3f));
+            BuildKid();
+            SpawnInstructor(instructorPrefab, instructorSpot, skierScale);
+            if (Coach != null) Coach.ShowSkiGear(true);   // outdoors: skis on (the instructor has no poles)
+            ui = new FallingUi
+            {
+                OnStart = () => Flow.Go(LessonPhase.Play),
+                OnRetry = () => Flow.Go(LessonPhase.Play),
+                OnMap = ExitToMap,
+            };
+            BuildAudio();
+            BuildDevPanel();
+            BeginLesson();
+        }
+
+        Material FlatMat(Color c, float smooth)
+        {
+            var m = baseMaterial != null ? new Material(baseMaterial) : PipBuilder.Flat(c, smooth);
+            m.mainTexture = null;
+            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", null);
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            m.color = c;
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
+            return m;
+        }
+
+        void BuildKid()
+        {
+            GameObject go = skierPrefab != null ? Instantiate(skierPrefab) : GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            go.name = "Kid Skier";
+            foreach (var c in go.GetComponentsInChildren<Collider>()) Destroy(c);
+            go.transform.localScale = Vector3.one * skierScale;
+            kid = go.transform;
+            var anim = go.GetComponentInChildren<Animator>();
+            if (anim != null) anim.enabled = false;   // no clip: the pose rig owns the bones
+            SkiPoles.Remove(kid);   // no poles while learning to fall: planted hands would push them through the body
+            pose = SkierPoseRig.Build(kid);
+            ResetKid();
+        }
+
+        void ResetKid()
+        {
+            pose?.Set(FallPoses.Ski);
+            Vector3 start = kidStartSpot != null ? kidStartSpot.position : new Vector3(-1f, 0, 9f);
+            PlaceKid(start, SlopeGeo.DownhillYaw);
+        }
+
+        void PlaceKid(Vector3 p, float yaw)
+        {
+            kidPos = SlopeGeo.On(p);
+            kidYaw = yaw;
+            kid.SetPositionAndRotation(kidPos, SlopeGeo.Stand(yaw));
+        }
+
+        // ───────────── phases ─────────────
+
+        protected override void OnPhaseChanged(LessonPhase from, LessonPhase to)
+        {
+            StopAllCoroutines();
+            if (to != LessonPhase.Play) StopGlideSound();
+            devIndex = -1;
+            if (devLabel != null) devLabel.text = "dev poses";
+            if (to != LessonPhase.Play && FreezeAndChoose.Active != null) FreezeAndChoose.Active.Close(false);
+            switch (to)
+            {
+                case LessonPhase.Title: ShowTitle(); break;
+                case LessonPhase.Play: StartPlay(); break;
+                case LessonPhase.Finale: StartCoroutine(Finale()); break;
+                case LessonPhase.Results: ShowResults(); break;
+            }
+        }
+
+        protected override void OnTierChanged()
+        {
+            if (Flow.Is(LessonPhase.Play) || Flow.Is(LessonPhase.Finale)) Flow.Go(LessonPhase.Title);
+            else if (Flow.Is(LessonPhase.Title)) ShowTitle();
+        }
+
+        protected override void OnLanguageChanged()
+        {
+            switch (Flow.Phase)
+            {
+                case LessonPhase.Title: ui.ShowTitle(); break;
+                case LessonPhase.Results: RenderResults(false); break;
+                default:
+                    // the line being spoken restarts in the new language (step routines poll IsTalking, no callback lost)
+                    if (Coach != null && Coach.IsTalking) Coach.Say(Coach.CurrentLine);
+                    break;
+            }
+        }
+
+        void ShowTitle()
+        {
+            ClearStep();
+            ResetKid();
+            Coach?.ClearCue();
+            ShowCorner(true);
+            PlacePipAtSpot();
+            ui.ShowTitle();
+        }
+
+        void PlacePipAtSpot()
+        {
+            if (pipSpot != null) PlacePip(pipSpot.position, pipSpot.eulerAngles.y, pipScale);
+            else PlacePip(SlopeGeo.On(0.6f, -1.5f), 180f, pipScale);
+        }
+
+        System.Collections.IEnumerator Finale()
+        {
+            ClearStep();
+            Say("falling.coach.finale");
+            if (Coach != null && Coach.Gestures != null) Coach.Gestures.Wave();
+            yield return WaitTalk(10f);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Flow.Go(LessonPhase.Results);
+        }
+
+        void ShowResults()
+        {
+            ClearStep();
+            Coach?.ClearCue();
+            PlacePipAtSpot();
+            resultStars = run != null ? run.Stars : StarRules.Max;
+            AwardStars(resultStars);
+            RenderResults(true);
+            Log.Info("lesson." + LessonId, "results: " + resultStars + " stars, first-try steps " + (run != null ? run.FirstTryRight : 0) +
+                                           "/" + FallRules.Steps.Length + (run != null && run.WrongIds.Count > 0 ? ", wrong " + string.Join(",", run.WrongIds) : ""));
+        }
+
+        /// <summary>Results texts in the current language (also on a language change; stars are not awarded again).</summary>
+        void RenderResults(bool animate)
+        {
+            resultRemember = run != null && run.WrongIds.Count > 0 ? Loc.Get(FallRules.WrongKey(run.WrongIds[0])) : Loc.Get("falling.remember.all_good");
+            ui.ShowResults(resultStars, resultRemember, animate);
+            if (Tier == AgeTier.Little || !ActiveProfile.TextOn) Speech.Say(resultRemember);
+        }
+
+        // ───────────── update / camera ─────────────
+
+        void Update()
+        {
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            if (ui == null) return;
+            TickAudio(dt);
+            if (Flow.Is(LessonPhase.Play)) TickPlay(dt);
+            UpdateCamera(dt);
+        }
+
+        void UpdateCamera(float dt)
+        {
+            bool lesson = Flow.Is(LessonPhase.Play) || Flow.Is(LessonPhase.Finale) || devIndex >= 0;
+            if (lesson && cameraSpot != null)
+            {
+                // fixed slope view that drifts a little with the kid sideways (move-aside stays in frame)
+                float stopX = kidStopSpot != null ? kidStopSpot.position.x : -1f;
+                Vector3 pos = cameraSpot.position + Vector3.right * (kid.position.x - stopX) * 0.3f;
+                MoveCamera(pos, cameraSpot.rotation, 3f, dt);
+                EaseFov(Mathf.Clamp(VerticalFov(lessonHFov, Cam.aspect), 35f, 100f), dt);
+                return;
+            }
+            if (Pip == null || !Pip.gameObject.activeSelf) return;
+            var basePos = new Vector3(Pip.position.x, PipBaseY, Pip.position.z);
+            StageShot(basePos, Pip.eulerAngles.y, Pip.localScale.y, out var p, out var r);
+            MoveCamera(p, r, 4f, dt);
+            EaseFov(Screen.height >= Screen.width ? 62f : 48f, dt);
+        }
+    }
+}

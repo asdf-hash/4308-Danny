@@ -60,6 +60,7 @@ namespace SkiSafe.Tests
             Assert.AreEqual(3, GearUpRules.BigStars(GearUpRules.BigPoints(n, 2, n), n));   // 1000/1100 = 0.91
             Assert.AreEqual(2, GearUpRules.BigStars(GearUpRules.BigPoints(n, 3, n), n));   // 950/1100 = 0.86
             Assert.AreEqual(1, GearUpRules.BigStars(GearUpRules.BigPoints(0, 5, n), n));
+            Assert.AreEqual(2, GearUpRules.BigStars(GearUpRules.BigPoints(n / 2, 1, n), n));   // half done, one slip: 2
             Assert.AreEqual(0, GearUpRules.BigPoints(0, 5, n));
         }
 

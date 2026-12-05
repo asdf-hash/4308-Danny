@@ -46,8 +46,21 @@ namespace SkiSafe
             UiKit.Text(title, Loc.Get("settings.title"), 64, UiKit.Blue);
             var close = UiKit.Box(card, "Close", new Vector2(1, 1), new Vector2(-75, -70), new Vector2(110, 110));
             UiKit.Button(close, UiKit.Grey, "X", 60, Close);
-            column = UiKit.Rect(card, "Rows", new Vector2(0, 0), new Vector2(1, 0.92f));
+            // rows scroll: in landscape (canvas 1080 tall) they don't all fit
+            var view = UiKit.Rect(card, "Scroll", new Vector2(0, 0.01f), new Vector2(1, 0.92f));
+            view.gameObject.AddComponent<RectMask2D>();
+            var hit = view.gameObject.AddComponent<Image>();
+            hit.color = new Color(1, 1, 1, 0);   // drag anywhere in the list
+            column = UiKit.Rect(view, "Rows", new Vector2(0, 1), new Vector2(1, 1));
+            column.pivot = new Vector2(0.5f, 1);
             UiKit.Column(column, 14, 30);
+            column.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var sr = view.gameObject.AddComponent<ScrollRect>();
+            sr.viewport = view;
+            sr.content = column;
+            sr.horizontal = false;
+            sr.movementType = ScrollRect.MovementType.Clamped;
+            sr.scrollSensitivity = 40f;
             Refresh();
         }
 

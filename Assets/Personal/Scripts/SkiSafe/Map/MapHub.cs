@@ -86,9 +86,10 @@ namespace SkiSafe
                 AvatarBadge.Create(holder, profile.avatar, 130, null, out _);
             }
 
-            var sw = UiKit.Box(root, "Switch", new Vector2(0, 0), new Vector2(170, 70), new Vector2(300, 90));
+            var safe = UiKit.SafeRoot(root);
+            var sw = UiKit.Box(safe, "Switch", new Vector2(0, 0), new Vector2(170, 70), new Vector2(300, 90));
             UiKit.Button(sw, UiKit.Blue, Loc.Get("map.switch_player"), 32, SceneFlow.ToBoot);
-            var grown = UiKit.Box(root, "GrownUps", new Vector2(1, 0), new Vector2(-150, 70), new Vector2(260, 90));
+            var grown = UiKit.Box(safe, "GrownUps", new Vector2(1, 0), new Vector2(-150, 70), new Vector2(260, 90));
             UiKit.Button(grown, UiKit.Grey, Loc.Get("ui.grownups"), 32, SettingsPanel.OpenWithGate);
             PlacePip(first, portrait);
             Log.Info(Area, "built " + (portrait ? "portrait" : "landscape") + " " + Screen.width + "x" + Screen.height);

@@ -66,11 +66,13 @@ namespace SkiSafe.Tests
         }
 
         [Test]
-        public void MapCatalog_GearUpIsTheOnlyPlayableSpot()
+        public void MapCatalog_GearUpAndFallingArePlayable()
         {
             int playable = 0;
             foreach (var s in LessonCatalog.Spots) if (s.Playable) playable++;
-            Assert.AreEqual(1, playable);
+            Assert.AreEqual(2, playable);
+            Assert.AreEqual(FallRules.Lesson, LessonCatalog.Spots[1].id);
+            Assert.AreEqual(SceneFlow.Falling, LessonCatalog.Spots[1].scene);
             Assert.AreEqual(GearUpRules.Lesson, LessonCatalog.Spots[0].id);
             Assert.AreEqual(SceneFlow.GearUp, LessonCatalog.Spots[0].scene);
             Assert.AreEqual(SceneFlow.Boot, SceneFlow.BuildOrder[0]);

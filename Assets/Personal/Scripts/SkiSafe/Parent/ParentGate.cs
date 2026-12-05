@@ -49,6 +49,7 @@ namespace SkiSafe
         {
             UiKit.Blocker(transform);
             var card = UiKit.Box(transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900, 1500));
+            UiKit.Fit(card);
             UiKit.Image(card, UiKit.Card);
 
             var title = UiKit.Rect(card, "Title", new Vector2(0.05f, 0.88f), new Vector2(0.85f, 0.97f));

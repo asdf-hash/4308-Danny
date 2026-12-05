@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Build Settings order (SceneFlow.BuildOrder: Boot, Map, Gear Up, enabled, first) and a shared run helper for the
+/// Build Settings order (SceneFlow.BuildOrder: Boot, Map, Gear Up, Falling, enabled, first) and a shared run helper for the
 /// small scene builders (Boot, Map): steps out of the scene if it is open (refuses with unsaved edits), builds it in a
 /// new additive scene, saves, fixes the build order, logs "ok:"/"error:" with the builder's tag.
 /// </summary>
@@ -72,12 +72,13 @@ public static class BuildScenes
         return ok;
     }
 
-    /// <summary>Rebuilds Boot, Map and Gear Up (also for batchmode: -executeMethod BuildScenes.RebuildAll).</summary>
+    /// <summary>Rebuilds Boot, Map, Gear Up and Falling (also for batchmode: -executeMethod BuildScenes.RebuildAll).</summary>
     [MenuItem("Ski Safe/Rebuild All Game Scenes")]
     public static void RebuildAll()
     {
         bool ok = BootSceneBuilder.Build() & MapSceneBuilder.Build();
         GearUpSceneBuilder.Build();
+        ok &= FallingSceneBuilder.Build();
         Ensure();
         Debug.Log("BUILD_SCENES " + (ok ? "ok" : "error") + ": rebuilt all game scenes");
     }
@@ -117,10 +118,23 @@ public static class BuildScenes
     /// <summary>[InitializeOnLoad] helper: rebuild when the scene file is missing or the version changed.</summary>
     public static void AutoBuild(string sceneName, string versionKey, string version, Action build)
     {
-        EditorApplication.delayCall += () =>
+        void TryBuild()
         {
-            if (Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (Application.isBatchMode) return;
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                // a recompile on entering Play lands here: rebuild once Play stops instead of skipping it
+                void OnPlayMode(PlayModeStateChange s)
+                {
+                    if (s != PlayModeStateChange.EnteredEditMode) return;
+                    EditorApplication.playModeStateChanged -= OnPlayMode;
+                    EditorApplication.delayCall += TryBuild;
+                }
+                EditorApplication.playModeStateChanged += OnPlayMode;
+                return;
+            }
             if (!File.Exists(PathOf(sceneName)) || EditorPrefs.GetString(versionKey, "") != version) build();
-        };
+        }
+        EditorApplication.delayCall += TryBuild;
     }
 }
