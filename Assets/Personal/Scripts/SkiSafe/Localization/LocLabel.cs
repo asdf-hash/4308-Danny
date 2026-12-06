@@ -23,7 +23,12 @@ namespace SkiSafe
             return t;
         }
 
-        void OnEnable() { Loc.Changed += OnChanged; if (text != null) Refresh(); }
+        void OnEnable()
+        {
+            Loc.Changed += OnChanged;
+            if (text == null) text = GetComponent<TMP_Text>();   // saved in a scene (built by an editor builder): find it again
+            if (text != null) Refresh();
+        }
         void OnDisable() => Loc.Changed -= OnChanged;
         void OnChanged(Lang _) => Refresh();
         void Refresh() { if (text != null && !string.IsNullOrEmpty(key)) text.text = Loc.Get(key); }

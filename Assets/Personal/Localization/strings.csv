@@ -215,3 +215,95 @@ falling.result.3,GREAT GETTING UP!,BIEN RELEVÉ!,站起来真棒！,
 falling.result.2,ALMOST THERE!,PRESQUE!,差一点点！,
 falling.result.1,KEEP PRACTISING!,CONTINUE DE PRATIQUER!,继续练习！,
 falling.remember.all_good,"Sit to the side, skis across the hill below you, push up, and move to the side.","Assieds-toi sur le côté, skis en travers sous toi, pousse, puis va sur le côté.",往旁边坐，雪板横在下面，撑起来，再移到边上。,
+# Lesson 3: Getting on the lift (lift_on). Drafts: fr and zh-Hans need a native check; coaching lines need ski-instructor review.
+lift_on.title,Getting on the lift,Monter au télésiège,坐上缆车,
+lift_on.tip.1.little,Give your poles to your instructor.,Donne tes bâtons à ton moniteur.,把雪杖交给教练。,Little title tip
+lift_on.tip.1.big,Hold both poles in one hand.,Tiens tes deux bâtons dans une main.,两根雪杖拿在一只手里。,Big title tip
+lift_on.tip.2,Look back and watch the chair come.,Regarde derrière toi et surveille la chaise qui arrive.,回头看，看着缆椅过来。,
+lift_on.tip.3,"Sit when it touches your legs, then bar down.","Assieds-toi quand elle touche tes jambes, puis baisse la barre.",缆椅碰到腿就坐下，然后放下安全杆。,
+lift_on.hint,Tap the right button or spot. Think first!,Touche le bon bouton ou le bon endroit. Réfléchis d'abord!,点对的按钮或地方。先想一想！,
+lift_on.hint.little,Tap the glowing things to help!,Touche ce qui brille pour aider!,点一点发光的东西来帮忙！,Little tier title hint
+lift_on.coach.intro,"Let's ride the chairlift! We wait here beside the lane, behind the blue line.","On prend le télésiège! On attend ici, à côté du couloir, derrière la ligne bleue.",我们去坐缆车！先在车道旁边的蓝线后面等。,needs ski-instructor review
+lift_on.coach.wait_pass,Wait for this chair to go by. Watch it pass!,Attends que cette chaise passe. Regarde-la passer!,等这把缆椅过去。看着它走过去！,Little: instructor points at the chair in front passing the load point; needs ski-instructor review
+lift_on.step.line.little,"It went by! Now slide onto the red line. Tap the red line!","Elle est passée! Maintenant, glisse jusqu'à la ligne rouge. Touche la ligne rouge!",它过去了！现在滑到红线上。点一点红线！,Little after the chair passed; also Big's late hint; needs ski-instructor review
+lift_on.step.line.big,"Wait for the chair to pass, then go to the red line!","Attends que la chaise passe, puis va à la ligne rouge!",等缆椅过去，再去红线！,Big: the kid taps the red line when the chair in front has passed; needs ski-instructor review
+lift_on.wrong.line_early,"Wait! That chair hasn't gone by yet. Let it pass, then go to the red line.","Attends! Cette chaise n'est pas encore passée. Laisse-la passer, puis va à la ligne rouge.",等一下！那把缆椅还没过去。让它过去，再去红线。,Big: red line tapped before the chair in front passed; needs ski-instructor review
+lift_on.good.line.little,"Good! Slide onto the red line and turn around, your back to the next chair.","Bien! Glisse sur la ligne rouge et tourne-toi, dos à la prochaine chaise.",很好！滑到红线上，转过身，面向上山的方向。,needs ski-instructor review
+lift_on.good.line.big,"Right, it went by! Slide in and turn, your back to the next chair.","C'est ça, elle est passée! Glisse et tourne-toi, dos à la prochaine chaise.",对了，缆椅过去了！滑进去，转过身，面向上山的方向。,needs ski-instructor review
+lift_on.step.poles.little,Give me your poles. Tap them!,Donne-moi tes bâtons. Touche-les!,把雪杖给我。点一点它们！,needs ski-instructor review
+lift_on.step.poles.big,How do you hold your poles to get on the lift?,Comment tiens-tu tes bâtons pour monter?,上缆车时雪杖怎么拿？,
+lift_on.ask.poles,How should you hold your poles?,Comment dois-tu tenir tes bâtons?,雪杖应该怎么拿？,Big freeze-and-choose question
+lift_on.opt.one_hand,Both poles in one hand,Les deux bâtons dans une main,两根雪杖拿在一只手里,
+lift_on.opt.straps_on,Straps around my wrists,Les dragonnes aux poignets,腕带套在手腕上,
+lift_on.opt.drag_poles,Dragging behind me,Traînés derrière moi,拖在身后,
+lift_on.opt.poles_up,Up in the air,En l'air,举在空中,
+lift_on.wrong.straps_on,Straps on your wrists can catch on the chair. Take them off and hold both poles in one hand.,Les dragonnes aux poignets peuvent rester accrochées à la chaise. Enlève-les et tiens les deux bâtons dans une main.,腕带套在手腕上会被缆椅勾住。取下来，两根雪杖拿在一只手里。,needs ski-instructor review
+lift_on.wrong.drag_poles,Poles dragging behind you can get caught. Hold both poles in one hand.,Des bâtons qui traînent peuvent rester coincés. Tiens les deux bâtons dans une main.,拖在身后的雪杖会被卡住。两根雪杖拿在一只手里。,
+lift_on.wrong.poles_up,Poles up in the air can poke someone. Hold both poles in one hand.,Des bâtons en l'air peuvent piquer quelqu'un. Tiens les deux bâtons dans une main.,举在空中的雪杖会戳到别人。两根雪杖拿在一只手里。,
+lift_on.good.poles.little,Thank you! Now your hands are free.,Merci! Maintenant tes mains sont libres.,谢谢！现在你的手空出来了。,
+lift_on.good.poles.big,"Good! Poles in one hand, the other hand is free.","Bien! Les bâtons dans une main, l'autre main est libre.",很好！雪杖在一只手里，另一只手空着。,
+lift_on.btn.warn,BAR COMING DOWN!,LA BARRE DESCEND!,放安全杆啦！,Big speech-bubble button
+lift_on.step.look.little,Here comes a chair! Look back over your shoulder. Tap the chair!,Une chaise arrive! Regarde par-dessus ton épaule. Touche la chaise!,缆椅来了！转头往后看。点一点缆椅！,needs ski-instructor review
+lift_on.step.look.big,The lift is starting. Look back for your chair and tap it!,Le télésiège démarre. Regarde derrière toi et touche ta chaise!,缆车开动了。转头往后看，点一点你的缆椅！,
+lift_on.good.look.little,That's it! Watch the chair come.,C'est ça! Regarde la chaise arriver.,对了！看着缆椅过来。,
+lift_on.good.look.big,"Good, keep watching the chair come.","Bien, continue de surveiller la chaise.",很好，继续看着缆椅过来。,
+lift_on.step.sit.little,Wait for it... when the chair touches the back of your legs, tap the chair to sit.,Attends... quand la chaise touche l'arrière de tes jambes, touche la chaise pour t'asseoir.,等一等……缆椅碰到你的腿后面，再点一点缆椅坐下。,needs ski-instructor review
+lift_on.step.sit.big,Tap the chair to sit at just the right moment!,Touche la chaise pour t'asseoir au bon moment!,在对的时候点一点缆椅坐下！,
+lift_on.coach.sit_now,The chair is touching your legs. Tap the chair and sit down!,La chaise touche tes jambes. Touche la chaise et assieds-toi!,缆椅碰到你的腿了。点一点缆椅，坐下！,
+lift_on.wrong.sit_early,Not yet! Wait until the chair touches the back of your legs.,Pas encore! Attends que la chaise touche l'arrière de tes jambes.,还没到！等缆椅碰到你的腿后面。,
+lift_on.good.sit.little,You did it! Sit all the way back.,Bravo! Assieds-toi bien au fond.,你做到了！往后坐好。,
+lift_on.good.sit.big,Perfect timing! Sit all the way back.,Parfait! Assieds-toi bien au fond.,时机刚好！往后坐好。,
+lift_on.step.warn.big,Time for the safety bar. What comes first?,C'est le temps de la barre de sécurité. Qu'est-ce qu'on fait d'abord?,该放安全杆了。先做什么？,
+lift_on.good.warn.big,"Bar coming down! Now everyone knows, so heads and hands stay clear.","La barre descend! Maintenant tout le monde le sait, les têtes et les mains sont à l'abri.",放安全杆啦！大家都知道了，头和手都会避开。,
+lift_on.wrong.bar_early,Wait! Say 'bar coming down' first so nobody gets bumped.,Attends! Dis d'abord « la barre descend » pour que personne ne se fasse cogner.,等一下！先说“放安全杆啦”，这样谁都不会被撞到。,
+lift_on.step.bar.little,Time for the safety bar. Tap the glowing bar!,C'est le temps de la barre de sécurité. Touche la barre qui brille!,该放安全杆了。点一点发光的杆子！,
+lift_on.step.bar.big,Now lower the bar. Tap it!,Maintenant baisse la barre. Touche-la!,现在放下安全杆。点一点它！,
+lift_on.good.bar.little,"Bar coming down, everyone! There, sit back and hold on.","La barre descend, tout le monde! Voilà, assieds-toi au fond et tiens-toi.",大家注意，放安全杆啦！好了，往后坐，扶好。,needs ski-instructor review
+lift_on.good.bar.big,Bar down. Sit back and hold on.,"Barre baissée. Assieds-toi au fond, et tiens-toi.",安全杆放好了。往后坐，扶好。,
+lift_on.coach.finale,"Great riding! Look back, sit when the chair touches you, then bar down.","Bravo! Regarde derrière, assieds-toi quand la chaise te touche, puis baisse la barre.",坐得真棒！回头看，缆椅碰到你就坐下，然后放下安全杆。,needs ski-instructor review
+lift_on.result.3,READY TO RIDE!,PRÊT À MONTER!,可以坐缆车啦！,
+lift_on.result.2,ALMOST THERE!,PRESQUE!,差一点点！,
+lift_on.result.1,KEEP PRACTISING!,CONTINUE DE PRATIQUER!,继续练习！,
+lift_on.remember.all_good,"Look back, sit when the chair touches your legs, say 'bar coming down', then lower the bar.","Regarde derrière, assieds-toi quand la chaise touche tes jambes, dis « la barre descend », puis baisse-la.",回头看，缆椅碰到腿就坐下，说“放安全杆啦”，再放下安全杆。,
+lift_on.sign.load,LOAD HERE,EMBARQUEMENT,在此上车,3D sign at the load line
+lift_on.sign.wait,WAIT HERE,ATTENDEZ ICI,在此等候,3D sign at the wait line
+lift_off.title,Getting off the lift,Descendre du télésiège,下缆车,
+lift_off.tip.1.little,Bar up when your instructor says.,Lève la barre quand ton moniteur le dit.,教练说了再抬起安全杆。,Little title tip
+lift_off.tip.1.big,Bar up when you see the sign.,Lève la barre quand tu vois le panneau.,看到牌子再抬起安全杆。,Big title tip
+lift_off.tip.2,Stand up when your skis touch the ramp.,Lève-toi quand tes skis touchent la rampe.,雪板碰到坡道再站起来。,
+lift_off.tip.3,"Glide down, then move to the side.","Glisse, puis va sur le côté.",滑下去，然后移到旁边。,
+lift_off.hint,Tap the right button or spot. Think first!,Touche le bon bouton ou le bon endroit. Réfléchis d'abord!,点对的按钮或地方。先想一想！,
+lift_off.hint.little,Tap the glowing things to help!,Touche ce qui brille pour aider!,点一点发光的东西来帮忙！,Little tier title hint
+lift_off.coach.intro,We're almost at the top! Keep the bar down and sit back.,On arrive presque en haut! Garde la barre baissée et reste assis au fond.,快到山顶了！安全杆先别动，往后坐好。,needs ski-instructor review
+lift_off.step.bar.little,Keep the bar down. I'll tell you when to lift it.,Garde la barre baissée. Je te dirai quand la lever.,安全杆先放着。我会告诉你什么时候抬起来。,
+lift_off.step.bar.big,Watch for the sign. When do you lift the bar?,Surveille le panneau. Quand lèves-tu la barre?,注意看牌子。什么时候抬起安全杆？,
+lift_off.coach.bar_now,There's the sign! Lift the bar now. Tap it!,Voilà le panneau! Lève la barre maintenant. Touche-la!,牌子到了！现在抬起安全杆。点一点它！,needs ski-instructor review
+lift_off.wrong.bar_early,Not yet! Keep the bar down until you pass the sign.,Pas encore! Garde la barre baissée jusqu'au panneau.,还没到！过了牌子再抬起安全杆。,
+lift_off.good.bar.little,Bar up! Now get ready to stand.,Barre levée! Maintenant prépare-toi à te lever.,安全杆抬起来了！准备站起来。,
+lift_off.good.bar.big,"Good, bar up at the sign. Get ready.","Bien, la barre levée au panneau. Prépare-toi.",很好，到牌子才抬杆。准备好。,
+lift_off.btn.stand,STAND!,DEBOUT!,站起来！,action button
+lift_off.step.stand.little,Wait for it... stand up when your skis touch the ramp.,Attends... lève-toi quand tes skis touchent la rampe.,等一等……雪板碰到坡道再站起来。,needs ski-instructor review
+lift_off.step.stand.big,Stand up at just the right moment!,Lève-toi au bon moment!,在对的时候站起来！,
+lift_off.coach.stand_now,Your skis are on the ramp. Stand up now!,Tes skis sont sur la rampe. Lève-toi maintenant!,雪板到坡道上了。现在站起来！,
+lift_off.wrong.stand_early,Wait! Stand up when your skis touch the ramp.,Attends! Lève-toi quand tes skis touchent la rampe.,等一下！雪板碰到坡道再站起来。,
+lift_off.good.stand.little,Up you go! Glide down the ramp.,Debout! Glisse le long de la rampe.,站起来啦！顺着坡道滑下去。,
+lift_off.good.stand.big,"Nice! Push off and glide down, skis straight.","Bien! Pousse et glisse, skis bien droits.",不错！推一下，雪板放直滑下去。,
+lift_off.step.clear.little,Now move away from the ramp. Tap the glowing spot!,Maintenant éloigne-toi de la rampe. Touche l'endroit qui brille!,现在离开坡道。点一点发光的地方！,needs ski-instructor review
+lift_off.step.clear.big,You're at the bottom of the ramp. Where do you go now?,Tu es en bas de la rampe. Où vas-tu maintenant?,你到坡道下面了。现在去哪里？,
+lift_off.ask.clear,Where do you go now?,Où vas-tu maintenant?,现在去哪里？,Big freeze-and-choose question
+lift_off.opt.move_clear,Ski away to the side,Je m'éloigne sur le côté,滑到旁边去,
+lift_off.opt.stop_bottom,Stop right here,Je m'arrête ici,就停在这里,
+lift_off.opt.wait_ramp,Wait on the ramp for a friend,J'attends un ami sur la rampe,在坡道上等朋友,
+lift_off.opt.follow_chair,Follow the chair,Je suis la chaise,跟着缆椅走,
+lift_off.wrong.stop_bottom,The next chair is coming! Move away to the side so it has room.,La prochaine chaise arrive! Va sur le côté pour lui laisser de la place.,下一把缆椅来了！移到旁边，给它让路。,needs ski-instructor review
+lift_off.wrong.wait_ramp,"The ramp is for getting off. Meet your friend away from the ramp, at the side.","La rampe sert à descendre. Retrouve ton ami loin de la rampe, sur le côté.",坡道是下缆车用的。到旁边离坡道远一点的地方等朋友。,
+lift_off.wrong.follow_chair,The chair swings around at the top. Stay away from it and move to the side.,La chaise fait demi-tour en haut. Reste loin d'elle et va sur le côté.,缆椅在山顶会转弯。离它远一点，移到旁边。,
+lift_off.good.clear.little,Great! Now the next skiers have room.,Super! Maintenant les autres skieurs ont de la place.,太好了！后面的人有地方下来了。,
+lift_off.good.clear.big,Right! Move clear so the next chair can unload.,C'est ça! Dégage la place pour la prochaine chaise.,对！让开，下一把缆椅的人才能下来。,
+lift_off.coach.finale,"You did it! Bar up at the sign, stand when your skis touch, glide, then move to the side.","Bravo! La barre levée au panneau, debout quand les skis touchent, tu glisses, puis tu vas sur le côté.",你做到了！到牌子抬杆，雪板碰到就站起来，滑下去，然后移到旁边。,needs ski-instructor review
+lift_off.result.3,SAFE AT THE TOP!,EN SÉCURITÉ EN HAUT!,安全到山顶啦！,
+lift_off.result.2,ALMOST THERE!,PRESQUE!,差一点点！,
+lift_off.result.1,KEEP PRACTISING!,CONTINUE DE PRATIQUER!,继续练习！,
+lift_off.remember.all_good,"Bar up at the sign, stand when your skis touch the ramp, glide, then move away to the side.","La barre levée au panneau, debout quand tes skis touchent la rampe, tu glisses, puis tu vas sur le côté.",到牌子抬杆，雪板碰到坡道就站起来，滑下去，再移到旁边。,
+lift_off.sign.raise_bar,RAISE THE BAR,LEVEZ LA BARRE,抬起安全杆,3D sign on the climb
+lift_off.sign.unload,UNLOAD HERE,DÉBARQUEMENT,在此下车,3D sign at the unload deck

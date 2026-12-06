@@ -17,6 +17,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Personal/Scenes/Falling.unity
     guid: f5e2d15651cd938c39c84c762918e28e
+  - enabled: 1
+    path: Assets/Personal/Scenes/Lift.unity
+    guid: f66662e25e6004a6d8f5db56b6e7ac8e
+  - enabled: 1
+    path: Assets/Personal/Scenes/Lift Off.unity
+    guid: 43010f2aa26817348817cd04942f1c95
   - enabled: 0
     path: Assets/Personal/Scenes/Main Scene.unity
     guid: 99c9720ab356a0642a771bea13969a05

@@ -29,7 +29,7 @@ namespace SkiSafe
         }
 
         Transform body;
-        Bone hips, spine;
+        Bone hips, spine, head;
         Limb legL, legR, armL, armR;
         readonly List<Bone> all = new List<Bone>();
 
@@ -43,6 +43,8 @@ namespace SkiSafe
 
         public SkierPose Current => current;
         public bool Busy => tweening;
+        /// <summary>Hips (Bone.002) position in the bind pose, character space (scale 1): poses that put the hips somewhere exact (a chair seat) offset from it.</summary>
+        public Vector3 HipsBind { get; private set; }
 
         /// <summary>Adds the rig to a skier_1 instance. Null (logged) when the bones aren't there.</summary>
         public static SkierPoseRig Build(Transform character)
@@ -54,11 +56,14 @@ namespace SkiSafe
             r.body = character;
             r.hips = r.Keep(hips);
             r.spine = r.Keep(spine);
+            r.HipsBind = character.InverseTransformPoint(hips.position);
+            var head = InstructorArmIK.FindDeep(character, "head");
+            if (head != null) r.head = r.Keep(head);
             r.legL = r.MakeLimb("leg.L", "shin.L", "shin.L_end", "foot.L", -1);
             r.legR = r.MakeLimb("leg.R", "shin.R", "shin.R_end", "foot.R", 1);
             r.armL = r.MakeLimb("hand.L", "hand_2.L", "fingers.L", null, -1);
             r.armR = r.MakeLimb("hand.R", "hand_2.R", "fingers.R", null, 1);
-            Log.Info(Area, "built legs=" + (r.legL != null) + "/" + (r.legR != null) + " arms=" + (r.armL != null) + "/" + (r.armR != null));
+            Log.Info(Area, "built legs=" + (r.legL != null) + "/" + (r.legR != null) + " arms=" + (r.armL != null) + "/" + (r.armR != null) + " head=" + (r.head != null) + " hipsBind=" + r.HipsBind.ToString("F2"));
             return r;
         }
 
@@ -164,6 +169,7 @@ namespace SkiSafe
             hips.t.position += body.TransformVector(p.hips);
             hips.t.rotation = World(p.hipsTilt) * hips.t.rotation;
             spine.t.rotation = World(p.spineTilt) * spine.t.rotation;
+            if (head != null) head.t.rotation = World(p.head) * head.t.rotation;
             Leg(legL, p.kneeUp);
             Leg(legR, p.kneeUp);
             Arm(armL, p.handL, p.handLWeight);

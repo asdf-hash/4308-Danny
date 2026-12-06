@@ -10,9 +10,11 @@ namespace SkiSafe
     /// solve each leg (leg.X → shin.X → shin.X_end) with Two Bone IK onto the ankle, which stays planted
     /// (the feet hang off separate ik.X bones under the root). <see cref="HeadCorrection"/> lets the head keep its
     /// original tilt instead of leaning back with the spine.
+    /// Seated (<see cref="Sit"/>, InstructorPosture.Seated.cs): the hips ease onto a seat point instead, the same leg IK
+    /// bends the knees forward onto the planted ankles and the resting hands go to the thighs.
     /// </summary>
     [DefaultExecutionOrder(-50)]
-    public class InstructorPosture : MonoBehaviour
+    public partial class InstructorPosture : MonoBehaviour
     {
         const string Area = "instructor.posture";
 
@@ -20,6 +22,8 @@ namespace SkiSafe
         public float Straighten = 24f;
         /// <summary>How straight the legs get, as a share of their full length (1 = locked knees).</summary>
         public float LegExtension = 0.96f;
+        /// <summary>Degrees the upper body (spine) twists around world up, feet staying put (<see cref="Instructor.lockFeet"/>).</summary>
+        public float Twist;
 
         Transform hips, spine, body;
         Vector3 hipsRestPos;
@@ -27,7 +31,7 @@ namespace SkiSafe
         float raise;
         Leg legL, legR;
 
-        class Leg { public Transform root, mid, tip, target, hint; public Vector3 ankle; public Quaternion rr, mr; }
+        class Leg { public Transform root, mid, tip, target, hint; public Vector3 ankle; public Quaternion rr, mr; public float thigh, shin; }
 
         /// <summary>World rotation to apply on top of the head's pose so it doesn't tilt back with the spine.</summary>
         public Quaternion HeadCorrection => spine != null ? Quaternion.AngleAxis(Straighten, body.right) : Quaternion.identity;
@@ -70,6 +74,10 @@ namespace SkiSafe
 
             var builder = root.GetComponent<RigBuilder>() ?? root.gameObject.AddComponent<RigBuilder>();
             builder.layers.Insert(0, new RigLayer(rig, true));   // legs first, arms after (arms see the raised shoulders)
+            // the rig only syncs scene → stream for transforms a constraint references; hips and spine are moved here
+            // every frame, so mark them or the Animator writes their Build-time values back (frozen legs, drifting arms)
+            if (hips.GetComponent<RigTransform>() == null) hips.gameObject.AddComponent<RigTransform>();
+            if (spine.GetComponent<RigTransform>() == null) spine.gameObject.AddComponent<RigTransform>();
             bool ok = builder.Build();
             Log.Info(Area, "built=" + ok + " legs=" + (p.legL != null) + "/" + (p.legR != null) + " raise=" + p.raise.ToString("F3"));
             return p;
@@ -81,7 +89,9 @@ namespace SkiSafe
             var m = InstructorArmIK.FindDeep(search, "shin." + side);
             var t = InstructorArmIK.FindDeep(search, "shin." + side + "_end");
             if (r == null || m == null || t == null || m.parent != r || t.parent != m) return null;
-            var lg = new Leg { root = r, mid = m, tip = t, rr = r.localRotation, mr = m.localRotation };
+            float sc = Mathf.Max(1e-4f, body.lossyScale.y);
+            var lg = new Leg { root = r, mid = m, tip = t, rr = r.localRotation, mr = m.localRotation,
+                               thigh = Vector3.Distance(r.position, m.position) / sc, shin = Vector3.Distance(m.position, t.position) / sc };
             var c = new GameObject("Leg IK " + side);
             c.transform.SetParent(rigRoot, false);
             lg.target = new GameObject("Ankle " + side).transform;
@@ -104,9 +114,12 @@ namespace SkiSafe
             // start from the bind pose every frame (no animation clip resets it), then apply the posture
             hips.localRotation = hipsRestRot;
             hips.localPosition = hipsRestPos;
-            hips.position += Vector3.up * raise;
+            hips.position += body.up * raise;   // along the body: on a pitched root (ramp) the hips stay over the ankles
+            TickSeat();
+            if (seat01 > 0f) hips.position = Vector3.Lerp(hips.position, SeatHipsWorld(), seat01);
             spine.localRotation = spineRestRot;
             spine.rotation = Quaternion.AngleAxis(-Straighten, body.right) * spine.rotation;
+            if (Twist != 0f) spine.rotation = Quaternion.AngleAxis(Twist, body.up) * spine.rotation;
             Place(legL);
             Place(legR);
         }
@@ -118,9 +131,7 @@ namespace SkiSafe
             lg.mid.localRotation = lg.mr;
             Vector3 ankle = body.TransformPoint(lg.ankle);
             lg.target.position = ankle;
-            // knee: in front, halfway down the leg
-            Vector3 hip = lg.root.position;
-            lg.hint.position = Vector3.Lerp(hip, ankle, 0.5f) + body.forward * Vector3.Distance(hip, ankle) * 0.5f;
+            lg.hint.position = KneeHint(lg, ankle);
         }
     }
 }

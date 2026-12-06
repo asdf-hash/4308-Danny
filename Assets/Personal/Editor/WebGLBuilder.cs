@@ -53,6 +53,8 @@ public static class WebGLBuilder
         PlayerSettings.WebGL.dataCaching = true;
         PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
         PlayerSettings.WebGL.nameFilesAsHashes = false;
+        // function-name map for crash stacks (wasm-function[N] -> C# name); kept out of the itch.io zip below
+        PlayerSettings.WebGL.debugSymbolMode = WebGLDebugSymbolMode.External;
         PlayerSettings.runInBackground = false;
 
         if (Directory.Exists(OutDir)) Directory.Delete(OutDir, true);
@@ -71,6 +73,12 @@ public static class WebGLBuilder
         {
             Debug.LogError(Tag + "error: " + sum.result + ", " + sum.totalErrors + " errors (see the Console / log above)");
             return false;
+        }
+        foreach (var sym in Directory.GetFiles(OutDir, "*.symbols.json*", SearchOption.AllDirectories))
+        {
+            string dest = Path.Combine("Builds", Path.GetFileName(sym));
+            if (File.Exists(dest)) File.Delete(dest);
+            File.Move(sym, dest);   // Builds/WebGL.symbols.json(.gz): maps crash stacks to C# names, not shipped
         }
         if (File.Exists(ZipPath)) File.Delete(ZipPath);
         ZipFile.CreateFromDirectory(OutDir, ZipPath, System.IO.Compression.CompressionLevel.Optimal, false);

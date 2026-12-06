@@ -1,0 +1,325 @@
+using UnityEngine;
+
+namespace SkiSafe
+{
+    /// <summary>
+    /// Lesson 3, Getting on the lift, at a chairlift loading area (scene built by LiftSceneBuilder; every lift part
+    /// is a named placeholder). The kid (skier_1) starts on the blue wait line beside the lane, waits for the chair in
+    /// front to pass, then slides onto the red load line (LiftOnLesson.Line.cs); chairs run on <see cref="LiftChairs"/>.
+    /// Little: hand the poles to the instructor, LOOK BACK, SIT when the chair touches the legs (the lift waits, the
+    /// instructor says "now"), tap the glowing bar (the instructor warns everyone and lowers it). Big: poles in one
+    /// hand (freeze-and-choose), LOOK BACK, SIT at the right moment, "BAR COMING DOWN!" bubble, then the bar.
+    /// Poses: <see cref="SkierPoseRig"/> with <see cref="LiftPoses"/>. This file: setup, phases, camera, sound.
+    /// Steps: LiftOnLesson.Steps.cs; instructor beside / riding with the kid: LiftOnLesson.Coach.cs; dev pose stepper: LiftOnLesson.Dev.cs.
+    /// </summary>
+    public partial class LiftOnLesson : LessonBase
+    {
+        public override string LessonId => LiftRules.Lesson;
+
+        [Header("Characters")]
+        public GameObject skierPrefab;        // skier_1 (the kid)
+        public GameObject instructorPrefab;   // skier_2 (adult size)
+        public Material baseMaterial;         // lit material copied for flat colours (snow.mat)
+
+        [Header("Scene (from the builder)")]
+        public LiftChairs lift;
+        public Transform kidSpot;             // on the red load line (where the chair picks the kid up)
+        public Transform kidStartSpot;        // on the blue wait line beside the lane, facing it (start of the run; kidSpot if missing)
+        public Transform loadLine;            // the red "Load Line" strip (tap target of the line step)
+        public Transform instructorSpot;
+        public Transform pipSpot;
+        public Transform cameraSpot;
+        public Transform waitCameraSpot;      // frames the blue wait line, the red line and the passing chair (cameraSpot if missing)
+        public Transform lookBackCameraSpot;
+        public float pipScale = 0.55f;
+        public float skierScale = 1f;
+        public float lessonHFov = 70f;
+
+        [Header("Sound (LiftSounds paths)")]
+        public AudioClip windLoopClip;
+        public AudioClip popClip, wrongClip, chairBumpClip, barClunkClip, swooshClip, motorLoopClip, sheaveClip;
+
+        enum CamMode { Main, LookBack, Ride, Wait }
+
+        LiftUi ui;
+        Transform kid, kidHandL, kidHandR, coachHand;
+        SkierPoseRig pose;
+        LiftPoles poles;
+        CamMode camMode;
+        int chair;          // the kid's chair (index into lift.chairs)
+        float sContact;     // cable distance where that chair's seat touches the kid's legs
+        int resultStars;
+        AudioSource sfx, wind, motor;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            Application.targetFrameRate = 60;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            Cam.nearClipPlane = 0.1f;
+            BuildPip(c => FlatMat(c, 0.3f));
+            BuildKid();
+            SpawnInstructor(instructorPrefab, instructorSpot, skierScale);
+            if (Coach != null)
+            {
+                Coach.lockFeet = true;   // skis stay parallel beside the kid's; the upper body twists toward cues
+                Coach.ShowSkiGear(true);
+                coachHand = InstructorArmIK.FindDeep(Coach.transform, "fingers.L");   // poles in the left hand: the right one waves and points
+            }
+            poles = LiftPoles.Create(FlatMat(new Color(0.75f, 0.78f, 0.82f), 0.5f), FlatMat(new Color(0.12f, 0.14f, 0.2f), 0.3f));
+            if (lift == null) Log.Error("lesson." + LessonId, "no LiftChairs in the scene");
+            float kidZ = kidSpot != null ? kidSpot.position.z : 0f;
+            sContact = lift != null ? lift.Path.SAtUpZ(LiftChairGeo.ContactGripZ(kidZ, skierScale)) : 0f;
+            ui = new LiftUi
+            {
+                OnStart = () => Flow.Go(LessonPhase.Play),
+                OnRetry = () => Flow.Go(LessonPhase.Play),
+                OnMap = ExitToMap,
+                OnAction = HandleAction,
+            };
+            BuildAudio();
+            BuildDevPanel();
+            BeginLesson();
+        }
+
+        Material FlatMat(Color c, float smooth)
+        {
+            var m = baseMaterial != null ? new Material(baseMaterial) : PipBuilder.Flat(c, smooth);
+            m.mainTexture = null;
+            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", null);
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            m.color = c;
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
+            return m;
+        }
+
+        void BuildKid()
+        {
+            GameObject go = skierPrefab != null ? Instantiate(skierPrefab) : GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            go.name = "Kid Skier";
+            foreach (var c in go.GetComponentsInChildren<Collider>()) Destroy(c);
+            go.transform.localScale = Vector3.one * skierScale;
+            kid = go.transform;
+            var anim = go.GetComponentInChildren<Animator>();
+            if (anim != null) anim.enabled = false;   // no clip: the pose rig owns the bones
+            SkiPoles.Remove(kid);   // the model's poles are skinned to the arms: placeholder poles (LiftPoles) instead
+            kidHalfSpan = SkiStance.Straighten(kid);   // parallel skis (the mesh splays them tips-out)
+            pose = SkierPoseRig.Build(kid);
+            kidHandL = InstructorArmIK.FindDeep(kid, "fingers.L");
+            kidHandR = InstructorArmIK.FindDeep(kid, "fingers.R");
+        }
+
+        /// <summary>
+        /// Kid back on the wait line (dev stepper: on the load line) holding a pole in each hand, instructor standing
+        /// beside them (out of the chair). Lift stopped: on the wait line with the chair in front still to pass the
+        /// load point; on the load line with the kid's chair <see cref="ApproachDistance"/> before the legs.
+        /// </summary>
+        void ResetKid(bool atLoadLine = false)
+        {
+            kid.SetParent(null, true);
+            kid.localScale = Vector3.one * skierScale;
+            var start = atLoadLine || kidStartSpot == null ? kidSpot : kidStartSpot;
+            if (start != null) kid.SetPositionAndRotation(start.position, start.rotation);
+            ResetCoach(atLoadLine);
+            pose?.Set(LiftPoses.Stand);
+            seated = false;
+            if (kidHandL != null && kidHandR != null) poles.MoveTo(kidHandL, kidHandR, kid, 0f);
+            Glow.Off(poles.transform);
+            if (lift != null)
+            {
+                lift.Speed = 0f;
+                chair = 0;
+                if (atLoadLine) lift.PlaceChair(chair, sContact, ApproachDistance);
+                lift.SetAllBars(0f);
+            }
+            if (!atLoadLine) PlaceChairsForWait();
+            else { prevPassed = true; passing = false; }
+            camMode = atLoadLine ? CamMode.Main : CamMode.Wait;
+        }
+
+        // ───────────── phases ─────────────
+
+        protected override void OnPhaseChanged(LessonPhase from, LessonPhase to)
+        {
+            StopAllCoroutines();
+            approaching = false;
+            passing = false;
+            devIndex = -1;
+            if (devLabel != null) devLabel.text = "dev poses";
+            if (to != LessonPhase.Play && FreezeAndChoose.Active != null) FreezeAndChoose.Active.Close(false);
+            if (Coach != null && Coach.Gestures != null) Coach.Gestures.ReachOut(false);
+            switch (to)
+            {
+                case LessonPhase.Title: ShowTitle(); break;
+                case LessonPhase.Play: StartPlay(); break;
+                case LessonPhase.Finale: StartCoroutine(Finale()); break;
+                case LessonPhase.Results: ShowResults(); break;
+            }
+        }
+
+        protected override void OnTierChanged()
+        {
+            if (Flow.Is(LessonPhase.Play) || Flow.Is(LessonPhase.Finale)) Flow.Go(LessonPhase.Title);
+            else if (Flow.Is(LessonPhase.Title)) ShowTitle();
+        }
+
+        protected override void OnLanguageChanged()
+        {
+            ui.RefreshLanguage();
+            switch (Flow.Phase)
+            {
+                case LessonPhase.Results: RenderResults(false); break;
+                case LessonPhase.Play:
+                case LessonPhase.Finale:
+                    if (Coach != null && Coach.IsTalking) Coach.Say(Coach.CurrentLine);
+                    break;
+            }
+        }
+
+        void ShowTitle()
+        {
+            ClearStep();
+            ResetKid();
+            ShowCorner(true);
+            PlacePipAtSpot();
+            ui.ShowTitle();
+        }
+
+        void PlacePipAtSpot()
+        {
+            if (pipSpot != null) PlacePip(pipSpot.position, pipSpot.eulerAngles.y, pipScale);
+            else PlacePip(new Vector3(2f, 0, 1.5f), 200f, pipScale);
+        }
+
+        System.Collections.IEnumerator Finale()
+        {
+            ClearStep();
+            Say("lift_on.coach.finale");
+            if (Coach != null && Coach.Gestures != null) Coach.Gestures.Wave(3f);
+            camMode = CamMode.Ride;
+            for (float t = 0; t < 6f; t += Time.unscaledDeltaTime)
+            {
+                if (lift != null) lift.Speed = Mathf.Min(RideSpeed, t * 0.6f);   // the lift starts gently, the chair rides away
+                if (t > 4f && !(Coach != null && Coach.IsTalking)) break;
+                yield return null;
+            }
+            yield return WaitTalk(6f);
+            Flow.Go(LessonPhase.Results);
+        }
+
+        void ShowResults()
+        {
+            ClearStep();
+            if (lift != null) lift.Speed = 0f;
+            PlacePipAtSpot();
+            resultStars = run != null ? run.Stars : StarRules.Max;
+            AwardStars(resultStars);
+            RenderResults(true);
+            Log.Info("lesson." + LessonId, "results: " + resultStars + " stars, first-try steps " + (run != null ? run.FirstTryRight : 0) + "/" +
+                                           (run != null ? run.Count : 0) + (run != null && run.WrongIds.Count > 0 ? ", wrong " + string.Join(",", run.WrongIds) : ""));
+        }
+
+        void RenderResults(bool animate)
+        {
+            string remember = run != null && run.WrongIds.Count > 0 ? Loc.Get(LiftRules.WrongKey(run.WrongIds[0])) : Loc.Get("lift_on.remember.all_good");
+            ui.ShowResults(resultStars, remember, animate);
+            if (Tier == AgeTier.Little || !ActiveProfile.TextOn) Speech.Say(remember);
+        }
+
+        // ───────────── update / camera ─────────────
+
+        void Update()
+        {
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            if (ui == null) return;
+            ui.Tick();
+            if (Flow.Is(LessonPhase.Play)) TickPlay(dt);
+            TickCoachBar();
+            UpdateCamera(dt);
+            UpdateMotor(dt);
+        }
+
+        void UpdateCamera(float dt)
+        {
+            bool lesson = Flow.Is(LessonPhase.Play) || Flow.Is(LessonPhase.Finale) || devIndex >= 0;
+            if (lesson && cameraSpot != null)
+            {
+                Vector3 pos = cameraSpot.position;
+                Quaternion rot = cameraSpot.rotation;
+                if (camMode == CamMode.LookBack && lookBackCameraSpot != null) { pos = lookBackCameraSpot.position; rot = lookBackCameraSpot.rotation; }
+                else if (camMode == CamMode.Wait && waitCameraSpot != null) { pos = waitCameraSpot.position; rot = waitCameraSpot.rotation; }
+                else if (camMode == CamMode.Ride)
+                {
+                    // stay put and watch the chair ride up the line
+                    Vector3 look = Vector3.Lerp(cameraSpot.position + cameraSpot.forward * 4f, kid.position + Vector3.up * 0.6f, 0.85f);
+                    rot = Quaternion.LookRotation(look - pos);
+                }
+                MoveCamera(pos, rot, camMode == CamMode.Ride ? 2f : 3f, dt);
+                EaseFov(Mathf.Clamp(VerticalFov(lessonHFov, Cam.aspect), 35f, 100f), dt);
+                return;
+            }
+            if (Pip == null || !Pip.gameObject.activeSelf) return;
+            var basePos = new Vector3(Pip.position.x, PipBaseY, Pip.position.z);
+            StageShot(basePos, Pip.eulerAngles.y, Pip.localScale.y, out var p, out var r);
+            MoveCamera(p, r, 4f, dt);
+            EaseFov(Screen.height >= Screen.width ? 62f : 48f, dt);
+        }
+
+        // ───────────── sound (2D, no falloff on WebGL) ─────────────
+
+        void BuildAudio()
+        {
+            AudioSource Source(string name, bool loop)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(transform, false);
+                var a = go.AddComponent<AudioSource>();
+                a.playOnAwake = false;
+                a.loop = loop;
+                a.spatialBlend = 0f;
+                return a;
+            }
+            sfx = Source("Sfx", false);
+            wind = Source("Wind", true);
+            wind.clip = windLoopClip;
+            wind.volume = FallSounds.WindVolume;
+            if (windLoopClip != null) wind.Play();
+            motor = Source("Lift Motor", true);
+            motor.clip = motorLoopClip;
+            motor.volume = LiftSounds.MotorIdleVolume;
+            if (motorLoopClip != null) motor.Play();
+            FreezeAndChoose.Picked += OnFreezePicked;
+        }
+
+        protected override void OnDestroy()
+        {
+            base.OnDestroy();
+            FreezeAndChoose.Picked -= OnFreezePicked;
+        }
+
+        void OnFreezePicked(ChoiceOption o, ChoiceResult r) => PlayAnswer(r);
+
+        void PlayAnswer(ChoiceResult r)
+        {
+            if (r == ChoiceResult.Right) Sfx(popClip);
+            else if (r == ChoiceResult.Wrong) Sfx(wrongClip);
+        }
+
+        /// <summary>The motor hum rises and pitches up with the lift's speed (idles quietly while it stands).</summary>
+        void UpdateMotor(float dt)
+        {
+            if (motor == null || motor.clip == null) return;
+            float k = lift != null ? Mathf.Clamp01(lift.Speed / RideSpeed) : 0f;
+            float ease = 1 - Mathf.Exp(-3f * dt);
+            motor.volume = Mathf.Lerp(motor.volume, Mathf.Lerp(LiftSounds.MotorIdleVolume, LiftSounds.MotorVolume, k), ease);
+            motor.pitch = Mathf.Lerp(motor.pitch, Mathf.Lerp(0.85f, 1.05f, k), ease);
+        }
+
+        void Sfx(AudioClip c, float volume = 1f)
+        {
+            if (c == null || sfx == null) return;
+            sfx.PlayOneShot(c, volume);
+        }
+    }
+}

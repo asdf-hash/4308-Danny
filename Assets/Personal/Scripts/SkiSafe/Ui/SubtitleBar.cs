@@ -24,7 +24,7 @@ namespace SkiSafe
         public static SubtitleBar Ensure()
         {
             if (Instance != null) return Instance;
-            var canvas = UiKit.Canvas("[SkiSafe Subtitles]", 40);
+            var canvas = UiKit.Canvas("[SkiSafe Subtitles]", 5);   // below every lesson UI (10+), so buttons and cards draw over it
             DontDestroyOnLoad(canvas.gameObject);
             return canvas.gameObject.AddComponent<SubtitleBar>();
         }

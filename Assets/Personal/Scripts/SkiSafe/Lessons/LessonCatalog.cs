@@ -17,8 +17,8 @@ namespace SkiSafe
         {
             new Spot(GearUpRules.Lesson, SceneFlow.GearUp),
             new Spot(FallRules.Lesson, SceneFlow.Falling),
-            new Spot("lift_on", null),
-            new Spot("lift_off", null),
+            new Spot(LiftRules.Lesson, SceneFlow.Lift),
+            new Spot(LiftOffRules.Lesson, SceneFlow.LiftOff),
             new Spot("slope", null),
             new Spot("help", null),
         };

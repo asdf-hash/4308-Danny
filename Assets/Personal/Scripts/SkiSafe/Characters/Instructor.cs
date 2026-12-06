@@ -26,6 +26,12 @@ namespace SkiSafe
         public float turnSpeed = 4f;
         /// <summary>The body turns at least enough that the arm never has to point more than this far off its facing.</summary>
         public float maxPointOffset = 65f;
+        /// <summary>Keep the feet (root) on the home facing; turn toward cues by twisting the upper body only (skis beside a kid's skis would clip).</summary>
+        public bool lockFeet;
+        /// <summary>The left hand holds something (a kid's poles): point with the right arm only (waves use the right arm anyway).</summary>
+        public bool leftHandBusy;
+        /// <summary>Most the upper body twists with <see cref="lockFeet"/>.</summary>
+        public float maxTwist = 70f;
         int pointSide;
 
         public bool IsTalking { get; private set; }
@@ -37,6 +43,13 @@ namespace SkiSafe
         InstructorArmIK arms;
         Quaternion look = Quaternion.identity;
         InstructorPosture posture;
+
+        /// <summary>Stands the model up / sits it on a chair (null when the model lacks hips or spine bones).</summary>
+        public InstructorPosture Posture => posture;
+        /// <summary>Centre line to the outer edge of the (straightened) skis, world metres.</summary>
+        public float SkiHalfSpan { get; private set; }
+        /// <summary>Arm IK (null when the model has no arm bones): <see cref="InstructorArmIK.Drive"/> for one-off holds.</summary>
+        public InstructorArmIK Arms => arms;
 
         /// <summary>Wave / reach-out arm gestures (null when the model has no arm bones).</summary>
         public InstructorGestures Gestures { get; private set; }
@@ -72,6 +85,9 @@ namespace SkiSafe
             arms = InstructorArmIK.Build(transform);
             Gestures = InstructorGestures.Attach(gameObject, arms);
             posture = InstructorPosture.Build(transform);
+            if (arms != null) arms.Posture = posture;
+            SkiHalfSpan = SkiStance.Straighten(transform);   // parallel skis (the mesh splays them tips-out)
+            RigWatchdog.Attach(transform);   // re-parenting (onto / off a chair) stalls the IK graph: rebuild it
             SubtitleBar.Ensure();
             SetState("idle");
         }
@@ -193,7 +209,10 @@ namespace SkiSafe
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
-            float wantYaw = homeYaw;
+            bool seated = posture != null && posture.IsSeated;
+            // seated, the root rides in the chair's frame: its current facing is home (the chair may turn)
+            float home = seated ? transform.eulerAngles.y : homeYaw;
+            float wantYaw = home;
             int side = 0;
             if (CueTarget != null)
             {
@@ -203,21 +222,45 @@ namespace SkiSafe
                 {
                     // turn part of the way; for targets far to the side or behind, turn enough that the arm stays
                     // within maxPointOffset of the facing (never pointing back through the body)
-                    float delta = Mathf.DeltaAngle(homeYaw, Quaternion.LookRotation(to).eulerAngles.y);
+                    float delta = Mathf.DeltaAngle(home, Quaternion.LookRotation(to).eulerAngles.y);
                     // pick the side from where the target is relative to the instructor's home facing (stable while
                     // the body turns); right behind him, keep the side he already chose so he doesn't swing back
                     if (Mathf.Abs(delta) > 165f && pointSide != 0) delta = pointSide * Mathf.Abs(delta);
                     side = pointSide = delta >= 0 ? 1 : -1;
                     float rest = Mathf.Clamp(delta * (1 - turnShare), -maxPointOffset, maxPointOffset);
-                    wantYaw = homeYaw + delta - rest;
+                    wantYaw = home + delta - rest;
                 }
                 // point right away; the arm eases toward the target while the body turns
-                if (arms != null) arms.PointAt(TargetPoint(CueTarget), side);
+                if (arms != null)
+                {
+                    // seated (chairlift): a target behind or above the shoulders (the raised safety bar) would twist the
+                    // arm back over the shoulder; glow + head look only
+                    Vector3 tp = TargetPoint(CueTarget);
+                    if (SeatedNoPoint(tp)) arms.Release();
+                    else arms.PointAt(tp, leftHandBusy ? 1 : side);
+                }
             }
             else pointSide = 0;
+            float ease = 1 - Mathf.Exp(-turnSpeed * dt);
+            if ((lockFeet || seated) && posture != null)
+            {
+                float want = Mathf.Clamp(Mathf.DeltaAngle(home, wantYaw), -maxTwist, maxTwist);
+                posture.Twist = Mathf.Lerp(posture.Twist, want, ease);
+                wantYaw = home;
+            }
+            else if (posture != null) posture.Twist = Mathf.Lerp(posture.Twist, 0f, ease);
+            if (seated) return;   // seated: never turn the root (feet locked in the chair)
             var e = transform.eulerAngles;
-            e.y = Mathf.LerpAngle(e.y, wantYaw, 1 - Mathf.Exp(-turnSpeed * dt));
+            e.y = Mathf.LerpAngle(e.y, wantYaw, ease);
             transform.eulerAngles = e;
+        }
+
+        bool SeatedNoPoint(Vector3 target)
+        {
+            if (posture == null || posture.SeatedBlend < 0.5f) return false;
+            Vector3 local = transform.InverseTransformPoint(target);
+            Vector3 neck = head != null ? transform.InverseTransformPoint(head.position) : Vector3.up * 1.2f;
+            return local.z < 0.25f || local.y > neck.y;
         }
 
         static Vector3 TargetPoint(Transform t)

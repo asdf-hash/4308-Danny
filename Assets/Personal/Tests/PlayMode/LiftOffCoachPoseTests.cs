@@ -1,0 +1,279 @@
+using System.Collections;
+using System.IO;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace SkiSafe.Tests
+{
+    /// <summary>
+    /// Lesson 4: the instructor's limbs while getting off (stand-up, glide down the ramp, turn to his side) and in every
+    /// dev pose. Checks, in the instructor's own frame: knees forward of the hip→ankle line, knees not crossed (left
+    /// knee left of the right one, apart at least half the ankle gap), ankles under the hips (standing), hands below
+    /// the shoulders on their own side. Logs the worst frame of each check.
+    /// </summary>
+    public class LiftOffCoachPoseTests
+    {
+        string folder;
+        static readonly FieldInfo StoreField = typeof(ProfileStore).GetField("defaultStore", BindingFlags.NonPublic | BindingFlags.Static);
+
+        [SetUp]
+        public void SetUp()
+        {
+            folder = Path.Combine(Path.GetTempPath(), "skisafe-liftoff-coach-" + System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            var store = new ProfileStore(folder);
+            store.Load();
+            StoreField.SetValue(null, store);
+            RigWatchdog.ResetRebuilds();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            StoreField.SetValue(null, null);
+            Time.timeScale = 1f;
+            try { Directory.Delete(folder, true); } catch { }
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator LiftOff_Coach_Limbs_GettingOff()
+        {
+            ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Fox, 4), AgeTier.Big);
+            var lesson = (LiftOffLesson)null;
+            yield return Load(l => lesson = l);
+            var probe = Probe.On(Instructor.Current.transform);
+            var cam = Camera.main.gameObject.AddComponent<CamWatch>();
+            Flow(lesson).Go(LessonPhase.Play);
+            for (int i = 0; i < 90; i++) yield return null;   // the camera eases in from the title shot
+            cam.on = true;
+            yield return WaitFlag(lesson, "pastSign", 40f);
+            yield return WaitFlag(lesson, "awaitingTap");
+            probe.Set("seated", true);
+            for (int i = 0; i < 30; i++) yield return null;
+            probe.Set(null, false);
+            Tap(lesson, LiftOffLesson.TapBar);
+            yield return WaitFlag(lesson, "skisTouched", 40f);
+            yield return WaitFlag(lesson, "awaitingTap");
+            Stand(lesson);
+            // stand-up + glide + stop at the bottom (the freeze panel opens once the kid stops)
+            float t = 0;
+            while (t < 40f && FreezeAndChoose.Active == null)
+            {
+                probe.Set(t < 0.7f ? "standing up" : "glide", t < 0.7f);
+                t += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            Assert.IsNotNull(FreezeAndChoose.Active, "freeze panel");
+            probe.Set(null, false);
+            Pick(FreezeAndChoose.Active.Round.Right);
+            probe.Set("turn", false);
+            for (t = 0; t < 4f; t += Time.unscaledDeltaTime) yield return null;
+            probe.Set(null, false);
+            cam.on = false;
+            cam.Report();
+            probe.limbs.Report();
+        }
+
+        /// <summary>The follow camera: never inside a prop / chair / character (renderer bounds), no snaps.</summary>
+        [DefaultExecutionOrder(1001)]
+        class CamWatch : MonoBehaviour
+        {
+            public bool on;
+            Vector3 last; Quaternion lastRot; bool has;
+            float maxMove, maxTurn; string inside;
+            void LateUpdate()
+            {
+                if (!on) { has = false; return; }
+                Vector3 p = transform.position;
+                if (has)
+                {
+                    maxMove = Mathf.Max(maxMove, Vector3.Distance(p, last) / Mathf.Max(1e-3f, Time.unscaledDeltaTime));
+                    maxTurn = Mathf.Max(maxTurn, Quaternion.Angle(transform.rotation, lastRot) / Mathf.Max(1e-3f, Time.unscaledDeltaTime));
+                }
+                last = p; lastRot = transform.rotation; has = true;
+                if (inside != null) return;
+                foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                {
+                    if (!r.enabled || r is ParticleSystemRenderer || r.gameObject.layer == 5) continue;
+                    string n = r.name;
+                    if (n.StartsWith("Snow") || n == "Peak" || n == "Cap" || n.StartsWith("Cable")) continue;   // ground, mountains, the thin cable line
+                    var b = r.bounds; b.Expand(0.1f);
+                    if (b.Contains(p)) { inside = n + " (" + r.transform.root.name + ")"; break; }
+                }
+            }
+            public void Report()
+            {
+                Debug.Log("[SkiSafe] test.camera: max speed " + maxMove.ToString("F2") + " m/s, max turn " + maxTurn.ToString("F0") + "°/s, inside " + (inside ?? "nothing"));
+                Assert.IsNull(inside, "the camera went inside " + inside);
+                Assert.Less(maxMove, 8f, "camera snapped (m/s)");
+                Assert.Less(maxTurn, 200f, "camera snapped (°/s)");
+            }
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator LiftOff_Coach_Limbs_DevPoses()
+        {
+            ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Bear, 4), AgeTier.Big);
+            var lesson = (LiftOffLesson)null;
+            yield return Load(l => lesson = l);
+            var probe = Probe.On(Instructor.Current.transform);
+            var step = typeof(LiftOffLesson).GetMethod("DevStep", BindingFlags.NonPublic | BindingFlags.Instance);
+            for (int i = 0; i < 7; i++)
+            {
+                step.Invoke(lesson, new object[] { 1 });
+                for (float t = 0; t < 1.2f; t += Time.unscaledDeltaTime) yield return null;
+                probe.Set("dev " + i, i <= 3);
+                for (int k = 0; k < 10; k++) yield return null;
+                probe.Set(null, false);
+            }
+            probe.limbs.Report();
+        }
+
+        /// <summary>Runs the checks after the rig has solved (LateUpdate, late order); coroutines run before animation.</summary>
+        [DefaultExecutionOrder(1000)]
+        class Probe : MonoBehaviour
+        {
+            public Limbs limbs;
+            string when;
+            bool seated;
+            public static Probe On(Transform b) { var p = b.gameObject.AddComponent<Probe>(); p.limbs = new Limbs(b); return p; }
+            public void Set(string w, bool s) { when = w; seated = s; }
+            void LateUpdate() { if (when != null) limbs.Check(when, seated); }
+        }
+
+        /// <summary>Instructor leg/arm bones and the checks.</summary>
+        class Limbs
+        {
+            readonly Transform body, hipL, hipR, kneeL, kneeR, ankleL, ankleR, shL, shR, handL, handR, targetL, targetR;
+            float worstMiss;
+            string atMiss = "";
+            readonly System.Collections.Generic.List<string> fails = new System.Collections.Generic.List<string>();
+            float worstKneeBack, worstGap = 9f, worstUnder, worstHand = -9f;
+            string atKneeBack = "", atGap = "", atUnder = "", atHand = "", lastWhen = "";
+
+            public Limbs(Transform b)
+            {
+                body = b;
+                Transform F(string n) { var t = InstructorArmIK.FindDeep(b, n); Assert.IsNotNull(t, "bone " + n); return t; }
+                hipL = F("leg.L"); hipR = F("leg.R"); kneeL = F("shin.L"); kneeR = F("shin.R");
+                ankleL = F("shin.L_end"); ankleR = F("shin.R_end");
+                shL = F("hand.L"); shR = F("hand.R"); handL = F("fingers.L"); handR = F("fingers.R");
+                targetL = F("Ankle L"); targetR = F("Ankle R");   // the posture's leg IK targets
+            }
+
+            public void Check(string when, bool seated)
+            {
+                float sc = body.lossyScale.y;
+                current = when;
+                frameCount[when] = (frameCount.TryGetValue(when, out var fc) ? fc : 0) + 1;
+                if (when != lastWhen)
+                {
+                    lastWhen = when;
+                    float bend = Vector3.Angle(kneeL.position - hipL.position, ankleL.position - kneeL.position);
+                    Debug.Log("[SkiSafe] test.coach_limbs: " + when + " knee bend L " + bend.ToString("F0") + "°, hip y " +
+                              body.InverseTransformPoint(hipL.position).y.ToString("F2") + ", knee " + body.InverseTransformPoint(kneeL.position).ToString("F2") +
+                              ", ankle " + body.InverseTransformPoint(ankleL.position).ToString("F2") + ", hand " + body.InverseTransformPoint(handL.position).ToString("F2"));
+                }
+                Vector3 fwd = body.forward, right = body.right, up = body.up;
+                // the leg IK actually solved this frame: each ankle on its target (a frozen rig drifts off it)
+                float miss = Mathf.Max(Vector3.Distance(ankleL.position, targetL.position), Vector3.Distance(ankleR.position, targetR.position)) / sc;
+                if (miss > worstMiss) { worstMiss = miss; atMiss = when; }
+                if (miss > 0.03f) Fail(when + ": ankle " + miss.ToString("F2") + " off its IK target (rig not solving)");
+                // knee in front of the hip→ankle line (thigh+shin bend forward), in metres at scale 1
+                float KneeBack(Transform hip, Transform knee, Transform ankle)
+                {
+                    Vector3 line = (ankle.position - hip.position).normalized;
+                    Vector3 off = Vector3.ProjectOnPlane(knee.position - hip.position, line);
+                    return -Vector3.Dot(off, Vector3.ProjectOnPlane(fwd, line).normalized) / sc;
+                }
+                float kb = Mathf.Max(KneeBack(hipL, kneeL, ankleL), KneeBack(hipR, kneeR, ankleR));
+                if (kb > worstKneeBack) { worstKneeBack = kb; atKneeBack = when; }
+                if (kb > 0.03f) Fail(when + ": knee behind the leg line by " + kb.ToString("F2"));
+
+                // knees apart (left knee on the left), at least half the ankle gap
+                float kneeGap = Vector3.Dot(kneeR.position - kneeL.position, right) / sc;
+                float ankleGap = Vector3.Dot(ankleR.position - ankleL.position, right) / sc;
+                float gap = kneeGap / Mathf.Max(0.05f, ankleGap);
+                if (gap < worstGap) { worstGap = gap; atGap = when + " (knees " + kneeGap.ToString("F2") + ", ankles " + ankleGap.ToString("F2") + ")"; }
+                if (gap < 0.5f) Fail(when + ": knees together/crossed, gap " + kneeGap.ToString("F2") + " vs ankles " + ankleGap.ToString("F2"));
+
+                if (!seated)
+                {
+                    // ankles under the hips: fore/aft offset of the ankle midpoint from the hip midpoint (body frame)
+                    Vector3 hm = (hipL.position + hipR.position) * 0.5f, am = (ankleL.position + ankleR.position) * 0.5f;
+                    float under = Mathf.Abs(Vector3.Dot(am - hm, fwd)) / sc;
+                    if (under > worstUnder) { worstUnder = under; atUnder = when; }
+                    if (under > 0.25f) Fail(when + ": feet not under the hips, fore/aft " + under.ToString("F2"));
+                }
+
+                // hands below the shoulders and on their own side
+                float h = Mathf.Max(Vector3.Dot(handL.position - shL.position, up), Vector3.Dot(handR.position - shR.position, up)) / sc;
+                if (h > worstHand) { worstHand = h; atHand = when; }
+                bool resting = !Instructor.Current.IsPointing && Instructor.Current.CueTarget == null;
+                if (!resting) return;
+                if (h > 0.05f) Fail(when + ": a resting hand above its shoulder by " + h.ToString("F2"));
+                Vector3 c = (hipL.position + hipR.position) * 0.5f;
+                if (Vector3.Dot(handL.position - c, right) > 0.02f * sc || Vector3.Dot(handR.position - c, right) < -0.02f * sc)
+                    Fail(when + ": a hand crossed the body");
+            }
+
+            readonly System.Collections.Generic.Dictionary<string, int> failCount = new System.Collections.Generic.Dictionary<string, int>(), frameCount = new System.Collections.Generic.Dictionary<string, int>();
+            string current = "";
+
+            void Fail(string s)
+            {
+                failCount[current] = (failCount.TryGetValue(current, out var n) ? n : 0) + 1;
+                if (fails.Count < 12) fails.Add(s);
+            }
+
+            public void Report()
+            {
+                Debug.Log("[SkiSafe] test.coach_limbs: worst ankle miss " + worstMiss.ToString("F3") + " @" + atMiss + ", rig rebuilds " + RigWatchdog.Rebuilds);
+                Debug.Log("[SkiSafe] test.coach_limbs: worst knee-back " + worstKneeBack.ToString("F2") + " @" + atKneeBack +
+                          ", worst knee/ankle gap " + worstGap.ToString("F2") + " @" + atGap +
+                          ", worst feet-under " + worstUnder.ToString("F2") + " @" + atUnder +
+                          ", highest hand " + worstHand.ToString("F2") + " @" + atHand);
+                foreach (var kv in frameCount)
+                    Debug.Log("[SkiSafe] test.coach_limbs: " + kv.Key + " failing frames " + (failCount.TryGetValue(kv.Key, out var f) ? f : 0) + "/" + kv.Value);
+                Assert.IsEmpty(fails, string.Join("\n", fails));
+                Assert.AreEqual(0, RigWatchdog.Rebuilds, "the IK rig had to be rebuilt (each rebuild is a visible pop)");
+            }
+        }
+
+        // ───────────── helpers ─────────────
+
+        static IEnumerator Load(System.Action<LiftOffLesson> got)
+        {
+            SceneManager.LoadScene(SceneFlow.LiftOff);
+            for (int i = 0; i < 10; i++) yield return null;
+            var l = Object.FindAnyObjectByType<LiftOffLesson>();
+            Assert.IsNotNull(l, "no lift-off lesson in scene");
+            got(l);
+        }
+
+        static void Pick(ChoiceOption id) =>
+            typeof(FreezeAndChoose).GetMethod("OnPick", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(FreezeAndChoose.Active, new object[] { id });
+
+        static LessonFlow Flow(MonoBehaviour l) =>
+            (LessonFlow)typeof(LessonBase).GetProperty("Flow", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(l);
+
+        static object Field(MonoBehaviour l, string name) =>
+            l.GetType().GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(l);
+
+        static void Tap(MonoBehaviour l, string target) =>
+            l.GetType().GetMethod("HandleTap", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(l, new object[] { target });
+
+        static void Stand(MonoBehaviour l) =>
+            l.GetType().GetMethod("HandleStand", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(l, null);
+
+        static IEnumerator WaitFlag(MonoBehaviour l, string field, float seconds = 30f)
+        {
+            float t = 0;
+            while (t < seconds && !(bool)Field(l, field)) { t += Time.unscaledDeltaTime; yield return null; }
+            Assert.IsTrue((bool)Field(l, field), "never became true: " + field);
+        }
+    }
+}

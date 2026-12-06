@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Build Settings order (SceneFlow.BuildOrder: Boot, Map, Gear Up, Falling, enabled, first) and a shared run helper for the
+/// Build Settings order (SceneFlow.BuildOrder: Boot, Map, Gear Up, Falling, Lift, Lift Off, enabled, first) and a shared run helper for the
 /// small scene builders (Boot, Map): steps out of the scene if it is open (refuses with unsaved edits), builds it in a
 /// new additive scene, saves, fixes the build order, logs "ok:"/"error:" with the builder's tag.
 /// </summary>
@@ -72,13 +72,15 @@ public static class BuildScenes
         return ok;
     }
 
-    /// <summary>Rebuilds Boot, Map, Gear Up and Falling (also for batchmode: -executeMethod BuildScenes.RebuildAll).</summary>
+    /// <summary>Rebuilds Boot, Map, Gear Up, Falling, Lift and Lift Off (also for batchmode: -executeMethod BuildScenes.RebuildAll).</summary>
     [MenuItem("Ski Safe/Rebuild All Game Scenes")]
     public static void RebuildAll()
     {
         bool ok = BootSceneBuilder.Build() & MapSceneBuilder.Build();
         GearUpSceneBuilder.Build();
         ok &= FallingSceneBuilder.Build();
+        ok &= LiftSceneBuilder.Build();
+        ok &= LiftOffSceneBuilder.Build();
         Ensure();
         Debug.Log("BUILD_SCENES " + (ok ? "ok" : "error") + ": rebuilt all game scenes");
     }

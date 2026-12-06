@@ -10,9 +10,11 @@ namespace SkiSafe
         public const string Map = "Map";
         public const string GearUp = "Gear Up";
         public const string Falling = "Falling";
+        public const string Lift = "Lift";
+        public const string LiftOff = "Lift Off";
 
         /// <summary>Order in Build Settings (the first one is where a build starts).</summary>
-        public static readonly string[] BuildOrder = { Boot, Map, GearUp, Falling };
+        public static readonly string[] BuildOrder = { Boot, Map, GearUp, Falling, Lift, LiftOff };
 
         public static void Go(string scene)
         {

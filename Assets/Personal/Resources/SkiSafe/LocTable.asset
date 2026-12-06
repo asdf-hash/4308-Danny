@@ -813,3 +813,367 @@ MonoBehaviour:
     en: Sit to the side, skis across the hill below you, push up, and move to the side.
     fr: "Assieds-toi sur le c\xF4t\xE9, skis en travers sous toi, pousse, puis va sur le c\xF4t\xE9."
     zh: "\u5F80\u65C1\u8FB9\u5750\uFF0C\u96EA\u677F\u6A2A\u5728\u4E0B\u9762\uFF0C\u6491\u8D77\u6765\uFF0C\u518D\u79FB\u5230\u8FB9\u4E0A\u3002"
+  - key: lift_on.title
+    en: Getting on the lift
+    fr: "Monter au t\xE9l\xE9si\xE8ge"
+    zh: "\u5750\u4E0A\u7F06\u8F66"
+  - key: lift_on.tip.1.little
+    en: Give your poles to your instructor.
+    fr: "Donne tes b\xE2tons \xE0 ton moniteur."
+    zh: "\u628A\u96EA\u6756\u4EA4\u7ED9\u6559\u7EC3\u3002"
+  - key: lift_on.tip.1.big
+    en: Hold both poles in one hand.
+    fr: "Tiens tes deux b\xE2tons dans une main."
+    zh: "\u4E24\u6839\u96EA\u6756\u62FF\u5728\u4E00\u53EA\u624B\u91CC\u3002"
+  - key: lift_on.tip.2
+    en: Look back and watch the chair come.
+    fr: "Regarde derri\xE8re toi et surveille la chaise qui arrive."
+    zh: "\u56DE\u5934\u770B\uFF0C\u770B\u7740\u7F06\u6905\u8FC7\u6765\u3002"
+  - key: lift_on.tip.3
+    en: Sit when it touches your legs, then bar down.
+    fr: Assieds-toi quand elle touche tes jambes, puis baisse la barre.
+    zh: "\u7F06\u6905\u78B0\u5230\u817F\u5C31\u5750\u4E0B\uFF0C\u7136\u540E\u653E\u4E0B\u5B89\u5168\u6746\u3002"
+  - key: lift_on.hint
+    en: Tap the right button or spot. Think first!
+    fr: "Touche le bon bouton ou le bon endroit. R\xE9fl\xE9chis d'abord!"
+    zh: "\u70B9\u5BF9\u7684\u6309\u94AE\u6216\u5730\u65B9\u3002\u5148\u60F3\u4E00\u60F3\uFF01"
+  - key: lift_on.hint.little
+    en: Tap the glowing things to help!
+    fr: Touche ce qui brille pour aider!
+    zh: "\u70B9\u4E00\u70B9\u53D1\u5149\u7684\u4E1C\u897F\u6765\u5E2E\u5FD9\uFF01"
+  - key: lift_on.coach.intro
+    en: Let's ride the chairlift! We wait here beside the lane, behind the blue line.
+    fr: "On prend le t\xE9l\xE9si\xE8ge! On attend ici, \xE0 c\xF4t\xE9 du couloir, derri\xE8re la ligne bleue."
+    zh: "\u6211\u4EEC\u53BB\u5750\u7F06\u8F66\uFF01\u5148\u5728\u8F66\u9053\u65C1\u8FB9\u7684\u84DD\u7EBF\u540E\u9762\u7B49\u3002"
+  - key: lift_on.coach.wait_pass
+    en: Wait for this chair to go by. Watch it pass!
+    fr: Attends que cette chaise passe. Regarde-la passer!
+    zh: "\u7B49\u8FD9\u628A\u7F06\u6905\u8FC7\u53BB\u3002\u770B\u7740\u5B83\u8D70\u8FC7\u53BB\uFF01"
+  - key: lift_on.step.line.little
+    en: It went by! Now slide onto the red line. Tap the red line!
+    fr: "Elle est pass\xE9e! Maintenant, glisse jusqu'\xE0 la ligne rouge. Touche la ligne rouge!"
+    zh: "\u5B83\u8FC7\u53BB\u4E86\uFF01\u73B0\u5728\u6ED1\u5230\u7EA2\u7EBF\u4E0A\u3002\u70B9\u4E00\u70B9\u7EA2\u7EBF\uFF01"
+  - key: lift_on.step.line.big
+    en: Wait for the chair to pass, then go to the red line!
+    fr: "Attends que la chaise passe, puis va \xE0 la ligne rouge!"
+    zh: "\u7B49\u7F06\u6905\u8FC7\u53BB\uFF0C\u518D\u53BB\u7EA2\u7EBF\uFF01"
+  - key: lift_on.wrong.line_early
+    en: Wait! That chair hasn't gone by yet. Let it pass, then go to the red line.
+    fr: "Attends! Cette chaise n'est pas encore pass\xE9e. Laisse-la passer, puis va \xE0 la ligne rouge."
+    zh: "\u7B49\u4E00\u4E0B\uFF01\u90A3\u628A\u7F06\u6905\u8FD8\u6CA1\u8FC7\u53BB\u3002\u8BA9\u5B83\u8FC7\u53BB\uFF0C\u518D\u53BB\u7EA2\u7EBF\u3002"
+  - key: lift_on.good.line.little
+    en: Good! Slide onto the red line and turn around, your back to the next chair.
+    fr: "Bien! Glisse sur la ligne rouge et tourne-toi, dos \xE0 la prochaine chaise."
+    zh: "\u5F88\u597D\uFF01\u6ED1\u5230\u7EA2\u7EBF\u4E0A\uFF0C\u8F6C\u8FC7\u8EAB\uFF0C\u9762\u5411\u4E0A\u5C71\u7684\u65B9\u5411\u3002"
+  - key: lift_on.good.line.big
+    en: Right, it went by! Slide in and turn, your back to the next chair.
+    fr: "C'est \xE7a, elle est pass\xE9e! Glisse et tourne-toi, dos \xE0 la prochaine chaise."
+    zh: "\u5BF9\u4E86\uFF0C\u7F06\u6905\u8FC7\u53BB\u4E86\uFF01\u6ED1\u8FDB\u53BB\uFF0C\u8F6C\u8FC7\u8EAB\uFF0C\u9762\u5411\u4E0A\u5C71\u7684\u65B9\u5411\u3002"
+  - key: lift_on.step.poles.little
+    en: Give me your poles. Tap them!
+    fr: "Donne-moi tes b\xE2tons. Touche-les!"
+    zh: "\u628A\u96EA\u6756\u7ED9\u6211\u3002\u70B9\u4E00\u70B9\u5B83\u4EEC\uFF01"
+  - key: lift_on.step.poles.big
+    en: How do you hold your poles to get on the lift?
+    fr: "Comment tiens-tu tes b\xE2tons pour monter?"
+    zh: "\u4E0A\u7F06\u8F66\u65F6\u96EA\u6756\u600E\u4E48\u62FF\uFF1F"
+  - key: lift_on.ask.poles
+    en: How should you hold your poles?
+    fr: "Comment dois-tu tenir tes b\xE2tons?"
+    zh: "\u96EA\u6756\u5E94\u8BE5\u600E\u4E48\u62FF\uFF1F"
+  - key: lift_on.opt.one_hand
+    en: Both poles in one hand
+    fr: "Les deux b\xE2tons dans une main"
+    zh: "\u4E24\u6839\u96EA\u6756\u62FF\u5728\u4E00\u53EA\u624B\u91CC"
+  - key: lift_on.opt.straps_on
+    en: Straps around my wrists
+    fr: Les dragonnes aux poignets
+    zh: "\u8155\u5E26\u5957\u5728\u624B\u8155\u4E0A"
+  - key: lift_on.opt.drag_poles
+    en: Dragging behind me
+    fr: "Tra\xEEn\xE9s derri\xE8re moi"
+    zh: "\u62D6\u5728\u8EAB\u540E"
+  - key: lift_on.opt.poles_up
+    en: Up in the air
+    fr: En l'air
+    zh: "\u4E3E\u5728\u7A7A\u4E2D"
+  - key: lift_on.wrong.straps_on
+    en: Straps on your wrists can catch on the chair. Take them off and hold both poles in one hand.
+    fr: "Les dragonnes aux poignets peuvent rester accroch\xE9es \xE0 la chaise. Enl\xE8ve-les et tiens les deux b\xE2tons dans une main."
+    zh: "\u8155\u5E26\u5957\u5728\u624B\u8155\u4E0A\u4F1A\u88AB\u7F06\u6905\u52FE\u4F4F\u3002\u53D6\u4E0B\u6765\uFF0C\u4E24\u6839\u96EA\u6756\u62FF\u5728\u4E00\u53EA\u624B\u91CC\u3002"
+  - key: lift_on.wrong.drag_poles
+    en: Poles dragging behind you can get caught. Hold both poles in one hand.
+    fr: "Des b\xE2tons qui tra\xEEnent peuvent rester coinc\xE9s. Tiens les deux b\xE2tons dans une main."
+    zh: "\u62D6\u5728\u8EAB\u540E\u7684\u96EA\u6756\u4F1A\u88AB\u5361\u4F4F\u3002\u4E24\u6839\u96EA\u6756\u62FF\u5728\u4E00\u53EA\u624B\u91CC\u3002"
+  - key: lift_on.wrong.poles_up
+    en: Poles up in the air can poke someone. Hold both poles in one hand.
+    fr: "Des b\xE2tons en l'air peuvent piquer quelqu'un. Tiens les deux b\xE2tons dans une main."
+    zh: "\u4E3E\u5728\u7A7A\u4E2D\u7684\u96EA\u6756\u4F1A\u6233\u5230\u522B\u4EBA\u3002\u4E24\u6839\u96EA\u6756\u62FF\u5728\u4E00\u53EA\u624B\u91CC\u3002"
+  - key: lift_on.good.poles.little
+    en: Thank you! Now your hands are free.
+    fr: Merci! Maintenant tes mains sont libres.
+    zh: "\u8C22\u8C22\uFF01\u73B0\u5728\u4F60\u7684\u624B\u7A7A\u51FA\u6765\u4E86\u3002"
+  - key: lift_on.good.poles.big
+    en: Good! Poles in one hand, the other hand is free.
+    fr: "Bien! Les b\xE2tons dans une main, l'autre main est libre."
+    zh: "\u5F88\u597D\uFF01\u96EA\u6756\u5728\u4E00\u53EA\u624B\u91CC\uFF0C\u53E6\u4E00\u53EA\u624B\u7A7A\u7740\u3002"
+  - key: lift_on.btn.warn
+    en: BAR COMING DOWN!
+    fr: LA BARRE DESCEND!
+    zh: "\u653E\u5B89\u5168\u6746\u5566\uFF01"
+  - key: lift_on.step.look.little
+    en: Here comes a chair! Look back over your shoulder. Tap the chair!
+    fr: "Une chaise arrive! Regarde par-dessus ton \xE9paule. Touche la chaise!"
+    zh: "\u7F06\u6905\u6765\u4E86\uFF01\u8F6C\u5934\u5F80\u540E\u770B\u3002\u70B9\u4E00\u70B9\u7F06\u6905\uFF01"
+  - key: lift_on.step.look.big
+    en: The lift is starting. Look back for your chair and tap it!
+    fr: "Le t\xE9l\xE9si\xE8ge d\xE9marre. Regarde derri\xE8re toi et touche ta chaise!"
+    zh: "\u7F06\u8F66\u5F00\u52A8\u4E86\u3002\u8F6C\u5934\u5F80\u540E\u770B\uFF0C\u70B9\u4E00\u70B9\u4F60\u7684\u7F06\u6905\uFF01"
+  - key: lift_on.good.look.little
+    en: That's it! Watch the chair come.
+    fr: "C'est \xE7a! Regarde la chaise arriver."
+    zh: "\u5BF9\u4E86\uFF01\u770B\u7740\u7F06\u6905\u8FC7\u6765\u3002"
+  - key: lift_on.good.look.big
+    en: Good, keep watching the chair come.
+    fr: Bien, continue de surveiller la chaise.
+    zh: "\u5F88\u597D\uFF0C\u7EE7\u7EED\u770B\u7740\u7F06\u6905\u8FC7\u6765\u3002"
+  - key: lift_on.step.sit.little
+    en: Wait for it... when the chair touches the back of your legs
+    fr: ' tap the chair to sit.'
+    zh: "Attends... quand la chaise touche l'arri\xE8re de tes jambes"
+  - key: lift_on.step.sit.big
+    en: Tap the chair to sit at just the right moment!
+    fr: Touche la chaise pour t'asseoir au bon moment!
+    zh: "\u5728\u5BF9\u7684\u65F6\u5019\u70B9\u4E00\u70B9\u7F06\u6905\u5750\u4E0B\uFF01"
+  - key: lift_on.coach.sit_now
+    en: The chair is touching your legs. Tap the chair and sit down!
+    fr: La chaise touche tes jambes. Touche la chaise et assieds-toi!
+    zh: "\u7F06\u6905\u78B0\u5230\u4F60\u7684\u817F\u4E86\u3002\u70B9\u4E00\u70B9\u7F06\u6905\uFF0C\u5750\u4E0B\uFF01"
+  - key: lift_on.wrong.sit_early
+    en: Not yet! Wait until the chair touches the back of your legs.
+    fr: "Pas encore! Attends que la chaise touche l'arri\xE8re de tes jambes."
+    zh: "\u8FD8\u6CA1\u5230\uFF01\u7B49\u7F06\u6905\u78B0\u5230\u4F60\u7684\u817F\u540E\u9762\u3002"
+  - key: lift_on.good.sit.little
+    en: You did it! Sit all the way back.
+    fr: Bravo! Assieds-toi bien au fond.
+    zh: "\u4F60\u505A\u5230\u4E86\uFF01\u5F80\u540E\u5750\u597D\u3002"
+  - key: lift_on.good.sit.big
+    en: Perfect timing! Sit all the way back.
+    fr: Parfait! Assieds-toi bien au fond.
+    zh: "\u65F6\u673A\u521A\u597D\uFF01\u5F80\u540E\u5750\u597D\u3002"
+  - key: lift_on.step.warn.big
+    en: Time for the safety bar. What comes first?
+    fr: "C'est le temps de la barre de s\xE9curit\xE9. Qu'est-ce qu'on fait d'abord?"
+    zh: "\u8BE5\u653E\u5B89\u5168\u6746\u4E86\u3002\u5148\u505A\u4EC0\u4E48\uFF1F"
+  - key: lift_on.good.warn.big
+    en: Bar coming down! Now everyone knows, so heads and hands stay clear.
+    fr: "La barre descend! Maintenant tout le monde le sait, les t\xEAtes et les mains sont \xE0 l'abri."
+    zh: "\u653E\u5B89\u5168\u6746\u5566\uFF01\u5927\u5BB6\u90FD\u77E5\u9053\u4E86\uFF0C\u5934\u548C\u624B\u90FD\u4F1A\u907F\u5F00\u3002"
+  - key: lift_on.wrong.bar_early
+    en: Wait! Say 'bar coming down' first so nobody gets bumped.
+    fr: "Attends! Dis d'abord \xAB la barre descend \xBB pour que personne ne se fasse cogner."
+    zh: "\u7B49\u4E00\u4E0B\uFF01\u5148\u8BF4\u201C\u653E\u5B89\u5168\u6746\u5566\u201D\uFF0C\u8FD9\u6837\u8C01\u90FD\u4E0D\u4F1A\u88AB\u649E\u5230\u3002"
+  - key: lift_on.step.bar.little
+    en: Time for the safety bar. Tap the glowing bar!
+    fr: "C'est le temps de la barre de s\xE9curit\xE9. Touche la barre qui brille!"
+    zh: "\u8BE5\u653E\u5B89\u5168\u6746\u4E86\u3002\u70B9\u4E00\u70B9\u53D1\u5149\u7684\u6746\u5B50\uFF01"
+  - key: lift_on.step.bar.big
+    en: Now lower the bar. Tap it!
+    fr: Maintenant baisse la barre. Touche-la!
+    zh: "\u73B0\u5728\u653E\u4E0B\u5B89\u5168\u6746\u3002\u70B9\u4E00\u70B9\u5B83\uFF01"
+  - key: lift_on.good.bar.little
+    en: Bar coming down, everyone! There, sit back and hold on.
+    fr: "La barre descend, tout le monde! Voil\xE0, assieds-toi au fond et tiens-toi."
+    zh: "\u5927\u5BB6\u6CE8\u610F\uFF0C\u653E\u5B89\u5168\u6746\u5566\uFF01\u597D\u4E86\uFF0C\u5F80\u540E\u5750\uFF0C\u6276\u597D\u3002"
+  - key: lift_on.good.bar.big
+    en: Bar down. Sit back and hold on.
+    fr: "Barre baiss\xE9e. Assieds-toi au fond, et tiens-toi."
+    zh: "\u5B89\u5168\u6746\u653E\u597D\u4E86\u3002\u5F80\u540E\u5750\uFF0C\u6276\u597D\u3002"
+  - key: lift_on.coach.finale
+    en: Great riding! Look back, sit when the chair touches you, then bar down.
+    fr: "Bravo! Regarde derri\xE8re, assieds-toi quand la chaise te touche, puis baisse la barre."
+    zh: "\u5750\u5F97\u771F\u68D2\uFF01\u56DE\u5934\u770B\uFF0C\u7F06\u6905\u78B0\u5230\u4F60\u5C31\u5750\u4E0B\uFF0C\u7136\u540E\u653E\u4E0B\u5B89\u5168\u6746\u3002"
+  - key: lift_on.result.3
+    en: READY TO RIDE!
+    fr: "PR\xCAT \xC0 MONTER!"
+    zh: "\u53EF\u4EE5\u5750\u7F06\u8F66\u5566\uFF01"
+  - key: lift_on.result.2
+    en: ALMOST THERE!
+    fr: PRESQUE!
+    zh: "\u5DEE\u4E00\u70B9\u70B9\uFF01"
+  - key: lift_on.result.1
+    en: KEEP PRACTISING!
+    fr: CONTINUE DE PRATIQUER!
+    zh: "\u7EE7\u7EED\u7EC3\u4E60\uFF01"
+  - key: lift_on.remember.all_good
+    en: Look back, sit when the chair touches your legs, say 'bar coming down', then lower the bar.
+    fr: "Regarde derri\xE8re, assieds-toi quand la chaise touche tes jambes, dis \xAB la barre descend \xBB, puis baisse-la."
+    zh: "\u56DE\u5934\u770B\uFF0C\u7F06\u6905\u78B0\u5230\u817F\u5C31\u5750\u4E0B\uFF0C\u8BF4\u201C\u653E\u5B89\u5168\u6746\u5566\u201D\uFF0C\u518D\u653E\u4E0B\u5B89\u5168\u6746\u3002"
+  - key: lift_on.sign.load
+    en: LOAD HERE
+    fr: EMBARQUEMENT
+    zh: "\u5728\u6B64\u4E0A\u8F66"
+  - key: lift_on.sign.wait
+    en: WAIT HERE
+    fr: ATTENDEZ ICI
+    zh: "\u5728\u6B64\u7B49\u5019"
+  - key: lift_off.title
+    en: Getting off the lift
+    fr: "Descendre du t\xE9l\xE9si\xE8ge"
+    zh: "\u4E0B\u7F06\u8F66"
+  - key: lift_off.tip.1.little
+    en: Bar up when your instructor says.
+    fr: "L\xE8ve la barre quand ton moniteur le dit."
+    zh: "\u6559\u7EC3\u8BF4\u4E86\u518D\u62AC\u8D77\u5B89\u5168\u6746\u3002"
+  - key: lift_off.tip.1.big
+    en: Bar up when you see the sign.
+    fr: "L\xE8ve la barre quand tu vois le panneau."
+    zh: "\u770B\u5230\u724C\u5B50\u518D\u62AC\u8D77\u5B89\u5168\u6746\u3002"
+  - key: lift_off.tip.2
+    en: Stand up when your skis touch the ramp.
+    fr: "L\xE8ve-toi quand tes skis touchent la rampe."
+    zh: "\u96EA\u677F\u78B0\u5230\u5761\u9053\u518D\u7AD9\u8D77\u6765\u3002"
+  - key: lift_off.tip.3
+    en: Glide down, then move to the side.
+    fr: "Glisse, puis va sur le c\xF4t\xE9."
+    zh: "\u6ED1\u4E0B\u53BB\uFF0C\u7136\u540E\u79FB\u5230\u65C1\u8FB9\u3002"
+  - key: lift_off.hint
+    en: Tap the right button or spot. Think first!
+    fr: "Touche le bon bouton ou le bon endroit. R\xE9fl\xE9chis d'abord!"
+    zh: "\u70B9\u5BF9\u7684\u6309\u94AE\u6216\u5730\u65B9\u3002\u5148\u60F3\u4E00\u60F3\uFF01"
+  - key: lift_off.hint.little
+    en: Tap the glowing things to help!
+    fr: Touche ce qui brille pour aider!
+    zh: "\u70B9\u4E00\u70B9\u53D1\u5149\u7684\u4E1C\u897F\u6765\u5E2E\u5FD9\uFF01"
+  - key: lift_off.coach.intro
+    en: We're almost at the top! Keep the bar down and sit back.
+    fr: "On arrive presque en haut! Garde la barre baiss\xE9e et reste assis au fond."
+    zh: "\u5FEB\u5230\u5C71\u9876\u4E86\uFF01\u5B89\u5168\u6746\u5148\u522B\u52A8\uFF0C\u5F80\u540E\u5750\u597D\u3002"
+  - key: lift_off.step.bar.little
+    en: Keep the bar down. I'll tell you when to lift it.
+    fr: "Garde la barre baiss\xE9e. Je te dirai quand la lever."
+    zh: "\u5B89\u5168\u6746\u5148\u653E\u7740\u3002\u6211\u4F1A\u544A\u8BC9\u4F60\u4EC0\u4E48\u65F6\u5019\u62AC\u8D77\u6765\u3002"
+  - key: lift_off.step.bar.big
+    en: Watch for the sign. When do you lift the bar?
+    fr: "Surveille le panneau. Quand l\xE8ves-tu la barre?"
+    zh: "\u6CE8\u610F\u770B\u724C\u5B50\u3002\u4EC0\u4E48\u65F6\u5019\u62AC\u8D77\u5B89\u5168\u6746\uFF1F"
+  - key: lift_off.coach.bar_now
+    en: There's the sign! Lift the bar now. Tap it!
+    fr: "Voil\xE0 le panneau! L\xE8ve la barre maintenant. Touche-la!"
+    zh: "\u724C\u5B50\u5230\u4E86\uFF01\u73B0\u5728\u62AC\u8D77\u5B89\u5168\u6746\u3002\u70B9\u4E00\u70B9\u5B83\uFF01"
+  - key: lift_off.wrong.bar_early
+    en: Not yet! Keep the bar down until you pass the sign.
+    fr: "Pas encore! Garde la barre baiss\xE9e jusqu'au panneau."
+    zh: "\u8FD8\u6CA1\u5230\uFF01\u8FC7\u4E86\u724C\u5B50\u518D\u62AC\u8D77\u5B89\u5168\u6746\u3002"
+  - key: lift_off.good.bar.little
+    en: Bar up! Now get ready to stand.
+    fr: "Barre lev\xE9e! Maintenant pr\xE9pare-toi \xE0 te lever."
+    zh: "\u5B89\u5168\u6746\u62AC\u8D77\u6765\u4E86\uFF01\u51C6\u5907\u7AD9\u8D77\u6765\u3002"
+  - key: lift_off.good.bar.big
+    en: Good, bar up at the sign. Get ready.
+    fr: "Bien, la barre lev\xE9e au panneau. Pr\xE9pare-toi."
+    zh: "\u5F88\u597D\uFF0C\u5230\u724C\u5B50\u624D\u62AC\u6746\u3002\u51C6\u5907\u597D\u3002"
+  - key: lift_off.btn.stand
+    en: STAND!
+    fr: DEBOUT!
+    zh: "\u7AD9\u8D77\u6765\uFF01"
+  - key: lift_off.step.stand.little
+    en: Wait for it... stand up when your skis touch the ramp.
+    fr: "Attends... l\xE8ve-toi quand tes skis touchent la rampe."
+    zh: "\u7B49\u4E00\u7B49\u2026\u2026\u96EA\u677F\u78B0\u5230\u5761\u9053\u518D\u7AD9\u8D77\u6765\u3002"
+  - key: lift_off.step.stand.big
+    en: Stand up at just the right moment!
+    fr: "L\xE8ve-toi au bon moment!"
+    zh: "\u5728\u5BF9\u7684\u65F6\u5019\u7AD9\u8D77\u6765\uFF01"
+  - key: lift_off.coach.stand_now
+    en: Your skis are on the ramp. Stand up now!
+    fr: "Tes skis sont sur la rampe. L\xE8ve-toi maintenant!"
+    zh: "\u96EA\u677F\u5230\u5761\u9053\u4E0A\u4E86\u3002\u73B0\u5728\u7AD9\u8D77\u6765\uFF01"
+  - key: lift_off.wrong.stand_early
+    en: Wait! Stand up when your skis touch the ramp.
+    fr: "Attends! L\xE8ve-toi quand tes skis touchent la rampe."
+    zh: "\u7B49\u4E00\u4E0B\uFF01\u96EA\u677F\u78B0\u5230\u5761\u9053\u518D\u7AD9\u8D77\u6765\u3002"
+  - key: lift_off.good.stand.little
+    en: Up you go! Glide down the ramp.
+    fr: Debout! Glisse le long de la rampe.
+    zh: "\u7AD9\u8D77\u6765\u5566\uFF01\u987A\u7740\u5761\u9053\u6ED1\u4E0B\u53BB\u3002"
+  - key: lift_off.good.stand.big
+    en: Nice! Push off and glide down, skis straight.
+    fr: Bien! Pousse et glisse, skis bien droits.
+    zh: "\u4E0D\u9519\uFF01\u63A8\u4E00\u4E0B\uFF0C\u96EA\u677F\u653E\u76F4\u6ED1\u4E0B\u53BB\u3002"
+  - key: lift_off.step.clear.little
+    en: Now move away from the ramp. Tap the glowing spot!
+    fr: "Maintenant \xE9loigne-toi de la rampe. Touche l'endroit qui brille!"
+    zh: "\u73B0\u5728\u79BB\u5F00\u5761\u9053\u3002\u70B9\u4E00\u70B9\u53D1\u5149\u7684\u5730\u65B9\uFF01"
+  - key: lift_off.step.clear.big
+    en: You're at the bottom of the ramp. Where do you go now?
+    fr: "Tu es en bas de la rampe. O\xF9 vas-tu maintenant?"
+    zh: "\u4F60\u5230\u5761\u9053\u4E0B\u9762\u4E86\u3002\u73B0\u5728\u53BB\u54EA\u91CC\uFF1F"
+  - key: lift_off.ask.clear
+    en: Where do you go now?
+    fr: "O\xF9 vas-tu maintenant?"
+    zh: "\u73B0\u5728\u53BB\u54EA\u91CC\uFF1F"
+  - key: lift_off.opt.move_clear
+    en: Ski away to the side
+    fr: "Je m'\xE9loigne sur le c\xF4t\xE9"
+    zh: "\u6ED1\u5230\u65C1\u8FB9\u53BB"
+  - key: lift_off.opt.stop_bottom
+    en: Stop right here
+    fr: "Je m'arr\xEAte ici"
+    zh: "\u5C31\u505C\u5728\u8FD9\u91CC"
+  - key: lift_off.opt.wait_ramp
+    en: Wait on the ramp for a friend
+    fr: J'attends un ami sur la rampe
+    zh: "\u5728\u5761\u9053\u4E0A\u7B49\u670B\u53CB"
+  - key: lift_off.opt.follow_chair
+    en: Follow the chair
+    fr: Je suis la chaise
+    zh: "\u8DDF\u7740\u7F06\u6905\u8D70"
+  - key: lift_off.wrong.stop_bottom
+    en: The next chair is coming! Move away to the side so it has room.
+    fr: "La prochaine chaise arrive! Va sur le c\xF4t\xE9 pour lui laisser de la place."
+    zh: "\u4E0B\u4E00\u628A\u7F06\u6905\u6765\u4E86\uFF01\u79FB\u5230\u65C1\u8FB9\uFF0C\u7ED9\u5B83\u8BA9\u8DEF\u3002"
+  - key: lift_off.wrong.wait_ramp
+    en: The ramp is for getting off. Meet your friend away from the ramp, at the side.
+    fr: "La rampe sert \xE0 descendre. Retrouve ton ami loin de la rampe, sur le c\xF4t\xE9."
+    zh: "\u5761\u9053\u662F\u4E0B\u7F06\u8F66\u7528\u7684\u3002\u5230\u65C1\u8FB9\u79BB\u5761\u9053\u8FDC\u4E00\u70B9\u7684\u5730\u65B9\u7B49\u670B\u53CB\u3002"
+  - key: lift_off.wrong.follow_chair
+    en: The chair swings around at the top. Stay away from it and move to the side.
+    fr: "La chaise fait demi-tour en haut. Reste loin d'elle et va sur le c\xF4t\xE9."
+    zh: "\u7F06\u6905\u5728\u5C71\u9876\u4F1A\u8F6C\u5F2F\u3002\u79BB\u5B83\u8FDC\u4E00\u70B9\uFF0C\u79FB\u5230\u65C1\u8FB9\u3002"
+  - key: lift_off.good.clear.little
+    en: Great! Now the next skiers have room.
+    fr: Super! Maintenant les autres skieurs ont de la place.
+    zh: "\u592A\u597D\u4E86\uFF01\u540E\u9762\u7684\u4EBA\u6709\u5730\u65B9\u4E0B\u6765\u4E86\u3002"
+  - key: lift_off.good.clear.big
+    en: Right! Move clear so the next chair can unload.
+    fr: "C'est \xE7a! D\xE9gage la place pour la prochaine chaise."
+    zh: "\u5BF9\uFF01\u8BA9\u5F00\uFF0C\u4E0B\u4E00\u628A\u7F06\u6905\u7684\u4EBA\u624D\u80FD\u4E0B\u6765\u3002"
+  - key: lift_off.coach.finale
+    en: You did it! Bar up at the sign, stand when your skis touch, glide, then move to the side.
+    fr: "Bravo! La barre lev\xE9e au panneau, debout quand les skis touchent, tu glisses, puis tu vas sur le c\xF4t\xE9."
+    zh: "\u4F60\u505A\u5230\u4E86\uFF01\u5230\u724C\u5B50\u62AC\u6746\uFF0C\u96EA\u677F\u78B0\u5230\u5C31\u7AD9\u8D77\u6765\uFF0C\u6ED1\u4E0B\u53BB\uFF0C\u7136\u540E\u79FB\u5230\u65C1\u8FB9\u3002"
+  - key: lift_off.result.3
+    en: SAFE AT THE TOP!
+    fr: "EN S\xC9CURIT\xC9 EN HAUT!"
+    zh: "\u5B89\u5168\u5230\u5C71\u9876\u5566\uFF01"
+  - key: lift_off.result.2
+    en: ALMOST THERE!
+    fr: PRESQUE!
+    zh: "\u5DEE\u4E00\u70B9\u70B9\uFF01"
+  - key: lift_off.result.1
+    en: KEEP PRACTISING!
+    fr: CONTINUE DE PRATIQUER!
+    zh: "\u7EE7\u7EED\u7EC3\u4E60\uFF01"
+  - key: lift_off.remember.all_good
+    en: Bar up at the sign, stand when your skis touch the ramp, glide, then move away to the side.
+    fr: "La barre lev\xE9e au panneau, debout quand tes skis touchent la rampe, tu glisses, puis tu vas sur le c\xF4t\xE9."
+    zh: "\u5230\u724C\u5B50\u62AC\u6746\uFF0C\u96EA\u677F\u78B0\u5230\u5761\u9053\u5C31\u7AD9\u8D77\u6765\uFF0C\u6ED1\u4E0B\u53BB\uFF0C\u518D\u79FB\u5230\u65C1\u8FB9\u3002"
+  - key: lift_off.sign.raise_bar
+    en: RAISE THE BAR
+    fr: LEVEZ LA BARRE
+    zh: "\u62AC\u8D77\u5B89\u5168\u6746"
+  - key: lift_off.sign.unload
+    en: UNLOAD HERE
+    fr: "D\xC9BARQUEMENT"
+    zh: "\u5728\u6B64\u4E0B\u8F66"

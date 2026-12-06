@@ -1,0 +1,228 @@
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace SkiSafe.Tests
+{
+    /// <summary>
+    /// Lesson 3 smoke runs in play mode, Big and Little, Title → Play → Finale → Results, driven through the
+    /// lesson's own input methods by reflection (HandleTap / HandleAction). Temporary profile store; any logged
+    /// error fails the test.
+    /// </summary>
+    public class LiftSmokeTests
+    {
+        string folder;
+        static readonly FieldInfo StoreField = typeof(ProfileStore).GetField("defaultStore", BindingFlags.NonPublic | BindingFlags.Static);
+
+        [SetUp]
+        public void SetUp()
+        {
+            folder = Path.Combine(Path.GetTempPath(), "skisafe-lift-" + System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            var store = new ProfileStore(folder);
+            store.Load();
+            StoreField.SetValue(null, store);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            StoreField.SetValue(null, null);
+            Time.timeScale = 1f;
+            try { Directory.Delete(folder, true); } catch { }
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Lift_Big_FullRun_Awards()
+        {
+            var p = ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Fox, 5), AgeTier.Big);
+            var lesson = (LiftOnLesson)null;
+            yield return Load(l => lesson = l);
+            Assert.IsNotNull(Instructor.Current, "instructor spawned");
+            Assert.IsNotNull(Object.FindAnyObjectByType<SkierPoseRig>(), "kid pose rig built");
+            Assert.IsNotNull(Object.FindAnyObjectByType<LiftChairs>(), "lift built");
+            Assert.Greater(Object.FindAnyObjectByType<LiftChairs>().chairs.Length, 10);
+            foreach (var f in typeof(LiftOnLesson).GetFields(BindingFlags.Public | BindingFlags.Instance))
+                if (f.FieldType == typeof(AudioClip)) Assert.IsNotNull(f.GetValue(lesson), "sound not assigned: " + f.Name);
+            Flow(lesson).Go(LessonPhase.Play);
+
+            float t = 0;
+            while (t < 25f && FreezeAndChoose.Active == null) { t += Time.unscaledDeltaTime; yield return null; }
+            Assert.IsNotNull(FreezeAndChoose.Active, "Big poles step is a freeze-and-choose");
+            Assert.AreEqual(LiftStep.Poles, Run(lesson).Step);
+            Assert.AreEqual(4, FreezeAndChoose.Active.Round.Options.Count);
+            Pick(FreezeAndChoose.Active.Round.Right);
+
+            // line step: the red line is tappable at once; tapping before the chair in front has passed is wrong
+            yield return WaitAwait(lesson);
+            Assert.AreEqual(LiftStep.Line, Run(lesson).Step);
+            Assert.IsFalse((bool)Field(lesson, "prevPassed"), "the chair in front is still coming");
+            Tap(lesson, LiftOnLesson.TapLine);
+            Assert.AreEqual(LiftStep.Line, Run(lesson).Step, "early tap: stays on the blue line");
+            CollectionAssert.Contains(Run(lesson).WrongIds, LiftRules.LineEarly);
+            yield return WaitPassed(lesson);
+            yield return WaitAwait(lesson);
+            Tap(lesson, LiftOnLesson.TapLine);
+            yield return WaitAwait(lesson);
+            Assert.AreEqual(LiftStep.LookBack, Run(lesson).Step);
+            AssertWaitSpotAndRedLine(lesson);
+            Tap(lesson, LiftOnLesson.TapChair);
+            yield return WaitAwait(lesson);
+            Assert.AreEqual(LiftStep.Sit, Run(lesson).Step);
+            if (!(bool)Field(lesson, "chairAtLegs")) Tap(lesson, LiftOnLesson.TapChair);   // one wrong pick: too early
+            yield return WaitChair(lesson);
+            yield return WaitAwait(lesson);
+            Tap(lesson, LiftOnLesson.TapChair);
+            yield return WaitAwait(lesson);
+            Assert.AreEqual(LiftStep.Warn, Run(lesson).Step);
+            Tap(lesson, LiftOnLesson.TapBar);                       // second wrong pick: bar before the warning
+            yield return WaitAwait(lesson);
+            Act(lesson, LiftUi.Action.Warn);
+            yield return WaitAwait(lesson);
+            Assert.AreEqual(LiftStep.Bar, Run(lesson).Step);
+            Tap(lesson, LiftOnLesson.TapBar);
+            yield return WaitFor(lesson, LessonPhase.Results, 40f);
+            Assert.AreEqual(LiftRules.Stars(3, AgeTier.Big), p.GetStars(LiftRules.Lesson), "3 of 6 steps first try (poles, look back, bar)");
+            CollectionAssert.AreEqual(new[] { LiftRules.LineEarly, LiftRules.SitEarly, LiftRules.BarEarly }, Run(lesson).WrongIds);
+
+            Assert.IsTrue((bool)Field(lesson, "seated"), "kid sat on the chair");
+            AssertCoachRidesWithKid(lesson);
+        }
+
+        /// <summary>Kid's wait spot: beside the lane facing it; after the line step the kid stands on the red line facing up the lift.</summary>
+        static void AssertWaitSpotAndRedLine(LiftOnLesson lesson)
+        {
+            var kid = GameObject.Find("Kid Skier").transform;
+            Assert.Less(Vector3.Distance(kid.position, lesson.kidSpot.position), 0.02f, "slid onto the red line");
+            Assert.AreEqual(0f, Mathf.DeltaAngle(0f, kid.eulerAngles.y), 1f, "turned to face up the lift");
+            Assert.Greater(lesson.kidStartSpot.position.x, LiftChairGeo.Width * 0.5f + 1f, "the wait spot is beside the lane, out of the chairs' path");
+            Assert.AreEqual(-90f, Mathf.DeltaAngle(0f, lesson.kidStartSpot.eulerAngles.y), 1f, "waiting facing the lane");
+        }
+
+        static void AssertCoachRidesWithKid(LiftOnLesson lesson)
+        {
+            var coach = Instructor.Current;
+            Assert.IsNotNull(coach.Posture, "instructor has a posture");
+            Assert.IsTrue(coach.Posture.IsSeated, "instructor sat on the chair");
+            var lift = Object.FindAnyObjectByType<LiftChairs>();
+            var chair = lift.chairs[(int)Field(lesson, "chair")];
+            Assert.AreSame(chair, coach.transform.parent, "instructor rides in the kid's chair");
+            Assert.AreEqual(-LiftChairGeo.KidSeatX, coach.transform.localPosition.x, 0.01f, "on the other seat");
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Lift_Little_GuidedRun_Awards()
+        {
+            var p = ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Bear, 5), AgeTier.Little);
+            var lesson = (LiftOnLesson)null;
+            yield return Load(l => lesson = l);
+            Flow(lesson).Go(LessonPhase.Play);
+            yield return WaitAwait(lesson);
+            Assert.AreEqual(LiftStep.Poles, Run(lesson).Step);
+            Assert.IsNull(FreezeAndChoose.Active, "Little taps the poles, no freeze panel");
+            Assert.AreEqual(InstructorGestures.Kind.ReachOut, Instructor.Current.Gestures.Current, "instructor reaches for the poles");
+            Tap(lesson, LiftOnLesson.TapPoles);
+
+            // line step: the instructor points at the chair in front going by; red-line taps are ignored until it has passed
+            float t = 0;
+            while (t < 30f && Run(lesson).Step != LiftStep.Line) { t += Time.unscaledDeltaTime; yield return null; }
+            Assert.AreEqual(LiftStep.Line, Run(lesson).Step);
+            var lift = Object.FindAnyObjectByType<LiftChairs>();
+            int prev = ((int)Field(lesson, "chair") + 1) % lift.Count;
+            Assert.AreSame(lift.chairs[prev], Instructor.Current.CueTarget, "Little: the instructor points at the passing chair");
+            int ignored = 0;
+            for (t = 0; t < 30f && !(bool)Field(lesson, "prevPassed"); t += Time.unscaledDeltaTime)
+            {
+                Tap(lesson, LiftOnLesson.TapLine);
+                Assert.IsFalse(Run(lesson).Solved, "tap before the chair passed must be ignored");
+                Assert.AreEqual(0, Run(lesson).WrongThisStep, "ignored, not wrong");
+                ignored++;
+                yield return null;
+            }
+            Assert.IsTrue((bool)Field(lesson, "prevPassed"), "the chair in front never passed");
+            Assert.Greater(ignored, 10, "taps were tried while the chair was still coming");
+            yield return WaitAwait(lesson);
+            Assert.AreSame(Object.FindAnyObjectByType<LiftOnLesson>().loadLine, Instructor.Current.CueTarget, "Little: now the red line is cued");
+            Tap(lesson, LiftOnLesson.TapLine);
+            yield return WaitAwait(lesson);
+            Assert.AreEqual(LiftStep.LookBack, Run(lesson).Step);
+            Assert.IsNotNull(Instructor.Current.CueTarget, "Little: the instructor points at the chair");
+            Tap(lesson, LiftOnLesson.TapChair);
+            yield return WaitChair(lesson);
+            yield return WaitAwait(lesson);
+            Assert.AreEqual(LiftStep.Sit, Run(lesson).Step);
+            Assert.IsNotNull(Instructor.Current.CueTarget, "Little: 'sit now' when the chair touches");
+            Tap(lesson, LiftOnLesson.TapChair);
+            yield return WaitAwait(lesson);
+            Assert.AreEqual(LiftStep.Bar, Run(lesson).Step);
+            Tap(lesson, LiftOnLesson.TapBar);
+            yield return WaitFor(lesson, LessonPhase.Results, 40f);
+            Assert.AreEqual(3, p.GetStars(LiftRules.Lesson));
+            Assert.IsEmpty(Run(lesson).WrongIds);
+            AssertCoachRidesWithKid(lesson);
+        }
+
+        // ───────────── helpers ─────────────
+
+        static IEnumerator Load(System.Action<LiftOnLesson> got)
+        {
+            SceneManager.LoadScene(SceneFlow.Lift);
+            for (int i = 0; i < 10; i++) yield return null;
+            Assert.AreEqual(SceneFlow.Lift, SceneManager.GetActiveScene().name);
+            var l = Object.FindAnyObjectByType<LiftOnLesson>();
+            Assert.IsNotNull(l, "no lift lesson in scene");
+            Assert.AreEqual(LessonPhase.Title, Flow(l).Phase);
+            got(l);
+        }
+
+        static void Pick(ChoiceOption id) =>
+            typeof(FreezeAndChoose).GetMethod("OnPick", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(FreezeAndChoose.Active, new object[] { id });
+
+        static LessonFlow Flow(MonoBehaviour l) =>
+            (LessonFlow)typeof(LessonBase).GetProperty("Flow", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(l);
+
+        static object Field(MonoBehaviour l, string name) =>
+            l.GetType().GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(l);
+
+        static LiftRun Run(MonoBehaviour l) => (LiftRun)Field(l, "run");
+
+        static void Tap(MonoBehaviour l, string target) =>
+            l.GetType().GetMethod("HandleTap", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(l, new object[] { target });
+
+        static void Act(MonoBehaviour l, LiftUi.Action a) =>
+            l.GetType().GetMethod("HandleAction", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(l, new object[] { a });
+
+        static IEnumerator WaitAwait(MonoBehaviour l, float seconds = 30f)
+        {
+            float t = 0;
+            while (t < seconds && !(bool)Field(l, "awaitingTap")) { t += Time.unscaledDeltaTime; yield return null; }
+            Assert.IsTrue((bool)Field(l, "awaitingTap"), "lesson never waited for an answer");
+        }
+
+        static IEnumerator WaitPassed(MonoBehaviour l, float seconds = 30f)
+        {
+            float t = 0;
+            while (t < seconds && !(bool)Field(l, "prevPassed")) { t += Time.unscaledDeltaTime; yield return null; }
+            Assert.IsTrue((bool)Field(l, "prevPassed"), "the chair in front never passed the load point");
+        }
+
+        static IEnumerator WaitChair(MonoBehaviour l, float seconds = 30f)
+        {
+            float t = 0;
+            while (t < seconds && !(bool)Field(l, "chairAtLegs")) { t += Time.unscaledDeltaTime; yield return null; }
+            Assert.IsTrue((bool)Field(l, "chairAtLegs"), "the chair never reached the legs");
+        }
+
+        static IEnumerator WaitFor(MonoBehaviour l, LessonPhase phase, float seconds)
+        {
+            float t = 0;
+            while (t < seconds && !Flow(l).Is(phase)) { t += Time.unscaledDeltaTime; yield return null; }
+            Assert.AreEqual(phase, Flow(l).Phase);
+        }
+    }
+}

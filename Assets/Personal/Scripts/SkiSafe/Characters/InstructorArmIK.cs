@@ -57,6 +57,8 @@ namespace SkiSafe
         /// bind pose, which is a ski crouch gripping poles and looks broken without them.
         /// </summary>
         public bool IdlePose = true;
+        /// <summary>Seated rest: while the posture sits (<see cref="InstructorPosture.SeatedBlend"/>), idle hands blend onto the thighs.</summary>
+        public InstructorPosture Posture;
 
         /// <summary>Adds the IK rig under the character's Animator (adds one if missing). Null if no arm bones found.</summary>
         public static InstructorArmIK Build(Transform character)
@@ -265,6 +267,14 @@ namespace SkiSafe
                 a.goalAlong = (-Vector3.up + fwd * 0.15f).normalized;
                 a.goalFace = fwd;
                 a.want = 1;
+                float seat = Posture != null ? Posture.SeatedBlend : 0f;
+                if (seat > 0f && Posture.SeatedHandGoal(a == right, sh, L, out var hand, out var elbow, out var along, out var face))
+                {
+                    a.goalPos = Vector3.Lerp(a.goalPos, hand, seat);
+                    a.goalHint = Vector3.Lerp(a.goalHint, elbow, seat);
+                    a.goalAlong = Vector3.Slerp(a.goalAlong, along, seat);
+                    a.goalFace = Vector3.Slerp(a.goalFace, face, seat);
+                }
             }
             bool live = a.driven || a == active || idle;
             if (a == active && !a.driven)

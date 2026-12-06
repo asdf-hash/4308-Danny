@@ -19,6 +19,8 @@ namespace SkiSafe
         public float handLWeight, handRWeight;
         /// <summary>0 = knees bend the bind-pose way (forward), 1 = knees up and a little out (sitting).</summary>
         public float kneeUp;
+        /// <summary>Head turn on top of the spine (character-space euler; y = look right (+) / left (−)).</summary>
+        public Vector3 head;
 
         public static SkierPose Lerp(SkierPose a, SkierPose b, float t)
         {
@@ -34,6 +36,7 @@ namespace SkiSafe
                 handLWeight = Mathf.Lerp(a.handLWeight, b.handLWeight, t),
                 handRWeight = Mathf.Lerp(a.handRWeight, b.handRWeight, t),
                 kneeUp = Mathf.Lerp(a.kneeUp, b.kneeUp, t),
+                head = Vector3.Lerp(a.head, b.head, t),
             };
         }
 
@@ -48,6 +51,6 @@ namespace SkiSafe
 
         public override string ToString() =>
             "hips " + hips.ToString("F2") + " tilt " + hipsTilt.ToString("F0") + " spine " + spineTilt.ToString("F0") +
-            " hands " + handLWeight.ToString("F1") + "/" + handRWeight.ToString("F1") + " knee " + kneeUp.ToString("F1");
+            " hands " + handLWeight.ToString("F1") + "/" + handRWeight.ToString("F1") + " knee " + kneeUp.ToString("F1") + " head " + head.ToString("F0");
     }
 }
