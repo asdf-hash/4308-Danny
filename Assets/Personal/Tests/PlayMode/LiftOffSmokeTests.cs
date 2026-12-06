@@ -60,23 +60,23 @@ namespace SkiSafe.Tests
             if (!(bool)Field(lesson, "pastSign")) { Tap(lesson, LiftOffLesson.TapBar); wrongs++; }   // too early
             yield return WaitFlag(lesson, "pastSign");
             yield return WaitAwait(lesson);
+            Assert.IsNotNull(lesson.lift.bars[0].GetComponent<Glow>(), "Big: the bar glows once past the sign too");
             Tap(lesson, LiftOffLesson.TapBar);
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftOffStep.Stand, Run(lesson).Step);
             if (!(bool)Field(lesson, "skisTouched")) { Stand(lesson); wrongs++; }                    // skis still in the air
             yield return WaitFlag(lesson, "skisTouched");
             yield return WaitAwait(lesson);
+            Assert.IsTrue(StandPulsing(lesson), "Big: STAND pulses when the skis touch too");
             Stand(lesson);
 
-            float t = 0;
-            while (t < 40f && FreezeAndChoose.Active == null) { t += Time.unscaledDeltaTime; yield return null; }
-            Assert.IsNotNull(FreezeAndChoose.Active, "Big 'where now?' is a freeze-and-choose");
-            Assert.AreEqual(4, FreezeAndChoose.Active.Round.Options.Count);
-            Assert.AreEqual(LiftOffRules.MoveClear, FreezeAndChoose.Active.Round.Right.id);
+            yield return WaitClear(lesson);
+            Assert.IsNull(FreezeAndChoose.Active, "'where now?' is in the world, no picture tiles");
+            Assert.AreEqual(4, Object.FindObjectsByType<FallTarget>().Length, "Big: 4 places to tap");
             var kid = (Transform)Field(lesson, "kid");
             Assert.AreEqual(LiftTopGeo.YardY, kid.position.y, 0.05f, "glided down to the yard");
             Assert.Less(kid.position.z, LiftTopGeo.RampBottomZ, "stopped past the ramp bottom");
-            Pick(FreezeAndChoose.Active.Round.Right);
+            Tap(lesson, LiftOffRules.MoveClear);
 
             yield return WaitFor(lesson, LessonPhase.Results, 60f);
             Assert.AreEqual(wrongs, Run(lesson).WrongIds.Count);
@@ -99,21 +99,24 @@ namespace SkiSafe.Tests
             Assert.AreEqual(LiftOffStep.Bar, Run(lesson).Step);
             yield return WaitFlag(lesson, "pastSign");
             yield return null;
-            Assert.IsNotNull(Instructor.Current.CueTarget, "Little: 'bar up now' with the bar pointed out");
+            Assert.IsNotNull(Instructor.Current.CueTarget, "Little: 'bar up now' with the bar cued");
+            Assert.IsNotNull(lesson.lift.bars[0].GetComponent<Glow>(), "the bar glows once past the sign");
             Tap(lesson, LiftOffLesson.TapBar);
             yield return WaitAwait(lesson);
+            Assert.IsNull(lesson.lift.bars[0].GetComponent<Glow>(), "the bar stops glowing once it is up");
             Assert.AreEqual(LiftOffStep.Stand, Run(lesson).Step);
             yield return WaitFlag(lesson, "skisTouched");
             yield return null;
-            Assert.IsNotNull(Instructor.Current.CueTarget, "Little: 'stand now' when the skis touch");
+            Assert.IsTrue(StandPulsing(lesson), "Little: STAND pulses when the skis touch");
             Stand(lesson);
-            yield return WaitAwait(lesson, 40f);
-            Assert.AreEqual(LiftOffStep.Clear, Run(lesson).Step);
-            Assert.IsNull(FreezeAndChoose.Active, "Little taps a spot, no freeze panel");
-            Assert.IsNotNull(Instructor.Current.CueTarget, "Little: the instructor points at the clear spot");
-            Tap(lesson, LiftOffLesson.TapBottom);   // one wrong pick: stays in the chairs' way
-            yield return WaitAwait(lesson);
-            Tap(lesson, LiftOffLesson.TapClear);
+            yield return WaitClear(lesson);
+            Assert.IsNull(FreezeAndChoose.Active, "'where now?' is in the world, no picture tiles");
+            Assert.AreEqual(2, Object.FindObjectsByType<FallTarget>().Length, "Little: 2 places to tap");
+            Tap(lesson, LiftOffRules.StopBottom);   // one wrong pick: stays in the chairs' way
+            yield return WaitAwait(lesson);         // explained, then the clear spot is pointed out
+            Assert.IsNotNull(Instructor.Current.CueTarget, "Little: the clear spot is pointed out after a wrong pick");
+            Assert.AreEqual(1, Object.FindObjectsByType<FallTarget>().Length, "the wrong place is removed");
+            Tap(lesson, LiftOffRules.MoveClear);
             yield return WaitFor(lesson, LessonPhase.Results, 60f);
             Assert.AreEqual(LiftOffRules.Stars(2, AgeTier.Little), p.GetStars(LiftOffRules.Lesson));
             CollectionAssert.AreEqual(new[] { LiftOffRules.StopBottom }, Run(lesson).WrongIds);
@@ -132,9 +135,6 @@ namespace SkiSafe.Tests
             got(l);
         }
 
-        static void Pick(ChoiceOption id) =>
-            typeof(FreezeAndChoose).GetMethod("OnPick", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(FreezeAndChoose.Active, new object[] { id });
-
         static LessonFlow Flow(MonoBehaviour l) =>
             (LessonFlow)typeof(LessonBase).GetProperty("Flow", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(l);
 
@@ -145,6 +145,21 @@ namespace SkiSafe.Tests
 
         static void Tap(MonoBehaviour l, string target) =>
             l.GetType().GetMethod("HandleTap", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(l, new object[] { target });
+
+        static bool StandPulsing(MonoBehaviour l)
+        {
+            var ui = Field(l, "ui");
+            var f = ui.GetType().GetField("pulse", BindingFlags.NonPublic | BindingFlags.Instance);
+            return f != null && (bool)f.GetValue(ui);
+        }
+
+        static IEnumerator WaitClear(MonoBehaviour l)
+        {
+            float t = 0;
+            while (t < 40f && !(Run(l).Step == LiftOffStep.Clear && (bool)Field(l, "awaitingTap"))) { t += Time.unscaledDeltaTime; yield return null; }
+            Assert.AreEqual(LiftOffStep.Clear, Run(l).Step, "reached 'where now?'");
+            Assert.IsTrue((bool)Field(l, "awaitingTap"));
+        }
 
         static void Stand(MonoBehaviour l) =>
             l.GetType().GetMethod("HandleStand", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(l, null);

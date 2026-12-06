@@ -30,6 +30,7 @@ namespace SkiSafe
 
         Transform body;
         Bone hips, spine, head;
+        Bone footL, footR;   // ik.X: carry the feet and skis (under the root, not the legs)
         Limb legL, legR, armL, armR;
         readonly List<Bone> all = new List<Bone>();
 
@@ -59,6 +60,10 @@ namespace SkiSafe
             r.HipsBind = character.InverseTransformPoint(hips.position);
             var head = InstructorArmIK.FindDeep(character, "head");
             if (head != null) r.head = r.Keep(head);
+            var ikL = InstructorArmIK.FindDeep(character, "ik.L");
+            var ikR = InstructorArmIK.FindDeep(character, "ik.R");
+            if (ikL != null) r.footL = r.Keep(ikL);
+            if (ikR != null) r.footR = r.Keep(ikR);
             r.legL = r.MakeLimb("leg.L", "shin.L", "shin.L_end", "foot.L", -1);
             r.legR = r.MakeLimb("leg.R", "shin.R", "shin.R_end", "foot.R", 1);
             r.armL = r.MakeLimb("hand.L", "hand_2.L", "fingers.L", null, -1);
@@ -152,6 +157,8 @@ namespace SkiSafe
 
         void LateUpdate()
         {
+            // a script recompile during Play drops the (non-serialized) bone refs: stop quietly instead of throwing every frame
+            if (hips == null || body == null) { enabled = false; return; }
             if (tweening)
             {
                 timeT += Time.unscaledDeltaTime / total;
@@ -170,6 +177,12 @@ namespace SkiSafe
             hips.t.rotation = World(p.hipsTilt) * hips.t.rotation;
             spine.t.rotation = World(p.spineTilt) * spine.t.rotation;
             if (head != null) head.t.rotation = World(p.head) * head.t.rotation;
+            if (p.feetCross != 0f)
+            {
+                // toes inward around each ankle (the ankle stays put, so the leg IK is unaffected)
+                if (footL != null) footL.t.rotation = World(new Vector3(0, p.feetCross, 0)) * footL.t.rotation;
+                if (footR != null) footR.t.rotation = World(new Vector3(0, -p.feetCross, 0)) * footR.t.rotation;
+            }
             Leg(legL, p.kneeUp);
             Leg(legR, p.kneeUp);
             Arm(armL, p.handL, p.handLWeight);

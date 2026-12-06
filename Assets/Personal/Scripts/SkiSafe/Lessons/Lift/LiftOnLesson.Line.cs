@@ -18,7 +18,7 @@ namespace SkiSafe
         public const string TapLine = "line";
 
         const float LineGlideSeconds = 2.2f;   // ~3 m for the kid, ~6 m for the instructor, with a quarter turn
-        const float LineTapRadius = 0.5f;
+        const float LineTapRadius = 0.8f;   // generous: a thin strip on the snow
         /// <summary>At the start the chair in front waits this far (cable m) before the load point.</summary>
         const float PassStartDistance = 5f;
 
@@ -58,6 +58,7 @@ namespace SkiSafe
                 if (prevPassed) OnPrevChairPassed();
                 return;
             }
+            Highlight(loadLine, LineGlow);   // Big: glows from the start; tapping before the chair has passed is still line_early
             Say(LiftRules.PromptKey(LiftStep.Line, Tier));
             awaitingTap = true;   // Big decides when: tapping too early is a wrong answer
         }
@@ -96,6 +97,7 @@ namespace SkiSafe
             if (Tier == AgeTier.Little && !awaitingTap)
             {
                 Coach?.ClearCue();
+                Highlight(loadLine, LineGlow);
                 if (Coach != null && loadLine != null) Coach.Cue(loadLine, LiftRules.PromptKey(LiftStep.Line, Tier));
                 else Say(LiftRules.PromptKey(LiftStep.Line, Tier));
                 awaitingTap = true;
@@ -107,7 +109,7 @@ namespace SkiSafe
         {
             if (loadLine == null) return false;
             Vector3 c = loadLine.position, half = loadLine.right * (loadLine.lossyScale.x * 0.5f);
-            foreach (var p in new[] { c, c - half, c + half })
+            foreach (var p in new[] { c, c - half, c + half, c - half * 0.5f, c + half * 0.5f })
                 if (ScreenDistance(p, LineTapRadius, at) <= tolerance) return true;
             return false;
         }

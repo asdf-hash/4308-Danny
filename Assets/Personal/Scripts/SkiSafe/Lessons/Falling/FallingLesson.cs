@@ -4,10 +4,10 @@ namespace SkiSafe
 {
     /// <summary>
     /// Lesson 2, Falling &amp; getting up, on a gentle practice slope (scene built by FallingSceneBuilder). The kid
-    /// skier (skier_1) glides down, wobbles, and the kid guides the fall and get-up with taps on big targets on the
-    /// snow: sit down to the side, skis across the hill below you, push up, move to the side of the trail.
-    /// Little: one glowing target per step, the instructor points at it (the skis step asks first). Big: decoys,
-    /// a freeze-and-choose for the skis direction, a cue only after a long wait. Poses: <see cref="SkierPoseRig"/>
+    /// skier (skier_1) glides down, wobbles, and the kid guides four steps: sit down to the side, skis across the
+    /// hill below you, push up beside the uphill hip, move to the side of the trail. Real choices that world decoys
+    /// would make confusing (skis; Big's sit) are picture tiles of the kid in each pose (<see cref="FallSnapshots"/>);
+    /// single actions are one glowing target on the snow, and Big's move-aside has side vs middle discs. Poses: <see cref="SkierPoseRig"/>
     /// with <see cref="FallPoses"/> (scripted, no ragdoll). The instructor (skier_2, adult size) stands beside the
     /// trail; Pip only on the title and results. This file: setup, phases, camera. Steps: FallingLesson.Steps.cs.
     /// </summary>
@@ -35,6 +35,7 @@ namespace SkiSafe
         FallingUi ui;
         Transform kid;
         SkierPoseRig pose;
+        FallSnapshots snapshots;
         Vector3 kidPos;      // on the slope (y follows SlopeGeo)
         float kidYaw;
         int resultStars;
@@ -48,6 +49,7 @@ namespace SkiSafe
             Cam.nearClipPlane = 0.1f;
             BuildPip(c => FlatMat(c, 0.3f));
             BuildKid();
+            snapshots = FallSnapshots.Create(skierPrefab, skierScale, c => FlatMat(c, 0.3f));   // tile pictures, once
             SpawnInstructor(instructorPrefab, instructorSpot, skierScale);
             if (Coach != null) Coach.ShowSkiGear(true);   // outdoors: skis on (the instructor has no poles)
             ui = new FallingUi

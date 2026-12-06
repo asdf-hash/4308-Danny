@@ -7,7 +7,7 @@ namespace SkiSafe
     /// <summary>
     /// Dev pose stepper (editor and development builds only): &lt; / &gt; buttons at the top right walk the kid backwards
     /// and forwards through every pose of the fall and get-up, easing between them, so a pose can be judged and
-    /// replayed in both directions. The first press stops the lesson's own steps (targets, cues) for that run;
+    /// replayed in both directions. The first press stops the lesson's own steps (choice panel) for that run;
     /// START / TRY AGAIN starts a normal run again.
     /// </summary>
     public partial class FallingLesson

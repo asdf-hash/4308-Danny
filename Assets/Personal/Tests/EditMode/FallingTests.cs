@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace SkiSafe.Tests
 {
-    /// <summary>Lesson 2: step rules per tier, the run state (taps, freeze result, stars), slope maths, pose lerp, two-bone IK, string keys.</summary>
+    /// <summary>Lesson 2: picture-choice rules per tier, the run state (choice results, stars), tile shots, slope maths, pose lerp, two-bone IK, string keys.</summary>
     public class FallingTests
     {
         [Test]
@@ -19,78 +19,115 @@ namespace SkiSafe.Tests
         }
 
         [Test]
-        public void Tiers_LittleGuided_BigFreezeAndDecoys()
+        public void Tiers_TilesForRealChoices_WorldForSingleActions()
         {
-            foreach (var s in FallRules.Steps)
+            // skis: tiles in both tiers; sit: tiles for Big, one world target for Little; push / aside: world
+            Assert.IsTrue(FallRules.UsesTiles(FallStep.Skis, AgeTier.Little));
+            Assert.IsTrue(FallRules.UsesTiles(FallStep.Skis, AgeTier.Big));
+            Assert.IsTrue(FallRules.UsesTiles(FallStep.Sit, AgeTier.Big));
+            Assert.IsFalse(FallRules.UsesTiles(FallStep.Sit, AgeTier.Little));
+            foreach (var t in new[] { AgeTier.Little, AgeTier.Big })
             {
-                Assert.AreEqual(s == FallStep.Skis, FallRules.UsesFreeze(s, AgeTier.Big));
-                Assert.IsFalse(FallRules.UsesFreeze(s, AgeTier.Little));
-                Assert.IsFalse(FallRules.CueAtStart(s, AgeTier.Big));
-                Assert.AreEqual(s != FallStep.Skis, FallRules.CueAtStart(s, AgeTier.Little));
-                CollectionAssert.DoesNotContain(FallRules.Decoys(s, AgeTier.Little), FallRules.Right(s));
-                CollectionAssert.DoesNotContain(FallRules.Decoys(s, AgeTier.Big), FallRules.Right(s));
+                Assert.IsFalse(FallRules.UsesTiles(FallStep.PushUp, t));
+                Assert.IsFalse(FallRules.UsesTiles(FallStep.MoveAside, t));
             }
-            CollectionAssert.AreEqual(new[] { FallRules.AcrossAbove }, FallRules.Decoys(FallStep.Skis, AgeTier.Little));
-            Assert.AreEqual(3, FallRules.Decoys(FallStep.Skis, AgeTier.Big).Length, "Big skis: 4 options");
+            // tiles: right first, Little 2 / Big 4
+            foreach (var s in new[] { FallStep.Sit, FallStep.Skis })
+            {
+                var all = FallRules.AllOptions(s);
+                Assert.AreEqual(4, all.Length);
+                Assert.AreEqual(FallRules.Right(s), all[0]);
+                Assert.AreEqual(3, FallRules.Decoys(s, AgeTier.Big).Length);
+                foreach (var id in all) CollectionAssert.Contains(FallRules.TileIds, id);
+            }
+            Assert.AreEqual(1, FallRules.Decoys(FallStep.Skis, AgeTier.Little).Length);
+            // world: a single cued target, except Big's side-vs-middle discs
             Assert.IsEmpty(FallRules.Decoys(FallStep.Sit, AgeTier.Little));
-            CollectionAssert.Contains(FallRules.Decoys(FallStep.Sit, AgeTier.Big), FallRules.Forward);
+            Assert.IsTrue(FallRules.CueAtStart(FallStep.Sit, AgeTier.Little));
+            Assert.IsTrue(FallRules.CueAtStart(FallStep.PushUp, AgeTier.Big));
+            Assert.IsTrue(FallRules.CueAtStart(FallStep.MoveAside, AgeTier.Little));
+            CollectionAssert.AreEqual(new[] { FallRules.TrailMiddle }, FallRules.Decoys(FallStep.MoveAside, AgeTier.Big));
+            Assert.IsFalse(FallRules.CueAtStart(FallStep.MoveAside, AgeTier.Big));
+            Assert.IsFalse(FallRules.CueAtStart(FallStep.Skis, AgeTier.Little), "tiles are never world-cued");
+            Assert.IsTrue(FallRules.CueTileAfterWrong(AgeTier.Little));
+            Assert.IsFalse(FallRules.CueTileAfterWrong(AgeTier.Big));
+            foreach (var id in FallRules.AllIds) CollectionAssert.Contains(FallRules.AllOptions(FallRules.StepOf(id)), id);
+        }
+
+        static ChoiceRound Round(FallStep s, AgeTier tier)
+        {
+            var decoys = new List<ChoiceOption>();
+            foreach (var d in FallRules.Decoys(s, tier)) decoys.Add(new ChoiceOption(d));
+            return new ChoiceRound(new ChoiceOption(FallRules.Right(s)), decoys, tier, new System.Random(1));
+        }
+
+        /// <summary>Answers the current step right, by tile or tap.</summary>
+        static void AnswerRight(FallRun r)
+        {
+            if (FallRules.UsesTiles(r.Step, r.Tier))
+            {
+                var round = Round(r.Step, r.Tier);
+                round.Pick(FallRules.Right(r.Step));
+                r.Record(round);
+            }
+            else Assert.AreEqual(ChoiceResult.Right, r.Tap(FallRules.Right(r.Step)));
         }
 
         [Test]
         public void Run_Clean_ThreeStars()
         {
-            var r = new FallRun(AgeTier.Little);
-            foreach (var s in FallRules.Steps)
+            foreach (var tier in new[] { AgeTier.Little, AgeTier.Big })
             {
-                Assert.AreEqual(s, r.Step);
-                Assert.AreEqual(ChoiceResult.Right, r.Tap(FallRules.Right(s)));
-                Assert.AreEqual(ChoiceResult.Ignored, r.Tap(FallRules.Right(s)), "solved: waits for Advance");
-                r.Advance();
+                var r = new FallRun(tier);
+                foreach (var s in FallRules.Steps)
+                {
+                    Assert.AreEqual(s, r.Step);
+                    AnswerRight(r);
+                    Assert.IsTrue(r.Solved);
+                    Assert.AreEqual(ChoiceResult.Ignored, r.Tap(FallRules.Right(s)), "solved: waits for Advance");
+                    r.Advance();
+                }
+                Assert.IsTrue(r.Done);
+                Assert.AreEqual(3, r.Stars, tier.ToString());
             }
-            Assert.IsTrue(r.Done);
-            Assert.AreEqual(3, r.Stars);
-            Assert.AreEqual(ChoiceResult.Ignored, r.Tap(FallRules.Side));
         }
 
         [Test]
-        public void Run_WrongTaps_CountOncePerStep()
+        public void Run_TileStepsIgnoreTaps_WorldStepsJudgeThem()
         {
             var r = new FallRun(AgeTier.Big);
-            Assert.AreEqual(ChoiceResult.Wrong, r.Tap(FallRules.Forward));
-            Assert.AreEqual(ChoiceResult.Ignored, r.Tap(FallRules.TrailMiddle), "not shown on this step");
-            Assert.AreEqual(ChoiceResult.Ignored, r.Tap("nonsense"));
-            Assert.AreEqual(ChoiceResult.Right, r.Tap(FallRules.Side));
-            Assert.IsTrue(r.Advance());
-            Assert.AreEqual(0, r.WrongThisStep);
-            Assert.AreEqual(FallStep.Skis, r.Step);
-            Assert.IsFalse(r.Advance(), "can't advance an unsolved step");
-            Assert.AreEqual(1, r.Index);
-            CollectionAssert.AreEqual(new[] { FallRules.Forward }, r.WrongIds);
-        }
-
-        [Test]
-        public void Run_FreezeRound_RecordedAsStep()
-        {
-            var r = new FallRun(AgeTier.Big);
-            r.Tap(FallRules.Side); r.Advance();
-            var right = new ChoiceOption(FallRules.AcrossBelow);
-            var decoys = new List<ChoiceOption>();
-            foreach (var d in FallRules.Decoys(FallStep.Skis, AgeTier.Big)) decoys.Add(new ChoiceOption(d));
-            var round = new ChoiceRound(right, decoys, AgeTier.Big, new System.Random(1));
-            Assert.AreEqual(4, round.Options.Count);
-            r.Record(round);
+            Assert.AreEqual(ChoiceResult.Ignored, r.Tap(FallRules.Side), "Big sit is tiles: taps ignored");
+            var sit = Round(FallStep.Sit, AgeTier.Big);
+            Assert.AreEqual(4, sit.Options.Count);
+            r.Record(sit);
             Assert.IsFalse(r.Solved, "unfinished round ignored");
-            round.Pick(FallRules.Downhill);
-            round.Pick(FallRules.AcrossBelow);
-            r.Record(round);
-            Assert.IsTrue(r.Solved);
+            Assert.IsFalse(r.Advance(), "can't advance an unsolved step");
+            sit.Pick(FallRules.Forward);
+            sit.Pick(FallRules.Side);
+            r.Record(sit);
             Assert.IsTrue(r.Advance());
-            r.Tap(FallRules.Hands); r.Advance();
-            r.Tap(FallRules.TrailSide); r.Advance();
+            AnswerRight(r);   // skis (tiles)
+            r.Advance();
+            Assert.AreEqual(FallStep.PushUp, r.Step);
+            Assert.AreEqual(ChoiceResult.Ignored, r.Tap(FallRules.TrailMiddle), "not on the snow this step");
+            Assert.AreEqual(ChoiceResult.Right, r.Tap(FallRules.Hands));
+            r.Advance();
+            Assert.AreEqual(ChoiceResult.Wrong, r.Tap(FallRules.TrailMiddle));
+            Assert.AreEqual(ChoiceResult.Right, r.Tap(FallRules.TrailSide));
+            r.Advance();
             Assert.IsTrue(r.Done);
-            Assert.AreEqual(3, r.FirstTryRight);
-            Assert.AreEqual(2, r.Stars, "3 of 4 first try = 2 stars");
-            CollectionAssert.AreEqual(new[] { FallRules.Downhill }, r.WrongIds);
+            Assert.AreEqual(2, r.FirstTryRight);
+            Assert.AreEqual(FallRules.Stars(2), r.Stars);
+            CollectionAssert.AreEqual(new[] { FallRules.Forward, FallRules.TrailMiddle }, r.WrongIds);
+        }
+
+        [Test]
+        public void Shots_EveryTileHasOne_SkisVariantsDiffer()
+        {
+            foreach (var id in FallRules.TileIds) Assert.Greater(FallShot.For(id).distance, 0f, id);
+            // across below: the skis (root) end up nearer the camera (downhill, -z) than across above
+            Assert.Less(FallShot.For(FallRules.AcrossBelow).offset.z, FallShot.For(FallRules.AcrossAbove).offset.z);
+            Assert.Greater(FallShot.For(FallRules.Crossed).pose.feetCross, 10f);
         }
 
         [Test]
@@ -193,10 +230,11 @@ namespace SkiSafe.Tests
             {
                 "falling.title", "falling.tip.1", "falling.tip.2", "falling.tip.3", "falling.hint", "falling.hint.little",
                 "falling.coach.intro", "falling.coach.wobble", "falling.coach.finale", "falling.remember.all_good",
-                FallRules.QuestionSkis, "falling.result.1", "falling.result.2", "falling.result.3", "ui.start", "ui.try_again", "ui.map", "ui.remember",
+                "falling.result.1", "falling.result.2", "falling.result.3", "ui.start", "ui.try_again", "ui.map", "ui.remember",
             };
             foreach (var s in FallRules.Steps)
             {
+                if (s == FallStep.Sit || s == FallStep.Skis) keys.Add(FallRules.QuestionKey(s));
                 keys.Add(FallRules.PromptKey(s, AgeTier.Little));
                 keys.Add(FallRules.PromptKey(s, AgeTier.Big));
                 keys.Add(FallRules.GoodKey(s));

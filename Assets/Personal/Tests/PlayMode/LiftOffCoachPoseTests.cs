@@ -58,17 +58,26 @@ namespace SkiSafe.Tests
             yield return WaitFlag(lesson, "skisTouched", 40f);
             yield return WaitFlag(lesson, "awaitingTap");
             Stand(lesson);
-            // stand-up + glide + stop at the bottom (the freeze panel opens once the kid stops)
+            // stand-up + glide + stop at the bottom ("where now?" starts once the kid stops)
+            var run = typeof(LiftOffLesson).GetField("run", BindingFlags.NonPublic | BindingFlags.Instance);
             float t = 0;
-            while (t < 40f && FreezeAndChoose.Active == null)
+            while (t < 40f && !(((LiftOffRun)run.GetValue(lesson)).Step == LiftOffStep.Clear && (bool)Field(lesson, "awaitingTap")))
             {
                 probe.Set(t < 0.7f ? "standing up" : "glide", t < 0.7f);
                 t += Time.unscaledDeltaTime;
                 yield return null;
             }
-            Assert.IsNotNull(FreezeAndChoose.Active, "freeze panel");
+            Assert.IsTrue((bool)Field(lesson, "awaitingTap"), "'where now?'");
             probe.Set(null, false);
-            Pick(FreezeAndChoose.Active.Round.Right);
+            for (int i = 0; i < 120; i++) yield return null;   // camera widens over the places
+            foreach (var spot in Object.FindObjectsByType<FallTarget>())
+            {
+                // the camera widened enough to show every "where now?" place (16:9 and portrait alike use the lesson's horizontal FOV)
+                Vector3 v = Camera.main.WorldToViewportPoint(spot.transform.position);
+                Debug.Log("[SkiSafe] test.camera: place " + spot.Id + " at viewport " + v.ToString("F2"));
+                Assert.IsTrue(v.z > 0 && v.x > 0.03f && v.x < 0.97f && v.y > 0.03f && v.y < 0.97f, "place " + spot.Id + " on screen, viewport " + v);
+            }
+            Tap(lesson, LiftOffRules.MoveClear);
             probe.Set("turn", false);
             for (t = 0; t < 4f; t += Time.unscaledDeltaTime) yield return null;
             probe.Set(null, false);
@@ -95,7 +104,7 @@ namespace SkiSafe.Tests
                 }
                 last = p; lastRot = transform.rotation; has = true;
                 if (inside != null) return;
-                foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                foreach (var r in Object.FindObjectsByType<Renderer>())
                 {
                     if (!r.enabled || r is ParticleSystemRenderer || r.gameObject.layer == 5) continue;
                     string n = r.name;
@@ -253,9 +262,6 @@ namespace SkiSafe.Tests
             Assert.IsNotNull(l, "no lift-off lesson in scene");
             got(l);
         }
-
-        static void Pick(ChoiceOption id) =>
-            typeof(FreezeAndChoose).GetMethod("OnPick", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(FreezeAndChoose.Active, new object[] { id });
 
         static LessonFlow Flow(MonoBehaviour l) =>
             (LessonFlow)typeof(LessonBase).GetProperty("Flow", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(l);

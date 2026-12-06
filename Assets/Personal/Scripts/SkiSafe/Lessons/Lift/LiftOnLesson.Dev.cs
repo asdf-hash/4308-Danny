@@ -65,7 +65,7 @@ namespace SkiSafe
             {
                 case 0: p = LiftPoses.Stand; break;
                 case 1: p = LiftPoses.LookBack; camMode = CamMode.LookBack; break;
-                case 2: p = LiftPoses.Ready; break;
+                case 2: p = ReadyPose; break;
                 default:
                     if (!seated)
                     {

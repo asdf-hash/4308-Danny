@@ -93,6 +93,36 @@ namespace SkiSafe
             }
         }
 
+        /// <summary>Picks an option by id, as if tapped (tests, keyboard). False if unknown or busy.</summary>
+        public bool Pick(string id)
+        {
+            var o = round.Options.Find(x => x.id == id);
+            if (o == null || busy) return false;
+            OnPick(o);
+            return true;
+        }
+
+        /// <summary>Helping glow on one option (e.g. the right one after a wrong pick): gold tint + gentle pulse.</summary>
+        public void Cue(string id)
+        {
+            if (!buttons.TryGetValue(id, out var b) || cued == b) return;
+            cued = b;
+            ((Image)b.targetGraphic).color = new Color(1f, 0.9f, 0.45f);
+            StartCoroutine(Pulse(b));
+            Log.Info(Area, "cue " + id);
+        }
+
+        Button cued;
+
+        IEnumerator Pulse(Button b)
+        {
+            for (float t = 0; cued == b && b != null; t += Time.unscaledDeltaTime)
+            {
+                if (!busy) b.transform.localScale = Vector3.one * (1 + Mathf.Sin(t * 5f) * 0.05f);
+                yield return null;
+            }
+        }
+
         void OnPick(ChoiceOption o)
         {
             if (busy) return;
@@ -100,6 +130,7 @@ namespace SkiSafe
             if (res == ChoiceResult.Ignored) return;
             Log.Info(Area, "pick " + o.id + " -> " + res);
             Picked?.Invoke(o, res);
+            if (buttons[o.id] == cued) cued = null;   // stop the helping pulse on the picked tile
             if (res == ChoiceResult.Right) StartCoroutine(RightThenClose(buttons[o.id]));
             else StartCoroutine(Wrong(o, buttons[o.id]));
         }

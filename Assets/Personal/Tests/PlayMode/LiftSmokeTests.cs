@@ -78,11 +78,19 @@ namespace SkiSafe.Tests
             yield return WaitChair(lesson);
             yield return WaitAwait(lesson);
             Tap(lesson, LiftOnLesson.TapChair);
-            yield return WaitAwait(lesson);
+            t = 0;
+            while (t < 25f && Run(lesson).Step != LiftStep.Warn) { t += Time.unscaledDeltaTime; yield return null; }
             Assert.AreEqual(LiftStep.Warn, Run(lesson).Step);
-            Tap(lesson, LiftOnLesson.TapBar);                       // second wrong pick: bar before the warning
-            yield return WaitAwait(lesson);
-            Act(lesson, LiftUi.Action.Warn);
+            t = 0;
+            while (t < 25f && FreezeAndChoose.Active == null) { t += Time.unscaledDeltaTime; yield return null; }
+            Assert.IsNotNull(FreezeAndChoose.Active, "Big warn step is a freeze-and-choose");
+            Assert.AreEqual(4, FreezeAndChoose.Active.Round.Options.Count);
+            foreach (var o in FreezeAndChoose.Active.Round.Options)
+                if (o.id == LiftRules.BarEarly) { Pick(o); break; }                  // second wrong pick: bar before the warning
+            t = 0;
+            while (t < 20f && Instructor.Current != null && Instructor.Current.IsTalking) { t += Time.unscaledDeltaTime; yield return null; }
+            yield return null;
+            Pick(FreezeAndChoose.Active.Round.Right);
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftStep.Bar, Run(lesson).Step);
             Tap(lesson, LiftOnLesson.TapBar);

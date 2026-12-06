@@ -27,7 +27,7 @@ namespace SkiSafe.Tests
                 foreach (var s in LiftRules.Steps(tier))
                 {
                     CollectionAssert.DoesNotContain(LiftRules.Decoys(s, tier), LiftRules.Right(s, tier));
-                    Assert.AreEqual(s == LiftStep.Poles && tier == AgeTier.Big, LiftRules.UsesFreeze(s, tier));
+                    Assert.AreEqual((s == LiftStep.Poles || s == LiftStep.Warn) && tier == AgeTier.Big, LiftRules.UsesFreeze(s, tier));
                     Assert.AreEqual(tier == AgeTier.Little && s != LiftStep.Sit, LiftRules.CueAtStart(s, tier));
                 }
             Assert.AreEqual(3, LiftRules.Decoys(LiftStep.Poles, AgeTier.Big).Length, "Big poles: 4 options");
@@ -264,6 +264,8 @@ namespace SkiSafe.Tests
                 }
             foreach (var id in LiftRules.WrongIds) keys.Add(LiftRules.WrongKey(id));
             foreach (var id in LiftRules.PoleOptions) keys.Add(LiftRules.OptionKey(id));
+            foreach (var id in LiftRules.WarnOptions) keys.Add(LiftRules.OptionKey(id));
+            keys.Add(LiftRules.QuestionWarn);
             var missing = new List<string>();
             foreach (var k in keys)
             {

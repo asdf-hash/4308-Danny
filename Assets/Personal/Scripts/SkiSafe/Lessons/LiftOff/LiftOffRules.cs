@@ -6,12 +6,13 @@ namespace SkiSafe
     public enum LiftOffStep { Bar, Stand, Clear }
 
     /// <summary>
-    /// Lesson 4 data without Unity: steps, answer ids, timing judges, which step is a freeze-and-choose, string keys,
+    /// Lesson 4 data without Unity: steps, answer ids, timing judges, the "where now?" options, string keys,
     /// stars. Ids double as CSV keys: <c>lift_off.opt.&lt;id&gt;</c> (label) and <c>lift_off.wrong.&lt;id&gt;</c>.
     /// Little: raise the bar when the instructor says (at the sign), STAND when the skis touch (the chair waits at the
-    /// unload point, the instructor says "now"), glide, then tap the glowing spot at the side (not the spot in the
-    /// chairs' way). Big: raise the bar once past the "raise the bar" sign (earlier = wrong), STAND when the skis
-    /// touch, glide, then a freeze-and-choose: move clear of the ramp. No timer: the chair waits.
+    /// unload point, the instructor says "now"), glide, then tap where to go: 2 places in the world (move clear / stop
+    /// at the bottom). Big: raise the bar once past the "raise the bar" sign (earlier = wrong), STAND when the skis
+    /// touch, glide, then 4 places (move clear / stop / wait on the ramp / follow the chair). Both tiers: the bar glows past the sign, STAND
+    /// pulses when the skis touch. No timer: the chair waits.
     /// </summary>
     public static class LiftOffRules
     {
@@ -47,11 +48,6 @@ namespace SkiSafe
                 default: return tier == AgeTier.Big ? new[] { StopBottom, WaitRamp, FollowChair } : new[] { StopBottom };
             }
         }
-
-        public static bool UsesFreeze(LiftOffStep s, AgeTier tier) => s == LiftOffStep.Clear && tier == AgeTier.Big;
-
-        /// <summary>Little: the instructor points at the answer as the step starts (Bar / Stand: when the moment comes).</summary>
-        public static bool CueAtStart(LiftOffStep s, AgeTier tier) => tier == AgeTier.Little && s == LiftOffStep.Clear;
 
         /// <summary>A bar tap with the chair this far (m) before the sign (≤ 0 = past it).</summary>
         public static string JudgeBar(float metresBeforeSign) => metresBeforeSign <= BarWindow ? BarUp : BarEarly;

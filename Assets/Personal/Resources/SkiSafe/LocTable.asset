@@ -654,13 +654,13 @@ MonoBehaviour:
     fr: "Pousse pour te relever, puis va sur le c\xF4t\xE9 de la piste."
     zh: "\u6491\u8D77\u6765\uFF0C\u7136\u540E\u79FB\u5230\u96EA\u9053\u8FB9\u4E0A\u3002"
   - key: falling.hint
-    en: Tap where you should go. Think first!
-    fr: "Touche l'endroit o\xF9 tu dois aller. R\xE9fl\xE9chis d'abord!"
-    zh: "\u70B9\u4E00\u70B9\u4F60\u8BE5\u53BB\u7684\u5730\u65B9\u3002\u5148\u60F3\u4E00\u60F3\uFF01"
+    en: Pick what you should do. Think first!
+    fr: "Choisis ce que tu dois faire. R\xE9fl\xE9chis d'abord!"
+    zh: "\u9009\u51FA\u4F60\u8BE5\u600E\u4E48\u505A\u3002\u5148\u60F3\u4E00\u60F3\uFF01"
   - key: falling.hint.little
-    en: Tap the glowing spots to help!
-    fr: Touche les endroits qui brillent pour aider!
-    zh: "\u70B9\u4E00\u70B9\u53D1\u5149\u7684\u5730\u65B9\u6765\u5E2E\u5FD9\uFF01"
+    en: Pick the right picture to help!
+    fr: Choisis la bonne image pour aider!
+    zh: "\u9009\u5BF9\u7684\u56FE\u7247\u6765\u5E2E\u5FD9\uFF01"
   - key: falling.coach.intro
     en: Let's practise falling safely. Everyone falls sometimes!
     fr: On pratique comment tomber sans se faire mal. Tout le monde tombe des fois!
@@ -706,17 +706,17 @@ MonoBehaviour:
     fr: Dans quelle direction tes skis doivent-ils pointer?
     zh: "\u4F60\u7684\u96EA\u677F\u5E94\u8BE5\u671D\u54EA\u4E2A\u65B9\u5411\uFF1F"
   - key: falling.opt.across_below
-    en: Across the hill, below me
-    fr: En travers, sous moi
-    zh: "\u6A2A\u7740\uFF0C\u5728\u6211\u4E0B\u9762"
+    en: Skis across, below me
+    fr: Skis en travers, sous moi
+    zh: "\u96EA\u677F\u6A2A\u7740\uFF0C\u5728\u6211\u4E0B\u9762"
   - key: falling.opt.across_above
-    en: Across the hill, above me
-    fr: En travers, au-dessus de moi
-    zh: "\u6A2A\u7740\uFF0C\u5728\u6211\u4E0A\u9762"
+    en: Skis across, above me
+    fr: Skis en travers, au-dessus de moi
+    zh: "\u96EA\u677F\u6A2A\u7740\uFF0C\u5728\u6211\u4E0A\u9762"
   - key: falling.opt.downhill
-    en: Pointing down the hill
-    fr: Vers le bas de la pente
-    zh: "\u671D\u5761\u4E0B"
+    en: Skis pointing downhill
+    fr: Skis vers le bas de la pente
+    zh: "\u96EA\u677F\u671D\u5761\u4E0B"
   - key: falling.opt.uphill
     en: Pointing up the hill
     fr: Vers le haut de la pente
@@ -754,9 +754,9 @@ MonoBehaviour:
     fr: "Des skis qui pointent vers le haut, \xE7a recule. Mets-les en travers."
     zh: "\u96EA\u677F\u671D\u5761\u4E0A\u4F1A\u5F80\u540E\u6ED1\u3002\u628A\u5B83\u4EEC\u6A2A\u8FC7\u6765\u3002"
   - key: falling.wrong.hands
-    en: Put your hands on the snow on the uphill side.
-    fr: "Mets tes mains dans la neige du c\xF4t\xE9 du haut de la pente."
-    zh: "\u628A\u624B\u653E\u5728\u5761\u4E0A\u9762\u90A3\u4E00\u8FB9\u7684\u96EA\u4E0A\u3002"
+    en: Put your hands on the snow beside your uphill hip, then push.
+    fr: "Mets tes mains dans la neige pr\xE8s de ta hanche, du c\xF4t\xE9 du haut, puis pousse."
+    zh: "\u628A\u624B\u653E\u5728\u9760\u5761\u4E0A\u90A3\u8FB9\u5C41\u80A1\u65C1\u7684\u96EA\u4E0A\uFF0C\u518D\u6491\u8D77\u6765\u3002"
   - key: falling.wrong.trail_middle
     en: The middle of the trail is busy. Move to the side, where it's safe.
     fr: "Le milieu de la piste, c'est occup\xE9. Va sur le c\xF4t\xE9, c'est plus s\xFBr."
@@ -774,25 +774,25 @@ MonoBehaviour:
     fr: "Va sur le c\xF4t\xE9 de la piste."
     zh: "\u79FB\u5230\u96EA\u9053\u8FB9\u4E0A\u3002"
   - key: falling.opt.side
-    en: Beside me
-    fr: "\xC0 c\xF4t\xE9 de moi"
-    zh: "\u6211\u65C1\u8FB9"
+    en: Sit down to the side
+    fr: "Assieds-toi sur le c\xF4t\xE9"
+    zh: "\u5F80\u65C1\u8FB9\u5750\u4E0B"
   - key: falling.opt.forward
-    en: In front of me
-    fr: Devant moi
-    zh: "\u6211\u524D\u9762"
+    en: Fall forward
+    fr: Tomber vers l'avant
+    zh: "\u5F80\u524D\u6454"
   - key: falling.opt.hands
-    en: Hands on the snow
-    fr: Les mains dans la neige
-    zh: "\u624B\u653E\u5728\u96EA\u4E0A"
+    en: Push with hands by my hip
+    fr: "Pousser avec les mains pr\xE8s de la hanche"
+    zh: "\u53CC\u624B\u6491\u5728\u5C41\u80A1\u65C1\u8FB9"
   - key: falling.opt.trail_side
-    en: Side of the trail
-    fr: "C\xF4t\xE9 de la piste"
-    zh: "\u96EA\u9053\u8FB9\u4E0A"
+    en: Move to the side
+    fr: "Aller sur le c\xF4t\xE9"
+    zh: "\u79FB\u5230\u8FB9\u4E0A"
   - key: falling.opt.trail_middle
-    en: Middle of the trail
-    fr: Milieu de la piste
-    zh: "\u96EA\u9053\u4E2D\u95F4"
+    en: Stay in the middle
+    fr: Rester au milieu
+    zh: "\u5F85\u5728\u4E2D\u95F4"
   - key: falling.coach.finale
     en: Great job! Sit to the side, skis across below you, push up, then move to the side.
     fr: "Bravo! Assieds-toi sur le c\xF4t\xE9, skis en travers sous toi, pousse, puis va sur le c\xF4t\xE9."
@@ -813,6 +813,34 @@ MonoBehaviour:
     en: Sit to the side, skis across the hill below you, push up, and move to the side.
     fr: "Assieds-toi sur le c\xF4t\xE9, skis en travers sous toi, pousse, puis va sur le c\xF4t\xE9."
     zh: "\u5F80\u65C1\u8FB9\u5750\uFF0C\u96EA\u677F\u6A2A\u5728\u4E0B\u9762\uFF0C\u6491\u8D77\u6765\uFF0C\u518D\u79FB\u5230\u8FB9\u4E0A\u3002"
+  - key: falling.ask.sit
+    en: You're losing your balance! What should you do?
+    fr: "Tu perds l'\xE9quilibre! Qu'est-ce que tu dois faire?"
+    zh: "\u4F60\u5FEB\u7AD9\u4E0D\u7A33\u4E86\uFF01\u4F60\u5E94\u8BE5\u600E\u4E48\u505A\uFF1F"
+  - key: falling.opt.stay_standing
+    en: Try to stay standing
+    fr: Essayer de rester debout
+    zh: "\u786C\u6491\u7740\u7AD9\u7740"
+  - key: falling.opt.sit_back
+    en: Sit back on the skis
+    fr: "S'asseoir sur l'arri\xE8re des skis"
+    zh: "\u5F80\u540E\u5750\u5728\u96EA\u677F\u4E0A"
+  - key: falling.opt.crossed
+    en: Skis crossed
+    fr: "Skis crois\xE9s"
+    zh: "\u96EA\u677F\u4EA4\u53C9"
+  - key: falling.wrong.stay_standing
+    en: Fighting to stay up makes a bigger fall. Sit down to the side, gently.
+    fr: "Forcer pour rester debout, \xE7a fait tomber plus fort. Assieds-toi doucement sur le c\xF4t\xE9."
+    zh: "\u786C\u6491\u7740\u7AD9\u4F1A\u6454\u5F97\u66F4\u91CD\u3002\u8F7B\u8F7B\u5730\u5F80\u65C1\u8FB9\u5750\u4E0B\u3002"
+  - key: falling.wrong.sit_back
+    en: Sitting back on your skis makes them slide away. Sit down to the side.
+    fr: "T'asseoir sur l'arri\xE8re des skis les fait glisser. Assieds-toi sur le c\xF4t\xE9."
+    zh: "\u5F80\u540E\u5750\u5728\u96EA\u677F\u4E0A\uFF0C\u96EA\u677F\u4F1A\u6ED1\u8D70\u3002\u5F80\u65C1\u8FB9\u5750\u4E0B\u3002"
+  - key: falling.wrong.crossed
+    en: Crossed skis tangle up. Put them side by side, across the hill below you.
+    fr: "Des skis crois\xE9s s'emm\xEAlent. Mets-les c\xF4te \xE0 c\xF4te, en travers sous toi."
+    zh: "\u96EA\u677F\u4EA4\u53C9\u4F1A\u7ECA\u4F4F\u3002\u628A\u5B83\u4EEC\u5E76\u6392\u6A2A\u653E\u5728\u4F60\u4E0B\u9762\u3002"
   - key: lift_on.title
     en: Getting on the lift
     fr: "Monter au t\xE9l\xE9si\xE8ge"
@@ -897,6 +925,26 @@ MonoBehaviour:
     en: Up in the air
     fr: En l'air
     zh: "\u4E3E\u5728\u7A7A\u4E2D"
+  - key: lift_on.ask.warn
+    en: The bar is about to come down. What do you do first?
+    fr: La barre va descendre. Que fais-tu d'abord?
+    zh: "\u5B89\u5168\u6746\u8981\u653E\u4E0B\u6765\u4E86\u3002\u4F60\u5148\u505A\u4EC0\u4E48\uFF1F"
+  - key: lift_on.opt.warn
+    en: Say "bar coming down"
+    fr: "Dire \xAB la barre descend \xBB"
+    zh: "\u8BF4\u201C\u653E\u5B89\u5168\u6746\u5566\u201D"
+  - key: lift_on.opt.bar_early
+    en: Pull the bar right away
+    fr: Tirer la barre tout de suite
+    zh: "\u9A6C\u4E0A\u62C9\u4E0B\u5B89\u5168\u6746"
+  - key: lift_on.opt.lean_reach
+    en: Lean forward to grab it
+    fr: Se pencher pour l'attraper
+    zh: "\u63A2\u8EAB\u53BB\u6293"
+  - key: lift_on.opt.stand_reach
+    en: Stand up to reach it
+    fr: Se lever pour l'atteindre
+    zh: "\u7AD9\u8D77\u6765\u53BB\u591F"
   - key: lift_on.wrong.straps_on
     en: Straps on your wrists can catch on the chair. Take them off and hold both poles in one hand.
     fr: "Les dragonnes aux poignets peuvent rester accroch\xE9es \xE0 la chaise. Enl\xE8ve-les et tiens les deux b\xE2tons dans une main."
@@ -973,6 +1021,14 @@ MonoBehaviour:
     en: Wait! Say 'bar coming down' first so nobody gets bumped.
     fr: "Attends! Dis d'abord \xAB la barre descend \xBB pour que personne ne se fasse cogner."
     zh: "\u7B49\u4E00\u4E0B\uFF01\u5148\u8BF4\u201C\u653E\u5B89\u5168\u6746\u5566\u201D\uFF0C\u8FD9\u6837\u8C01\u90FD\u4E0D\u4F1A\u88AB\u649E\u5230\u3002"
+  - key: lift_on.wrong.lean_reach
+    en: Stay sitting back! Leaning forward on a chair can make you slip off.
+    fr: Reste bien assis au fond! Te pencher en avant peut te faire glisser.
+    zh: "\u5750\u597D\u9760\u540E\uFF01\u5728\u7F06\u6905\u4E0A\u5F80\u524D\u63A2\u8EAB\u53EF\u80FD\u4F1A\u6ED1\u4E0B\u53BB\u3002"
+  - key: lift_on.wrong.stand_reach
+    en: Never stand up on the chair! Stay seated, then say 'bar coming down'.
+    fr: "Ne te l\xE8ve jamais sur le t\xE9l\xE9si\xE8ge! Reste assis, puis dis \xAB la barre descend \xBB."
+    zh: "\u5343\u4E07\u4E0D\u8981\u5728\u7F06\u6905\u4E0A\u7AD9\u8D77\u6765\uFF01\u5750\u597D\uFF0C\u7136\u540E\u8BF4\u201C\u653E\u5B89\u5168\u6746\u5566\u201D\u3002"
   - key: lift_on.step.bar.little
     en: Time for the safety bar. Tap the glowing bar!
     fr: "C'est le temps de la barre de s\xE9curit\xE9. Touche la barre qui brille!"
@@ -1102,9 +1158,9 @@ MonoBehaviour:
     fr: Bien! Pousse et glisse, skis bien droits.
     zh: "\u4E0D\u9519\uFF01\u63A8\u4E00\u4E0B\uFF0C\u96EA\u677F\u653E\u76F4\u6ED1\u4E0B\u53BB\u3002"
   - key: lift_off.step.clear.little
-    en: Now move away from the ramp. Tap the glowing spot!
-    fr: "Maintenant \xE9loigne-toi de la rampe. Touche l'endroit qui brille!"
-    zh: "\u73B0\u5728\u79BB\u5F00\u5761\u9053\u3002\u70B9\u4E00\u70B9\u53D1\u5149\u7684\u5730\u65B9\uFF01"
+    en: Now where do you go? Tap a spot!
+    fr: "O\xF9 vas-tu maintenant? Touche un endroit!"
+    zh: "\u73B0\u5728\u53BB\u54EA\u91CC\uFF1F\u70B9\u4E00\u70B9\uFF01"
   - key: lift_off.step.clear.big
     en: You're at the bottom of the ramp. Where do you go now?
     fr: "Tu es en bas de la rampe. O\xF9 vas-tu maintenant?"

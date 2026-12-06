@@ -9,9 +9,9 @@ namespace SkiSafe
     /// (feet locked, upper body twists to point), stands and glides down with the kid, then moves to his own side
     /// (the builder's "Instructor Spot", between the lines past the ramp).
     /// Little: raise the bar when the instructor says (at the "raise the bar" sign), STAND when the skis touch (the
-    /// chair waits at the unload point), glide down the ramp, tap the glowing spot at the side. Big: raise the bar
-    /// once past the sign (earlier = wrong), STAND when the skis touch, glide, freeze-and-choose "where now?" (move
-    /// clear). No timer: the chair waits. Poses: <see cref="SkierPoseRig"/> with <see cref="LiftOffPoses"/>.
+    /// chair waits at the unload point), glide down the ramp, tap where to go (2 places in the world). Big: raise the
+    /// bar once past the sign (earlier = wrong), STAND when the skis touch, glide, 4 places (move
+    /// clear). Both tiers: the bar glows past the sign and STAND pulses when the skis touch. No timer: the chair waits. Poses: <see cref="SkierPoseRig"/> with <see cref="LiftOffPoses"/>.
     /// This file: setup, phases, camera, sound. Steps: .Steps.cs; motions: .Moves.cs; dev pose stepper: .Dev.cs.
     /// </summary>
     public partial class LiftOffLesson : LessonBase
@@ -108,7 +108,6 @@ namespace SkiSafe
             StopAllCoroutines();
             devIndex = -1;
             if (devLabel != null) devLabel.text = "dev poses";
-            if (to != LessonPhase.Play && FreezeAndChoose.Active != null) FreezeAndChoose.Active.Close(false);
             switch (to)
             {
                 case LessonPhase.Title: ShowTitle(); break;
@@ -218,8 +217,9 @@ namespace SkiSafe
                     float w = Mathf.SmoothStep(0, 1, camWide);
                     Vector3 f = Quaternion.Euler(0, followYaw, 0) * Vector3.forward, r = Vector3.Cross(Vector3.up, f);
                     Vector3 chest = kid.position + Vector3.up * 0.95f;
-                    pos = chest - f * Mathf.Lerp(2.6f, 3.8f, w) + r * Mathf.Lerp(0.9f, 0.7f, w) + Vector3.up * Mathf.Lerp(0.9f, 1.6f, w);
-                    Vector3 look = chest + f * Mathf.Lerp(7f, 3f, w) + r * Mathf.Lerp(0f, 1.2f, w) - Vector3.up * 0.9f;
+                    // wide: back and up so every "where now?" place shows (the ramp behind to the bull wheel ahead)
+                    pos = chest - f * Mathf.Lerp(2.6f, 5.5f, w) + r * Mathf.Lerp(0.9f, 1.2f, w) + Vector3.up * Mathf.Lerp(0.9f, 2.6f, w);
+                    Vector3 look = chest + f * Mathf.Lerp(7f, 3f, w) + r * Mathf.Lerp(0f, 0.6f, w) - Vector3.up * 0.9f;
                     rot = Quaternion.LookRotation(look - pos);
                 }
                 MoveCamera(pos, rot, camMode == CamMode.Follow ? 5f : 2.5f, dt);
@@ -258,16 +258,7 @@ namespace SkiSafe
             hum.clip = liftLoopClip;
             hum.volume = 0f;
             if (liftLoopClip != null) hum.Play();
-            FreezeAndChoose.Picked += OnFreezePicked;
         }
-
-        protected override void OnDestroy()
-        {
-            base.OnDestroy();
-            FreezeAndChoose.Picked -= OnFreezePicked;
-        }
-
-        void OnFreezePicked(ChoiceOption o, ChoiceResult r) => PlayAnswer(r);
 
         void PlayAnswer(ChoiceResult r)
         {

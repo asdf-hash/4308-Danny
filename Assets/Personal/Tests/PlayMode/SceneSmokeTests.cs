@@ -105,20 +105,12 @@ namespace SkiSafe.Tests
             foreach (var f in typeof(FallingLesson).GetFields(BindingFlags.Public | BindingFlags.Instance))
                 if (f.FieldType == typeof(AudioClip)) Assert.IsNotNull(f.GetValue(lesson), "sound not assigned: " + f.Name);
             Flow(lesson).Go(LessonPhase.Play);
-            yield return WaitTap(lesson);
-            Call(lesson, "HandleTap", FallRules.Forward);          // one wrong pick: fall forward
-            yield return WaitTap(lesson);
-            Call(lesson, "HandleTap", FallRules.Side);
-            float t = 0;
-            while (t < 25f && FreezeAndChoose.Active == null) { t += Time.unscaledDeltaTime; yield return null; }
-            Assert.IsNotNull(FreezeAndChoose.Active, "Big skis step is a freeze-and-choose");
-            Assert.AreEqual(4, FreezeAndChoose.Active.Round.Options.Count);
-            var right = FreezeAndChoose.Active.Round.Right;
-            typeof(FreezeAndChoose).GetMethod("OnPick", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(FreezeAndChoose.Active, new object[] { right });
-            yield return WaitTap(lesson);
-            Call(lesson, "HandleTap", FallRules.Hands);
-            yield return WaitTap(lesson);
-            Call(lesson, "HandleTap", FallRules.TrailSide);
+            yield return Answer(lesson, FallStep.Sit, FallRules.Forward);        // Big sit = tiles; one wrong pick: fall forward
+            Assert.AreEqual(4, FreezeAndChoose.Active.Round.Options.Count, "Big: 4 picture tiles");
+            yield return Answer(lesson, FallStep.Sit, FallRules.Side);
+            yield return Answer(lesson, FallStep.Skis, FallRules.AcrossBelow);
+            yield return Answer(lesson, FallStep.PushUp, FallRules.Hands);       // world target
+            yield return Answer(lesson, FallStep.MoveAside, FallRules.TrailSide);
             yield return WaitFor(lesson, LessonPhase.Results, 30f);
             Assert.AreEqual(FallRules.Stars(3), p.GetStars(FallRules.Lesson), "3 of 4 steps first try");
         }
@@ -130,27 +122,50 @@ namespace SkiSafe.Tests
             yield return Load(SceneFlow.Falling);
             var lesson = Lesson();
             Flow(lesson).Go(LessonPhase.Play);
-            yield return WaitTap(lesson);
-            Assert.IsNotNull(Instructor.Current.CueTarget, "Little: the instructor points at the target");
-            Call(lesson, "HandleTap", FallRules.Side);
-            yield return WaitTap(lesson);
-            Assert.IsNull(FreezeAndChoose.Active, "Little taps ghost skis, no freeze panel");
-            Call(lesson, "HandleTap", FallRules.AcrossAbove);      // one wrong pick: skis above
-            yield return WaitTap(lesson);
-            Call(lesson, "HandleTap", FallRules.AcrossBelow);
-            yield return WaitTap(lesson);
-            Call(lesson, "HandleTap", FallRules.Hands);
-            yield return WaitTap(lesson);
-            Call(lesson, "HandleTap", FallRules.TrailSide);
+            yield return Answer(lesson, FallStep.Sit, FallRules.Side, () =>
+                Assert.IsNotNull(Instructor.Current.CueTarget, "Little sit: one world target, the instructor points at it"));
+            yield return Answer(lesson, FallStep.Skis, FallRules.Downhill);      // tiles; one wrong pick: skis pointing downhill
+            Assert.AreEqual(2, FreezeAndChoose.Active.Round.Options.Count, "Little: 2 picture tiles");
+            Assert.IsNotNull(typeof(FreezeAndChoose).GetField("cued", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(FreezeAndChoose.Active),
+                "Little: the right tile glows after a wrong pick");
+            yield return Answer(lesson, FallStep.Skis, FallRules.AcrossBelow);
+            yield return Answer(lesson, FallStep.PushUp, FallRules.Hands);
+            yield return Answer(lesson, FallStep.MoveAside, FallRules.TrailSide);
             yield return WaitFor(lesson, LessonPhase.Results, 30f);
             Assert.AreEqual(FallRules.Stars(3), p.GetStars(FallRules.Lesson));
         }
 
-        static IEnumerator WaitTap(MonoBehaviour l, float seconds = 30f)
+        /// <summary>
+        /// Waits for the step, then answers through the lesson's HandleTap: a tile step waits for its picture panel
+        /// (retrying while it's busy explaining), a world step waits until the lesson takes taps.
+        /// </summary>
+        static IEnumerator Answer(MonoBehaviour l, FallStep step, string id, System.Action beforeTap = null, float seconds = 40f)
         {
             float t = 0;
-            while (t < seconds && !(bool)Field(l, "awaitingTap")) { t += Time.unscaledDeltaTime; yield return null; }
-            Assert.IsTrue((bool)Field(l, "awaitingTap"), "lesson never waited for a tap");
+            string right = FallRules.Right(step);
+            var tier = ActiveProfile.Tier;
+            while (t < seconds)
+            {
+                if (FallRules.UsesTiles(step, tier))
+                {
+                    var f = FreezeAndChoose.Active;
+                    if (f != null && f.Round.Right.id == right && !f.Round.Done && !f.Round.WasPicked(id))
+                    {
+                        int before = f.Round.WrongPicks;
+                        Call(l, "HandleTap", id);
+                        if (f.Round.Done || f.Round.WrongPicks > before) yield break;   // judged
+                    }
+                }
+                else if ((bool)Field(l, "awaitingTap") && FreezeAndChoose.Active == null)
+                {
+                    beforeTap?.Invoke();
+                    Call(l, "HandleTap", id);
+                    yield break;
+                }
+                t += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            Assert.Fail("no " + FallRules.Id(step) + " step to answer " + id + " in");
         }
 
         // ───────────── reflection helpers ─────────────

@@ -3,10 +3,9 @@ using System.Collections.Generic;
 namespace SkiSafe
 {
     /// <summary>
-    /// One play-through of lesson 2 (pure logic, unit-tested): the current step, judging taps, counting
-    /// first-try steps for stars. A right tap does not move on by itself: the lesson plays the pose sequence and
-    /// then calls <see cref="Advance"/>. Taps while waiting, on targets the step doesn't show, or after the end
-    /// are ignored.
+    /// One play-through of lesson 2 (pure logic, unit-tested): the current step, answers from world taps
+    /// (<see cref="Tap"/>) or picture tiles (<see cref="Record"/>), counting first-try steps for stars. A solved step does not move on by
+    /// itself: the lesson plays the pose in the world, then calls <see cref="Advance"/>.
     /// </summary>
     public class FallRun
     {
@@ -14,7 +13,7 @@ namespace SkiSafe
         public int Index { get; private set; }
         public FallStep Step => FallRules.Steps[Index < FallRules.Steps.Length ? Index : FallRules.Steps.Length - 1];
         public bool Done { get; private set; }
-        /// <summary>The right target was picked; waiting for the lesson's animation and <see cref="Advance"/>.</summary>
+        /// <summary>The right option was picked; waiting for the lesson's animation and <see cref="Advance"/>.</summary>
         public bool Solved { get; private set; }
         public int FirstTryRight { get; private set; }
         public int WrongThisStep { get; private set; }
@@ -25,13 +24,16 @@ namespace SkiSafe
         public string Right => FallRules.Right(Step);
         public string[] Decoys => FallRules.Decoys(Step, Tier);
 
+        /// <summary>World steps: whether a target with this id is on the snow now (tile steps answer via Record).</summary>
         public bool Shows(string id)
         {
+            if (FallRules.UsesTiles(Step, Tier)) return false;
             if (id == Right) return true;
             foreach (var d in Decoys) if (d == id) return true;
             return false;
         }
 
+        /// <summary>World steps: judges a tap on a target. Ignored when solved, done, or not shown.</summary>
         public ChoiceResult Tap(string id)
         {
             if (Done || Solved || !Shows(id)) return ChoiceResult.Ignored;

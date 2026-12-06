@@ -6,7 +6,12 @@ using UnityEngine.InputSystem;
 
 namespace SkiSafe
 {
-    /// <summary>Lesson 2 play: glide and wobble, then the four steps (targets, taps, poses, freeze for Big skis).</summary>
+    /// <summary>
+    /// Lesson 2 play: glide and wobble, then the four steps. Tile steps (FallRules.UsesTiles: skis, Big's sit) are a
+    /// picture choice (freeze-and-choose tiles of the kid in each pose, from <see cref="FallSnapshots"/>); the other
+    /// steps have glowing targets on the snow (one cued target, or Big's side-vs-middle discs). The right answer
+    /// plays the real pose on the kid in the world, then the next step. No timer.
+    /// </summary>
     public partial class FallingLesson
     {
         const float GlideSeconds = 3.2f;
@@ -16,8 +21,6 @@ namespace SkiSafe
         FallRun run;
         readonly List<FallTarget> targets = new List<FallTarget>();
         bool awaitingTap;
-        float idle;
-        bool hinted;
         int runId;
 
         void StartPlay()
@@ -62,11 +65,10 @@ namespace SkiSafe
         {
             var s = run.Step;
             ClearStep();
-            idle = 0;
-            hinted = false;
             Log.State("lesson." + LessonId + ".step", run.Index == 0 ? "intro" : FallRules.Id(FallRules.Steps[run.Index - 1]), FallRules.Id(s));
-            DebugInfo.Set("falling.step", FallRules.Id(s) + " (" + (run.Index + 1) + "/" + FallRules.Steps.Length + ")");
-            if (FallRules.UsesFreeze(s, Tier)) { AskSkisDirection(); return; }
+            DebugInfo.Set("falling.step", FallRules.Id(s) + " (" + (run.Index + 1) + "/" + FallRules.Steps.Length + ")" +
+                                          (FallRules.UsesTiles(s, Tier) ? " tiles" : " world"));
+            if (FallRules.UsesTiles(s, Tier)) { AskTiles(s); return; }
 
             Spawn(run.Right);
             foreach (var d in run.Decoys) Spawn(d);
@@ -76,28 +78,31 @@ namespace SkiSafe
             else Say(FallRules.PromptKey(s, Tier));
         }
 
-        void AskSkisDirection()
+        /// <summary>A real choice: picture tiles of the kid in each pose.</summary>
+        void AskTiles(FallStep s)
         {
-            var right = Option(FallRules.Right(FallStep.Skis));
+            var right = Option(FallRules.Right(s));
             var decoys = new List<ChoiceOption>();
-            foreach (var d in FallRules.Decoys(FallStep.Skis, Tier)) decoys.Add(Option(d));
+            foreach (var d in FallRules.Decoys(s, Tier)) decoys.Add(Option(d));
             var round = new ChoiceRound(right, decoys, Tier);
             int id = runId;
-            FreezeAndChoose.Show(round, FallRules.QuestionSkis, new[] { kid }, r =>
+            FreezeAndChoose.Show(round, FallRules.QuestionKey(s), null, r =>
             {
                 if (id != runId || !Flow.Is(LessonPhase.Play)) return;
                 run.Record(r);
-                StartCoroutine(Solved(FallStep.Skis));
+                StartCoroutine(Solved(s));
             });
         }
 
-        static ChoiceOption Option(string id) =>
-            new ChoiceOption(id, FallIcons.For(id), FallRules.OptionKey(id), FallRules.WrongKey(id));
+        ChoiceOption Option(string id) =>
+            new ChoiceOption(id, snapshots != null ? snapshots.Get(id) : null, FallRules.OptionKey(id), FallRules.WrongKey(id));
 
-        /// <summary>A tap on a target (from <see cref="TickPlay"/>; tests call it directly).</summary>
+        /// <summary>A tile pick in a tile step, or a tap on a world target (from <see cref="TickPlay"/>; tests call it directly).</summary>
         void HandleTap(string id)
         {
-            if (!awaitingTap || run == null) return;
+            if (run == null) return;
+            if (FreezeAndChoose.Active != null) { FreezeAndChoose.Active.Pick(id); return; }
+            if (!awaitingTap) return;
             var step = run.Step;
             var res = run.Tap(id);
             if (res == ChoiceResult.Ignored) return;
@@ -123,6 +128,13 @@ namespace SkiSafe
             }
             if (Coach != null) Coach.Explain(FallRules.WrongKey(id), Retry);
             else { Speech.SayKey(FallRules.WrongKey(id)); Retry(); }
+        }
+
+        /// <summary>A judged tile pick in this lesson's panel: Little gets the right tile glowing after a wrong one.</summary>
+        void OnStepPicked(ChoiceResult r)
+        {
+            var f = FreezeAndChoose.Active;
+            if (r == ChoiceResult.Wrong && f != null && FallRules.CueTileAfterWrong(Tier)) f.Cue(f.Round.Right.id);
         }
 
         IEnumerator Solved(FallStep s)
@@ -193,31 +205,24 @@ namespace SkiSafe
             for (float t = 0; t < max && Coach != null && Coach.IsTalking; t += Time.unscaledDeltaTime) yield return null;
         }
 
-        // ───────────── targets ─────────────
+        // ───────────── world targets ─────────────
 
         Vector3 KidPoint(float x, float z, float yaw) => SlopeGeo.On(kidPos + SlopeGeo.Stand(yaw) * (new Vector3(x, 0, z) * skierScale));
 
         void Spawn(string id)
         {
             var sit = SlopeGeo.Stand(kidYaw);
-            var across = SlopeGeo.Stand(SlopeGeo.AcrossYaw);
-            // where the skis end up after the swing (the hips stay put)
-            Vector3 pivot = kidPos + sit * (FallPoses.SitPivot * skierScale);
-            Vector3 below = pivot - across * (FallPoses.SitPivot * skierScale);
             FallTarget t;
             switch (id)
             {
                 case FallRules.Side: t = FallTarget.Disc(id, KidPoint(-0.45f, -0.55f, kidYaw), sit, 0.8f, c => FlatMat(c, 0.3f)); break;
-                case FallRules.Forward: t = FallTarget.Disc(id, KidPoint(0, 1.3f, kidYaw), sit, 0.8f, c => FlatMat(c, 0.3f)); break;
-                case FallRules.AcrossBelow: t = FallTarget.GhostSkis(id, SlopeGeo.On(below), across, c => FlatMat(c, 0.3f)); break;
-                case FallRules.AcrossAbove: t = FallTarget.GhostSkis(id, SlopeGeo.On(pivot + (pivot - below)), across, c => FlatMat(c, 0.3f)); break;
                 // hands: behind the seated kid (screen-left once the skis point across), where the body can't hide it
                 case FallRules.Hands: t = FallTarget.Disc(id, KidPoint(-0.25f, -0.95f, kidYaw), sit, 0.65f, c => FlatMat(c, 0.3f)); break;
                 case FallRules.TrailSide:
                     float x = trailSideSpot != null ? trailSideSpot.position.x : SlopeGeo.TrailHalfWidth - 0.8f;
                     t = FallTarget.Disc(id, SlopeGeo.On(x, kidPos.z), sit, 1.1f, c => FlatMat(c, 0.3f)); break;
                 case FallRules.TrailMiddle: t = FallTarget.Disc(id, SlopeGeo.On(0.6f, kidPos.z - 2.2f), sit, 1.1f, c => FlatMat(c, 0.3f)); break;
-                default: Log.Warn("lesson." + LessonId, "no target for " + id); return;
+                default: Log.Warn("lesson." + LessonId, "no world target for " + id); return;
             }
             targets.Add(t);
         }
@@ -229,6 +234,7 @@ namespace SkiSafe
             awaitingTap = false;
             foreach (var t in targets) if (t != null) { Glow.Off(t.transform); Destroy(t.gameObject); }
             targets.Clear();
+            if (FreezeAndChoose.Active != null) FreezeAndChoose.Active.Close(false);
         }
 
         // ───────────── input ─────────────
@@ -236,17 +242,6 @@ namespace SkiSafe
         void TickPlay(float dt)
         {
             if (!awaitingTap) return;
-            if (Tier == AgeTier.Big && !hinted)
-            {
-                idle += dt;
-                if (idle > FallRules.BigHintSeconds && !(Coach != null && Coach.IsTalking))
-                {
-                    hinted = true;
-                    var right = Find(run.Right);
-                    if (Coach != null && right != null) Coach.Cue(right.transform, FallRules.HelpKey(run.Step));
-                    Log.Info("lesson." + LessonId, "hint after " + FallRules.BigHintSeconds + " s");
-                }
-            }
             var p = Pointer.current;
             if (p == null || !p.press.wasPressedThisFrame) return;
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;

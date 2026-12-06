@@ -53,7 +53,7 @@ namespace SkiSafe
             hinted = false;
             Log.State("lesson." + LessonId + ".step", run.Index == 0 ? "intro" : LiftRules.Id(LiftRules.Steps(Tier)[run.Index - 1]), LiftRules.Id(s));
             DebugInfo.Set("lift.step", LiftRules.Id(s) + " (" + (run.Index + 1) + "/" + run.Count + ")");
-            if (LiftRules.UsesFreeze(s, Tier)) { AskPoles(); return; }
+            if (LiftRules.UsesFreeze(s, Tier)) { Ask(s); return; }
             bool cue = LiftRules.CueAtStart(s, Tier);
             switch (s)
             {
@@ -61,23 +61,22 @@ namespace SkiSafe
                 case LiftStep.Poles:
                     // Little: the instructor holds out both hands for the poles; the poles glow (a cue would stop the reach)
                     if (Coach != null && Coach.Gestures != null) Coach.Gestures.ReachOut(true);
-                    Glow.On(poles.transform);
+                    Highlight(poles.transform);
                     Say(LiftRules.PromptKey(s, Tier));
                     break;
                 case LiftStep.LookBack:
-                    // answered by tapping the kid's waiting chair in the world (Little: the instructor points at it, it glows)
+                    // answered by tapping the kid's waiting chair in the world (it glows; Little: the instructor points at it)
+                    Highlight(KidChair);
                     if (cue && Coach != null) Coach.Cue(KidChair, LiftRules.PromptKey(s, Tier));
                     else Say(LiftRules.PromptKey(s, Tier));
                     break;
-                case LiftStep.Sit:   // sit = tap the chair (no button: it covered the subtitles)
+                case LiftStep.Sit:   // sit = tap the chair (no button: it covered the subtitles); it glows, the timing is the kid's
+                    Highlight(KidChair);
                     if (chairAtLegs && Tier == AgeTier.Little) OnChairAtLegs();   // already touching: straight to "sit now"
                     else Say(LiftRules.PromptKey(s, Tier));
                     break;
-                case LiftStep.Warn:
-                    ui.ShowAction(LiftUi.Action.Warn);
-                    Say(LiftRules.PromptKey(s, Tier));
-                    break;
                 case LiftStep.Bar:
+                    Highlight(KidBar);
                     if (cue && Coach != null) Coach.Cue(KidBar, LiftRules.PromptKey(s, Tier));
                     else Say(LiftRules.PromptKey(s, Tier));
                     break;
@@ -86,20 +85,25 @@ namespace SkiSafe
         }
 
         Transform KidChair => lift != null && chair < lift.chairs.Length ? lift.chairs[chair] : null;
+        /// <summary>Reach back for the chair with the free hand: Big holds both poles in the right hand, so the left reaches.</summary>
+        SkierPose ReadyPose => Tier == AgeTier.Big ? LiftPoses.ReadyLeft : LiftPoses.Ready;
+
         Transform KidBar => lift != null && chair < lift.bars.Length ? lift.bars[chair] : null;
 
-        void AskPoles()
+        /// <summary>Big's choice steps: freeze-and-choose picture tiles (the poles, or what comes before the bar).</summary>
+        void Ask(LiftStep s)
         {
-            var right = Option(LiftRules.Right(LiftStep.Poles, Tier));
+            var right = Option(LiftRules.Right(s, Tier));
             var decoys = new List<ChoiceOption>();
-            foreach (var d in LiftRules.Decoys(LiftStep.Poles, Tier)) decoys.Add(Option(d));
+            foreach (var d in LiftRules.Decoys(s, Tier)) decoys.Add(Option(d));
             var round = new ChoiceRound(right, decoys, Tier);
             int id = runId;
-            FreezeAndChoose.Show(round, LiftRules.QuestionPoles, new[] { poles.transform }, r =>
+            Transform subject = s == LiftStep.Warn ? KidBar : poles.transform;
+            FreezeAndChoose.Show(round, LiftRules.QuestionKey(s), subject != null ? new[] { subject } : new Transform[0], r =>
             {
                 if (id != runId || !Flow.Is(LessonPhase.Play)) return;
                 run.Record(r);
-                StartCoroutine(Solved(LiftStep.Poles));
+                StartCoroutine(Solved(s));
             });
         }
 
@@ -148,6 +152,7 @@ namespace SkiSafe
             {
                 Coach?.ClearCue();
                 ui.SetPulse(false);
+                Highlight(null);
                 StartCoroutine(Solved(step));
                 return;
             }
@@ -175,7 +180,7 @@ namespace SkiSafe
                 case LiftStep.Poles:
                     Glow.Off(poles.transform);
                     if (Tier == AgeTier.Little && coachHand != null) { poles.MoveTo(coachHand, coachHand, Coach.transform, 0.7f); Coach.leftHandBusy = true; }
-                    else if (kidHandL != null) poles.MoveTo(kidHandL, kidHandL, kid, 0.5f);   // both poles in the left hand
+                    else if (kidHandR != null) poles.MoveTo(kidHandR, kidHandR, kid, 0.5f);   // both poles in the right hand (on the camera side; the left reaches for the chair)
                     Say(LiftRules.GoodKey(s, Tier));
                     yield return new WaitForSecondsRealtime(0.8f);
                     if (Coach != null && Coach.Gestures != null) Coach.Gestures.ReachOut(false);
@@ -219,7 +224,7 @@ namespace SkiSafe
                 if (d < 2.2f && camMode == CamMode.LookBack)
                 {
                     camMode = CamMode.Main;   // turn back to the front and reach for the chair
-                    pose?.Play(new[] { new SkierPose.Key(LiftPoses.Ready, 0.8f) });
+                    pose?.Play(new[] { new SkierPose.Key(ReadyPose, 0.8f) });
                 }
                 if (lift.Speed <= 0f) break;
                 yield return null;
@@ -288,6 +293,7 @@ namespace SkiSafe
         {
             awaitingTap = false;
             Coach?.ClearCue();
+            Highlight(null);
             if (ui != null) ui.ShowAction(LiftUi.Action.None);
             if (poles != null) Glow.Off(poles.transform);
         }
@@ -296,6 +302,7 @@ namespace SkiSafe
 
         void TickPlay(float dt)
         {
+            KeepHighlight();
             if (!awaitingTap || run == null) return;
             var step = run.Step;
             if (Tier == AgeTier.Big && !hinted && (step != LiftStep.Sit || chairAtLegs) && (step != LiftStep.Line || prevPassed) && !LiftRules.UsesFreeze(step, Tier))

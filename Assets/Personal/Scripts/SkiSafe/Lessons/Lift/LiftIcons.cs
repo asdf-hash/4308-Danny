@@ -38,6 +38,21 @@ namespace SkiSafe
                 case LiftRules.PolesUp: Skier(px, new Vector2(124, 150), new[] { new Vector2(150, 186), new Vector2(160, 178) }, false); break;
                 case SitIcon: Chair(px); break;
                 case WarnIcon: Bubble(px); break;
+                // Big "bar coming down" question
+                case LiftRules.Warn: Bubble(px, Kid); break;
+                case LiftRules.BarEarly: Chair(px, Dark); break;                       // pulled straight down
+                case LiftRules.LeanReach:
+                    Chair(px, Dark, false);
+                    Bar(px, new Vector2(80, 80), new Vector2(132, 112), 9, Kid);       // body leaning far forward
+                    Disc(px, new Vector2(146, 124), 15, Kid);
+                    Bar(px, new Vector2(124, 108), new Vector2(172, 150), 5, Kid);     // reaching
+                    break;
+                case LiftRules.StandReach:
+                    Chair(px, Dark, false);
+                    Bar(px, new Vector2(96, 76), new Vector2(96, 134), 9, Kid);        // standing on the seat
+                    Disc(px, new Vector2(96, 156), 15, Kid);
+                    Bar(px, new Vector2(96, 126), new Vector2(132, 176), 5, Kid);      // reaching up
+                    break;
             }
             var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { name = "Lift icon " + id, wrapMode = TextureWrapMode.Clamp };
             tex.SetPixels(px);
@@ -63,19 +78,26 @@ namespace SkiSafe
             Bar(px, shoulder, hand, 6, Kid);
         }
 
-        static void Chair(Color[] px)
+        static void Chair(Color[] px) => Chair(px, White, true);
+
+        static void Chair(Color[] px, Color col, bool arrow = true)
         {
+            var White = col;
             Bar(px, new Vector2(60, 70), new Vector2(140, 70), 9, White);     // seat
             Bar(px, new Vector2(56, 70), new Vector2(50, 150), 9, White);     // back
             Bar(px, new Vector2(50, 150), new Vector2(70, 186), 5, White);    // hanger
             Bar(px, new Vector2(100, 70), new Vector2(110, 22), 5, White);    // legs hint
+            if (!arrow) return;
             Bar(px, new Vector2(150, 110), new Vector2(150, 40), 7, White);   // down arrow
             Bar(px, new Vector2(150, 40), new Vector2(134, 60), 7, White);
             Bar(px, new Vector2(150, 40), new Vector2(166, 60), 7, White);
         }
 
-        static void Bubble(Color[] px)
+        static void Bubble(Color[] px) => Bubble(px, White);
+
+        static void Bubble(Color[] px, Color col)
         {
+            var White = col;
             Vector2 c = new Vector2(96, 110);
             for (int y = 0; y < N; y++)
                 for (int x = 0; x < N; x++)

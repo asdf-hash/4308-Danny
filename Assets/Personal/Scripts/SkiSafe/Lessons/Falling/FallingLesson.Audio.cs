@@ -50,7 +50,11 @@ namespace SkiSafe
             FreezeAndChoose.Picked -= OnFreezePicked;
         }
 
-        void OnFreezePicked(ChoiceOption o, ChoiceResult r) => PlayAnswer(r);
+        void OnFreezePicked(ChoiceOption o, ChoiceResult r)
+        {
+            PlayAnswer(r);
+            OnStepPicked(r);
+        }
 
         void PlayAnswer(ChoiceResult r)
         {

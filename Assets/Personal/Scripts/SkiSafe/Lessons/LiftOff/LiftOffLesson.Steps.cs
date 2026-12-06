@@ -6,11 +6,16 @@ using UnityEngine.InputSystem;
 
 namespace SkiSafe
 {
-    /// <summary>Lesson 4 play: intro while riding, then the steps of <see cref="LiftOffRules.Steps"/> (bar tap, STAND, where to go).</summary>
+    /// <summary>
+    /// Lesson 4 play: intro while riding, then the steps of <see cref="LiftOffRules.Steps"/>. One-action steps keep a
+    /// highlight on the one thing once its moment comes (both tiers): the bar glows past the sign, STAND pulses when
+    /// the skis touch; early presses are still judged wrong. The choice step (where to go after the ramp) is in the
+    /// world: tappable places (Little 2, Big 4; .Clear.cs).
+    /// </summary>
     public partial class LiftOffLesson
     {
         /// <summary>World tap targets (tests call <see cref="HandleTap"/> with these).</summary>
-        public const string TapBar = "bar", TapClear = LiftOffRules.MoveClear, TapBottom = LiftOffRules.StopBottom;
+        public const string TapBar = "bar";
 
         LiftOffRun run;
         bool awaitingTap;
@@ -18,7 +23,6 @@ namespace SkiSafe
         bool hinted;
         int runId;
         bool pastSign, skisTouched, pastTower;
-        FallTarget clearTarget, bottomTarget;
 
         void StartPlay()
         {
@@ -51,7 +55,6 @@ namespace SkiSafe
             hinted = false;
             Log.State("lesson." + LessonId + ".step", run.Index == 0 ? "intro" : LiftOffRules.Id(LiftOffRules.Steps(Tier)[run.Index - 1]), LiftOffRules.Id(s));
             DebugInfo.Set("lift_off.step", LiftOffRules.Id(s) + " (" + (run.Index + 1) + "/" + run.Count + ")");
-            if (LiftOffRules.UsesFreeze(s, Tier)) { AskClear(); return; }
             switch (s)
             {
                 case LiftOffStep.Bar:
@@ -64,9 +67,8 @@ namespace SkiSafe
                     else Say(LiftOffRules.PromptKey(s, Tier));
                     break;
                 case LiftOffStep.Clear:
-                    SpawnClearTargets();
-                    if (Coach != null) Coach.Cue(clearTarget.transform, LiftOffRules.PromptKey(s, Tier));
-                    else Say(LiftOffRules.PromptKey(s, Tier));
+                    SpawnClearSpots();
+                    Say(LiftOffRules.PromptKey(s, Tier));
                     break;
             }
             awaitingTap = true;
@@ -75,68 +77,32 @@ namespace SkiSafe
         Transform KidChair => lift != null && chair < lift.chairs.Length ? lift.chairs[chair] : null;
         Transform KidBar => lift != null && chair < lift.bars.Length ? lift.bars[chair] : null;
 
-        /// <summary>The chair has passed the "raise the bar" sign: Little gets "bar up now" with the bar pointed out.</summary>
+        /// <summary>The chair has passed the "raise the bar" sign: the bar glows (the one thing to do); Little also gets "bar up now".</summary>
         void OnSign()
         {
             idle = 0;
+            Glow.On(KidBar);
             if (Tier != AgeTier.Little) return;
             if (Coach != null) Coach.Cue(KidBar, LiftOffRules.BarNowKey);
             else Say(LiftOffRules.BarNowKey);
         }
 
-        /// <summary>The skis touch the deck: Little gets "stand up now" (STAND pulsing, the instructor pointing at the unload sign).</summary>
+        /// <summary>The skis touch the deck: STAND pulses (the one thing to do); Little also gets "stand up now".</summary>
         void OnSkisTouch()
         {
             idle = 0;
-            if (Tier != AgeTier.Little) return;
             ui.SetPulse(true);
-            if (Coach != null) Coach.Cue(unloadSign != null ? unloadSign : KidChair, LiftOffRules.StandNowKey);
-            else Say(LiftOffRules.StandNowKey);
-        }
-
-        void AskClear()
-        {
-            var right = Option(LiftOffRules.Right(LiftOffStep.Clear));
-            var decoys = new List<ChoiceOption>();
-            foreach (var d in LiftOffRules.Decoys(LiftOffStep.Clear, Tier)) decoys.Add(Option(d));
-            var round = new ChoiceRound(right, decoys, Tier);
-            int id = runId;
-            var highlight = KidChair != null ? new[] { KidChair } : new Transform[0];   // your chair is still coming down the ramp
-            FreezeAndChoose.Show(round, LiftOffRules.QuestionClear, highlight, r =>
-            {
-                if (id != runId || !Flow.Is(LessonPhase.Play)) return;
-                run.Record(r);
-                StartCoroutine(Solved(LiftOffStep.Clear));
-            });
-        }
-
-        static ChoiceOption Option(string id) =>
-            new ChoiceOption(id, LiftOffIcons.For(id), LiftOffRules.OptionKey(id), LiftOffRules.WrongKey(id));
-
-        void SpawnClearTargets()
-        {
-            RemoveTargets();
-            var rot = Quaternion.identity;
-            clearTarget = FallTarget.Disc(TapClear, LiftTopGeo.ClearSpot, rot, 1.1f, c => FlatMat(c, 0.3f));
-            // the decoy: just ahead of the ramp bottom, still under the chairs
-            bottomTarget = FallTarget.Disc(TapBottom, LiftTopGeo.BottomSpot + new Vector3(0, 0, -1.4f), rot, 1.1f, c => FlatMat(c, 0.3f));
-        }
-
-        void RemoveTargets()
-        {
-            if (clearTarget != null) Destroy(clearTarget.gameObject);
-            if (bottomTarget != null) Destroy(bottomTarget.gameObject);
-            clearTarget = bottomTarget = null;
+            if (Tier == AgeTier.Little) Say(LiftOffRules.StandNowKey);
         }
 
         // ───────────── answers ─────────────
 
-        /// <summary>A tap on a world target (<see cref="TapBar"/>, Little's <see cref="TapClear"/> / <see cref="TapBottom"/>), from <see cref="TickPlay"/> or tests.</summary>
+        /// <summary>A tap on a world target (<see cref="TapBar"/>, or a "where now?" spot by option id), from <see cref="TickPlay"/> or tests.</summary>
         void HandleTap(string target)
         {
             if (!awaitingTap || run == null) return;
             if (target == TapBar && run.Step == LiftOffStep.Bar) Judge(LiftOffRules.JudgeBar(ChairZ() - LiftTopGeo.SignZ));
-            else if ((target == TapClear || target == TapBottom) && run.Step == LiftOffStep.Clear && !LiftOffRules.UsesFreeze(run.Step, Tier)) Judge(target);
+            else if (run.Step == LiftOffStep.Clear && clearSpots.ContainsKey(target)) Judge(target);
         }
 
         /// <summary>The STAND! button.</summary>
@@ -157,10 +123,12 @@ namespace SkiSafe
             if (res == ChoiceResult.Right)
             {
                 Coach?.ClearCue();
+                Glow.Off(KidBar);
                 ui.SetPulse(false);
                 StartCoroutine(Solved(step));
                 return;
             }
+            if (step == LiftOffStep.Clear) RemoveClearSpot(id);   // that place is out; pick from the rest
             int rid = runId;
             void Retry()
             {
@@ -168,7 +136,7 @@ namespace SkiSafe
                 awaitingTap = true;
                 if (step == LiftOffStep.Bar && pastSign) OnSign();
                 else if (step == LiftOffStep.Stand && skisTouched) OnSkisTouch();
-                else if (step == LiftOffStep.Clear && clearTarget != null && Coach != null) Coach.Cue(clearTarget.transform);
+                else if (step == LiftOffStep.Clear && Tier == AgeTier.Little && Coach != null) Coach.Cue(ClearSpotTarget);
             }
             if (Coach != null) Coach.Explain(LiftOffRules.WrongKey(id), Retry);
             else { Speech.SayKey(LiftOffRules.WrongKey(id)); Retry(); }
@@ -189,7 +157,7 @@ namespace SkiSafe
                     yield return StandAndGlide();
                     break;
                 case LiftOffStep.Clear:
-                    RemoveTargets();
+                    RemoveClearSpots();
                     Say(LiftOffRules.GoodKey(s, Tier));
                     yield return MoveClear();
                     break;
@@ -208,8 +176,9 @@ namespace SkiSafe
         {
             awaitingTap = false;
             Coach?.ClearCue();
-            if (ui != null) ui.ShowStand(false);
-            RemoveTargets();
+            if (ui != null) { ui.ShowStand(false); ui.SetPulse(false); }
+            Glow.Off(KidBar);
+            RemoveClearSpots();
         }
 
         // ───────────── per frame ─────────────
@@ -237,7 +206,7 @@ namespace SkiSafe
             }
             if (!awaitingTap) return;
             var step = run.Step;
-            bool momentCame = step == LiftOffStep.Bar ? pastSign : step == LiftOffStep.Stand && skisTouched;
+            bool momentCame = step == LiftOffStep.Bar ? pastSign : step == LiftOffStep.Stand ? skisTouched : true;
             if (Tier == AgeTier.Big && !hinted && momentCame)
             {
                 idle += dt;
@@ -249,11 +218,7 @@ namespace SkiSafe
             Vector2 at = p.position.ReadValue();
             float tolerance = 0.07f * Mathf.Min(Screen.width, Screen.height);
             if (step == LiftOffStep.Bar && KidBar != null && ScreenDistance(BarTapPoint(), 0.35f, at) <= tolerance) HandleTap(TapBar);
-            else if (step == LiftOffStep.Clear && clearTarget != null)
-            {
-                float dc = clearTarget.ScreenDistance(Cam, at), db = bottomTarget != null ? bottomTarget.ScreenDistance(Cam, at) : float.MaxValue;
-                if (Mathf.Min(dc, db) <= tolerance) HandleTap(dc <= db ? TapClear : TapBottom);
-            }
+            else if (step == LiftOffStep.Clear) { var id = ClearSpotAt(at, tolerance); if (id != null) HandleTap(id); }
         }
 
         void GiveHint(LiftOffStep step)
@@ -263,7 +228,8 @@ namespace SkiSafe
             switch (step)
             {
                 case LiftOffStep.Bar: if (Coach != null) Coach.Cue(KidBar, LiftOffRules.HelpKey(step)); break;
-                case LiftOffStep.Stand: ui.SetPulse(true); if (Coach != null) Coach.Cue(unloadSign != null ? unloadSign : KidChair, LiftOffRules.StandNowKey); break;
+                case LiftOffStep.Stand: Say(LiftOffRules.StandNowKey); break;
+                case LiftOffStep.Clear: if (Coach != null) Coach.Cue(ClearSpotTarget, LiftOffRules.OptionKey(LiftOffRules.MoveClear)); break;
             }
         }
 

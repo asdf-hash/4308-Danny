@@ -44,6 +44,20 @@ namespace SkiSafe
             }
         }
 
+        /// <summary><see cref="Ready"/> mirrored: the left hand reaches back (the right holds both poles).</summary>
+        public static SkierPose ReadyLeft
+        {
+            get
+            {
+                var p = Ready;
+                p.handR = Vector3.zero; p.handRWeight = 0f;
+                p.handL = new Vector3(-0.26f, 0.72f, -0.14f); p.handLWeight = 1f;
+                p.spineTilt = new Vector3(-10f, -12f, 0);
+                p.head = new Vector3(0, -22f, 0);
+                return p;
+            }
+        }
+
         /// <summary>Seated on the chair: hips at <paramref name="hipsOffset"/> (from bind), leaning back on the seat back, hands on the thighs.</summary>
         public static SkierPose Seated(Vector3 hipsOffset, float seatTopY)
         {

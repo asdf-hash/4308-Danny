@@ -17,7 +17,7 @@ using UnityEngine.Rendering.Universal;
 public static class LiftSceneBuilder
 {
     const string Tag = "LIFT_BUILDER ";
-    const string Version = "3-6";
+    const string Version = "3-8";
     const string VersionKey = "SkiSafe.LiftScene.Version";
     const string Ski = "Assets/Imported/Ski - Props for Winter Runner/models/";
 

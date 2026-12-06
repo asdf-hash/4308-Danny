@@ -15,7 +15,7 @@ namespace SkiSafe
     /// Little: give the poles to the instructor (tap the glowing poles), LOOK BACK, SIT when the chair touches the
     /// legs (the lift waits and the instructor says "now"), tap the glowing bar (the instructor warns and lowers it).
     /// Big: both poles in one hand (freeze-and-choose), LOOK BACK, SIT at the right moment, tap the "bar coming
-    /// down" speech bubble, then the bar. No timer anywhere: the chair waits at the legs.
+    /// down" warning (freeze-and-choose), then the bar. No timer anywhere: the chair waits at the legs.
     /// </summary>
     public static class LiftRules
     {
@@ -29,11 +29,14 @@ namespace SkiSafe
         public const string ToLine = "to_line", LineEarly = "line_early";
         public const string GivePoles = "give_poles", OneHand = "one_hand", StrapsOn = "straps_on", DragPoles = "drag_poles", PolesUp = "poles_up";
         public const string Look = "look_back", Sit = "sit", SitEarly = "sit_early", Warn = "warn", Bar = "bar", BarEarly = "bar_early";
+        public const string LeanReach = "lean_reach", StandReach = "stand_reach";
 
         /// <summary>Wrong answers the lesson can get (each has a <c>lift_on.wrong.&lt;id&gt;</c> line).</summary>
-        public static readonly string[] WrongIds = { StrapsOn, DragPoles, PolesUp, SitEarly, BarEarly, LineEarly };
+        public static readonly string[] WrongIds = { StrapsOn, DragPoles, PolesUp, SitEarly, BarEarly, LineEarly, LeanReach, StandReach };
         /// <summary>Options of the Big poles question (each has a <c>lift_on.opt.&lt;id&gt;</c> label).</summary>
         public static readonly string[] PoleOptions = { OneHand, StrapsOn, DragPoles, PolesUp };
+        /// <summary>Options of the Big "bar coming down" question.</summary>
+        public static readonly string[] WarnOptions = { Warn, BarEarly, LeanReach, StandReach };
 
         /// <summary>Seconds without an answer before Big gets the instructor's cue.</summary>
         public const float BigHintSeconds = 8f;
@@ -78,13 +81,13 @@ namespace SkiSafe
                 case LiftStep.Poles: return big ? new[] { StrapsOn, DragPoles, PolesUp } : None;
                 case LiftStep.Line: return big ? new[] { LineEarly } : None;   // Little: taps wait until the chair has passed
                 case LiftStep.Sit: return new[] { SitEarly };
-                case LiftStep.Warn: return big ? new[] { BarEarly } : None;
+                case LiftStep.Warn: return big ? new[] { BarEarly, LeanReach, StandReach } : None;
                 default: return None;
             }
         }
 
-        /// <summary>Big answers the poles step in a freeze-and-choose panel.</summary>
-        public static bool UsesFreeze(LiftStep s, AgeTier tier) => s == LiftStep.Poles && tier == AgeTier.Big;
+        /// <summary>Big answers the choice steps (how to hold the poles, what to do before the bar) in a freeze-and-choose panel.</summary>
+        public static bool UsesFreeze(LiftStep s, AgeTier tier) => (s == LiftStep.Poles || s == LiftStep.Warn) && tier == AgeTier.Big;
 
         /// <summary>Little: the instructor shows the answer as the step starts (Sit: when the chair touches the legs).</summary>
         public static bool CueAtStart(LiftStep s, AgeTier tier) => tier == AgeTier.Little && s != LiftStep.Sit;
@@ -108,7 +111,8 @@ namespace SkiSafe
         public static string GoodKey(LiftStep s, AgeTier tier) => "lift_on.good." + Id(s) + TierSuffix(tier);
         public static string WrongKey(string id) => "lift_on.wrong." + id;
         public static string OptionKey(string id) => "lift_on.opt." + id;
-        public const string QuestionPoles = "lift_on.ask.poles";
+        public const string QuestionPoles = "lift_on.ask.poles", QuestionWarn = "lift_on.ask.warn";
+        public static string QuestionKey(LiftStep s) => s == LiftStep.Warn ? QuestionWarn : QuestionPoles;
         public const string SitNowKey = "lift_on.coach.sit_now";
         /// <summary>Little: the instructor points at the chair in front going by.</summary>
         public const string WaitPassKey = "lift_on.coach.wait_pass";

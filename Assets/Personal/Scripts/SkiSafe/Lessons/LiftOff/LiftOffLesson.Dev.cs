@@ -37,7 +37,6 @@ namespace SkiSafe
             {
                 StopAllCoroutines();
                 ClearStep();
-                if (FreezeAndChoose.Active != null) FreezeAndChoose.Active.Close(false);
                 ui.HideAll();
                 ShowPip(false);
                 ResetKid();

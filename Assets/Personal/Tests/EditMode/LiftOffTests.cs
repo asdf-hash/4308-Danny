@@ -17,14 +17,26 @@ namespace SkiSafe.Tests
                 foreach (var s in LiftOffRules.Steps(tier))
                 {
                     CollectionAssert.DoesNotContain(LiftOffRules.Decoys(s, tier), LiftOffRules.Right(s));
-                    Assert.AreEqual(s == LiftOffStep.Clear && tier == AgeTier.Big, LiftOffRules.UsesFreeze(s, tier));
-                    Assert.AreEqual(s == LiftOffStep.Clear && tier == AgeTier.Little, LiftOffRules.CueAtStart(s, tier));
                 }
             }
             Assert.AreEqual(3, LiftOffRules.Decoys(LiftOffStep.Clear, AgeTier.Big).Length, "Big: 4 options");
             CollectionAssert.AreEqual(new[] { LiftOffRules.StopBottom }, LiftOffRules.Decoys(LiftOffStep.Clear, AgeTier.Little));
             Assert.AreEqual(LiftOffRules.MoveClear, LiftOffRules.ClearOptions[0]);
             Assert.AreEqual(AgeTierRules.ChoiceCount(AgeTier.Big), LiftOffRules.ClearOptions.Length);
+        }
+
+        [Test]
+        public void ClearPlaces_AreDistinctPlaces()
+        {
+            // "where now?" is tapped in the world: each option is its own place, well apart (no look-alike decoys)
+            var ids = LiftOffRules.ClearOptions;
+            for (int i = 0; i < ids.Length; i++)
+                for (int j = i + 1; j < ids.Length; j++)
+                    Assert.Greater(UnityEngine.Vector3.Distance(LiftOffLesson.ClearOptionSpot(ids[i]), LiftOffLesson.ClearOptionSpot(ids[j])), 1.5f, ids[i] + " vs " + ids[j]);
+            var ramp = LiftOffLesson.ClearOptionSpot(LiftOffRules.WaitRamp);
+            Assert.That(ramp.z, Is.InRange(LiftTopGeo.RampBottomZ, LiftTopGeo.RampTopZ), "wait-on-the-ramp spot is on the ramp");
+            Assert.AreEqual(LiftTopGeo.GroundY(ramp.z), ramp.y, 1e-4f);
+            Assert.AreEqual(LiftTopGeo.ClearSpot, LiftOffLesson.ClearOptionSpot(LiftOffRules.MoveClear));
         }
 
         [Test]
