@@ -15,7 +15,7 @@ using UnityEngine.Rendering.Universal;
 public static class LiftOffSceneBuilder
 {
     const string Tag = "LIFT_OFF_BUILDER ";
-    const string Version = "4-7";
+    const string Version = "4-14";
     const string VersionKey = "SkiSafe.LiftOffScene.Version";
     const string Ski = "Assets/Imported/Ski - Props for Winter Runner/models/";
     static readonly Color Sky = new Color(0.62f, 0.8f, 0.96f);
@@ -68,7 +68,7 @@ public static class LiftOffSceneBuilder
         }
         // the instructor rides with the kid (spawned here, then seated on the chair); after unloading he moves to this
         // spot: his own side, between the arriving and leaving lines past the ramp, facing the kid's clear spot
-        Vector3 instr = new Vector3(-1.6f, LiftTopGeo.YardY, -5.6f);
+        Vector3 instr = new Vector3(LiftTopGeo.DownX * 0.5f, LiftTopGeo.YardY, -5.6f);
         Vector3 face = Vector3.Lerp(LiftTopGeo.ClearSpot, camPos, 0.3f) - instr; face.y = 0;
         var instructor = Spot("Instructor Spot", instr, Quaternion.LookRotation(face));
         var pip = Spot("Pip Spot", new Vector3(-6.2f, LiftTopGeo.YardY, -7.2f), Quaternion.Euler(0, 205f, 0));

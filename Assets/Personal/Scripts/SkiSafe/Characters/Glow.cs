@@ -4,18 +4,24 @@ using UnityEngine;
 namespace SkiSafe
 {
     /// <summary>
-    /// Makes an object pulse with a warm glow (emission on instanced copies of its materials; originals restored
-    /// on <see cref="Off"/>). Uses unscaled time so it keeps pulsing during a freeze.
+    /// Makes an object pulse with a warm glow on instanced copies of its materials (originals restored on
+    /// <see cref="Off"/>): emission, plus the base colour pulsing toward the glow colour. The tint works in every
+    /// player: a build keeps only the shader variants its materials use, so an emission keyword turned on at run time
+    /// can do nothing there (WebGL). Uses unscaled time so it keeps pulsing during a freeze.
     /// </summary>
     public class Glow : MonoBehaviour
     {
         static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+        static readonly int BaseId = Shader.PropertyToID("_BaseColor");
+        /// <summary>How far the base colour moves toward the glow colour at the pulse's peak.</summary>
+        const float TintPeak = 0.6f;
         public static readonly Color DefaultColor = new Color(1f, 0.85f, 0.3f);
 
         public Color color = DefaultColor;
         readonly List<Renderer> renderers = new List<Renderer>();
         readonly List<Material[]> originals = new List<Material[]>();
         readonly List<Material> copies = new List<Material>();
+        readonly List<Color> bases = new List<Color>();
 
         public static Glow On(Transform t) => On(t, DefaultColor);
 
@@ -31,7 +37,9 @@ namespace SkiSafe
         {
             if (t == null) return;
             var g = t.GetComponent<Glow>();
-            if (g != null) Destroy(g);
+            if (g == null) return;
+            g.enabled = false;   // restore the materials now: a Glow switched on next (e.g. on a child) must copy the originals
+            Destroy(g);
         }
 
         void OnEnable()
@@ -48,6 +56,7 @@ namespace SkiSafe
                     inst[i].EnableKeyword("_EMISSION");
                     inst[i].globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
                     copies.Add(inst[i]);
+                    bases.Add(inst[i].HasProperty(BaseId) ? inst[i].GetColor(BaseId) : Color.white);
                 }
                 renderers.Add(r);
                 originals.Add(shared);
@@ -59,7 +68,15 @@ namespace SkiSafe
         {
             float k = 0.35f + 0.35f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f));
             var c = color * k;
-            foreach (var m in copies) if (m != null && m.HasProperty(EmissionId)) m.SetColor(EmissionId, c);
+            Color tint = color.maxColorComponent > 1f ? color / color.maxColorComponent : color;
+            tint.a = 1f;
+            for (int i = 0; i < copies.Count; i++)
+            {
+                var m = copies[i];
+                if (m == null) continue;
+                if (m.HasProperty(EmissionId)) m.SetColor(EmissionId, c);
+                if (m.HasProperty(BaseId)) { var b = Color.Lerp(bases[i], tint, k / 0.7f * TintPeak); b.a = bases[i].a; m.SetColor(BaseId, b); }
+            }
         }
 
         void OnDisable()
@@ -70,6 +87,7 @@ namespace SkiSafe
             renderers.Clear();
             originals.Clear();
             copies.Clear();
+            bases.Clear();
         }
     }
 }

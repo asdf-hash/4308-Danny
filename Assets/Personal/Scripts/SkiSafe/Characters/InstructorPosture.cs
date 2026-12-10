@@ -20,6 +20,8 @@ namespace SkiSafe
 
         /// <summary>Degrees the spine is rotated back toward upright (the model leans ~30°).</summary>
         public float Straighten = 24f;
+        /// <summary>Seated: share of the way the feet move in from the standing stance to under the hips.</summary>
+        public const float SeatedFeetIn = 0.9f;
         /// <summary>How straight the legs get, as a share of their full length (1 = locked knees).</summary>
         public float LegExtension = 0.96f;
         /// <summary>Degrees the upper body (spine) twists around world up, feet staying put (<see cref="Instructor.lockFeet"/>).</summary>
@@ -129,7 +131,10 @@ namespace SkiSafe
             if (lg == null) return;
             lg.root.localRotation = lg.rr;
             lg.mid.localRotation = lg.mr;
-            Vector3 ankle = body.TransformPoint(lg.ankle);
+            Vector3 a = lg.ankle;
+            // seated: feet drawn in toward hip width so the thighs stay parallel (fit one chair seat between the armrests)
+            if (seat01 > 0f) a.x = Mathf.Lerp(a.x, body.InverseTransformPoint(lg.root.position).x, seat01 * SeatedFeetIn);
+            Vector3 ankle = body.TransformPoint(a);
             lg.target.position = ankle;
             lg.hint.position = KneeHint(lg, ankle);
         }

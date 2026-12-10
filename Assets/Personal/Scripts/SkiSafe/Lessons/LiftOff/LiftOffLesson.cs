@@ -217,8 +217,9 @@ namespace SkiSafe
                     float w = Mathf.SmoothStep(0, 1, camWide);
                     Vector3 f = Quaternion.Euler(0, followYaw, 0) * Vector3.forward, r = Vector3.Cross(Vector3.up, f);
                     Vector3 chest = kid.position + Vector3.up * 0.95f;
+                    // 1.5 m right: outside the chairs (the safety bar arms stick out to x ±1.2 m; the chair behind passes here)
                     // wide: back and up so every "where now?" place shows (the ramp behind to the bull wheel ahead)
-                    pos = chest - f * Mathf.Lerp(2.6f, 5.5f, w) + r * Mathf.Lerp(0.9f, 1.2f, w) + Vector3.up * Mathf.Lerp(0.9f, 2.6f, w);
+                    pos = chest - f * Mathf.Lerp(2.6f, 5.5f, w) + r * Mathf.Lerp(1.5f, 1.6f, w) + Vector3.up * Mathf.Lerp(0.9f, 2.6f, w);
                     Vector3 look = chest + f * Mathf.Lerp(7f, 3f, w) + r * Mathf.Lerp(0f, 0.6f, w) - Vector3.up * 0.9f;
                     rot = Quaternion.LookRotation(look - pos);
                 }

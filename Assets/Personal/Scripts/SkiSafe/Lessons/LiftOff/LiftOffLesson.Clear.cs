@@ -23,7 +23,7 @@ namespace SkiSafe
                 case LiftOffRules.MoveClear: return LiftTopGeo.ClearSpot;
                 case LiftOffRules.StopBottom: return LiftTopGeo.BottomSpot + new Vector3(0, 0, -1.4f);
                 case LiftOffRules.WaitRamp: return new Vector3(LiftTopGeo.KidX, LiftTopGeo.GroundY(-3.0f), -3.0f);
-                default: return new Vector3(-1.6f, LiftTopGeo.YardY, -11f);   // round the bull wheel with the chairs
+                default: return new Vector3(LiftTopGeo.DownX * 0.5f, LiftTopGeo.YardY, -11f);   // round the bull wheel with the chairs
             }
         }
 

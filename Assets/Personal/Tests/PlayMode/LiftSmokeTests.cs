@@ -93,6 +93,12 @@ namespace SkiSafe.Tests
             Pick(FreezeAndChoose.Active.Round.Right);
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftStep.Bar, Run(lesson).Step);
+            yield return AssertBarGlows(lesson);
+            {
+                var lift = Object.FindAnyObjectByType<LiftChairs>();
+                var ch = lift.chairs[(int)Field(lesson, "chair")];
+                yield return LiftSeatClipCheck.Check(ch, Object.FindAnyObjectByType<SkierPoseRig>().transform, Instructor.Current.transform, "lift_on bar");
+            }
             Tap(lesson, LiftOnLesson.TapBar);
             yield return WaitFor(lesson, LessonPhase.Results, 40f);
             Assert.AreEqual(LiftRules.Stars(3, AgeTier.Big), p.GetStars(LiftRules.Lesson), "3 of 6 steps first try (poles, look back, bar)");
@@ -120,7 +126,7 @@ namespace SkiSafe.Tests
             var lift = Object.FindAnyObjectByType<LiftChairs>();
             var chair = lift.chairs[(int)Field(lesson, "chair")];
             Assert.AreSame(chair, coach.transform.parent, "instructor rides in the kid's chair");
-            Assert.AreEqual(-LiftChairGeo.KidSeatX, coach.transform.localPosition.x, 0.01f, "on the other seat");
+            Assert.AreEqual(LiftChairGeo.CoachSeatX, coach.transform.localPosition.x, 0.01f, "on his own seat");
         }
 
         [UnityTest, Timeout(180000)]
@@ -168,6 +174,7 @@ namespace SkiSafe.Tests
             Tap(lesson, LiftOnLesson.TapChair);
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftStep.Bar, Run(lesson).Step);
+            yield return AssertBarGlows(lesson);
             Tap(lesson, LiftOnLesson.TapBar);
             yield return WaitFor(lesson, LessonPhase.Results, 40f);
             Assert.AreEqual(3, p.GetStars(LiftRules.Lesson));
@@ -204,6 +211,29 @@ namespace SkiSafe.Tests
 
         static void Act(MonoBehaviour l, LiftUi.Action a) =>
             l.GetType().GetMethod("HandleAction", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(l, new object[] { a });
+
+        /// <summary>At the bar step the real safety bar model's materials pulse (emission on, bright enough to see).</summary>
+        static IEnumerator AssertBarGlows(MonoBehaviour l)
+        {
+            var bar = (Transform)l.GetType().GetProperty("KidBar", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(l);
+            Assert.IsNotNull(bar, "kid's bar");
+            float peak = 0, tint = 0;
+            for (float t = 0; t < 1.2f; t += Time.unscaledDeltaTime)
+            {
+                yield return null;
+                foreach (var r in bar.GetComponentsInChildren<Renderer>())
+                    foreach (var m in r.sharedMaterials)
+                    {
+                        Assert.IsTrue(m != null && m.IsKeywordEnabled("_EMISSION"), "bar material without emission: " + r.name + " / " + (m != null ? m.name : "null"));
+                        peak = Mathf.Max(peak, m.GetColor("_EmissionColor").maxColorComponent);
+                        var bc = m.GetColor("_BaseColor");
+                        tint = Mathf.Max(tint, bc.r - bc.b);   // the base colour pulses toward yellow (works without emission variants)
+                    }
+            }
+            Assert.Greater(bar.GetComponentsInChildren<Renderer>().Length, 0, "bar has renderers");
+            Assert.Greater(peak, 1f, "bar glow too dim");
+            Assert.Greater(tint, 0.3f, "bar base colour does not pulse toward the glow colour");
+        }
 
         static IEnumerator WaitAwait(MonoBehaviour l, float seconds = 30f)
         {

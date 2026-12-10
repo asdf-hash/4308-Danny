@@ -3,9 +3,10 @@ using SkiSafe;
 using UnityEngine;
 
 /// <summary>
-/// Placeholder top-station props for LiftOffSceneBuilder, all Unity primitives in clearly named GameObjects so real
-/// models can replace them: "Top Terminal" (column, "Drive Housing", "Bull Wheel"), cable, towers, chairs (lesson 3's
-/// <see cref="LiftPropsBuilder.BuildChair"/>, with their "Safety Bar" pivots), the "Unload Ramp" (deck, lip, slope,
+/// Top-station props for LiftOffSceneBuilder in clearly named GameObjects: the real chair and bull wheel models
+/// (<see cref="LiftModels"/>) and primitive placeholders for the rest: "Top Terminal" ("Drive Housing", the spinning
+/// "Bull Wheel" on its support), cable, towers, chairs (lesson 3's
+/// <see cref="LiftModels.BuildChair"/>, with their "Safety Bar" pivots), the "Unload Ramp" (deck, lip, slope,
 /// edge markers, "Unload Line"), the "Raise Bar Sign" and "Unload Sign" (localized labels) and the "Operator Hut".
 /// Layout from <see cref="LiftTopGeo"/>.
 /// </summary>
@@ -21,27 +22,21 @@ public static class LiftTopPropsBuilder
     {
         var metal = Mat("Lift Metal", new Color(0.42f, 0.45f, 0.5f), 0.35f, 0.4f);
         var dark = Mat("Lift Dark", new Color(0.16f, 0.17f, 0.2f), 0.2f);
-        var seat = Mat("Lift Seat", new Color(0.18f, 0.36f, 0.72f), 0.25f);
-        var bar = Mat("Lift Bar", new Color(0.98f, 0.72f, 0.12f), 0.3f);
         var housing = Mat("Lift Housing", new Color(0.85f, 0.2f, 0.18f), 0.2f);
 
         var liftRoot = Group("Chairlift", root);
         var lift = liftRoot.gameObject.AddComponent<LiftChairs>();
         lift.Path = path;
 
-        // top terminal: column from the yard, a bigger red drive housing over the bull wheel
+        // top terminal: the bull wheel model (spinning wheel, static support arm on a pedestal from the yard), a bigger
+        // red drive housing over it
+        LiftModels.Reset();
         var terminal = Group("Top Terminal", liftRoot);
         Vector3 c = path.WheelCentre;
         float baseY = LiftTopGeo.YardY, r = path.WheelRadius;
-        float colTop = c.y + 0.7f;
-        Prim(PrimitiveType.Cylinder, "Terminal Column", terminal, new Vector3(c.x, (baseY + colTop) * 0.5f, c.z), new Vector3(0.6f, (colTop - baseY) * 0.5f, 0.6f), metal);
+        lift.bullWheel = LiftModels.BuildWheel(terminal, c, r, baseY);
+        Prim(PrimitiveType.Cylinder, "Housing Post", terminal, new Vector3(c.x, c.y + 0.3f, c.z), new Vector3(0.35f, 0.2f, 0.35f), LiftModels.PedestalMaterial);
         Prim(PrimitiveType.Cube, "Drive Housing", terminal, new Vector3(c.x, c.y + 0.9f, c.z - 0.6f), new Vector3(r * 2f + 1.6f, 1.1f, r * 2f + 2.4f), housing);
-        var wheel = Group("Bull Wheel", terminal);
-        wheel.localPosition = c;
-        Prim(PrimitiveType.Cylinder, "Wheel Disc", wheel, Vector3.zero, new Vector3(r * 2f, 0.06f, r * 2f), dark);
-        Prim(PrimitiveType.Cube, "Wheel Spoke", wheel, new Vector3(0, 0.07f, 0), new Vector3(r * 2f - 0.1f, 0.04f, 0.18f), metal);
-        Prim(PrimitiveType.Cube, "Wheel Spoke 2", wheel, new Vector3(0, 0.07f, 0), new Vector3(0.18f, 0.04f, r * 2f - 0.1f), metal);
-        lift.bullWheel = wheel;
 
         BuildCable(liftRoot, path, dark);
         BuildTowers(liftRoot, path, metal, dark);
@@ -51,7 +46,7 @@ public static class LiftTopPropsBuilder
         var bars = new List<Transform>();
         for (int i = 0; i < chairCount; i++)
         {
-            chairs.Add(LiftPropsBuilder.BuildChair(chairsRoot, "Chair " + i.ToString("00"), metal, seat, bar, dark, out var pivot));
+            chairs.Add(LiftModels.BuildChair(chairsRoot, "Chair " + i.ToString("00"), out var pivot));
             bars.Add(pivot);
         }
         lift.chairs = chairs.ToArray();

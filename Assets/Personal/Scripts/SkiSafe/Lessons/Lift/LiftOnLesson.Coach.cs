@@ -54,14 +54,14 @@ namespace SkiSafe
             if (Coach == null || c == null) yield break;
             var t = Coach.transform;
             t.SetParent(c, true);
-            Vector3 seatW = c.TransformPoint(LiftChairGeo.InstructorSeatLocal);
+            Vector3 seatW = c.TransformPoint(LiftChairGeo.InstructorSeatLocal(t.lossyScale.y));
             if (Coach.Posture != null) Coach.Posture.Sit(seatW, seconds);
             Vector3 from = t.localPosition;
             Quaternion fromRot = t.localRotation;
             Vector3 ride = LiftChairGeo.InstructorRootLocal(t.lossyScale.y);
-            Vector3 to = new Vector3(-LiftChairGeo.KidSeatX, from.y, ride.z);
+            Vector3 to = new Vector3(LiftChairGeo.CoachSeatX, from.y, ride.z);
             Log.Info("lesson." + LessonId, "instructor sits: root " + from.ToString("F2") + " -> " + to.ToString("F2") + " (chair space), seat " +
-                                           LiftChairGeo.InstructorSeatLocal.ToString("F2") + ", riding root would be " + ride.ToString("F2"));
+                                           LiftChairGeo.InstructorSeatLocal(t.lossyScale.y).ToString("F2") + ", riding root would be " + ride.ToString("F2"));
             for (float k = 0; k < 1f && seconds > 0f; k += Time.unscaledDeltaTime / seconds)
             {
                 float e = Mathf.SmoothStep(0, 1, k);
@@ -81,7 +81,7 @@ namespace SkiSafe
             if (Coach.CueTarget != null || (Coach.Gestures != null && Coach.Gestures.Current != InstructorGestures.Kind.None)) return;
             var arms = Coach.Arms;
             var body = Coach.transform;
-            Vector3 hand = KidBar.TransformPoint(new Vector3(-0.1f, 0.04f, LiftChairGeo.BarArm));
+            Vector3 hand = KidBar.TransformPoint(new Vector3(LiftChairGeo.CoachSeatX + 0.3f * body.lossyScale.y, 0.04f, LiftChairGeo.BarArm));   // in front of his right side
             Vector3 sh = arms.Shoulder(true);
             float L = arms.ArmLength(true);
             Vector3 elbow = sh + body.right * (0.3f * L) - Vector3.up * (0.55f * L);

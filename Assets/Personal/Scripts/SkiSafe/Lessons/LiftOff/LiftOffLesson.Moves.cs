@@ -97,7 +97,7 @@ namespace SkiSafe
             coachOff = null;
         }
 
-        Vector3 CoachClearSpot => instructorSpot != null ? instructorSpot.position : new Vector3(-1.6f, LiftTopGeo.YardY, -5.6f);
+        Vector3 CoachClearSpot => instructorSpot != null ? instructorSpot.position : new Vector3(LiftTopGeo.DownX * 0.5f, LiftTopGeo.YardY, -5.6f);
 
         /// <summary>Instructor parented to the kid's chair on the other seat (LiftChairGeo placement), sitting.</summary>
         void SeatCoach(float seconds)
@@ -112,7 +112,7 @@ namespace SkiSafe
             t.localPosition = LiftChairGeo.InstructorRootLocal(s);
             t.localRotation = Quaternion.identity;
             Coach.SetHome();
-            Coach.Posture?.Sit(c.TransformPoint(LiftChairGeo.InstructorSeatLocal), seconds);
+            Coach.Posture?.Sit(c.TransformPoint(LiftChairGeo.InstructorSeatLocal(s)), seconds);
         }
 
         /// <summary>Instructor standing at his clear spot (dev stepper, results).</summary>
@@ -185,7 +185,7 @@ namespace SkiSafe
             kid.localScale = Vector3.one * skierScale;
             seated = true;
             if (pose == null) return;
-            Vector3 seatW = c.TransformPoint(new Vector3(LiftChairGeo.KidSeatX, LiftChairGeo.SeatTopY, LiftChairGeo.SeatFrontZ - LiftChairGeo.SeatDepth * 0.5f - 0.03f));
+            Vector3 seatW = c.TransformPoint(LiftChairGeo.KidSeatLocal);
             Vector3 seat = kid.InverseTransformPoint(seatW);
             seatTop = seat.y;
             seatHips = LiftPoses.HipsOnSeat(seat, pose.HipsBind);

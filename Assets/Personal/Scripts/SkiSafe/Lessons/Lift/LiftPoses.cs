@@ -85,6 +85,6 @@ namespace SkiSafe
 
         /// <summary>Hips offset (from bind, character space) that puts the hips on a seat point given in character space.</summary>
         public static Vector3 HipsOnSeat(Vector3 seatPoint, Vector3 hipsBind) =>
-            new Vector3(0, seatPoint.y + LiftChairGeo.HipsAboveSeat - hipsBind.y, seatPoint.z - hipsBind.z);
+            new Vector3(0, seatPoint.y + LiftChairGeo.KidHipsAboveSeat - hipsBind.y, seatPoint.z - hipsBind.z);
     }
 }

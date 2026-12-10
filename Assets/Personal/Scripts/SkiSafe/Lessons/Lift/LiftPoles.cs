@@ -13,6 +13,13 @@ namespace SkiSafe
     {
         public const float Length = 0.72f;
 
+        /// <summary>Pole tip direction in the holder's body space (x right, y up, z forward); default: hanging, tips a little back.</summary>
+        public Vector3 TipDir = DefaultTip;
+        /// <summary>Extra outward tilt per pole (left pole to the left, right pole to the right).</summary>
+        public float TipOut = DefaultOut;
+        public static readonly Vector3 DefaultTip = new Vector3(0, -1f, -0.3f);
+        public const float DefaultOut = 0.12f;
+
         class Pole
         {
             public Transform t;
@@ -57,6 +64,23 @@ namespace SkiSafe
             if (m != null) go.GetComponent<Renderer>().sharedMaterial = m;
         }
 
+        /// <summary>Wrist straps: a loop hanging from each grip (picture tiles: "straps around my wrists").</summary>
+        public void ShowStraps(Material m, bool on = true)
+        {
+            foreach (var p in poles)
+            {
+                var strap = p.t.Find("Strap");
+                if (strap == null && on)
+                {
+                    strap = new GameObject("Strap").transform;
+                    strap.SetParent(p.t, false);
+                    // a flat band around the wrist, just above the grip
+                    Part(PrimitiveType.Cylinder, "Strap Band", strap, new Vector3(0, 0.02f, 0), new Vector3(0.15f, 0.025f, 0.15f), m);
+                }
+                if (strap != null) strap.gameObject.SetActive(on);
+            }
+        }
+
         /// <summary>Holders for the left and right pole (same hand twice = both poles in that hand). Seconds 0 = jump.</summary>
         public void MoveTo(Transform handL, Transform handR, Transform body, float seconds = 0.6f)
         {
@@ -83,8 +107,8 @@ namespace SkiSafe
             foreach (var p in poles)
             {
                 if (p.hand == null || p.body == null) continue;
-                // grip in the hand, shaft hanging down, tips a little back and out (they'd poke the snow otherwise)
-                Vector3 down = (-p.body.up + p.body.forward * -0.3f + p.body.right * (p.side * 0.12f)).normalized;
+                // grip in the hand, shaft along TipDir (default: hanging, tips a little back and out, so they don't poke the snow)
+                Vector3 down = (p.body.right * (TipDir.x + p.side * TipOut) + p.body.up * TipDir.y + p.body.forward * TipDir.z).normalized;
                 Vector3 pos = p.hand.position + p.body.right * p.spread;
                 Quaternion rot = Quaternion.FromToRotation(Vector3.down, down);
                 p.t.SetPositionAndRotation(Vector3.Lerp(p.fromPos, pos, e), Quaternion.Slerp(p.fromRot, rot, e));

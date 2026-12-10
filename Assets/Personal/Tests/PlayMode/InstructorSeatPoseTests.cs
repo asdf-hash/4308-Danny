@@ -191,7 +191,7 @@ namespace SkiSafe.Tests
             t.localPosition = rootLocal;
             t.localRotation = Quaternion.identity;
             c.SetHome();
-            c.Posture.Sit(chair.TransformPoint(LiftChairGeo.InstructorSeatLocal), 0f);
+            c.Posture.Sit(chair.TransformPoint(LiftChairGeo.InstructorSeatLocal(Scale)), 0f);
             yield return null;
         }
 
@@ -213,7 +213,7 @@ namespace SkiSafe.Tests
             Vector3 standHipsOverAnkles = root.InverseTransformPoint(s.hips) - root.InverseTransformPoint((s.ankleL + s.ankleR) * 0.5f);
 
             // lesson 3: root on the snow at the load line, slid in to the seat x
-            yield return Seat(c, chair, new Vector3(-LiftChairGeo.KidSeatX, -3.2f, LiftChairGeo.InstructorRootLocal(Scale).z));
+            yield return Seat(c, chair, new Vector3(LiftChairGeo.CoachSeatX, -3.2f, LiftChairGeo.InstructorRootLocal(Scale).z));
             yield return Settle(probe, x => s = x, root);
             LogSnap("lesson3", root, chair, s);
             LogFootrest(root, chair, s);

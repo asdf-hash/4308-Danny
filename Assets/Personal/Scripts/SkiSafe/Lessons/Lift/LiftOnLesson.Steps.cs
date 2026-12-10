@@ -76,7 +76,7 @@ namespace SkiSafe
                     else Say(LiftRules.PromptKey(s, Tier));
                     break;
                 case LiftStep.Bar:
-                    Highlight(KidBar);
+                    Highlight(KidBar, BarGlow);
                     if (cue && Coach != null) Coach.Cue(KidBar, LiftRules.PromptKey(s, Tier));
                     else Say(LiftRules.PromptKey(s, Tier));
                     break;
@@ -107,8 +107,16 @@ namespace SkiSafe
             });
         }
 
-        static ChoiceOption Option(string id) =>
-            new ChoiceOption(id, LiftIcons.For(id), LiftRules.OptionKey(id), LiftRules.WrongKey(id));
+        /// <summary>Tile picture: the posed kid (pole holds / bar warning), null = text tile (no GPU yet).</summary>
+        Sprite Snapshot(string id)
+        {
+            var shots = System.Array.IndexOf(LiftRules.PoleOptions, id) >= 0 ? poleShots : warnShots;
+            return shots != null ? shots.Get(id) : null;
+        }
+
+        ChoiceOption Option(string id) =>
+            new ChoiceOption(id, Snapshot(id),
+                             LiftRules.OptionKey(id), LiftRules.WrongKey(id));   // both questions: snapshots of the kid
 
         // ───────────── answers ─────────────
 
@@ -252,7 +260,7 @@ namespace SkiSafe
             if (c == null || pose == null) yield break;
             StartCoroutine(SeatCoach(0.7f));   // the instructor sits on the other seat at the same time
             kid.SetParent(c, true);   // from now on the kid rides with the chair
-            Vector3 seatW = c.TransformPoint(new Vector3(LiftChairGeo.KidSeatX, LiftChairGeo.SeatTopY, LiftChairGeo.SeatFrontZ - LiftChairGeo.SeatDepth * 0.5f - 0.03f));
+            Vector3 seatW = c.TransformPoint(LiftChairGeo.KidSeatLocal);
             Vector3 seat = kid.InverseTransformPoint(seatW);
             seatTop = seat.y;
             seatHips = LiftPoses.HipsOnSeat(seat, pose.HipsBind);
@@ -277,7 +285,7 @@ namespace SkiSafe
             for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / BarSeconds)
             {
                 lift.SetBar(chair, Mathf.SmoothStep(0, 1, t));
-                if (t > 0.6f && Tier == AgeTier.Little) coachOnBar = true;   // his near hand joins the kid's on the bar
+                if (t > 0.6f) coachOnBar = true;   // his near hand joins the kid's on the bar (and stays there riding away)
                 yield return null;
             }
             lift.SetBar(chair, 1f);

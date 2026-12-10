@@ -14,7 +14,7 @@ namespace SkiSafe
     /// </summary>
     public static class LiftTopGeo
     {
-        public const float UpX = 0f, DownX = -3.2f, WheelZ = -10f, FlatEndZ = 6f, CableY = 3.2f;
+        public const float UpX = 0f, DownX = -4.2f, WheelZ = -10f, FlatEndZ = 6f, CableY = 3.2f;
         public const float ClimbDeg = -14f, ClimbLength = 140f;
 
         public const float DeckY = 0f, YardY = -0.9f;

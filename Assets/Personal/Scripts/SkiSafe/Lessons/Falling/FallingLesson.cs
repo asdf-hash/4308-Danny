@@ -35,7 +35,7 @@ namespace SkiSafe
         FallingUi ui;
         Transform kid;
         SkierPoseRig pose;
-        FallSnapshots snapshots;
+        PoseSnapshots snapshots;
         Vector3 kidPos;      // on the slope (y follows SlopeGeo)
         float kidYaw;
         int resultStars;
@@ -49,7 +49,7 @@ namespace SkiSafe
             Cam.nearClipPlane = 0.1f;
             BuildPip(c => FlatMat(c, 0.3f));
             BuildKid();
-            snapshots = FallSnapshots.Create(skierPrefab, skierScale, c => FlatMat(c, 0.3f));   // tile pictures, once
+            snapshots = FallSnapshots.Create(skierPrefab, skierScale);   // tile pictures, once
             SpawnInstructor(instructorPrefab, instructorSpot, skierScale);
             if (Coach != null) Coach.ShowSkiGear(true);   // outdoors: skis on (the instructor has no poles)
             ui = new FallingUi

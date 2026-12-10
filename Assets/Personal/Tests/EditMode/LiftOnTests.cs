@@ -171,7 +171,11 @@ namespace SkiSafe.Tests
         public void ChairGeo_BarClosesInFront_AndContactBehindLegs()
         {
             Vector3 open = LiftChairGeo.BarEnd(LiftChairGeo.BarUpDeg), closed = LiftChairGeo.BarEnd(LiftChairGeo.BarDownDeg);
-            Assert.Greater(open.y, closed.y + 0.5f, "open bar is up high");
+            Assert.Greater(open.y, closed.y + 0.4f, "open bar is up high");
+            Assert.Greater(open.y, LiftChairGeo.SeatTopY + 0.7f, "open crossbar above a seated kid's head");
+            Assert.Greater(open.z, 0.1f, "open crossbar in front of the hanger (it swings down in front of the riders)");
+            Assert.Greater(open.y, LiftChairGeo.SeatTopY + 1.5f, "open crossbar above the instructor's head");
+            Assert.Greater(closed.z, LiftChairGeo.SeatFrontZ, "closed crossbar out over the knees, not through the bodies");
             Assert.Greater(closed.z, LiftChairGeo.SeatFrontZ - LiftChairGeo.SeatDepth, "closed bar is in front of the rider");
             Assert.Greater(closed.y, LiftChairGeo.SeatTopY + 0.2f, "closed bar above the lap");
             float grip = LiftChairGeo.ContactGripZ(0f);
@@ -183,8 +187,9 @@ namespace SkiSafe.Tests
         [Test]
         public void ChairGeo_InstructorSeat_IsTheOtherSeat()
         {
-            Vector3 seat = LiftChairGeo.InstructorSeatLocal;
-            Assert.AreEqual(-LiftChairGeo.KidSeatX, seat.x, 1e-5f, "left seat, mirrored from the kid");
+            Vector3 seat = LiftChairGeo.InstructorSeatLocal(Instructor.AdultScale);
+            Assert.AreEqual(LiftChairGeo.CoachSeatX, seat.x, 1e-5f, "outer left seat");
+            Assert.Less(seat.x, LiftChairGeo.KidSeatX, "left of the kid");
             Assert.AreEqual(LiftChairGeo.SeatTopY, seat.y, 1e-5f, "on the seat surface");
             Assert.Greater(seat.z, LiftChairGeo.BackZ, "in front of the seat back");
             Assert.Less(seat.z, LiftChairGeo.SeatFrontZ, "behind the seat's front edge");
@@ -196,17 +201,17 @@ namespace SkiSafe.Tests
         {
             float s = Instructor.AdultScale;
             Vector3 root = LiftChairGeo.InstructorRootLocal(s);
-            Assert.AreEqual(-LiftChairGeo.KidSeatX, root.x, 1e-5f, "under the instructor's seat");
+            Assert.AreEqual(LiftChairGeo.CoachSeatX, root.x, 1e-5f, "under the instructor's seat");
             float drop = LiftChairGeo.SeatTopY - root.y;
             Assert.That(drop, Is.InRange(0.4f, 0.75f), "skis hang below the seat, an adult's lower legs down");
             Assert.Greater(root.z, LiftChairGeo.SeatFrontZ, "feet under / in front of the seat's front edge");
             Assert.Less(root.z, LiftChairGeo.SeatFrontZ + 0.5f, "not stretched out in front");
             // the maths: hips HipsAboveSeat·s over the seat, level thigh, hanging shin, ankle above the root
             Assert.AreEqual(-3.2865f, root.y, 0.002f);
-            Assert.AreEqual(0.4877f, root.z, 0.002f);
+            Assert.AreEqual(LiftChairGeo.SeatFrontZ + LiftChairGeo.KneePastEdge, root.z, 0.002f);
             // a bigger rider hangs lower and reaches further forward
             Vector3 big = LiftChairGeo.InstructorRootLocal(s * 1.2f);
-            Assert.Less(big.y, root.y); Assert.Greater(big.z, root.z);
+            Assert.Less(big.y, root.y); Assert.AreEqual(big.z, root.z, 1e-4f, "knees just past the edge at any size");
         }
 
         [Test]
@@ -217,8 +222,8 @@ namespace SkiSafe.Tests
             float gap = (LiftChairGeo.KidSeatX - kidHalf) - (x + coachHalf);
             Assert.That(gap, Is.InRange(0.5f, 0.7f), "facing ski edges 0.5–0.7 m apart");
             Assert.AreEqual(LiftChairGeo.StandGap, gap, 1e-4f);
-            Assert.Less(x, -LiftChairGeo.KidSeatX, "stands wider than his seat: skis at seat spacing would overlap");
-            Assert.AreEqual(-1.013f, x, 0.005f);
+            Assert.That(x, Is.InRange(LiftChairGeo.CoachSeatX - 0.3f, LiftChairGeo.CoachSeatX + 0.3f), "stands about under his seat");
+            Assert.AreEqual(-1.093f + LiftChairGeo.KidSeatX - 0.24f, x, 0.005f);
         }
 
         [Test]

@@ -9,6 +9,7 @@ namespace SkiSafe
     /// </summary>
     public partial class LiftOnLesson
     {
+        static readonly Color BarGlow = Glow.DefaultColor * 2.2f;              // the cream bar needs a strong pulse to read
         static readonly Color LineGlow = new Color(1f, 0.95f, 0.65f) * 1.8f;   // the flat red strip needs a stronger pulse
 
         Transform highlight;

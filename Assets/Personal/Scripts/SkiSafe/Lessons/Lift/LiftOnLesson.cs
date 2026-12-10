@@ -18,6 +18,7 @@ namespace SkiSafe
 
         [Header("Characters")]
         public GameObject skierPrefab;        // skier_1 (the kid)
+        PoseSnapshots poleShots, warnShots;
         public GameObject instructorPrefab;   // skier_2 (adult size)
         public Material baseMaterial;         // lit material copied for flat colours (snow.mat)
 
@@ -66,8 +67,17 @@ namespace SkiSafe
                 Coach.ShowSkiGear(true);
                 coachHand = InstructorArmIK.FindDeep(Coach.transform, "fingers.L");   // poles in the left hand: the right one waves and points
             }
-            poles = LiftPoles.Create(FlatMat(new Color(0.75f, 0.78f, 0.82f), 0.5f), FlatMat(new Color(0.12f, 0.14f, 0.2f), 0.3f));
+            var poleShaft = FlatMat(new Color(0.75f, 0.78f, 0.82f), 0.5f);
+            var poleDark = FlatMat(new Color(0.12f, 0.14f, 0.2f), 0.3f);
+            poles = LiftPoles.Create(poleShaft, poleDark);
+            // Big's pole tiles: the kid holding the poles each way, rendered once (text tiles without a GPU)
+            // (darker shafts than the world poles so they read against the snow in a small tile)
+            poleShots = LiftPoleShots.Create(skierPrefab, skierScale, FlatMat(new Color(0.2f, 0.26f, 0.42f), 0.4f), poleDark,
+                                             FlatMat(new Color(0.95f, 0.45f, 0.1f), 0.3f));
             if (lift == null) Log.Error("lesson." + LessonId, "no LiftChairs in the scene");
+            // Big's "bar coming down" tiles: the kid on a copy of a real chair, posed per option
+            else warnShots = LiftWarnShots.Create(skierPrefab, skierScale, lift.chairs.Length > 0 ? lift.chairs[0] : null,
+                                                  FlatMat(Color.white, 0.2f), FlatMat(new Color(0.9f, 0.2f, 0.15f), 0.2f));
             float kidZ = kidSpot != null ? kidSpot.position.z : 0f;
             sContact = lift != null ? lift.Path.SAtUpZ(LiftChairGeo.ContactGripZ(kidZ, skierScale)) : 0f;
             ui = new LiftUi
@@ -195,8 +205,7 @@ namespace SkiSafe
         System.Collections.IEnumerator Finale()
         {
             ClearStep();
-            Say("lift_on.coach.finale");
-            if (Coach != null && Coach.Gestures != null) Coach.Gestures.Wave(3f);
+            Say("lift_on.coach.finale");   // no wave: seated, his hand stays on the bar while riding away
             camMode = CamMode.Ride;
             for (float t = 0; t < 6f; t += Time.unscaledDeltaTime)
             {

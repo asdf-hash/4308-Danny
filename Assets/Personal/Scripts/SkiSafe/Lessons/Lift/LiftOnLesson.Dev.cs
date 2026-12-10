@@ -72,8 +72,7 @@ namespace SkiSafe
                         // same maths as SitDown, without the wait
                         var c = KidChair;
                         kid.SetParent(c, true);
-                        Vector3 seat = kid.InverseTransformPoint(c.TransformPoint(new Vector3(LiftChairGeo.KidSeatX, LiftChairGeo.SeatTopY,
-                                                                                              LiftChairGeo.SeatFrontZ - LiftChairGeo.SeatDepth * 0.5f - 0.03f)));
+                        Vector3 seat = kid.InverseTransformPoint(c.TransformPoint(LiftChairGeo.KidSeatLocal));
                         seatTop = seat.y;
                         seatHips = LiftPoses.HipsOnSeat(seat, pose.HipsBind);
                         seated = true;

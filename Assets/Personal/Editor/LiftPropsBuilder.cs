@@ -5,10 +5,10 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>
-/// Placeholder chairlift props for LiftSceneBuilder, all from Unity primitives in clearly named GameObjects so real
-/// models can replace them: bottom terminal (column, housing, "Bull Wheel"), cable, towers, chairs (seat, back,
-/// hanger, armrests and a separate "Safety Bar" pivot), "Load Line" / "Wait Line" paint, "Load Sign" / "Wait Sign"
-/// boards (localized labels), "Operator Hut" and a lane fence. Chair sizes come from <see cref="LiftChairGeo"/>.
+/// Chairlift props for LiftSceneBuilder in clearly named GameObjects: the real chair and bull wheel models
+/// (<see cref="LiftModels"/>: chairs with a separate "Safety Bar" pivot, a spinning "Bull Wheel") and primitive
+/// placeholders for the rest: terminal housing, cable, towers, "Load Line" / "Wait Line" paint, "Load Sign" /
+/// "Wait Sign" boards (localized labels), "Operator Hut" and a lane fence. Chair sizes come from <see cref="LiftChairGeo"/>.
 /// </summary>
 public static class LiftPropsBuilder
 {
@@ -62,26 +62,20 @@ public static class LiftPropsBuilder
     {
         var metal = Mat("Lift Metal", new Color(0.42f, 0.45f, 0.5f), 0.35f, 0.4f);
         var dark = Mat("Lift Dark", new Color(0.16f, 0.17f, 0.2f), 0.2f);
-        var seat = Mat("Lift Seat", new Color(0.18f, 0.36f, 0.72f), 0.25f);
-        var bar = Mat("Lift Bar", new Color(0.98f, 0.72f, 0.12f), 0.3f);
         var housing = Mat("Lift Housing", new Color(0.85f, 0.2f, 0.18f), 0.2f);
 
         var liftRoot = Group("Chairlift", root);
         var lift = liftRoot.gameObject.AddComponent<LiftChairs>();
         lift.Path = path;
 
-        // bottom terminal: column, red housing over the bull wheel
+        // bottom terminal: the bull wheel model (spinning wheel, static support arm on a pedestal), red housing over it
+        LiftModels.Reset();
         var terminal = Group("Bottom Terminal", liftRoot);
         Vector3 c = path.WheelCentre;
-        Prim(PrimitiveType.Cylinder, "Terminal Column", terminal, new Vector3(c.x, (c.y + 0.7f) * 0.5f, c.z), new Vector3(0.5f, (c.y + 0.7f) * 0.5f, 0.5f), metal);
         float r = path.WheelRadius;
+        lift.bullWheel = LiftModels.BuildWheel(terminal, c, r, groundAt(c.z));
+        Prim(PrimitiveType.Cylinder, "Housing Post", terminal, new Vector3(c.x, c.y + 0.3f, c.z), new Vector3(0.3f, 0.2f, 0.3f), LiftModels.PedestalMaterial);
         Prim(PrimitiveType.Cube, "Terminal Housing", terminal, new Vector3(c.x, c.y + 0.75f, c.z - 0.2f), new Vector3(r * 2f + 1.2f, 0.8f, r * 2f + 1.4f), housing);
-        var wheel = Group("Bull Wheel", terminal);
-        wheel.localPosition = c;
-        Prim(PrimitiveType.Cylinder, "Wheel Disc", wheel, Vector3.zero, new Vector3(r * 2f, 0.06f, r * 2f), dark);
-        Prim(PrimitiveType.Cube, "Wheel Spoke", wheel, new Vector3(0, 0.07f, 0), new Vector3(r * 2f - 0.1f, 0.04f, 0.18f), metal);
-        Prim(PrimitiveType.Cube, "Wheel Spoke 2", wheel, new Vector3(0, 0.07f, 0), new Vector3(0.18f, 0.04f, r * 2f - 0.1f), metal);
-        lift.bullWheel = wheel;
 
         BuildCable(liftRoot, path, dark);
         BuildTowers(liftRoot, path, groundAt, metal, dark);
@@ -91,7 +85,7 @@ public static class LiftPropsBuilder
         var bars = new List<Transform>();
         for (int i = 0; i < chairCount; i++)
         {
-            var ch = BuildChair(chairsRoot, "Chair " + i.ToString("00"), metal, seat, bar, dark, out var barPivot);
+            var ch = LiftModels.BuildChair(chairsRoot, "Chair " + i.ToString("00"), out var barPivot);
             chairs.Add(ch);
             bars.Add(barPivot);
         }
@@ -130,40 +124,6 @@ public static class LiftPropsBuilder
             foreach (float x in new[] { p.upX, p.downX })
                 Prim(PrimitiveType.Cube, "Sheave Train", t, new Vector3(x, cableY + 0.12f, z), new Vector3(0.25f, 0.2f, 1.6f), dark);
         }
-    }
-
-    /// <summary>One placeholder chair (local origin = cable grip, +Z = riding direction); the "Safety Bar" pivot rotates about local X.</summary>
-    public static Transform BuildChair(Transform parent, string name, Material metal, Material seat, Material barMat, Material dark, out Transform barPivot)
-    {
-        var ch = Group(name, parent);
-        float w = LiftChairGeo.Width, top = LiftChairGeo.SeatTopY, back = LiftChairGeo.BackZ, hz = LiftChairGeo.HangerZ;
-        float frameTop = top + LiftChairGeo.BackHeight + 0.12f;
-        Prim(PrimitiveType.Cube, "Grip", ch, new Vector3(0, 0.02f, 0), new Vector3(0.16f, 0.16f, 0.3f), dark);
-        Rod("Hanger Top", ch, new Vector3(0, -0.05f, 0), new Vector3(0, -0.25f, hz), 0.06f, metal);
-        Rod("Hanger", ch, new Vector3(0, -0.25f, hz), new Vector3(0, frameTop, hz), 0.06f, metal);
-        Prim(PrimitiveType.Cube, "Frame Top", ch, new Vector3(0, frameTop, hz), new Vector3(w, 0.05f, 0.05f), metal);
-        foreach (float s in new[] { -1f, 1f })
-        {
-            Rod(s < 0 ? "Frame Side L" : "Frame Side R", ch, new Vector3(s * w * 0.5f, frameTop, hz), new Vector3(s * w * 0.5f, top - 0.06f, back - 0.04f), 0.045f, metal);
-            Prim(PrimitiveType.Cube, s < 0 ? "Armrest L" : "Armrest R", ch, new Vector3(s * w * 0.5f, top + 0.22f, back + LiftChairGeo.SeatDepth * 0.5f),
-                 new Vector3(0.05f, 0.05f, LiftChairGeo.SeatDepth), metal);
-        }
-        Prim(PrimitiveType.Cube, "Seat", ch, new Vector3(0, top - 0.04f, LiftChairGeo.SeatFrontZ - LiftChairGeo.SeatDepth * 0.5f), new Vector3(w, 0.08f, LiftChairGeo.SeatDepth), seat);
-        Prim(PrimitiveType.Cube, "Seat Back", ch, new Vector3(0, top + LiftChairGeo.BackHeight * 0.5f, back), new Vector3(w, LiftChairGeo.BackHeight, 0.06f), seat);
-
-        // safety bar: its own pivot (open = up), arms along local +Z, crossbar and footrest at the end
-        barPivot = Group("Safety Bar", ch);
-        barPivot.localPosition = new Vector3(0, LiftChairGeo.BarPivotY, LiftChairGeo.BarPivotZ);
-        barPivot.localRotation = Quaternion.Euler(LiftChairGeo.BarUpDeg, 0, 0);
-        float arm = LiftChairGeo.BarArm;
-        foreach (float s in new[] { -1f, 1f })
-            Prim(PrimitiveType.Cube, s < 0 ? "Bar Arm L" : "Bar Arm R", barPivot, new Vector3(s * w * 0.5f, 0, arm * 0.5f), new Vector3(0.045f, 0.045f, arm), metal);
-        Prim(PrimitiveType.Cube, "Bar Crossbar", barPivot, new Vector3(0, 0, arm), new Vector3(w, 0.05f, 0.05f), barMat);
-        Vector3 foot = new Vector3(0, -0.3f, arm + 0.45f);
-        foreach (float s in new[] { -0.3f, 0.3f })
-            Rod("Footrest Rod", barPivot, new Vector3(s, 0, arm), new Vector3(s, foot.y, foot.z), 0.035f, metal);
-        Prim(PrimitiveType.Cube, "Footrest", barPivot, foot, new Vector3(0.9f, 0.04f, 0.16f), barMat);
-        return ch;
     }
 
     /// <summary>
