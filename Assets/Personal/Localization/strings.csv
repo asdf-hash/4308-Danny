@@ -153,12 +153,17 @@ gearup.pair.ski_gloves,Which ones keep your hands warm and dry?,Lesquels gardent
 gearup.pair.snow_pants,Which pants keep you dry in the snow?,Quel pantalon te garde au sec dans la neige?,哪条裤子在雪里能保持干爽？,Little pair question
 gearup.pair.neck_warmer,Which one keeps your neck warm and safe on the lift?,"Lequel garde ton cou au chaud, en sécurité au télésiège?",哪一个能让脖子暖和，坐缆车也安全？,Little pair question
 # ── boot screen (1c) ──
-boot.title,Ski Safe with Pip,Skie prudemment avec Pip,和Pip一起安全滑雪,game title
+boot.title,Ski Safety Adventure,Aventure à ski en sécurité,安全滑雪大冒险,game title (English shows the logo picture instead)
 boot.who,Who's skiing?,Qui fait du ski?,谁来滑雪？,
 boot.start,LET'S GO!,ON Y VA!,出发！,start tap also unlocks voice and tilt
 boot.first_time,A grown-up adds the first player: tap +,Un adulte ajoute le premier joueur : touche +,请家长添加第一个玩家：点 +,
 boot.new_player,New player,Nouveau joueur,新玩家,
 boot.create,ADD PLAYER,AJOUTER,添加玩家,
+menu.play,Play,Jouer,开始游戏,main menu
+menu.settings,Settings,Réglages,设置,main menu: language and player
+menu.about,About,À propos,关于,main menu
+menu.about.body,"Learn to ski safely with Pip the penguin. No ads and no tracking.","Apprends à skier prudemment avec Pip le pingouin. Sans publicité ni pistage.",和企鹅Pip一起学习安全滑雪。没有广告，也不跟踪你。,about card
+menu.about.credits,"Icons and sounds: CC0. Fonts: Fredoka and Noto Sans SC (OFL).","Icônes et sons : CC0. Polices : Fredoka et Noto Sans SC (OFL).",图标和声音：CC0。字体：Fredoka和Noto Sans SC（OFL）。,about card
 # ── map hub (1c) ──
 map.title,Ski Map,Carte de la montagne,滑雪地图,
 map.soon,Soon,Bientôt,敬请期待,locked lesson spot

@@ -1,29 +1,32 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace SkiSafe
 {
     /// <summary>
-    /// First scene: who is skiing (avatar picker, no typing), language switch (English / Français / 中文),
-    /// and the start button. The start tap is the browser gesture that unlocks speech (iOS) and asks for the
-    /// tilt permission (<see cref="MotionPermission"/>); then the map opens.
+    /// First scene, the main menu: the mountain picture, the game's logo, Play / Settings / About, the player chip,
+    /// Grown-ups, and Pip waving in the corner. Play is the browser gesture that unlocks speech (iOS) and asks for the
+    /// tilt permission (<see cref="MotionPermission"/>); with no player yet it opens the picker first.
     /// Adding a player goes through the parent gate, so a grown-up creates the parent PIN on first use.
     /// </summary>
     public class BootScreen : MonoBehaviour
     {
         const string Area = "boot";
+        const string Logo = "SkiSafe/Menu/logo";
+        static bool openPlayers;
+
+        /// <summary>Back here with the player picker open (the map's "Switch player").</summary>
+        public static void SwitchPlayer() { openPlayers = true; SceneFlow.ToBoot(); }
 
         Canvas canvas;
-        RectTransform grid;
-        Button start;
-        readonly List<(Lang lang, Button button)> langButtons = new List<(Lang, Button)>();
-        readonly List<(string id, Image ring)> profileRings = new List<(string, Image)>();
+        RectTransform logo, play, settings, about, chip;
+        BootPanels panels;
         Transform pip;
         Camera cam;
         bool starting;
         float pollAt;
+        Vector2Int laidOut;
 
         void Awake()
         {
@@ -37,15 +40,18 @@ namespace SkiSafe
             pip = PipBuilder.Build(null);
             pip.gameObject.AddComponent<PipIdle>();
             pip.gameObject.AddComponent<PipGreeter>();   // waves hello
+            BootBackdrop.Build(cam);
+            panels = new BootPanels(PlayPressed);
             Build();
+            if (openPlayers) { openPlayers = false; panels.Show(BootPanels.Card.Players); }
             Loc.Changed += OnLangChanged;
-            ProfileStore.Default.Changed += RefreshProfiles;
+            ProfileStore.Default.Changed += OnProfilesChanged;
         }
 
         void OnDestroy()
         {
             Loc.Changed -= OnLangChanged;
-            if (ProfileStore.HasDefault) ProfileStore.Default.Changed -= RefreshProfiles;
+            if (ProfileStore.HasDefault) ProfileStore.Default.Changed -= OnProfilesChanged;
         }
 
         void OnLangChanged(Lang l)
@@ -53,101 +59,103 @@ namespace SkiSafe
             // texts are set at build time: rebuild the screen in the new language
             Destroy(canvas.gameObject);
             Build();
+            panels.Refresh();
+        }
+
+        void OnProfilesChanged()
+        {
+            BuildChip();
+            if (panels.Open == BootPanels.Card.Players) panels.Refresh();
         }
 
         void Build()
         {
             canvas = UiKit.Canvas("Boot UI", 10);
-            var card = UiKit.Box(canvas.transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000, 1040));
-            UiKit.Fit(card);
-            UiKit.Panel(card);
+            var safe = UiKit.SafeRoot(canvas.transform);
 
-            UiKit.TitleTab(card, Loc.Get("boot.title"), UiKit.Blue, 760, 130);
+            logo = UiKit.Box(safe, "Logo", Vector2.up, Vector2.zero, Vector2.one);
+            var picture = Loc.Current == Lang.En ? Resources.Load<Sprite>(Logo) : null;
+            if (picture != null) UiKit.Image(logo, Color.white, picture);
+            else TextLogo(logo);   // the picture has English words in it
 
-            // language switch: each language in its own script, no flags; the current one is the blue pill
-            langButtons.Clear();
-            for (int i = 0; i < LangInfo.All.Length; i++)
-            {
-                var l = LangInfo.All[i];
-                var cell = UiKit.Box(card, "Lang " + LangInfo.Code(l), new Vector2(0.5f, 1), new Vector2(-310 + i * 310, -200), new Vector2(290, 104));
-                var b = UiKit.Button(cell, l == Loc.Current ? UiKit.Blue : UiKit.Neutral, LangInfo.NativeName(l), 44, () => ActiveProfile.SetLanguage(l));
-                langButtons.Add((l, b));
-            }
+            play = UiKit.Box(safe, "Play", Vector2.up, Vector2.zero, Vector2.one);
+            UiKit.Button(play, UiKit.Green, Loc.Get("menu.play"), 68, PlayPressed, UiIcon.Play);
+            settings = UiKit.Box(safe, "Settings", Vector2.up, Vector2.zero, Vector2.one);
+            UiKit.Button(settings, UiKit.Neutral, Loc.Get("menu.settings"), 46, () => panels.Show(BootPanels.Card.Settings), UiIcon.Gear);
+            about = UiKit.Box(safe, "About", Vector2.up, Vector2.zero, Vector2.one);
+            UiKit.Button(about, UiKit.Neutral, Loc.Get("menu.about"), 46, () => panels.Show(BootPanels.Card.About), UiIcon.Info);
 
-            UiKit.Text(UiKit.Box(card, "Who", new Vector2(0.5f, 1), new Vector2(0, -320), new Vector2(900, 80)), Loc.Get("boot.who"), 52, UiKit.Ink);
-            grid = UiKit.Box(card, "Players", new Vector2(0.5f, 1), new Vector2(0, -560), new Vector2(940, 400));
+            chip = UiKit.Box(safe, "Player", Vector2.one, new Vector2(-110, -100), new Vector2(130, 130));
+            BuildChip();
 
-            var startRt = UiKit.Box(card, "Start", new Vector2(0.5f, 0), new Vector2(0, 110), new Vector2(620, 150));
-            start = UiKit.Button(startRt, UiKit.Green, Loc.Get("boot.start"), 72, StartPressed, UiIcon.Play);
-
-            var grown = UiKit.Box(UiKit.SafeRoot(canvas.transform), "GrownUps", new Vector2(1, 0), new Vector2(-160, 76), new Vector2(280, 100));
-            UiKit.Button(grown, UiKit.Neutral, Loc.Get("ui.grownups"), 32, SettingsPanel.OpenWithGate, UiIcon.Gear);
-            RefreshProfiles();
+            var grown = UiKit.Box(safe, "GrownUps", new Vector2(1, 0), new Vector2(-170, 80), new Vector2(300, 104));
+            UiKit.Button(grown, UiKit.Neutral, Loc.Get("ui.grownups"), 34, SettingsPanel.OpenWithGate, UiIcon.Lock);
+            laidOut = default;
+            Layout();
         }
 
-        void RefreshProfiles()
+        static void TextLogo(RectTransform rt)
         {
-            if (grid == null) return;
-            for (int i = grid.childCount - 1; i >= 0; i--) Destroy(grid.GetChild(i).gameObject);
-            profileRings.Clear();
-            var store = ProfileStore.Default;
-            int n = store.Profiles.Count + (store.IsFull ? 0 : 1);
-            const int perRow = 4;
-            int k = 0;
-            Vector2 Cell(int i)
-            {
-                int row = i / perRow, rowCount = Mathf.Min(perRow, n - row * perRow);
-                return new Vector2((i % perRow - (rowCount - 1) * 0.5f) * 230f, row == 0 ? 95f : -115f);
-            }
-            foreach (var p in store.Profiles)
-            {
-                string id = p.id;
-                var slot = UiKit.Box(grid, "Slot " + k, new Vector2(0.5f, 0.5f), Cell(k++), new Vector2(190, 190));
-                AvatarBadge.Create(slot, p.avatar, 180, () => Pick(id), out var ring);
-                profileRings.Add((id, ring));
-            }
-            if (!store.IsFull)
-            {
-                var slot = UiKit.Box(grid, "Add", new Vector2(0.5f, 0.5f), Cell(k), new Vector2(180, 180));
-                UiKit.IconButton(slot, UiKit.Green, UiIcon.Plus, AddPlayer);
-                if (store.Profiles.Count == 0)
-                    UiKit.Text(UiKit.Box(grid, "FirstTime", new Vector2(0.5f, 0.5f), new Vector2(0, -130), new Vector2(900, 90)), Loc.Get("boot.first_time"), 36, UiKit.Ink);
-            }
-            UpdateRings();
+            var img = rt.gameObject.AddComponent<Image>();
+            img.raycastTarget = false;
+            UiGloss.Apply(img, UiGlossKind.Button, UiKit.Blue);
+            var t = UiKit.Text(rt, Loc.Get("boot.title"), 96, Color.white);
+            t.rectTransform.offsetMin = new Vector2(36, 28);
+            t.rectTransform.offsetMax = new Vector2(-36, -20);
+            UiText.Style(t, UiTextStyle.Title);
         }
 
-        void UpdateRings()
+        void BuildChip()
         {
+            if (chip == null) return;
+            var box = chip;
+            for (int i = box.childCount - 1; i >= 0; i--) Destroy(box.GetChild(i).gameObject);
+            var holder = UiKit.Fill(box, "Chip");
             var active = ProfileStore.Default.Active;
-            foreach (var (id, ring) in profileRings) ring.enabled = active != null && active.id == id;
-            foreach (var (l, b) in langButtons) UiKit.Recolor(b, l == Loc.Current ? UiKit.Blue : UiKit.Neutral);
-            start.interactable = active != null && !starting;
+            if (active != null) AvatarBadge.Create(holder, active.avatar, 130, () => panels.Show(BootPanels.Card.Players), out _);
+            else UiKit.IconButton(holder, UiKit.Neutral, UiIcon.Player, () => panels.Show(BootPanels.Card.Players));
         }
 
-        void Pick(string id)
+        /// <summary>Wide screens: a column on the left, the mountain to its right. Tall screens: centred, logo on top.</summary>
+        void Layout()
         {
-            var store = ProfileStore.Default;
-            store.SetActive(id);
-            var p = store.Active;
-            if (p != null && p.Lang != Loc.Current) Loc.Current = p.Lang;   // rebuilds the screen
-            UpdateRings();
-        }
-
-        void AddPlayer()
-        {
-            ParentGate.Ask(() => AvatarCreator.Open(p =>
+            var size = new Vector2Int(Screen.width, Screen.height);
+            if (size == laidOut) return;
+            laidOut = size;
+            if (UiScreenScaler.Portrait)
             {
-                if (p != null && p.Lang != Loc.Current) Loc.Current = p.Lang;
-                RefreshProfiles();
-            }));
+                Place(logo, new Vector2(0.5f, 1), 0, -400, 760, 464);
+                var centre = new Vector2(0.5f, 0.5f);
+                Place(play, centre, 0, -50, 540, 156);
+                Place(settings, centre, 0, -218, 460, 116);
+                Place(about, centre, 0, -352, 460, 116);
+            }
+            else
+            {
+                Place(logo, Vector2.up, 340, -200, 560, 342);
+                Place(play, Vector2.up, 340, -460, 420, 138);
+                Place(settings, Vector2.up, 340, -604, 370, 104);
+                Place(about, Vector2.up, 340, -724, 370, 104);
+            }
+            var backdrop = GameObject.Find("Boot Backdrop/Picture");
+            if (backdrop != null) BootBackdrop.Focus((RectTransform)backdrop.transform);
+            PlacePip();
         }
 
-        void StartPressed()
+        static void Place(RectTransform rt, Vector2 anchor, float x, float y, float width, float height)
         {
-            if (starting || ActiveProfile.Get == null) return;
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.anchoredPosition = new Vector2(x, y);
+            rt.sizeDelta = new Vector2(width, height);
+        }
+
+        void PlayPressed()
+        {
+            if (starting) return;
+            if (ActiveProfile.Get == null) { panels.Show(BootPanels.Card.Players); return; }
             starting = true;
-            UpdateRings();
             Log.Info(Area, "start: " + ActiveProfile.Get.avatar + " tier " + ActiveProfile.Tier + " lang " + LangInfo.Code(Loc.Current));
+            panels.Show(BootPanels.Card.None);
             pip.GetComponent<PipMascot>()?.Cheer();
             StartCoroutine(Leave());
         }
@@ -161,23 +169,24 @@ namespace SkiSafe
         void Update()
         {
             if (Time.unscaledTime >= pollAt) { pollAt = Time.unscaledTime + 0.5f; MotionPermission.Poll(); }
-            PlacePip();
+            Layout();
         }
 
-        /// <summary>Pip stands in the bottom-left corner of the view, whatever the screen shape.</summary>
+        /// <summary>Pip stands on the snow in the bottom-left corner, sized to the screen's height.</summary>
         void PlacePip()
         {
             if (cam == null || pip == null) return;
-            var w = cam.ScreenToWorldPoint(new Vector3(Screen.width * 0.13f, Screen.height * 0.06f, 7f));
-            if ((w - pipAt).sqrMagnitude < 0.0001f) return;   // only when the screen shape changed
-            pipAt = w;
-            Vector3 face = -cam.transform.forward;
+            bool tall = UiScreenScaler.Portrait;
+            const float depth = 16f;
+            // a long lens: at 60 degrees a mascot in the corner is stretched and seen from the side
+            cam.fieldOfView = 20f;
+            var feet = cam.ViewportToWorldPoint(new Vector3(tall ? 0.17f : 0.12f, tall ? 0.025f : 0.035f, depth));
+            float viewHeight = 2f * depth * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            Vector3 face = cam.transform.position - feet;
             face.y = 0;
-            pip.SetPositionAndRotation(w, Quaternion.LookRotation(face.sqrMagnitude > 0.001f ? face : Vector3.back));
-            pip.localScale = Vector3.one * 0.7f;
+            pip.SetPositionAndRotation(feet, Quaternion.LookRotation(face.sqrMagnitude > 0.001f ? face : Vector3.back));
+            pip.localScale = Vector3.one * (viewHeight * (tall ? 0.17f : 0.24f) / PipBuilder.ModelHeight);
             pip.GetComponent<PipIdle>().Rebase();
         }
-
-        Vector3 pipAt = new Vector3(9999, 0, 0);
     }
 }

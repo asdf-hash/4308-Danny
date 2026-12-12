@@ -89,7 +89,7 @@ namespace SkiSafe
 
             var safe = UiKit.SafeRoot(root);
             var sw = UiKit.Box(safe, "Switch", new Vector2(0, 0), new Vector2(170, 70), new Vector2(300, 90));
-            UiKit.Button(sw, UiKit.Blue, Loc.Get("map.switch_player"), 32, SceneFlow.ToBoot, UiIcon.Players);
+            UiKit.Button(sw, UiKit.Blue, Loc.Get("map.switch_player"), 32, BootScreen.SwitchPlayer, UiIcon.Players);
             var grown = UiKit.Box(safe, "GrownUps", new Vector2(1, 0), new Vector2(-160, 76), new Vector2(280, 100));
             UiKit.Button(grown, UiKit.Neutral, Loc.Get("ui.grownups"), 32, SettingsPanel.OpenWithGate, UiIcon.Gear);
             PlacePip(first, portrait);
