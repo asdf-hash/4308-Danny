@@ -21,6 +21,8 @@ namespace SkiSafe
         bool awaitingTap;
         float idle;
         bool hinted;
+        readonly StrongHint strongHint = new StrongHint();   // 2 wrong answers on a step: hint really hard (all lessons)
+        bool strongPending;                                   // earned, waiting for the step's moment (sign / skis touch)
         int runId;
         bool pastSign, skisTouched, pastTower;
 
@@ -53,6 +55,8 @@ namespace SkiSafe
             ClearStep();
             idle = 0;
             hinted = false;
+            strongHint.Reset();
+            strongPending = false;
             Log.State("lesson." + LessonId + ".step", run.Index == 0 ? "intro" : LiftOffRules.Id(LiftOffRules.Steps(Tier)[run.Index - 1]), LiftOffRules.Id(s));
             DebugInfo.Set("lift_off.step", LiftOffRules.Id(s) + " (" + (run.Index + 1) + "/" + run.Count + ")");
             switch (s)
@@ -82,6 +86,7 @@ namespace SkiSafe
         {
             idle = 0;
             Glow.On(KidBar);
+            if (strongPending) { GiveStrongHint(LiftOffStep.Bar); return; }
             if (Tier != AgeTier.Little) return;
             if (Coach != null) Coach.Cue(KidBar, LiftOffRules.BarNowKey);
             else Say(LiftOffRules.BarNowKey);
@@ -92,6 +97,7 @@ namespace SkiSafe
         {
             idle = 0;
             ui.SetPulse(true);
+            if (strongPending) { GiveStrongHint(LiftOffStep.Stand); return; }
             if (Tier == AgeTier.Little) Say(LiftOffRules.StandNowKey);
         }
 
@@ -129,12 +135,14 @@ namespace SkiSafe
                 return;
             }
             if (step == LiftOffStep.Clear) RemoveClearSpot(id);   // that place is out; pick from the rest
+            if (strongHint.RecordWrong()) strongPending = true;   // 2nd wrong: hint really hard (once its moment comes)
             int rid = runId;
             void Retry()
             {
                 if (rid != runId || !Flow.Is(LessonPhase.Play)) return;
                 awaitingTap = true;
-                if (step == LiftOffStep.Bar && pastSign) OnSign();
+                if (strongPending && step == LiftOffStep.Clear) GiveStrongHint(step);
+                else if (step == LiftOffStep.Bar && pastSign) OnSign();
                 else if (step == LiftOffStep.Stand && skisTouched) OnSkisTouch();
                 else if (step == LiftOffStep.Clear && Tier == AgeTier.Little && Coach != null) Coach.Cue(ClearSpotTarget);
             }
@@ -221,6 +229,24 @@ namespace SkiSafe
             else if (step == LiftOffStep.Clear) { var id = ClearSpotAt(at, tolerance); if (id != null) HandleTap(id); }
         }
 
+        /// <summary>
+        /// The strong hint (2nd wrong answer, both tiers; replaces Big's timed hint): the bar glows and the instructor
+        /// points at it / STAND pulses / the instructor points at the clear spot, with the shared hint line. Bar and Stand
+        /// wait for their moment (past the sign, skis on the deck) so the hint never points at an early press.
+        /// </summary>
+        void GiveStrongHint(LiftOffStep step)
+        {
+            strongPending = false;
+            hinted = true;
+            Log.Info("lesson." + LessonId, "strong hint after " + StrongHint.AfterWrong + " wrong (" + LiftOffRules.Id(step) + ")");
+            switch (step)
+            {
+                case LiftOffStep.Bar: Glow.On(KidBar); StrongHint.Give(KidBar); break;
+                case LiftOffStep.Stand: ui.SetPulse(true); Say(StrongHint.LineKey); StrongHint.Raise("stand"); break;
+                case LiftOffStep.Clear: StrongHint.Give(ClearSpotTarget); break;
+            }
+        }
+
         void GiveHint(LiftOffStep step)
         {
             hinted = true;
@@ -237,7 +263,7 @@ namespace SkiSafe
         Vector3 BarTapPoint()
         {
             Vector3 end = LiftChairGeo.BarEnd(LiftChairGeo.BarDownDeg);
-            return KidChair.TransformPoint(new Vector3(LiftChairGeo.KidSeatX * 0.5f, end.y, end.z));
+            return KidChair.TransformPoint(new Vector3(LiftTopGeo.KidSeatX * 0.5f, end.y, end.z));
         }
 
         /// <summary>Pixels from a screen point to a world sphere's edge (≤ 0 = on it).</summary>

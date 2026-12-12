@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 namespace SkiSafe
 {
     /// <summary>
-    /// Lesson 2 play: glide and wobble, then the four steps. Tile steps (FallRules.UsesTiles: skis, Big's sit) are a
+    /// Lesson 2 play: glide and wobble, then the tier's steps (FallRules.StepsFor; skis back on: FallingLesson.SkisOn.cs). Tile steps (FallRules.UsesTiles: skis, Big's sit) are a
     /// picture choice (freeze-and-choose tiles of the kid in each pose, from <see cref="FallSnapshots"/>); the other
     /// steps have glowing targets on the snow (one cued target, or Big's side-vs-middle discs). The right answer
     /// plays the real pose on the kid in the world, then the next step. No timer.
@@ -21,6 +21,7 @@ namespace SkiSafe
         FallRun run;
         readonly List<FallTarget> targets = new List<FallTarget>();
         bool awaitingTap;
+        readonly StrongHint worldHint = new StrongHint();   // 2 wrong taps on a step: hint really hard
         int runId;
 
         void StartPlay()
@@ -44,7 +45,7 @@ namespace SkiSafe
             Vector3 a = kidPos, b = kidStopSpot != null ? kidStopSpot.position : new Vector3(-1f, 0, 3.5f);
             for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / GlideSeconds)
             {
-                float e = 1f - (1f - t) * (1f - t);   // slows to a stop
+                float e = Mathf.SmoothStep(0f, 1f, t);   // pushes off gently, slows to a stop
                 PlaceKid(Vector3.Lerp(a, b, e), SlopeGeo.DownhillYaw);
                 yield return null;
             }
@@ -65,9 +66,10 @@ namespace SkiSafe
         {
             var s = run.Step;
             ClearStep();
-            Log.State("lesson." + LessonId + ".step", run.Index == 0 ? "intro" : FallRules.Id(FallRules.Steps[run.Index - 1]), FallRules.Id(s));
-            DebugInfo.Set("falling.step", FallRules.Id(s) + " (" + (run.Index + 1) + "/" + FallRules.Steps.Length + ")" +
+            Log.State("lesson." + LessonId + ".step", run.Index == 0 ? "intro" : FallRules.Id(run.Steps[run.Index - 1]), FallRules.Id(s));
+            DebugInfo.Set("falling.step", FallRules.Id(s) + " (" + (run.Index + 1) + "/" + run.Steps.Length + ")" +
                                           (FallRules.UsesTiles(s, Tier) ? " tiles" : " world"));
+            worldHint.Reset();
             if (FallRules.UsesTiles(s, Tier)) { AskTiles(s); return; }
 
             Spawn(run.Right);
@@ -124,7 +126,9 @@ namespace SkiSafe
                 if (rid != runId || !Flow.Is(LessonPhase.Play)) return;
                 awaitingTap = true;
                 var right = Find(run.Right);
-                if (Coach != null && right != null) Coach.Cue(right.transform);
+                if (right == null) return;
+                if (worldHint.RecordWrong()) StrongHint.Give(right.transform);   // 2nd wrong: point, glow, hint line
+                else if (Coach != null) Coach.Cue(right.transform);
             }
             if (Coach != null) Coach.Explain(FallRules.WrongKey(id), Retry);
             else { Speech.SayKey(FallRules.WrongKey(id)); Retry(); }
@@ -146,6 +150,15 @@ namespace SkiSafe
                     StopGlideSound();
                     yield return PlayPose(FallPoses.TipAndSit);
                     Sfx(snowThumpClip);
+                    yield return WaitTalk(6f);
+                    yield return PopSkisOff();
+                    if (FallRules.LosesRightSki(Tier))
+                    {
+                        // Big: both skis came off, so there's no skis step: feet across the hill, below you
+                        Say("falling.coach.feet_below");
+                        yield return SwingSkis();
+                    }
+                    else Say("falling.coach.ski_off");
                     break;
                 case FallStep.Skis:
                     yield return SwingSkis();
@@ -153,8 +166,14 @@ namespace SkiSafe
                     break;
                 case FallStep.PushUp:
                     Sfx(snowCrunchClip);
-                    yield return PlayPose(FallPoses.PushUp);
+                    yield return PlayPose(PushUpKeys());
                     break;
+                case FallStep.SkiOne: yield return PlaceLoose(true); break;
+                case FallStep.ClearBootOne: yield return KnockBoot(true); break;
+                case FallStep.StepInOne: yield return StepIntoSki(true); break;
+                case FallStep.SkiTwo: yield return PlaceLoose(false); break;
+                case FallStep.ClearBootTwo: yield return KnockBoot(false); break;
+                case FallStep.StepInTwo: yield return StepIntoSki(false); break;
                 case FallStep.MoveAside: yield return MoveAside(); break;
             }
             yield return WaitTalk(8f);
@@ -222,6 +241,12 @@ namespace SkiSafe
                     float x = trailSideSpot != null ? trailSideSpot.position.x : SlopeGeo.TrailHalfWidth - 0.8f;
                     t = FallTarget.Disc(id, SlopeGeo.On(x, kidPos.z), sit, 1.1f, c => FlatMat(c, 0.3f)); break;
                 case FallRules.TrailMiddle: t = FallTarget.Disc(id, SlopeGeo.On(0.6f, kidPos.z - 2.2f), sit, 1.1f, c => FlatMat(c, 0.3f)); break;
+                case FallRules.ClearFirst: case FallRules.ClearSecond: t = BootRing(id); break;
+                // step in: the loose ski itself is the target (glows, the instructor points at it)
+                case FallRules.StepInFirst: case FallRules.StepInSecond:
+                    t = StepInTarget(id);
+                    if (t == null) { Log.Warn("lesson." + LessonId, "no loose ski for " + id); return; }
+                    break;
                 default: Log.Warn("lesson." + LessonId, "no world target for " + id); return;
             }
             targets.Add(t);
@@ -232,7 +257,8 @@ namespace SkiSafe
         void ClearStep()
         {
             awaitingTap = false;
-            foreach (var t in targets) if (t != null) { Glow.Off(t.transform); Destroy(t.gameObject); }
+            foreach (var t in targets)
+                if (t != null) { Glow.Off(t.transform); if (!t.Keep) Destroy(t.gameObject); }   // loose skis stay
             targets.Clear();
             if (FreezeAndChoose.Active != null) FreezeAndChoose.Active.Close(false);
         }

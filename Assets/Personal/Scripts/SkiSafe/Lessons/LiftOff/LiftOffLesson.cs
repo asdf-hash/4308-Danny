@@ -14,6 +14,7 @@ namespace SkiSafe
     /// clear). Both tiers: the bar glows past the sign and STAND pulses when the skis touch. No timer: the chair waits. Poses: <see cref="SkierPoseRig"/> with <see cref="LiftOffPoses"/>.
     /// This file: setup, phases, camera, sound. Steps: .Steps.cs; motions: .Moves.cs; dev pose stepper: .Dev.cs.
     /// </summary>
+    [DefaultExecutionOrder(ExecOrder.Lesson)]
     public partial class LiftOffLesson : LessonBase
     {
         public override string LessonId => LiftOffRules.Lesson;
@@ -197,11 +198,11 @@ namespace SkiSafe
             TickLift(dt);
             if (hum != null && lift != null) hum.volume = Mathf.Lerp(hum.volume, Mathf.Clamp01(Mathf.Abs(lift.Speed) / RideSpeed) * HumVolume, dt * 4f);
             if (Flow.Is(LessonPhase.Play)) TickPlay(dt);
-            UpdateCamera(dt);
         }
 
-        void UpdateCamera(float dt)
+        protected override void UpdateCamera(float dt)
         {
+            if (ui == null) return;
             bool lesson = Flow.Is(LessonPhase.Play) || Flow.Is(LessonPhase.Finale) || devIndex >= 0;
             if (lesson && cameraSpot != null)
             {
@@ -209,17 +210,18 @@ namespace SkiSafe
                 Quaternion rot = cameraSpot.rotation;
                 if (camMode == CamMode.Follow && kid != null)
                 {
-                    // behind the kid's right shoulder (the instructor is on the left) along the lift's heading, riding,
-                    // standing and gliding down the ramp alike: the kid sees the station, the ramp and the signs ahead.
-                    // High enough to pass over the "raise the bar" board; wider and higher for the move-clear step.
+                    // behind the kid's LEFT shoulder (the instructor rides on the kid's right) along the lift's heading, riding, standing and gliding down the ramp alike: the kid sees the
+                    // station, the ramp and the signs ahead. High enough to pass over the "raise the bar" board; for the
+                    // move-clear step it swings back, up and over to the right shoulder (the clear side, the instructor's spot).
                     float wantWide = run != null && run.Step == LiftOffStep.Clear ? 1f : 0f;
                     camWide = Mathf.MoveTowards(camWide, wantWide, dt * 0.6f);
                     float w = Mathf.SmoothStep(0, 1, camWide);
                     Vector3 f = Quaternion.Euler(0, followYaw, 0) * Vector3.forward, r = Vector3.Cross(Vector3.up, f);
                     Vector3 chest = kid.position + Vector3.up * 0.95f;
-                    // 1.5 m right: outside the chairs (the safety bar arms stick out to x ±1.2 m; the chair behind passes here)
+                    // 1.25 m left: between the chair's bar arm (0.92 m left of the kid's seat; the chair behind passes here) and the
+                    // tower poles between the lines; 1.6 m right for the clear step
                     // wide: back and up so every "where now?" place shows (the ramp behind to the bull wheel ahead)
-                    pos = chest - f * Mathf.Lerp(2.6f, 5.5f, w) + r * Mathf.Lerp(1.5f, 1.6f, w) + Vector3.up * Mathf.Lerp(0.9f, 2.6f, w);
+                    pos = chest - f * Mathf.Lerp(2.6f, 5.5f, w) + r * Mathf.Lerp(-1.25f, 1.6f, w) + Vector3.up * Mathf.Lerp(0.9f, 2.6f, w);
                     Vector3 look = chest + f * Mathf.Lerp(7f, 3f, w) + r * Mathf.Lerp(0f, 0.6f, w) - Vector3.up * 0.9f;
                     rot = Quaternion.LookRotation(look - pos);
                 }

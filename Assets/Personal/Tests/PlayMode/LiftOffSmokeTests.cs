@@ -33,6 +33,7 @@ namespace SkiSafe.Tests
         {
             StoreField.SetValue(null, null);
             Time.timeScale = 1f;
+            PolishWatch.Cleanup();
             try { Directory.Delete(folder, true); } catch { }
         }
 
@@ -49,6 +50,7 @@ namespace SkiSafe.Tests
             Assert.IsNotNull(lesson.unloadSign, "unload sign");
             foreach (var f in typeof(LiftOffLesson).GetFields(BindingFlags.Public | BindingFlags.Instance))
                 if (f.FieldType == typeof(AudioClip)) Assert.IsNotNull(f.GetValue(lesson), "sound not assigned: " + f.Name);
+            var watch = PolishWatch.Begin("lift_off", "big");
             Flow(lesson).Go(LessonPhase.Play);
             var chair0 = Object.FindAnyObjectByType<LiftChairs>().chairs[0];
             Assert.AreEqual(chair0, Instructor.Current.transform.parent, "the instructor rides the kid's chair");
@@ -79,13 +81,14 @@ namespace SkiSafe.Tests
             Tap(lesson, LiftOffRules.MoveClear);
 
             yield return WaitFor(lesson, LessonPhase.Results, 60f);
+            yield return SceneSmokeTests.PolishEnd(watch);
             Assert.AreEqual(wrongs, Run(lesson).WrongIds.Count);
             Assert.AreEqual(LiftOffRules.Stars(3 - wrongs, AgeTier.Big), p.GetStars(LiftOffRules.Lesson));
             Assert.Less(Vector3.Distance(kid.position, LiftTopGeo.ClearSpot), 0.2f, "moved clear to the side");
             Assert.IsNull(kid.parent, "off the chair");
             Assert.IsNull(Instructor.Current.transform.parent, "the instructor got off too");
             Assert.Less(Vector3.Distance(Instructor.Current.transform.position, lesson.instructorSpot.position), 0.2f, "the instructor moved to his own side");
-            Assert.Greater(Vector3.Distance(Instructor.Current.transform.position, kid.position), 2f, "apart from the kid");
+            Assert.Greater(Vector3.Distance(Instructor.Current.transform.position, kid.position), 1.2f, "waiting near the kid on the clear side, not on top of them");
         }
 
         [UnityTest, Timeout(180000)]
@@ -94,6 +97,7 @@ namespace SkiSafe.Tests
             var p = ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Bear, 4), AgeTier.Little);
             var lesson = (LiftOffLesson)null;
             yield return Load(l => lesson = l);
+            var watch = PolishWatch.Begin("lift_off", "little");
             Flow(lesson).Go(LessonPhase.Play);
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftOffStep.Bar, Run(lesson).Step);
@@ -118,8 +122,77 @@ namespace SkiSafe.Tests
             Assert.AreEqual(1, Object.FindObjectsByType<FallTarget>().Length, "the wrong place is removed");
             Tap(lesson, LiftOffRules.MoveClear);
             yield return WaitFor(lesson, LessonPhase.Results, 60f);
+            yield return SceneSmokeTests.PolishEnd(watch);
             Assert.AreEqual(LiftOffRules.Stars(2, AgeTier.Little), p.GetStars(LiftOffRules.Lesson));
             CollectionAssert.AreEqual(new[] { LiftOffRules.StopBottom }, Run(lesson).WrongIds);
+        }
+
+        /// <summary>
+        /// The shared "hint really hard after 2 wrong" rule, Big: two early bar presses → once past the sign the bar
+        /// glows and the instructor points at it with the hint line; two early stands → STAND pulses with the hint line
+        /// once the skis touch (never before: early is still wrong); two wrong places → the instructor points at the
+        /// clear spot, which glows.
+        /// </summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator LiftOff_Big_StrongHint_AfterTwoWrong()
+        {
+            ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Fox, 4), AgeTier.Big);
+            var lesson = (LiftOffLesson)null;
+            yield return Load(l => lesson = l);
+            var given = new System.Collections.Generic.List<string>();
+            System.Action<string> onHint = what => given.Add(what);
+            StrongHint.Given += onHint;
+            try
+            {
+                Flow(lesson).Go(LessonPhase.Play);
+                var bar = lesson.lift.bars[0];
+
+                yield return WaitAwait(lesson);
+                Assert.AreEqual(LiftOffStep.Bar, Run(lesson).Step);
+                Assert.IsFalse((bool)Field(lesson, "pastSign"), "test needs the chair before the sign");
+                Judge(lesson, LiftOffRules.BarEarly);
+                Judge(lesson, LiftOffRules.BarEarly);
+                Assert.IsEmpty(given, "no strong hint before the bar's moment (an early press is still wrong)");
+                yield return WaitFlag(lesson, "pastSign", 40f);
+                yield return WaitAwait(lesson);
+                for (int i = 0; i < 5; i++) yield return null;
+                CollectionAssert.Contains(given, bar.name, "2 wrong: strong hint on the bar");
+                Assert.IsNotNull(bar.GetComponent<Glow>(), "the bar glows");
+                Assert.AreEqual(bar, Instructor.Current.CueTarget, "the instructor points at the bar");
+                Tap(lesson, LiftOffLesson.TapBar);
+
+                yield return WaitAwait(lesson);
+                Assert.AreEqual(LiftOffStep.Stand, Run(lesson).Step);
+                Assert.IsFalse((bool)Field(lesson, "skisTouched"), "test needs the skis in the air");
+                int before = given.Count;
+                Judge(lesson, LiftOffRules.StandEarly);
+                Judge(lesson, LiftOffRules.StandEarly);
+                Assert.AreEqual(before, given.Count, "no strong hint while the skis are in the air");
+                yield return WaitFlag(lesson, "skisTouched", 40f);
+                yield return WaitAwait(lesson);
+                for (int i = 0; i < 5; i++) yield return null;
+                CollectionAssert.Contains(given, "stand", "2 wrong: strong hint on STAND");
+                Assert.IsTrue(StandPulsing(lesson), "STAND pulses");
+                Stand(lesson);
+
+                yield return WaitClear(lesson);
+                before = given.Count;
+                Tap(lesson, LiftOffRules.StopBottom);
+                yield return WaitAwait(lesson);
+                Assert.AreEqual(before, given.Count, "1 wrong: no strong hint yet");
+                Tap(lesson, LiftOffRules.FollowChair);
+                yield return WaitAwait(lesson);
+                for (int i = 0; i < 5; i++) yield return null;
+                var clear = System.Array.Find(Object.FindObjectsByType<FallTarget>(), t => t.Id == LiftOffRules.MoveClear);
+                Assert.IsNotNull(clear);
+                CollectionAssert.Contains(given, clear.name, "2 wrong: strong hint on the clear spot");
+                Assert.AreEqual(clear.transform, Instructor.Current.CueTarget, "the instructor points at the clear spot");
+                Assert.IsTrue((bool)Field(lesson, "hinted"), "replaces Big's timed hint");
+                Tap(lesson, LiftOffRules.MoveClear);
+                yield return WaitFor(lesson, LessonPhase.Results, 60f);
+                Assert.AreEqual(3, given.Count, "one strong hint per step");
+            }
+            finally { StrongHint.Given -= onHint; }
         }
 
         // ───────────── helpers ─────────────
@@ -145,6 +218,9 @@ namespace SkiSafe.Tests
 
         static void Tap(MonoBehaviour l, string target) =>
             l.GetType().GetMethod("HandleTap", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(l, new object[] { target });
+
+        static void Judge(MonoBehaviour l, string id) =>
+            l.GetType().GetMethod("Judge", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(l, new object[] { id });
 
         static bool StandPulsing(MonoBehaviour l)
         {

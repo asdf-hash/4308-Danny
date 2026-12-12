@@ -9,30 +9,51 @@ namespace SkiSafe.Tests
     public class FallingTests
     {
         [Test]
-        public void Steps_InOrder_WithRightTargets()
+        public void Steps_PerTier_InStoryOrder()
         {
-            CollectionAssert.AreEqual(new[] { FallStep.Sit, FallStep.Skis, FallStep.PushUp, FallStep.MoveAside }, FallRules.Steps);
+            CollectionAssert.AreEqual(new[] { FallStep.Sit, FallStep.Skis, FallStep.PushUp, FallStep.SkiTwo, FallStep.ClearBootTwo, FallStep.StepInTwo, FallStep.MoveAside },
+                FallRules.StepsFor(AgeTier.Little), "Little: one ski off");
+            CollectionAssert.AreEqual(new[] { FallStep.Sit, FallStep.PushUp, FallStep.SkiOne, FallStep.ClearBootOne, FallStep.StepInOne,
+                                              FallStep.SkiTwo, FallStep.ClearBootTwo, FallStep.StepInTwo, FallStep.MoveAside },
+                FallRules.StepsFor(AgeTier.Big), "Big: both skis off, feet swung across automatically");
+            foreach (var t in new[] { AgeTier.Little, AgeTier.Big })
+            {
+                var list = new List<FallStep>(FallRules.StepsFor(t));
+                foreach (var pair in new[] { (FallStep.ClearBootOne, FallStep.StepInOne), (FallStep.ClearBootTwo, FallStep.StepInTwo) })
+                    if (list.Contains(pair.Item2)) Assert.AreEqual(list.IndexOf(pair.Item2) - 1, list.IndexOf(pair.Item1), "clear the boot right before stepping in");
+            }
+            foreach (var t in new[] { AgeTier.Little, AgeTier.Big })
+            {
+                int last = -1;
+                foreach (var s in FallRules.StepsFor(t)) { Assert.Greater(FallRules.StepIndex(s), last, "story order"); last = FallRules.StepIndex(s); }
+            }
+            Assert.IsFalse(FallRules.LosesRightSki(AgeTier.Little));
+            Assert.IsTrue(FallRules.LosesRightSki(AgeTier.Big));
             Assert.AreEqual(FallRules.Side, FallRules.Right(FallStep.Sit));
             Assert.AreEqual(FallRules.AcrossBelow, FallRules.Right(FallStep.Skis));
             Assert.AreEqual(FallRules.Hands, FallRules.Right(FallStep.PushUp));
+            Assert.AreEqual(FallRules.FirstAcross, FallRules.Right(FallStep.SkiOne));
+            Assert.AreEqual(FallRules.LooseAbove, FallRules.Right(FallStep.SkiTwo));
             Assert.AreEqual(FallRules.TrailSide, FallRules.Right(FallStep.MoveAside));
         }
 
         [Test]
         public void Tiers_TilesForRealChoices_WorldForSingleActions()
         {
-            // skis: tiles in both tiers; sit: tiles for Big, one world target for Little; push / aside: world
-            Assert.IsTrue(FallRules.UsesTiles(FallStep.Skis, AgeTier.Little));
-            Assert.IsTrue(FallRules.UsesTiles(FallStep.Skis, AgeTier.Big));
-            Assert.IsTrue(FallRules.UsesTiles(FallStep.Sit, AgeTier.Big));
-            Assert.IsFalse(FallRules.UsesTiles(FallStep.Sit, AgeTier.Little));
+            // tiles: skis, Big's sit, where each ski goes; world: Little's sit, push up, step-ins (the ski itself), move aside
             foreach (var t in new[] { AgeTier.Little, AgeTier.Big })
             {
-                Assert.IsFalse(FallRules.UsesTiles(FallStep.PushUp, t));
-                Assert.IsFalse(FallRules.UsesTiles(FallStep.MoveAside, t));
+                Assert.IsTrue(FallRules.UsesTiles(FallStep.Skis, t));
+                Assert.IsTrue(FallRules.UsesTiles(FallStep.SkiOne, t));
+                Assert.IsTrue(FallRules.UsesTiles(FallStep.SkiTwo, t));
+                foreach (var w in new[] { FallStep.PushUp, FallStep.ClearBootOne, FallStep.StepInOne, FallStep.ClearBootTwo, FallStep.StepInTwo, FallStep.MoveAside })
+                    Assert.IsFalse(FallRules.UsesTiles(w, t), w + " " + t);
+                foreach (var single in new[] { FallStep.PushUp, FallStep.ClearBootOne, FallStep.StepInOne, FallStep.ClearBootTwo, FallStep.StepInTwo })
+                    Assert.IsTrue(FallRules.CueAtStart(single, t), "one thing to do: highlighted " + single);
             }
-            // tiles: right first, Little 2 / Big 4
-            foreach (var s in new[] { FallStep.Sit, FallStep.Skis })
+            Assert.IsTrue(FallRules.UsesTiles(FallStep.Sit, AgeTier.Big));
+            Assert.IsFalse(FallRules.UsesTiles(FallStep.Sit, AgeTier.Little));
+            foreach (var s in new[] { FallStep.Sit, FallStep.Skis, FallStep.SkiOne, FallStep.SkiTwo })
             {
                 var all = FallRules.AllOptions(s);
                 Assert.AreEqual(4, all.Length);
@@ -40,11 +61,9 @@ namespace SkiSafe.Tests
                 Assert.AreEqual(3, FallRules.Decoys(s, AgeTier.Big).Length);
                 foreach (var id in all) CollectionAssert.Contains(FallRules.TileIds, id);
             }
-            Assert.AreEqual(1, FallRules.Decoys(FallStep.Skis, AgeTier.Little).Length);
-            // world: a single cued target, except Big's side-vs-middle discs
+            Assert.AreEqual(1, FallRules.Decoys(FallStep.SkiTwo, AgeTier.Little).Length, "Little: 2 tiles");
             Assert.IsEmpty(FallRules.Decoys(FallStep.Sit, AgeTier.Little));
             Assert.IsTrue(FallRules.CueAtStart(FallStep.Sit, AgeTier.Little));
-            Assert.IsTrue(FallRules.CueAtStart(FallStep.PushUp, AgeTier.Big));
             Assert.IsTrue(FallRules.CueAtStart(FallStep.MoveAside, AgeTier.Little));
             CollectionAssert.AreEqual(new[] { FallRules.TrailMiddle }, FallRules.Decoys(FallStep.MoveAside, AgeTier.Big));
             Assert.IsFalse(FallRules.CueAtStart(FallStep.MoveAside, AgeTier.Big));
@@ -79,7 +98,7 @@ namespace SkiSafe.Tests
             foreach (var tier in new[] { AgeTier.Little, AgeTier.Big })
             {
                 var r = new FallRun(tier);
-                foreach (var s in FallRules.Steps)
+                foreach (var s in FallRules.StepsFor(tier))
                 {
                     Assert.AreEqual(s, r.Step);
                     AnswerRight(r);
@@ -88,6 +107,7 @@ namespace SkiSafe.Tests
                     r.Advance();
                 }
                 Assert.IsTrue(r.Done);
+                Assert.AreEqual(FallRules.StepsFor(tier).Length, r.FirstTryRight);
                 Assert.AreEqual(3, r.Stars, tier.ToString());
             }
         }
@@ -106,18 +126,26 @@ namespace SkiSafe.Tests
             sit.Pick(FallRules.Side);
             r.Record(sit);
             Assert.IsTrue(r.Advance());
-            AnswerRight(r);   // skis (tiles)
-            r.Advance();
-            Assert.AreEqual(FallStep.PushUp, r.Step);
+            Assert.AreEqual(FallStep.PushUp, r.Step, "Big has no skis step");
             Assert.AreEqual(ChoiceResult.Ignored, r.Tap(FallRules.TrailMiddle), "not on the snow this step");
             Assert.AreEqual(ChoiceResult.Right, r.Tap(FallRules.Hands));
+            r.Advance();
+            AnswerRight(r); r.Advance();   // first ski (tiles)
+            Assert.AreEqual(ChoiceResult.Right, r.Tap(FallRules.ClearFirst));
+            r.Advance();
+            Assert.AreEqual(ChoiceResult.Right, r.Tap(FallRules.StepInFirst));
+            r.Advance();
+            AnswerRight(r); r.Advance();   // second ski (tiles)
+            Assert.AreEqual(ChoiceResult.Right, r.Tap(FallRules.ClearSecond));
+            r.Advance();
+            Assert.AreEqual(ChoiceResult.Right, r.Tap(FallRules.StepInSecond));
             r.Advance();
             Assert.AreEqual(ChoiceResult.Wrong, r.Tap(FallRules.TrailMiddle));
             Assert.AreEqual(ChoiceResult.Right, r.Tap(FallRules.TrailSide));
             r.Advance();
             Assert.IsTrue(r.Done);
-            Assert.AreEqual(2, r.FirstTryRight);
-            Assert.AreEqual(FallRules.Stars(2), r.Stars);
+            Assert.AreEqual(7, r.FirstTryRight);
+            Assert.AreEqual(FallRules.Stars(7, AgeTier.Big), r.Stars);
             CollectionAssert.AreEqual(new[] { FallRules.Forward, FallRules.TrailMiddle }, r.WrongIds);
         }
 
@@ -128,15 +156,45 @@ namespace SkiSafe.Tests
             // across below: the skis (root) end up nearer the camera (downhill, -z) than across above
             Assert.Less(FallShot.For(FallRules.AcrossBelow).offset.z, FallShot.For(FallRules.AcrossAbove).offset.z);
             Assert.Greater(FallShot.For(FallRules.Crossed).pose.feetCross, 10f);
+            // ski-on tiles: skis off the feet and a loose ski lying in the shot
+            var first = FallShot.For(FallRules.FirstAcross);
+            Assert.IsTrue(first.offL && first.offR && first.loose, "first ski: both off, one loose");
+            var loose = FallShot.For(FallRules.LooseAbove);
+            Assert.IsTrue(loose.offL && !loose.offR && loose.loose, "loose ski: left off, right on");
         }
 
         [Test]
-        public void Stars_FollowStarRules()
+        public void SkiPlaces_RightAnswersMatchTheFeet()
         {
-            Assert.AreEqual(3, FallRules.Stars(4));
-            Assert.AreEqual(2, FallRules.Stars(2));
-            Assert.AreEqual(2, FallRules.Stars(1));   // lenient: only nothing right is 1 star
-            Assert.AreEqual(1, FallRules.Stars(0));
+            // the right answers put the loose ski where the step-in foot goes: under the downhill (right) foot first, then above
+            Assert.AreEqual(FallSkiPlace.OnFoot(true).offset, FallSkiPlace.For(FallRules.FirstAcross).offset);
+            Assert.AreEqual(FallSkiPlace.OnFoot(false).offset, FallSkiPlace.For(FallRules.LooseAbove).offset);
+            Assert.Greater(FallSkiPlace.OnFoot(true).offset.x, 0f, "right = downhill when standing across");
+            Assert.Less(FallSkiPlace.OnFoot(false).offset.x, 0f, "left = uphill (above you)");
+            Assert.Greater(FallSkiPlace.For(FallRules.LooseBelow).offset.x, FallSkiPlace.OnFoot(true).offset.x, "below = further downhill");
+            Assert.AreEqual(0f, FallSkiPlace.For(FallRules.FirstAcross).yaw, "across the hill, like the kid's skis");
+            Assert.AreEqual(90f, Mathf.Abs(FallSkiPlace.For(FallRules.LooseDownhill).yaw));
+            // the boot waits out of the way of its ski, and a step-in ends with that foot back in place
+            Assert.Greater(FallSkiPoses.BootAside.magnitude, 0.2f);
+            var keys = FallSkiPoses.StepIn(false, FallSkiPoses.StandOneSki);
+            Assert.Greater(keys[0].pose.footL.y, 0.1f, "the boot lifts");
+            Assert.AreEqual(Vector3.zero, keys[keys.Length - 1].pose.footL, "heel down = in place");
+            Assert.AreEqual(Vector3.zero, keys[keys.Length - 1].pose.footR);
+            Assert.AreEqual(FallSkiPoses.StandBoots.footR, FallSkiPoses.StepIn(false, FallSkiPoses.StandBoots)[0].pose.footR, "the other foot stays put");
+            var knock = FallSkiPoses.KnockBoot(true, FallSkiPoses.StandBoots);
+            Assert.Greater(knock[0].pose.footR.y, 0.05f, "the boot lifts to knock");
+            Assert.AreEqual(FallSkiPoses.StandBoots.footR, knock[knock.Length - 1].pose.footR, "and ends where it waited");
+            Assert.Greater(FallSkiPoses.BootSpot(true).x, FallSkiPlace.OnFoot(true).offset.x, "the free right boot waits off its ski spot");
+        }
+
+        [Test]
+        public void Stars_FollowStarRules_PerTierStepCount()
+        {
+            Assert.AreEqual(3, FallRules.Stars(7, AgeTier.Little));
+            Assert.AreEqual(3, FallRules.Stars(9, AgeTier.Big));
+            Assert.AreEqual(2, FallRules.Stars(6, AgeTier.Little));
+            Assert.AreEqual(2, FallRules.Stars(2, AgeTier.Big));   // lenient: ≥ 15% first try = 2 stars
+            Assert.AreEqual(1, FallRules.Stars(0, AgeTier.Little));
         }
 
         [Test]
@@ -229,14 +287,17 @@ namespace SkiSafe.Tests
             var keys = new List<string>
             {
                 "falling.title", "falling.tip.1", "falling.tip.2", "falling.tip.3", "falling.hint", "falling.hint.little",
-                "falling.coach.intro", "falling.coach.wobble", "falling.coach.finale", "falling.remember.all_good",
+                "falling.coach.intro", "falling.coach.wobble", "falling.coach.ski_off", "falling.coach.feet_below", "falling.coach.finale", "falling.remember.all_good",
                 "falling.result.1", "falling.result.2", "falling.result.3", "ui.start", "ui.try_again", "ui.map", "ui.remember",
             };
             foreach (var s in FallRules.Steps)
             {
-                if (s == FallStep.Sit || s == FallStep.Skis) keys.Add(FallRules.QuestionKey(s));
-                keys.Add(FallRules.PromptKey(s, AgeTier.Little));
-                keys.Add(FallRules.PromptKey(s, AgeTier.Big));
+                if (FallRules.UsesTiles(s, AgeTier.Big)) keys.Add(FallRules.QuestionKey(s));
+                if (!FallRules.UsesTiles(s, AgeTier.Little) || !FallRules.UsesTiles(s, AgeTier.Big))
+                {
+                    keys.Add(FallRules.PromptKey(s, AgeTier.Little));
+                    keys.Add(FallRules.PromptKey(s, AgeTier.Big));
+                }
                 keys.Add(FallRules.GoodKey(s));
             }
             foreach (var id in FallRules.AllIds) { keys.Add(FallRules.WrongKey(id)); keys.Add(FallRules.OptionKey(id)); }

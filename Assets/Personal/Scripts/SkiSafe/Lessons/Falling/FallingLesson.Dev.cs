@@ -6,7 +6,7 @@ namespace SkiSafe
 {
     /// <summary>
     /// Dev pose stepper (editor and development builds only): &lt; / &gt; buttons at the top right walk the kid backwards
-    /// and forwards through every pose of the fall and get-up, easing between them, so a pose can be judged and
+    /// and forwards through every pose of the fall, the get-up and putting skis back on (ski-off states included), easing between them, so a pose can be judged and
     /// replayed in both directions. The first press stops the lesson's own steps (choice panel) for that run;
     /// START / TRY AGAIN starts a normal run again.
     /// </summary>
@@ -16,10 +16,13 @@ namespace SkiSafe
 
         enum DevSpot { Stop, Across, Aside }
 
+        /// <summary>Skis on the feet for a dev key: both, the left one off (loose above), or none (both loose, in place).</summary>
+        enum DevSkis { Both, LeftOff, None }
+
         struct DevKey
         {
-            public string name; public SkierPose pose; public DevSpot spot;
-            public DevKey(string n, SkierPose p, DevSpot s) { name = n; pose = p; spot = s; }
+            public string name; public SkierPose pose; public DevSpot spot; public DevSkis skis;
+            public DevKey(string n, SkierPose p, DevSpot s, DevSkis k = DevSkis.Both) { name = n; pose = p; spot = s; skis = k; }
         }
 
         static readonly DevKey[] DevKeys =
@@ -31,6 +34,14 @@ namespace SkiSafe
             new DevKey("sit, skis across", FallPoses.Sit, DevSpot.Across),
             new DevKey("hands down", FallPoses.PushHands, DevSpot.Across),
             new DevKey("pushing up", FallPoses.PushMid, DevSpot.Across),
+            new DevKey("in boots (Big)", FallSkiPoses.StandBoots, DevSpot.Across, DevSkis.None),
+            new DevKey("knock boot R", FallSkiPoses.KnockBoot(true, FallSkiPoses.StandBoots)[0].pose, DevSpot.Across, DevSkis.None),
+            new DevKey("step in R: lift", FallSkiPoses.StepIn(true, FallSkiPoses.StandBoots)[0].pose, DevSpot.Across, DevSkis.None),
+            new DevKey("step in R: toe", FallSkiPoses.StepIn(true, FallSkiPoses.StandBoots)[1].pose, DevSpot.Across, DevSkis.None),
+            new DevKey("one ski, loose above", FallSkiPoses.StandOneSki, DevSpot.Across, DevSkis.LeftOff),
+            new DevKey("knock boot L", FallSkiPoses.KnockBoot(false, FallSkiPoses.StandOneSki)[0].pose, DevSpot.Across, DevSkis.LeftOff),
+            new DevKey("step in L: lift", FallSkiPoses.StepIn(false, FallSkiPoses.StandOneSki)[0].pose, DevSpot.Across, DevSkis.LeftOff),
+            new DevKey("step in L: toe", FallSkiPoses.StepIn(false, FallSkiPoses.StandOneSki)[1].pose, DevSpot.Across, DevSkis.LeftOff),
             new DevKey("standing across", FallPoses.Stand, DevSpot.Across),
             new DevKey("at the side", FallPoses.Stand, DevSpot.Aside),
         };
@@ -84,6 +95,7 @@ namespace SkiSafe
             float toYaw = k.spot == DevSpot.Stop ? SlopeGeo.DownhillYaw : SlopeGeo.AcrossYaw;
 
             pose.Play(new[] { new SkierPose.Key(k.pose, DevSeconds) });
+            DevSkiState(k.skis);
             Vector3 from = kidPos;
             float fromYaw = kidYaw;
             bool swing = Mathf.Abs(Mathf.DeltaAngle(fromYaw, toYaw)) > 1f && k.spot != DevSpot.Aside;
@@ -97,6 +109,19 @@ namespace SkiSafe
                 yield return null;
             }
             PlaceKid(to, toYaw);
+        }
+
+        /// <summary>Skis for a dev key: hides skis on the kid and lays the loose ones in their places at once.</summary>
+        void DevSkiState(DevSkis k)
+        {
+            ResetSkis();
+            if (k == DevSkis.Both) return;
+            bool none = k == DevSkis.None;
+            skiSet?.Show(false, !none);
+            looseL = MakeLoose(false);
+            if (none) looseR = MakeLoose(true);
+            StartCoroutine(MoveLoose(looseL, FallSkiPlace.OnFoot(false), DevSeconds, 0f));   // follow the kid's move
+            if (none) StartCoroutine(MoveLoose(looseR, FallSkiPlace.OnFoot(true), DevSeconds, 0f));
         }
     }
 }

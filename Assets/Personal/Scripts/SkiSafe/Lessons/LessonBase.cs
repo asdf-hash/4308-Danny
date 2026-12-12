@@ -23,9 +23,19 @@ namespace SkiSafe
 
         /// <summary>Lesson camera (Camera.main, created if missing).</summary>
         protected Camera Cam { get; private set; }
-        Vector3 camPos;
-        Quaternion camRot;
-        bool camInit;
+        Vector3 camPos, camVel, goalPos, goalVel;          // two cascaded springs: goal chases the target, camera chases the goal
+        Quaternion camRot, goalRot;
+        float camAngVel, goalAngVel, fovVel, fovGoal, fovGoalVel;
+        bool fovInit;
+        bool camInit, cutNext;
+        int phaseFrame = -10;
+
+        /// <summary>Frame of the last deliberate camera cut (tests don't count it as a jump).</summary>
+        public static int CameraCutFrame = -1;
+        /// <summary>Frame Pip was last placed (appearing somewhere new is not motion).</summary>
+        public static int PipPlacedFrame = -1;
+        /// <summary>A phase change that moves the camera further than this cuts instead of flying (through the scenery).</summary>
+        public const float CutDistance = 6f;
 
         protected virtual void Awake()
         {
@@ -39,7 +49,8 @@ namespace SkiSafe
                 var cgo = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)) { tag = "MainCamera" };
                 Cam = cgo.GetComponent<Camera>();
             }
-            Flow.Changed += (from, to) => OnPhaseChanged(from, to);
+            Flow.Changed += (from, to) => { phaseFrame = Time.frameCount; OnPhaseChanged(from, to); };
+            Cam.gameObject.AddComponent<LessonCamera>().lesson = this;
             SettingsPanel.SkipLevelRequested += HandleSkip;
             SettingsPanel.Closed += HandleSettingsClosed;
             Loc.Changed += HandleLang;
@@ -122,6 +133,7 @@ namespace SkiSafe
             if (Pip == null) return;
             Pip.gameObject.SetActive(true);
             Pip.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
+            PipPlacedFrame = Time.frameCount;
             Pip.localScale = Vector3.one * scale;
             pipIdle.Rebase();
         }
@@ -156,20 +168,56 @@ namespace SkiSafe
         public static float VerticalFov(float horizontalFov, float aspect) =>
             2f * Mathf.Atan(Mathf.Tan(horizontalFov * 0.5f * Mathf.Deg2Rad) / Mathf.Max(0.3f, aspect)) * Mathf.Rad2Deg;
 
-        /// <summary>Eases the camera toward a pose (snaps on the first call).</summary>
+        /// <summary>Sets the camera for this frame; called by <see cref="LessonCamera"/> in LateUpdate, after every character has moved and solved.</summary>
+        protected virtual void UpdateCamera(float dt) { }
+
+        internal void TickCamera() { if (Cam != null) UpdateCamera(Mathf.Min(Time.unscaledDeltaTime, 0.05f)); }
+
+        /// <summary>The next <see cref="MoveCamera"/> jumps straight to its pose (a cut, e.g. behind a title card).</summary>
+        protected void CutCamera() => cutNext = true;
+
+        /// <summary>
+        /// Moves the camera toward a pose on a critically damped spring (position, rotation and FOV keep their speed,
+        /// so a new target never starts or stops the camera at full speed); <paramref name="sharpness"/> ≈ 1/seconds.
+        /// Snaps on the first call, on <see cref="CutCamera"/>, and right after a phase change that would fly further
+        /// than <see cref="CutDistance"/>.
+        /// </summary>
         protected void MoveCamera(Vector3 pos, Quaternion rot, float sharpness, float dt)
         {
-            if (!camInit) { camPos = pos; camRot = rot; camInit = true; }
+            bool cut = !camInit || cutNext || (Time.frameCount - phaseFrame <= 2 && Vector3.Distance(camPos, pos) > CutDistance);
+            if (cut)
+            {
+                if (camInit) CameraCutFrame = Time.frameCount;
+                camPos = goalPos = pos; camRot = goalRot = rot; camInit = true; cutNext = false;
+                camVel = goalVel = Vector3.zero; camAngVel = goalAngVel = 0f;
+            }
             else
             {
-                float k = 1f - Mathf.Exp(-sharpness * dt);
-                camPos = Vector3.Lerp(camPos, pos, k);
-                camRot = Quaternion.Slerp(camRot, rot, k);
+                // a single spring still kicks at full acceleration when the target jumps (phase change, new shot);
+                // two in a row start from zero acceleration and settle in about the same time
+                float tau = 0.65f / Mathf.Max(0.1f, sharpness);
+                goalPos = Vector3.SmoothDamp(goalPos, pos, ref goalVel, tau, Mathf.Infinity, dt);
+                camPos = Vector3.SmoothDamp(camPos, goalPos, ref camVel, tau, Mathf.Infinity, dt);
+                goalRot = SpringRot(goalRot, rot, ref goalAngVel, tau, dt);
+                camRot = SpringRot(camRot, goalRot, ref camAngVel, tau, dt);
             }
             Cam.transform.SetPositionAndRotation(camPos, camRot);
         }
 
-        protected void EaseFov(float fov, float dt) => Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, fov, dt * 3f);
+        static Quaternion SpringRot(Quaternion from, Quaternion to, ref float angVel, float tau, float dt)
+        {
+            float ang = Quaternion.Angle(from, to);
+            if (ang <= 1e-3f) { angVel = 0f; return to; }
+            float a = Mathf.SmoothDamp(ang, 0f, ref angVel, tau, Mathf.Infinity, dt);
+            return Quaternion.Slerp(to, from, Mathf.Clamp01(a / ang));
+        }
+
+        protected void EaseFov(float fov, float dt)
+        {
+            if (!fovInit || Time.frameCount == CameraCutFrame) { Cam.fieldOfView = fovGoal = fov; fovVel = fovGoalVel = 0f; fovInit = true; return; }
+            fovGoal = Mathf.SmoothDamp(fovGoal, fov, ref fovGoalVel, 0.18f, Mathf.Infinity, dt);
+            Cam.fieldOfView = Mathf.SmoothDamp(Cam.fieldOfView, fovGoal, ref fovVel, 0.18f, Mathf.Infinity, dt);
+        }
 
         /// <summary>Stage shot: looks at a character (facing yaw) from in front, framed above the UI card.</summary>
         protected void StageShot(Vector3 basePos, float yaw, float size, out Vector3 pos, out Quaternion rot)

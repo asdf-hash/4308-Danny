@@ -10,6 +10,7 @@ namespace SkiSafe
     /// target (glow, turn toward it, point with arm IK). Stands for "your grown-up"; never the answer to a
     /// real-world safety rule. Uses unscaled time so it works during a freeze.
     /// </summary>
+    [DefaultExecutionOrder(ExecOrder.Instructor)]
     public class Instructor : MonoBehaviour
     {
         const string Area = "instructor";
@@ -255,12 +256,17 @@ namespace SkiSafe
             transform.eulerAngles = e;
         }
 
+        bool noPoint;
+
+        /// <summary>Seated and the target is behind or above the shoulders; with a band either way so a target near the
+        /// edge (the bar swinging up) doesn't toggle pointing on and off frame by frame.</summary>
         bool SeatedNoPoint(Vector3 target)
         {
-            if (posture == null || posture.SeatedBlend < 0.5f) return false;
+            if (posture == null || posture.SeatedBlend < 0.5f) return noPoint = false;
             Vector3 local = transform.InverseTransformPoint(target);
             Vector3 neck = head != null ? transform.InverseTransformPoint(head.position) : Vector3.up * 1.2f;
-            return local.z < 0.25f || local.y > neck.y;
+            float band = noPoint ? -0.08f : 0.08f;   // already off: needs to come clearly back in front / below
+            return noPoint = local.z < 0.25f + band || local.y > neck.y - band;
         }
 
         static Vector3 TargetPoint(Transform t)
@@ -278,14 +284,17 @@ namespace SkiSafe
             else if (Camera.main != null) p = Camera.main.transform.position;
             else return Quaternion.identity;
 
+            // from the chest: the head already turns with the spine's twist (seated / feet locked)
             Vector3 fwd = transform.forward; fwd.y = 0;
             if (fwd.sqrMagnitude < 1e-6f) return Quaternion.identity;
-            fwd.Normalize();
+            fwd = Quaternion.AngleAxis(posture != null ? posture.Twist : 0f, Vector3.up) * fwd.normalized;
             Vector3 right = Vector3.Cross(Vector3.up, fwd);
             Vector3 d = p - head.position;
             float horiz = new Vector2(Vector3.Dot(d, fwd), Vector3.Dot(d, right)).magnitude;
             float yaw = Mathf.Atan2(Vector3.Dot(d, right), Vector3.Dot(d, fwd)) * Mathf.Rad2Deg;
             float pitch = Mathf.Atan2(d.y, Mathf.Max(0.001f, horiz)) * Mathf.Rad2Deg;
+            // a target behind: look ahead instead of pinning at the limit (and swinging across when it passes ±180°)
+            if (Mathf.Abs(yaw) > 120f) { yaw = 0f; pitch = 0f; }
             yaw = Mathf.Clamp(yaw, -LookYawLimit, LookYawLimit);
             pitch = Mathf.Clamp(pitch, -LookPitchLimit, LookPitchLimit);
             Vector3 dir = Quaternion.AngleAxis(yaw, Vector3.up) * (Quaternion.AngleAxis(-pitch, right) * fwd);

@@ -13,11 +13,37 @@ namespace SkiSafe
     {
         public static readonly Color Colour = new Color(0.35f, 0.85f, 1f);
 
-        public string Id { get; private set; }
+        /// <summary>Tap id (a loose ski gets the id of the step that steps into it).</summary>
+        public string Id { get; set; }
+        /// <summary>Survives a step change (a loose ski lying in the snow); the lesson removes it itself.</summary>
+        public bool Keep { get; set; }
+        bool still;   // no pulsing (a ski lying in the snow)
         /// <summary>Rough world radius, for the tap tolerance.</summary>
         public float Radius { get; private set; }
         Transform ball;
         float phase;
+
+        /// <summary>Ski lengths around the binding (boot) point: the Winter Runner kid's ski (1.438 m ahead, 0.679 m behind).</summary>
+        public const float SkiAhead = 1.438f, SkiBehind = 0.679f;
+
+        /// <summary>
+        /// PLACEHOLDER loose ski lying in the snow (named "Loose Ski … (placeholder)"; swap for a real single-ski model):
+        /// origin = the binding point on the snow, the ski along its forward (z), red like the kid's skis, a dark
+        /// binding block. No ball, no pulse: the instructor's cue glows it when it's the thing to step into.
+        /// </summary>
+        public static FallTarget Ski(string name, Func<Color, Material> mat)
+        {
+            var t = Make("", Vector3.zero, Quaternion.identity, 0.35f);
+            t.gameObject.name = "Loose Ski " + name + " (placeholder)";
+            t.Keep = true;
+            t.still = true;
+            var red = mat(new Color(0.86f, 0.12f, 0.12f));
+            float len = SkiAhead + SkiBehind, mid = (SkiAhead - SkiBehind) * 0.5f;
+            Part(PrimitiveType.Cube, "Ski", t.transform, new Vector3(0, 0.0125f, mid - 0.06f), Quaternion.identity, new Vector3(0.09f, 0.025f, len - 0.12f), red);
+            Part(PrimitiveType.Cube, "Tip", t.transform, new Vector3(0, 0.035f, SkiAhead - 0.06f), Quaternion.Euler(-25f, 0, 0), new Vector3(0.09f, 0.022f, 0.14f), red);
+            Part(PrimitiveType.Cube, "Binding", t.transform, new Vector3(0, 0.05f, 0.02f), Quaternion.identity, new Vector3(0.085f, 0.05f, 0.3f), mat(new Color(0.18f, 0.18f, 0.2f)));
+            return t;
+        }
 
         public static FallTarget Disc(string id, Vector3 pos, Quaternion rot, float diameter, Func<Color, Material> mat)
         {
@@ -87,6 +113,7 @@ namespace SkiSafe
 
         void Update()
         {
+            if (still) return;
             float t = Time.unscaledTime + phase;
             if (ball != null) ball.localPosition = new Vector3(0, 0.7f + Mathf.Sin(t * 3f) * 0.08f, 0);
             float s = 1f + Mathf.Sin(t * 2.2f) * 0.04f;

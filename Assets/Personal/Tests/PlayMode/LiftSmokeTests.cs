@@ -34,6 +34,7 @@ namespace SkiSafe.Tests
         {
             StoreField.SetValue(null, null);
             Time.timeScale = 1f;
+            PolishWatch.Cleanup();
             try { Directory.Delete(folder, true); } catch { }
         }
 
@@ -49,6 +50,7 @@ namespace SkiSafe.Tests
             Assert.Greater(Object.FindAnyObjectByType<LiftChairs>().chairs.Length, 10);
             foreach (var f in typeof(LiftOnLesson).GetFields(BindingFlags.Public | BindingFlags.Instance))
                 if (f.FieldType == typeof(AudioClip)) Assert.IsNotNull(f.GetValue(lesson), "sound not assigned: " + f.Name);
+            var watch = PolishWatch.Begin("lift_on", "big");
             Flow(lesson).Go(LessonPhase.Play);
 
             float t = 0;
@@ -62,10 +64,25 @@ namespace SkiSafe.Tests
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftStep.Line, Run(lesson).Step);
             Assert.IsFalse((bool)Field(lesson, "prevPassed"), "the chair in front is still coming");
+            var hints = new System.Collections.Generic.List<string>();
+            System.Action<string> onHint = h => hints.Add(h);
+            StrongHint.Given += onHint;
+            try
+            {
             Tap(lesson, LiftOnLesson.TapLine);
             Assert.AreEqual(LiftStep.Line, Run(lesson).Step, "early tap: stays on the blue line");
             CollectionAssert.Contains(Run(lesson).WrongIds, LiftRules.LineEarly);
+            yield return WaitAwait(lesson);
+            if (!(bool)Field(lesson, "prevPassed"))
+            {
+                Tap(lesson, LiftOnLesson.TapLine);   // 2nd wrong: strong hint, given once the chair in front has passed
+                yield return WaitAwait(lesson);
+            }
             yield return WaitPassed(lesson);
+            yield return null;
+            Assert.AreEqual(1, hints.Count, "2nd wrong line tap: one strong hint");
+            Assert.AreEqual(Object.FindAnyObjectByType<LiftOnLesson>().loadLine.name, hints[0], "the strong hint is on the red line");
+            Assert.AreSame(Object.FindAnyObjectByType<LiftOnLesson>().loadLine, Instructor.Current.CueTarget, "the instructor points at the red line");
             yield return WaitAwait(lesson);
             Tap(lesson, LiftOnLesson.TapLine);
             yield return WaitAwait(lesson);
@@ -74,35 +91,59 @@ namespace SkiSafe.Tests
             Tap(lesson, LiftOnLesson.TapChair);
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftStep.Sit, Run(lesson).Step);
-            if (!(bool)Field(lesson, "chairAtLegs")) Tap(lesson, LiftOnLesson.TapChair);   // one wrong pick: too early
-            yield return WaitChair(lesson);
-            yield return WaitAwait(lesson);
+            Assert.IsFalse((bool)Field(lesson, "sitWindow"), "the chair is still far off");
+            Tap(lesson, LiftOnLesson.TapChair);   // one wrong pick: too early
+            // the chair keeps coming; tap once it is inside the window: the riders sit on the MOVING chair
+            var lift = Object.FindAnyObjectByType<LiftChairs>();
+            t = 0;
+            while (t < 15f && !((bool)Field(lesson, "sitWindow") && (bool)Field(lesson, "awaitingTap"))) { t += Time.unscaledDeltaTime; yield return null; }
+            Assert.IsTrue((bool)Field(lesson, "sitWindow"), "the sit window never opened");
             Tap(lesson, LiftOnLesson.TapChair);
+            float minSpeed = float.MaxValue;
+            t = 0;
+            while (t < 10f && !(bool)Field(lesson, "seated")) { minSpeed = Mathf.Min(minSpeed, lift.Speed); t += Time.unscaledDeltaTime; yield return null; }
+            Assert.IsTrue((bool)Field(lesson, "seated"), "kid sat");
+            Assert.IsFalse((bool)Field(lesson, "operatorStop"), "tapped in time: no operator stop");
+            Assert.Greater(minSpeed, 1f, "the chair kept moving while the riders sat down");
             t = 0;
             while (t < 25f && Run(lesson).Step != LiftStep.Warn) { t += Time.unscaledDeltaTime; yield return null; }
             Assert.AreEqual(LiftStep.Warn, Run(lesson).Step);
             t = 0;
             while (t < 25f && FreezeAndChoose.Active == null) { t += Time.unscaledDeltaTime; yield return null; }
             Assert.IsNotNull(FreezeAndChoose.Active, "Big warn step is a freeze-and-choose");
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.AreEqual(0f, lift.Speed, 1e-4f, "the lift pauses while the choice is up");
             Assert.AreEqual(4, FreezeAndChoose.Active.Round.Options.Count);
             foreach (var o in FreezeAndChoose.Active.Round.Options)
-                if (o.id == LiftRules.BarEarly) { Pick(o); break; }                  // second wrong pick: bar before the warning
+                if (o.id == LiftRules.BarEarly) { Pick(o); break; }                  // wrong pick: bar before the warning
+            t = 0;
+            yield return WaitPanelFree();
+            foreach (var o in FreezeAndChoose.Active.Round.Options)
+                if (o.id == LiftRules.LeanReach) { Pick(o); break; }                 // 2nd wrong pick on the tiles: strong hint at the right tile
             t = 0;
             while (t < 20f && Instructor.Current != null && Instructor.Current.IsTalking) { t += Time.unscaledDeltaTime; yield return null; }
             yield return null;
+            yield return WaitPanelFree();
+            CollectionAssert.Contains(hints, LiftRules.Warn, "2nd wrong tile: the right tile gets the strong hint");
             Pick(FreezeAndChoose.Active.Round.Right);
+            yield return new WaitForSecondsRealtime(0.35f);
+            Assert.AreEqual(1.1f, lift.Speed, 0.01f, "right pick: the lift carries on at once at its riding speed");
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftStep.Bar, Run(lesson).Step);
+            Assert.Greater(lift.Speed, 1f, "still riding during the bar step");
             yield return AssertBarGlows(lesson);
             {
-                var lift = Object.FindAnyObjectByType<LiftChairs>();
                 var ch = lift.chairs[(int)Field(lesson, "chair")];
                 yield return LiftSeatClipCheck.Check(ch, Object.FindAnyObjectByType<SkierPoseRig>().transform, Instructor.Current.transform, "lift_on bar");
             }
             Tap(lesson, LiftOnLesson.TapBar);
             yield return WaitFor(lesson, LessonPhase.Results, 40f);
+            }
+            finally { StrongHint.Given -= onHint; }
+            yield return SceneSmokeTests.PolishEnd(watch);
             Assert.AreEqual(LiftRules.Stars(3, AgeTier.Big), p.GetStars(LiftRules.Lesson), "3 of 6 steps first try (poles, look back, bar)");
-            CollectionAssert.AreEqual(new[] { LiftRules.LineEarly, LiftRules.SitEarly, LiftRules.BarEarly }, Run(lesson).WrongIds);
+            Assert.AreEqual(2, hints.Count, "one strong hint per step with 2 wrong answers (line, warning); sit had 1 wrong: none");
+            CollectionAssert.AreEquivalent(new[] { LiftRules.LineEarly, LiftRules.LineEarly, LiftRules.SitEarly, LiftRules.BarEarly, LiftRules.LeanReach }, Run(lesson).WrongIds);
 
             Assert.IsTrue((bool)Field(lesson, "seated"), "kid sat on the chair");
             AssertCoachRidesWithKid(lesson);
@@ -135,6 +176,7 @@ namespace SkiSafe.Tests
             var p = ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Bear, 5), AgeTier.Little);
             var lesson = (LiftOnLesson)null;
             yield return Load(l => lesson = l);
+            var watch = PolishWatch.Begin("lift_on", "little");
             Flow(lesson).Go(LessonPhase.Play);
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftStep.Poles, Run(lesson).Step);
@@ -167,16 +209,20 @@ namespace SkiSafe.Tests
             Assert.AreEqual(LiftStep.LookBack, Run(lesson).Step);
             Assert.IsNotNull(Instructor.Current.CueTarget, "Little: the instructor points at the chair");
             Tap(lesson, LiftOnLesson.TapChair);
-            yield return WaitChair(lesson);
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftStep.Sit, Run(lesson).Step);
-            Assert.IsNotNull(Instructor.Current.CueTarget, "Little: 'sit now' when the chair touches");
+            // Little misses the moving chair (no tap): the operator stops it at the legs, no wrong answer, "sit now"
+            yield return WaitChair(lesson);
+            Assert.IsTrue((bool)Field(lesson, "operatorStop"), "missed: the operator stopped the chair");
+            Assert.AreEqual(0f, Object.FindAnyObjectByType<LiftChairs>().Speed, "the chair waits at the legs");
+            Assert.AreSame(lift.chairs[(int)Field(lesson, "chair")], Instructor.Current.CueTarget, "Little: 'sit now' at the stopped chair");
             Tap(lesson, LiftOnLesson.TapChair);
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftStep.Bar, Run(lesson).Step);
             yield return AssertBarGlows(lesson);
             Tap(lesson, LiftOnLesson.TapBar);
             yield return WaitFor(lesson, LessonPhase.Results, 40f);
+            yield return SceneSmokeTests.PolishEnd(watch);
             Assert.AreEqual(3, p.GetStars(LiftRules.Lesson));
             Assert.IsEmpty(Run(lesson).WrongIds);
             AssertCoachRidesWithKid(lesson);
@@ -193,6 +239,13 @@ namespace SkiSafe.Tests
             Assert.IsNotNull(l, "no lift lesson in scene");
             Assert.AreEqual(LessonPhase.Title, Flow(l).Phase);
             got(l);
+        }
+
+        /// <summary>Until the freeze panel takes picks again (a wrong pick's explanation has finished).</summary>
+        static IEnumerator WaitPanelFree(float seconds = 25f)
+        {
+            var busy = typeof(FreezeAndChoose).GetField("busy", BindingFlags.NonPublic | BindingFlags.Instance);
+            for (float t = 0; t < seconds && FreezeAndChoose.Active != null && (bool)busy.GetValue(FreezeAndChoose.Active); t += Time.unscaledDeltaTime) yield return null;
         }
 
         static void Pick(ChoiceOption id) =>

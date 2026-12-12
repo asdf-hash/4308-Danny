@@ -956,7 +956,7 @@ namespace SlopeSmart
                 float s = 0.45f / Mathf.Max(0.001f, Mathf.Max(it.icon.bounds.size.x, it.icon.bounds.size.y));
                 card.transform.localScale = Vector3.one * s;
                 card.transform.rotation = cam.transform.rotation;
-                for (float t = 0; t < 1f; t += Time.deltaTime / 0.35f)
+                for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / 0.35f)
                 {
                     float e = t * t * (3f - 2f * t);
                     target = WorldAnchor(part);
@@ -977,7 +977,7 @@ namespace SlopeSmart
 
         IEnumerator Squash()
         {
-            for (float t = 0; t < 1f; t += Time.deltaTime / 0.3f)
+            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / 0.3f)
             {
                 float k = Mathf.Sin(t * Mathf.PI) * (1f - t);
                 transform.localScale = new Vector3(baseScale.x * (1f - 0.06f * k), baseScale.y * (1f + 0.1f * k), baseScale.z * (1f - 0.06f * k));
@@ -988,7 +988,7 @@ namespace SlopeSmart
 
         IEnumerator Push()
         {
-            for (float t = 0; t < 1f; t += Time.deltaTime / 0.5f)
+            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / 0.5f)
             {
                 PushAmount = Mathf.Sin(t * Mathf.PI);
                 yield return null;
@@ -1007,9 +1007,10 @@ namespace SlopeSmart
 
         IEnumerator ShakeRoutine()
         {
-            for (float t = 0; t < 0.6f; t += Time.deltaTime)
+            for (float t = 0; t < 0.6f; t += Time.unscaledDeltaTime)
             {
-                YawOffset = Mathf.Sin(t * 28f) * 15f * (1f - t / 0.6f);
+                // "no" wiggle inside a sine envelope: starts and ends at rest (no full-speed kick on the first frame)
+                YawOffset = Mathf.Sin(t * 16f) * 9f * Mathf.Sin(Mathf.PI * t / 0.6f);
                 yield return null;
             }
             YawOffset = 0;
@@ -1027,16 +1028,19 @@ namespace SlopeSmart
         {
             Burst(confetti, WorldAnchor(Part.Head) + Vector3.up * 0.4f, 90);
             const float T = 1.4f;
-            for (float t = 0; t < T; t += Time.deltaTime)
+            for (float t = 0; t < T; t += Time.unscaledDeltaTime)
             {
                 float k = t / T;
-                Hop = Mathf.Abs(Mathf.Sin(k * Mathf.PI * 2f)) * 0.25f;
-                YawOffset = Mathf.SmoothStep(0, 360f, Mathf.Clamp01((k - 0.1f) / 0.7f));
+                // two hops, smooth at the bottom (|sin| had a hard kink at each landing)
+                float hs = Mathf.Sin(k * Mathf.PI * 2f);
+                Hop = hs * hs * 0.25f;
+                float u = Mathf.Clamp01((k - 0.05f) / 0.85f);
+                YawOffset = 360f * u * u * u * (u * (u * 6f - 15f) + 10f);   // smootherstep: no jerk at start/end
                 yield return null;
             }
             Hop = 0; YawOffset = 0;
             Burst(sparkle, WorldAnchor(Part.Chest), 40);
-            yield return new WaitForSeconds(0.35f);
+            yield return new WaitForSecondsRealtime(0.35f);
             done?.Invoke();
         }
 
@@ -1044,7 +1048,7 @@ namespace SlopeSmart
         {
             if (!ready) return;
             if (carriedSkis != null && carriedSkis.activeSelf) PlaceCarriedSkis();
-            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 7f);
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 7f);
 
             if (hiPart.HasValue && glowQuad != null)
             {
@@ -1058,7 +1062,7 @@ namespace SlopeSmart
 
             if (redFlash > 0)
             {
-                redFlash -= Time.deltaTime;
+                redFlash -= Time.unscaledDeltaTime;
                 if (flashRegion.HasValue)
                     SetEmission(flashRegion.Value, redFlash > 0 ? new Color(1f, 0.1f, 0.1f) * (redFlash / 0.6f) : Color.black);
             }

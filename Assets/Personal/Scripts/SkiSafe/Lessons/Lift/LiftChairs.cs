@@ -8,6 +8,7 @@ namespace SkiSafe
     /// m/s (unscaled time; the lesson sets the speed: stopped, approaching, riding away). The bull wheel spins with
     /// the cable. Each chair has a "Safety Bar" pivot child rotated by <see cref="SetBar"/>.
     /// </summary>
+    [DefaultExecutionOrder(ExecOrder.Lift)]
     public class LiftChairs : MonoBehaviour
     {
         public LiftPath Path = new LiftPath();

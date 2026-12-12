@@ -12,6 +12,7 @@ namespace SkiSafe
     /// the skis stay planted) and hands reaching their targets. <see cref="Play"/> runs a key sequence as one eased motion
     /// (unscaled time, so it also runs during a freeze).
     /// </summary>
+    [DefaultExecutionOrder(ExecOrder.KidPose)]
     public class SkierPoseRig : MonoBehaviour
     {
         const string Area = "skier.pose";
@@ -127,6 +128,7 @@ namespace SkiSafe
             foreach (var k in sequence) { total += Mathf.Max(0.01f, k.seconds); poses.Add(k.pose); ends.Add(total); }
             for (int i = 0; i < ends.Count; i++) ends[i] /= total;
             done = onDone;
+            // always eases in from rest (an ease-out "carry on at speed" start kicked held hands to full speed in one frame)
             timeT = 0;
             tweening = sequence.Count > 0;
             if (!tweening) Finish();
@@ -162,7 +164,8 @@ namespace SkiSafe
             if (tweening)
             {
                 timeT += Time.unscaledDeltaTime / total;
-                current = Sample(poses, ends, Mathf.SmoothStep(0, 1, Mathf.Clamp01(timeT)));
+                float u = Mathf.Clamp01(timeT);
+                current = Sample(poses, ends, Mathf.SmoothStep(0, 1, u));
                 if (timeT >= 1f) { current = poses[poses.Count - 1]; Finish(); }
             }
             Apply(current);
@@ -177,6 +180,9 @@ namespace SkiSafe
             hips.t.rotation = World(p.hipsTilt) * hips.t.rotation;
             spine.t.rotation = World(p.spineTilt) * spine.t.rotation;
             if (head != null) head.t.rotation = World(p.head) * head.t.rotation;
+            // a foot stepping (ankle moves; the leg IK below follows it)
+            if (footL != null && p.footL != Vector3.zero) footL.t.position += body.TransformVector(p.footL);
+            if (footR != null && p.footR != Vector3.zero) footR.t.position += body.TransformVector(p.footR);
             if (p.feetCross != 0f)
             {
                 // toes inward around each ankle (the ankle stays put, so the leg IK is unaffected)
@@ -205,6 +211,8 @@ namespace SkiSafe
         /// <summary>
         /// Slides a hand target outward along the snow (same height, same direction from the shoulder) when it is
         /// closer than <see cref="PropReach"/> of the arm length, so the elbow only bends a little. Never pulls in.
+        /// The push follows the target's side of the shoulder: a pose change must not move a hand target across under
+        /// the shoulder (the push flips from front to back and the hand sweeps round the side in a few frames).
         /// </summary>
         Vector3 PropTarget(Limb l, Vector3 target)
         {
@@ -216,11 +224,15 @@ namespace SkiSafe
             // only ever push the hand OUT (never pull it in): continuous in every case. The old version moved the
             // hand right under the shoulder as the shoulder neared arm's length above the snow, then back to the
             // far target past that point: a half-metre jump in one frame mid-move.
+            // only hands planted low (on the snow) are props: higher targets (reaching back for the chair, on the
+            // thighs, the bar) are placed as asked; pushed out to arm's length they went through the armrests
+            float plant = 1f - Mathf.InverseLerp(0.15f, 0.35f, target.y);
+            if (plant <= 0f) return target;
             float need = Mathf.Sqrt(Mathf.Max(0f, reach * reach - dy * dy));
             if (have >= need) return target;
             Vector3 dir = have > 1e-3f ? flat / have : new Vector3(l.side, 0, -1f).normalized;
             flat = dir * need;
-            return new Vector3(s.x + flat.x, target.y, s.z + flat.z);
+            return Vector3.Lerp(target, new Vector3(s.x + flat.x, target.y, s.z + flat.z), plant);
         }
 
         /// <summary>Share of the arm length a planted hand sits from the shoulder (1 = locked straight).</summary>
@@ -239,10 +251,19 @@ namespace SkiSafe
             // elbow direction: hanging arms point the elbow BACK (natural soft bend, forearm a little forward); hands
             // down on the snow point it out to the side (back would lie along the arm for hands behind the hips)
             float hangArm = Mathf.InverseLerp(0.15f, 0.35f, target.y);
-            Vector3 want = body.TransformDirection(Vector3.Slerp(new Vector3(l.side, 0f, -0.4f).normalized,
-                                                                 new Vector3(0.2f * l.side, 0f, -1f).normalized, hangArm));
+            Vector3 wantLocal = Vector3.Slerp(new Vector3(l.side, 0f, -0.4f).normalized, new Vector3(0.2f * l.side, 0f, -1f).normalized, hangArm);
+            // hands up by or above the shoulder (holding the raised bar): elbows out to the side and down; "back" lies
+            // along the arm line there and the elbow flipped up/down in a frame or two
+            float sy = body.InverseTransformPoint(shoulder).y;
+            wantLocal = Vector3.Slerp(wantLocal, new Vector3(l.side, -0.3f, -0.3f).normalized, Mathf.InverseLerp(sy - 0.15f, sy + 0.1f, target.y));
+            Vector3 want = body.TransformDirection(wantLocal);
+            // when the wanted elbow side lies near the arm line, fade (not switch) to "out to the side": a hard switch
+            // threw the elbow 5–15 cm in one frame as a raised hand passed that point
             Vector3 dir = Vector3.ProjectOnPlane(want, line);
-            if (dir.sqrMagnitude < 0.04f) dir = Vector3.ProjectOnPlane(body.right * l.side, line);
+            Vector3 side = Vector3.ProjectOnPlane(body.right * l.side, line).normalized;
+            float keep = Mathf.InverseLerp(0.15f, 0.45f, dir.magnitude);
+            dir = Vector3.Lerp(side, dir.sqrMagnitude > 1e-8f ? dir.normalized : side, keep);
+            if (dir.sqrMagnitude < 1e-6f) dir = side;
             dir.Normalize();
             float len = Vector3.Distance(shoulder, goal);
             TwoBoneIK.Solve(l.root.t, l.mid.t, l.tip.t, goal, Vector3.Lerp(shoulder, goal, 0.5f) + dir * Mathf.Max(0.2f, len), w);

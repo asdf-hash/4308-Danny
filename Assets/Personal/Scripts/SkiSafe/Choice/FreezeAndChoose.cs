@@ -27,6 +27,10 @@ namespace SkiSafe
         float prevTimeScale = 1;
         readonly Dictionary<string, Button> buttons = new Dictionary<string, Button>();
         bool busy;
+        readonly StrongHint hint = new StrongHint();
+
+        /// <summary>Optional world thing the instructor points at with the strong hint (after 2 wrong picks).</summary>
+        public Transform HintTarget { get; set; }
 
         public ChoiceRound Round => round;
 
@@ -171,7 +175,22 @@ namespace SkiSafe
                 waiting = false;
             }
             while (waiting) yield return null;
+            // 2nd wrong pick: hint really hard at the right one (shared rule, StrongHint)
+            if (hint.RecordWrong()) GiveStrongHint();
             busy = false;
+        }
+
+        /// <summary>The right tile glows and pulses, the instructor says the hint line (and points at <see cref="HintTarget"/>).</summary>
+        void GiveStrongHint()
+        {
+            Cue(round.Right.id);
+            if (HintTarget != null) StrongHint.Give(HintTarget);
+            else
+            {
+                if (Instructor.Current != null) Instructor.Current.Say(StrongHint.LineKey);
+                else Speech.SayKey(StrongHint.LineKey);
+                StrongHint.Raise(round.Right.id);
+            }
         }
 
         /// <summary>Closes the panel and restores time. completed = the round was answered.</summary>

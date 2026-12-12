@@ -8,6 +8,7 @@ namespace SkiSafe
     /// <see cref="Wave"/> (right hand up, waving), <see cref="ReachOut"/> (both hands forward at chest height, e.g.
     /// "give me your poles"). Pointing (<see cref="Instructor.Cue"/>) takes its arm back from a gesture.
     /// </summary>
+    [DefaultExecutionOrder(ExecOrder.Gestures)]
     public class InstructorGestures : MonoBehaviour
     {
         const string Area = "instructor.gesture";

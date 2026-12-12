@@ -13,9 +13,13 @@ namespace SkiSafe
     /// in and turns, back to the next chair). Little: the instructor points at the passing chair, the red line glows
     /// once it has passed (earlier taps are ignored). Big: tapping before it has passed = <see cref="LineEarly"/>.
     /// Little: give the poles to the instructor (tap the glowing poles), LOOK BACK, SIT when the chair touches the
-    /// legs (the lift waits and the instructor says "now"), tap the glowing bar (the instructor warns and lowers it).
+    /// legs, tap the glowing bar (the instructor warns and lowers it).
     /// Big: both poles in one hand (freeze-and-choose), LOOK BACK, SIT at the right moment, tap the "bar coming
-    /// down" warning (freeze-and-choose), then the bar. No timer anywhere: the chair waits at the legs.
+    /// down" warning (freeze-and-choose), then the bar.
+    /// Sit: the chair keeps moving. A tap inside <see cref="SitWindow"/> = the riders sit as it reaches them, without
+    /// a stop. Missed (no tap before the chair is <see cref="SitBrakeAt"/> m away): the lift operator stops the chair
+    /// at the legs and it waits; Little just gets "sit now", Big also gets <see cref="SitLate"/> (not first try).
+    /// The lift pauses only while a choice panel is up and carries on at the same speed after it.
     /// </summary>
     public static class LiftRules
     {
@@ -28,11 +32,11 @@ namespace SkiSafe
 
         public const string ToLine = "to_line", LineEarly = "line_early";
         public const string GivePoles = "give_poles", OneHand = "one_hand", StrapsOn = "straps_on", DragPoles = "drag_poles", PolesUp = "poles_up";
-        public const string Look = "look_back", Sit = "sit", SitEarly = "sit_early", Warn = "warn", Bar = "bar", BarEarly = "bar_early";
+        public const string Look = "look_back", Sit = "sit", SitEarly = "sit_early", SitLate = "sit_late", Warn = "warn", Bar = "bar", BarEarly = "bar_early";
         public const string LeanReach = "lean_reach", StandReach = "stand_reach";
 
         /// <summary>Wrong answers the lesson can get (each has a <c>lift_on.wrong.&lt;id&gt;</c> line).</summary>
-        public static readonly string[] WrongIds = { StrapsOn, DragPoles, PolesUp, SitEarly, BarEarly, LineEarly, LeanReach, StandReach };
+        public static readonly string[] WrongIds = { StrapsOn, DragPoles, PolesUp, SitEarly, SitLate, BarEarly, LineEarly, LeanReach, StandReach };
         /// <summary>Options of the Big poles question (each has a <c>lift_on.opt.&lt;id&gt;</c> label).</summary>
         public static readonly string[] PoleOptions = { OneHand, StrapsOn, DragPoles, PolesUp };
         /// <summary>Options of the Big "bar coming down" question.</summary>
@@ -40,8 +44,11 @@ namespace SkiSafe
 
         /// <summary>Seconds without an answer before Big gets the instructor's cue.</summary>
         public const float BigHintSeconds = 8f;
-        /// <summary>A SIT tap counts when the chair is at most this far (m, along the cable) from the legs.</summary>
-        public const float SitWindow = 0.6f;
+        /// <summary>A SIT tap counts when the moving chair is at most this far (m, along the cable) from the legs (Little: longer, about 2.7 s at cruise; Big about 1.8 s).</summary>
+        public const float SitWindowLittle = 3f, SitWindowBig = 2f;
+        public static float SitWindow(AgeTier tier) => tier == AgeTier.Little ? SitWindowLittle : SitWindowBig;
+        /// <summary>No SIT tap yet when the chair is this close: the operator brakes it to a stop at the legs (braking distance at cruise + a margin).</summary>
+        public const float SitBrakeAt = 0.7f;
         /// <summary>The chair in front has passed the load point once its grip is this far (m, along the cable) beyond it (the whole chair clear of the kid's spot).</summary>
         public const float PassClear = 1f;
 
@@ -80,7 +87,7 @@ namespace SkiSafe
             {
                 case LiftStep.Poles: return big ? new[] { StrapsOn, DragPoles, PolesUp } : None;
                 case LiftStep.Line: return big ? new[] { LineEarly } : None;   // Little: taps wait until the chair has passed
-                case LiftStep.Sit: return new[] { SitEarly };
+                case LiftStep.Sit: return new[] { SitEarly, SitLate };   // late = the lift had to stop (Big only; Little is never judged late)
                 case LiftStep.Warn: return big ? new[] { BarEarly, LeanReach, StandReach } : None;
                 default: return None;
             }
@@ -93,7 +100,7 @@ namespace SkiSafe
         public static bool CueAtStart(LiftStep s, AgeTier tier) => tier == AgeTier.Little && s != LiftStep.Sit;
 
         /// <summary>A SIT tap with the chair this far from the legs: <see cref="Sit"/> or <see cref="SitEarly"/>.</summary>
-        public static string JudgeSit(float distanceToLegs) => distanceToLegs <= SitWindow ? Sit : SitEarly;
+        public static string JudgeSit(float distanceToLegs, AgeTier tier) => distanceToLegs <= SitWindow(tier) ? Sit : SitEarly;
 
         /// <summary>Has the chair in front passed the load point? <paramref name="metresPast"/> = its grip beyond the load point (negative = still coming).</summary>
         public static bool ChairPassed(float metresPast) => metresPast >= PassClear;
@@ -114,6 +121,8 @@ namespace SkiSafe
         public const string QuestionPoles = "lift_on.ask.poles", QuestionWarn = "lift_on.ask.warn";
         public static string QuestionKey(LiftStep s) => s == LiftStep.Warn ? QuestionWarn : QuestionPoles;
         public const string SitNowKey = "lift_on.coach.sit_now";
+        /// <summary>Little: the chair is coming and the sit window is open.</summary>
+        public const string SitComingKey = "lift_on.coach.sit_coming";
         /// <summary>Little: the instructor points at the chair in front going by.</summary>
         public const string WaitPassKey = "lift_on.coach.wait_pass";
 

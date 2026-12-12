@@ -40,10 +40,21 @@ namespace SkiSafe.Tests
         [Test]
         public void Judge_SitWindow_AndBarAfterWarning()
         {
-            Assert.AreEqual(LiftRules.SitEarly, LiftRules.JudgeSit(3f));
-            Assert.AreEqual(LiftRules.SitEarly, LiftRules.JudgeSit(LiftRules.SitWindow + 0.01f));
-            Assert.AreEqual(LiftRules.Sit, LiftRules.JudgeSit(LiftRules.SitWindow));
-            Assert.AreEqual(LiftRules.Sit, LiftRules.JudgeSit(0f));
+            foreach (var tier in new[] { AgeTier.Little, AgeTier.Big })
+            {
+                float w = LiftRules.SitWindow(tier);
+                Assert.AreEqual(LiftRules.SitEarly, LiftRules.JudgeSit(5f, tier));
+                Assert.AreEqual(LiftRules.SitEarly, LiftRules.JudgeSit(w + 0.01f, tier));
+                Assert.AreEqual(LiftRules.Sit, LiftRules.JudgeSit(w, tier));
+                Assert.AreEqual(LiftRules.Sit, LiftRules.JudgeSit(0f, tier));
+                // the window opens before the operator would brake, with time to tap at cruise (1.1 m/s)
+                Assert.Greater((w - LiftRules.SitBrakeAt) / 1.1f, 1f, tier + ": over a second to tap SIT before the lift would stop");
+            }
+            Assert.Greater(LiftRules.SitWindow(AgeTier.Little), LiftRules.SitWindow(AgeTier.Big), "Little gets the longer window");
+            CollectionAssert.Contains(LiftRules.WrongIds, LiftRules.SitLate);
+            var late = new LiftRun(AgeTier.Big);
+            while (late.Step != LiftStep.Sit) { late.Answer(late.Right); late.Advance(); }
+            Assert.AreEqual(ChoiceResult.Wrong, late.Answer(LiftRules.SitLate), "missing the moving chair counts as a wrong try");
             Assert.AreEqual(LiftRules.BarEarly, LiftRules.JudgeBar(LiftStep.Warn));
             Assert.AreEqual(LiftRules.Bar, LiftRules.JudgeBar(LiftStep.Bar));
         }
@@ -206,12 +217,14 @@ namespace SkiSafe.Tests
             Assert.That(drop, Is.InRange(0.4f, 0.75f), "skis hang below the seat, an adult's lower legs down");
             Assert.Greater(root.z, LiftChairGeo.SeatFrontZ, "feet under / in front of the seat's front edge");
             Assert.Less(root.z, LiftChairGeo.SeatFrontZ + 0.5f, "not stretched out in front");
-            // the maths: hips HipsAboveSeat·s over the seat, level thigh, hanging shin, ankle above the root
-            Assert.AreEqual(-3.2865f, root.y, 0.002f);
+            // the maths: hips HipsAboveSeat·s over the seat, level thigh, hanging shin, ankle above the root (−3.2865),
+            // clamped to the kid's ski height so both riders' skis meet the top station deck together
+            Assert.AreEqual(LiftChairGeo.SeatTopY - LiftTopGeo.SkiDrop, root.y, 0.002f);
+            Assert.AreEqual(LiftTopGeo.KidRootLocal.y, root.y, 1e-4f, "skis level with the kid's");
             Assert.AreEqual(LiftChairGeo.SeatFrontZ + LiftChairGeo.KneePastEdge, root.z, 0.002f);
-            // a bigger rider hangs lower and reaches further forward
+            // a bigger rider never hangs lower (the deck) and reaches further forward
             Vector3 big = LiftChairGeo.InstructorRootLocal(s * 1.2f);
-            Assert.Less(big.y, root.y); Assert.AreEqual(big.z, root.z, 1e-4f, "knees just past the edge at any size");
+            Assert.AreEqual(root.y, big.y, 1e-4f); Assert.AreEqual(big.z, root.z, 1e-4f, "knees just past the edge at any size");
         }
 
         [Test]

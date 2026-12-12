@@ -77,7 +77,7 @@ namespace SkiSafe
         void TickCoachBar()
         {
             if (!coachOnBar || Coach == null || Coach.Arms == null || KidBar == null) return;
-            if (Coach.Posture == null || !Coach.Posture.IsSeated) return;
+            if (Coach.Posture == null || !Coach.Posture.IsSeated) { Coach.Arms.Relax(true); return; }   // no stale bar goal
             if (Coach.CueTarget != null || (Coach.Gestures != null && Coach.Gestures.Current != InstructorGestures.Kind.None)) return;
             var arms = Coach.Arms;
             var body = Coach.transform;

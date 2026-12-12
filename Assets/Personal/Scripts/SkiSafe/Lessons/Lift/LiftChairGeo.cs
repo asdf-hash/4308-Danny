@@ -66,12 +66,15 @@ namespace SkiSafe
         /// straight down (SkierShin·s) to the ankle, which is SkierAnkleY·s above the root (skis). So
         ///   y = SeatTopY + HipsAboveSeat·s − (SkierShin + SkierAnkleY)·s
         ///   z = HipsZ(s) + SkierThigh·s = SeatFrontZ + KneePastEdge
-        /// (s = 1.45: y ≈ −3.287, i.e. the skis 0.54 m below the seat, a little lower than the kid's 0.45).
+        /// (s = 1.45: y ≈ −3.287, i.e. the skis 0.54 m below the seat; clamped to the kid's 0.45 so both rest on the deck).
         /// </summary>
         public static Vector3 InstructorRootLocal(float instructorWorldScale)
         {
             float s = instructorWorldScale;
-            return new Vector3(CoachSeatX, SeatTopY + HipsAboveSeat * s - (SkierShin + SkierAnkleY) * s, HipsZ(s) + SkierThigh * s);
+            // never lower than the kid's skis (SkiDrop under the seat): at the top station the level cable puts the
+            // kid's skis on the deck, and the instructor's hung 8.7 cm (+ the ski mesh's 3 cm) into it; knees bend a little more
+            float y = Mathf.Max(SeatTopY + HipsAboveSeat * s - (SkierShin + SkierAnkleY) * s, SeatTopY - LiftTopGeo.SkiDrop);
+            return new Vector3(CoachSeatX, y, HipsZ(s) + SkierThigh * s);
         }
 
         // ── standing side by side (both facing up the lift) ──

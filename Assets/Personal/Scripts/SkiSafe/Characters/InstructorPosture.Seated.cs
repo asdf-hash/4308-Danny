@@ -110,7 +110,10 @@ namespace SkiSafe
             Vector3 o = Vector3.ProjectOnPlane(shoulder - body.position, up);
             o = (o - Vector3.Project(o, fwd)).normalized;
             hand = Vector3.Lerp(hip, knee, 0.6f) + up * (0.07f * sc) + o * (0.02f * sc);
-            elbow = shoulder + o * (0.25f * armLength) - up * (0.5f * armLength) - fwd * (0.1f * armLength);
+            // elbow out from the (twisted) chest, not the hips: turned toward a cue with the hand kept on the thigh, a
+            // hips-frame elbow ended up in front of the belly
+            Vector3 cf = Quaternion.AngleAxis(Twist, up) * fwd, co = Quaternion.AngleAxis(Twist, up) * o;
+            elbow = shoulder + co * (0.3f * armLength) - up * (0.5f * armLength) - cf * (0.1f * armLength);
             along = (knee - hip).sqrMagnitude > 1e-6f ? (knee - hip).normalized : fwd;
             face = Vector3.ProjectOnPlane(up, along).normalized;
             return true;

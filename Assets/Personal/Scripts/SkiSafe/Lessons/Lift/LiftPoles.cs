@@ -8,7 +8,7 @@ namespace SkiSafe
     /// both in one hand, or in the instructor's hand. <see cref="MoveTo"/> slides them to new holders over a moment.
     /// The kid model's own poles are removed (<see cref="SkiPoles.Remove"/>) because they are skinned to the arms.
     /// </summary>
-    [DefaultExecutionOrder(200)]
+    [DefaultExecutionOrder(ExecOrder.Poles)]
     public class LiftPoles : MonoBehaviour
     {
         public const float Length = 0.72f;
@@ -18,7 +18,11 @@ namespace SkiSafe
         /// <summary>Extra outward tilt per pole (left pole to the left, right pole to the right).</summary>
         public float TipOut = DefaultOut;
         public static readonly Vector3 DefaultTip = new Vector3(0, -1f, -0.3f);
+        /// <summary>Seated on the chair: tips forward and down, out over the skis (hanging down they went through the thigh and seat).</summary>
+        public static readonly Vector3 SeatedTip = new Vector3(0, -0.55f, 1f);
         public const float DefaultOut = 0.12f;
+        /// <summary>Gap kept between a shaft and the holder's thighs / shins (m at scale 1, from the bone line: leg radius + shaft).</summary>
+        public const float LegClearance = 0.1f;
 
         class Pole
         {
@@ -27,7 +31,11 @@ namespace SkiSafe
             public float side;             // tilt out: -1 left, +1 right
             public float spread;           // sideways offset in the hand (two poles in one hand)
             public Vector3 fromPos; public Quaternion fromRot;
+            public Vector3 tip = DefaultTip;   // eased TipDir (changes of TipDir never snap the pole)
         }
+
+        // legs of each holder: (hip, knee) and (knee, ankle) bone pairs, found once per body
+        readonly System.Collections.Generic.Dictionary<Transform, Transform[]> legs = new System.Collections.Generic.Dictionary<Transform, Transform[]>();
 
         readonly Pole[] poles = new Pole[2];
         float blend = 1f, blendSeconds = 0.6f;
@@ -99,22 +107,86 @@ namespace SkiSafe
 
         public bool Moving => blend < 1f;
 
+        /// <summary>Tips jump straight to <see cref="TipDir"/> (on a reset, behind the title card).</summary>
+        public void SnapTips() { foreach (var p in poles) if (p != null) p.tip = TipDir; }
+
         void LateUpdate()
         {
             if (blend < 1f) blend = Mathf.Min(1f, blend + Time.unscaledDeltaTime / blendSeconds);
             float e = Mathf.SmoothStep(0, 1, blend);
             Vector3 sum = Vector3.zero;
+            float k = 1f - Mathf.Exp(-6f * Time.unscaledDeltaTime);
             foreach (var p in poles)
             {
                 if (p.hand == null || p.body == null) continue;
-                // grip in the hand, shaft along TipDir (default: hanging, tips a little back and out, so they don't poke the snow)
-                Vector3 down = (p.body.right * (TipDir.x + p.side * TipOut) + p.body.up * TipDir.y + p.body.forward * TipDir.z).normalized;
+                // grip in the hand, shaft along TipDir (default: hanging, tips a little back and out, so they don't poke
+                // the snow), then swung out just enough to pass outside the holder's legs
+                p.tip = Vector3.Lerp(p.tip, TipDir, k);
+                Vector3 down = (p.body.right * (p.tip.x + p.side * TipOut) + p.body.up * p.tip.y + p.body.forward * p.tip.z).normalized;
                 Vector3 pos = p.hand.position + p.body.right * p.spread;
+                down = ClearOfLegs(p, pos, down);
                 Quaternion rot = Quaternion.FromToRotation(Vector3.down, down);
                 p.t.SetPositionAndRotation(Vector3.Lerp(p.fromPos, pos, e), Quaternion.Slerp(p.fromRot, rot, e));
                 sum += p.t.position + p.t.rotation * Vector3.down * (Length * 0.4f);
             }
             Centre.position = sum * 0.5f;
+        }
+
+        /// <summary>
+        /// Swings <paramref name="dir"/> outward (away from the body's centre line, about the body's forward axis) by the
+        /// smallest angle that keeps the shaft <see cref="LegClearance"/> off the holder's thigh and shin bone lines.
+        /// Continuous: the angle is searched (bisection), not stepped.
+        /// </summary>
+        Vector3 ClearOfLegs(Pole p, Vector3 grip, Vector3 dir)
+        {
+            var bones = LegsOf(p.body);
+            if (bones == null) return dir;
+            float r = LegClearance * p.body.lossyScale.y;
+            float sideSign = Mathf.Sign(Vector3.Dot(grip - p.body.position, p.body.right));
+            if (sideSign == 0f) sideSign = p.side;
+            Vector3 outward = p.body.right * sideSign;
+            float Gap(Vector3 d)
+            {
+                Vector3 a = grip + d * (0.12f * Length), b = grip + d * Length;   // the shaft below the hand
+                float g = float.PositiveInfinity;
+                for (int i = 0; i + 1 < bones.Length; i += 2)
+                    if (bones[i] != null && bones[i + 1] != null) g = Mathf.Min(g, SegSeg(a, b, bones[i].position, bones[i + 1].position));
+                return g;
+            }
+            if (Gap(dir) >= r) return dir;
+            Vector3 At(float deg) => Vector3.RotateTowards(dir, outward, deg * Mathf.Deg2Rad, 0f);
+            float lo = 0f, hi = 70f;
+            if (Gap(At(hi)) < r) return At(hi);
+            for (int i = 0; i < 8; i++) { float m = 0.5f * (lo + hi); if (Gap(At(m)) >= r) hi = m; else lo = m; }
+            return At(hi);
+        }
+
+        Transform[] LegsOf(Transform body)
+        {
+            if (legs.TryGetValue(body, out var b)) return b;
+            Transform F(string n) => InstructorArmIK.FindDeep(body, n);
+            b = new[] { F("leg.L"), F("shin.L"), F("shin.L"), F("shin.L_end"), F("leg.R"), F("shin.R"), F("shin.R"), F("shin.R_end") };
+            if (b[0] == null && b[4] == null) b = null;
+            legs[body] = b;
+            return b;
+        }
+
+        /// <summary>Closest distance between segments ab and cd.</summary>
+        static float SegSeg(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            Vector3 u = b - a, v = d - c, w = a - c;
+            float A = Vector3.Dot(u, u), B = Vector3.Dot(u, v), C = Vector3.Dot(v, v), D = Vector3.Dot(u, w), E = Vector3.Dot(v, w);
+            float den = A * C - B * B, sN, sD = den, tN, tD = den;
+            if (den < 1e-8f) { sN = 0f; sD = 1f; tN = E; tD = C; }
+            else
+            {
+                sN = B * E - C * D; tN = A * E - B * D;
+                if (sN < 0f) { sN = 0f; tN = E; tD = C; } else if (sN > sD) { sN = sD; tN = E + B; tD = C; }
+            }
+            if (tN < 0f) { tN = 0f; sN = Mathf.Clamp(-D, 0f, A); sD = A; }
+            else if (tN > tD) { tN = tD; sN = Mathf.Clamp(B - D, 0f, A); sD = A; }
+            float sc = Mathf.Abs(sN) < 1e-8f ? 0f : sN / sD, tc = Mathf.Abs(tN) < 1e-8f ? 0f : tN / tD;
+            return (w + sc * u - tc * v).magnitude;
         }
     }
 }

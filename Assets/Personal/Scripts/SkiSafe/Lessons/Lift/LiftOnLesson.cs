@@ -6,12 +6,13 @@ namespace SkiSafe
     /// Lesson 3, Getting on the lift, at a chairlift loading area (scene built by LiftSceneBuilder; every lift part
     /// is a named placeholder). The kid (skier_1) starts on the blue wait line beside the lane, waits for the chair in
     /// front to pass, then slides onto the red load line (LiftOnLesson.Line.cs); chairs run on <see cref="LiftChairs"/>.
-    /// Little: hand the poles to the instructor, LOOK BACK, SIT when the chair touches the legs (the lift waits, the
-    /// instructor says "now"), tap the glowing bar (the instructor warns everyone and lowers it). Big: poles in one
+    /// Little: hand the poles to the instructor, LOOK BACK, SIT as the moving chair reaches the legs (the instructor
+    /// says "here it comes"; missed = the operator stops it), tap the glowing bar (the instructor warns everyone and lowers it). Big: poles in one
     /// hand (freeze-and-choose), LOOK BACK, SIT at the right moment, "BAR COMING DOWN!" bubble, then the bar.
     /// Poses: <see cref="SkierPoseRig"/> with <see cref="LiftPoses"/>. This file: setup, phases, camera, sound.
-    /// Steps: LiftOnLesson.Steps.cs; instructor beside / riding with the kid: LiftOnLesson.Coach.cs; dev pose stepper: LiftOnLesson.Dev.cs.
+    /// Steps: LiftOnLesson.Steps.cs; the chair coming, sitting on it moving, riding: LiftOnLesson.Boarding.cs; instructor beside / riding with the kid: LiftOnLesson.Coach.cs; dev pose stepper: LiftOnLesson.Dev.cs.
     /// </summary>
+    [DefaultExecutionOrder(ExecOrder.Lesson)]
     public partial class LiftOnLesson : LessonBase
     {
         public override string LessonId => LiftRules.Lesson;
@@ -40,7 +41,10 @@ namespace SkiSafe
         public AudioClip windLoopClip;
         public AudioClip popClip, wrongClip, chairBumpClip, barClunkClip, swooshClip, motorLoopClip, sheaveClip;
 
-        enum CamMode { Main, LookBack, Ride, Wait }
+        enum CamMode { Main, LookBack, Ride, Wait, Chair }
+        /// <summary>Riding: the camera moves with the chair, out to its right front (outside the tower crossarms), looking back at the riders.</summary>
+        static readonly Vector3 ChairCamLocal = new Vector3(2.8f, -1.3f, 2.6f), ChairLookLocal = new Vector3(-0.25f, -2.25f, 0f);
+        Vector3 rideCamPos;
 
         LiftUi ui;
         Transform kid, kidHandL, kidHandR, coachHand;
@@ -134,6 +138,9 @@ namespace SkiSafe
             ResetCoach(atLoadLine);
             pose?.Set(LiftPoses.Stand);
             seated = false;
+            sitGo = sitWindow = operatorStop = chairAtLegs = false;
+            poles.TipDir = LiftPoles.DefaultTip;
+            poles.SnapTips();
             if (kidHandL != null && kidHandR != null) poles.MoveTo(kidHandL, kidHandR, kid, 0f);
             Glow.Off(poles.transform);
             if (lift != null)
@@ -206,10 +213,11 @@ namespace SkiSafe
         {
             ClearStep();
             Say("lift_on.coach.finale");   // no wave: seated, his hand stays on the bar while riding away
-            camMode = CamMode.Ride;
+            rideCamPos = camMode == CamMode.Chair ? Cam.transform.position : cameraSpot != null ? cameraSpot.position : Cam.transform.position;
+            camMode = CamMode.Ride;   // the camera stays where it is and watches the chair ride on
             for (float t = 0; t < 6f; t += Time.unscaledDeltaTime)
             {
-                if (lift != null) lift.Speed = Mathf.Min(RideSpeed, t * 0.6f);   // the lift starts gently, the chair rides away
+                if (lift != null) lift.Speed = Mathf.MoveTowards(lift.Speed, RideSpeed, RideAccel * Time.unscaledDeltaTime);   // already riding: same speed
                 if (t > 4f && !(Coach != null && Coach.IsTalking)) break;
                 yield return null;
             }
@@ -222,6 +230,7 @@ namespace SkiSafe
             ClearStep();
             if (lift != null) lift.Speed = 0f;
             PlacePipAtSpot();
+            CutCamera();   // the finale camera was out by the riding chair: cut to the results shot, no swing
             resultStars = run != null ? run.Stars : StarRules.Max;
             AwardStars(resultStars);
             RenderResults(true);
@@ -245,12 +254,12 @@ namespace SkiSafe
             ui.Tick();
             if (Flow.Is(LessonPhase.Play)) TickPlay(dt);
             TickCoachBar();
-            UpdateCamera(dt);
             UpdateMotor(dt);
         }
 
-        void UpdateCamera(float dt)
+        protected override void UpdateCamera(float dt)
         {
+            if (ui == null) return;
             bool lesson = Flow.Is(LessonPhase.Play) || Flow.Is(LessonPhase.Finale) || devIndex >= 0;
             if (lesson && cameraSpot != null)
             {
@@ -258,10 +267,16 @@ namespace SkiSafe
                 Quaternion rot = cameraSpot.rotation;
                 if (camMode == CamMode.LookBack && lookBackCameraSpot != null) { pos = lookBackCameraSpot.position; rot = lookBackCameraSpot.rotation; }
                 else if (camMode == CamMode.Wait && waitCameraSpot != null) { pos = waitCameraSpot.position; rot = waitCameraSpot.rotation; }
+                else if (camMode == CamMode.Chair && KidChair != null)
+                {
+                    pos = KidChair.TransformPoint(ChairCamLocal);
+                    rot = Quaternion.LookRotation(KidChair.TransformPoint(ChairLookLocal) - pos);
+                }
                 else if (camMode == CamMode.Ride)
                 {
                     // stay put and watch the chair ride up the line
-                    Vector3 look = Vector3.Lerp(cameraSpot.position + cameraSpot.forward * 4f, kid.position + Vector3.up * 0.6f, 0.85f);
+                    pos = rideCamPos;
+                    Vector3 look = Vector3.Lerp(pos + Cam.transform.forward * 4f, kid.position + Vector3.up * 0.6f, 0.85f);
                     rot = Quaternion.LookRotation(look - pos);
                 }
                 MoveCamera(pos, rot, camMode == CamMode.Ride ? 2f : 3f, dt);

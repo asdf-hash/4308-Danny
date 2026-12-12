@@ -34,6 +34,7 @@ namespace SkiSafe.Tests
         {
             StoreField.SetValue(null, null);
             Time.timeScale = 1f;
+            PolishWatch.Cleanup();
             try { Directory.Delete(folder, true); } catch { }
         }
 
@@ -62,13 +63,19 @@ namespace SkiSafe.Tests
             var lesson = Lesson();
             Assert.AreEqual(LessonPhase.Title, Flow(lesson).Phase);
             Assert.IsNotNull(Instructor.Current, "instructor spawned");
+            var watch = PolishWatch.Begin("gear_up", "big");
             Flow(lesson).Go(LessonPhase.Play);
             yield return null;
             var items = GearItems();
             for (int i = 0; i < items.Length; i++)
-                if (Good(items[i]) || i == FirstBad(items)) Call(lesson, "HandleGearDrop", i);
+                if (Good(items[i]) || i == FirstBad(items))
+                {
+                    Call(lesson, "HandleGearDrop", i);
+                    for (float t = 0; t < 0.8f; t += Time.unscaledDeltaTime) yield return null;   // let each dressing animation play
+                }
             Call(lesson, "HandleGearDone");
             yield return WaitFor(lesson, LessonPhase.Results, 15f);
+            yield return PolishEnd(watch);
             Assert.AreEqual(3, p.GetStars(GearUpRules.Lesson), "all good + 1 wrong = 3 stars");
         }
 
@@ -78,6 +85,7 @@ namespace SkiSafe.Tests
             var p = ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Bear, 1), AgeTier.Little);
             yield return Load(SceneFlow.GearUp);
             var lesson = Lesson();
+            var watch = PolishWatch.Begin("gear_up", "little");
             Flow(lesson).Go(LessonPhase.Play);
             yield return null;
             var items = GearItems();
@@ -90,6 +98,7 @@ namespace SkiSafe.Tests
                 while (t < 3f && (int)Field(lesson, "pairIndex") == k && Flow(lesson).Is(LessonPhase.Play)) { t += Time.unscaledDeltaTime; yield return null; }
             }
             yield return WaitFor(lesson, LessonPhase.Results, 15f);
+            yield return PolishEnd(watch);
             Assert.AreEqual(GearUpRules.LittleStars(GearUpRules.Pairs.Length - 1), p.GetStars(GearUpRules.Lesson));
         }
 
@@ -104,15 +113,36 @@ namespace SkiSafe.Tests
             Assert.IsNotNull(Object.FindAnyObjectByType<SkierPoseRig>(), "kid pose rig built");
             foreach (var f in typeof(FallingLesson).GetFields(BindingFlags.Public | BindingFlags.Instance))
                 if (f.FieldType == typeof(AudioClip)) Assert.IsNotNull(f.GetValue(lesson), "sound not assigned: " + f.Name);
+            var watch = PolishWatch.Begin("falling", "big");
             Flow(lesson).Go(LessonPhase.Play);
             yield return Answer(lesson, FallStep.Sit, FallRules.Forward);        // Big sit = tiles; one wrong pick: fall forward
             Assert.AreEqual(4, FreezeAndChoose.Active.Round.Options.Count, "Big: 4 picture tiles");
             yield return Answer(lesson, FallStep.Sit, FallRules.Side);
-            yield return Answer(lesson, FallStep.Skis, FallRules.AcrossBelow);
+            // Big: both skis came off, no skis step (the feet swing across automatically)
             yield return Answer(lesson, FallStep.PushUp, FallRules.Hands);       // world target
+            Assert.IsFalse(SkisOn(lesson, false) || SkisOn(lesson, true), "Big: both skis off after the fall");
+            // tiles: two wrong picks -> the strong hint (shared rule), then first ski across, under the downhill foot
+            string hinted = null;
+            System.Action<string> onHint = id => hinted = id;
+            StrongHint.Given += onHint;
+            yield return Answer(lesson, FallStep.SkiOne, FallRules.FirstDownhill);
+            yield return Answer(lesson, FallStep.SkiOne, FallRules.FirstUphill);
+            float wait = 0;
+            while (hinted == null && wait < 20f) { wait += Time.unscaledDeltaTime; yield return null; }
+            StrongHint.Given -= onHint;
+            Assert.AreEqual(FallRules.FirstAcross, hinted, "after 2 wrong picks the right tile gets the strong hint");
+            yield return Answer(lesson, FallStep.SkiOne, FallRules.FirstAcross);
+            yield return Answer(lesson, FallStep.ClearBootOne, FallRules.ClearFirst);
+            yield return Answer(lesson, FallStep.StepInOne, FallRules.StepInFirst, () =>
+                Assert.IsNotNull(Instructor.Current.CueTarget, "step in: the loose ski glows, the instructor points at it"));
+            yield return Answer(lesson, FallStep.SkiTwo, FallRules.LooseAbove);   // tiles: the second one above
+            yield return Answer(lesson, FallStep.ClearBootTwo, FallRules.ClearSecond);
+            yield return Answer(lesson, FallStep.StepInTwo, FallRules.StepInSecond);
             yield return Answer(lesson, FallStep.MoveAside, FallRules.TrailSide);
             yield return WaitFor(lesson, LessonPhase.Results, 30f);
-            Assert.AreEqual(FallRules.Stars(3), p.GetStars(FallRules.Lesson), "3 of 4 steps first try");
+            yield return PolishEnd(watch);
+            Assert.IsTrue(SkisOn(lesson, false) && SkisOn(lesson, true), "both skis back on");
+            Assert.AreEqual(FallRules.Stars(7, AgeTier.Big), p.GetStars(FallRules.Lesson), "7 of 9 steps first try");
         }
 
         [UnityTest, Timeout(180000)]
@@ -121,6 +151,7 @@ namespace SkiSafe.Tests
             var p = ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Bear, 4), AgeTier.Little);
             yield return Load(SceneFlow.Falling);
             var lesson = Lesson();
+            var watch = PolishWatch.Begin("falling", "little");
             Flow(lesson).Go(LessonPhase.Play);
             yield return Answer(lesson, FallStep.Sit, FallRules.Side, () =>
                 Assert.IsNotNull(Instructor.Current.CueTarget, "Little sit: one world target, the instructor points at it"));
@@ -129,10 +160,31 @@ namespace SkiSafe.Tests
             Assert.IsNotNull(typeof(FreezeAndChoose).GetField("cued", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(FreezeAndChoose.Active),
                 "Little: the right tile glows after a wrong pick");
             yield return Answer(lesson, FallStep.Skis, FallRules.AcrossBelow);
+            Assert.IsFalse(SkisOn(lesson, false), "Little: the uphill (left) ski came off");
+            Assert.IsTrue(SkisOn(lesson, true), "…the downhill one is still on");
             yield return Answer(lesson, FallStep.PushUp, FallRules.Hands);
+            yield return Answer(lesson, FallStep.SkiTwo, FallRules.LooseAbove);   // tiles: loose ski above you
+            yield return Answer(lesson, FallStep.ClearBootTwo, FallRules.ClearSecond);
+            yield return Answer(lesson, FallStep.StepInTwo, FallRules.StepInSecond);
             yield return Answer(lesson, FallStep.MoveAside, FallRules.TrailSide);
             yield return WaitFor(lesson, LessonPhase.Results, 30f);
-            Assert.AreEqual(FallRules.Stars(3), p.GetStars(FallRules.Lesson));
+            yield return PolishEnd(watch);
+            Assert.IsTrue(SkisOn(lesson, false), "ski back on");
+            Assert.AreEqual(FallRules.Stars(6, AgeTier.Little), p.GetStars(FallRules.Lesson), "6 of 7 steps first try");
+        }
+
+        /// <summary>Lets the results shot settle for a second, then judges the run.</summary>
+        internal static IEnumerator PolishEnd(PolishWatch w)
+        {
+            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime) yield return null;
+            w.Finish();
+        }
+
+        static bool SkisOn(MonoBehaviour l, bool right)
+        {
+            var set = (SkiSet)Field(l, "skiSet");
+            Assert.IsNotNull(set, "kid has a SkiSet");
+            return set.IsOn(right);
         }
 
         /// <summary>

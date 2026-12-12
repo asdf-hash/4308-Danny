@@ -12,8 +12,32 @@ namespace SkiSafe
         /// <summary>Base point of the shots on the slope: empty snow, beyond the trees on the right.</summary>
         public static readonly Vector2 Base = new Vector2(32f, 10f);
 
-        public static PoseSnapshots Create(GameObject skierPrefab, float scale) =>
-            PoseSnapshots.Create("Fall Snapshots", skierPrefab, scale, FallRules.TileIds, Shot);
+        /// <summary>The tile set; the ski-on tiles hide skis on the copy (<see cref="SkiSet"/>) and lay a placeholder loose ski.</summary>
+        public static PoseSnapshots Create(GameObject skierPrefab, float scale, System.Func<Color, Material> mat)
+        {
+            SkiSet skis = null;
+            FallTarget loose = null;
+            Transform kid = null;
+            return PoseSnapshots.Create("Fall Snapshots", skierPrefab, scale, FallRules.TileIds, Shot,
+                setup: s =>
+                {
+                    kid = s.Kid;
+                    skis = SkiSet.Attach(s.Kid);
+                    loose = FallTarget.Ski("Tile", mat);
+                    loose.transform.SetParent(s.transform, true);
+                    loose.gameObject.SetActive(false);
+                },
+                beforeShot: id =>
+                {
+                    var shot = FallShot.For(id);
+                    skis?.Show(!shot.offL, !shot.offR);
+                    if (loose == null) return;
+                    loose.gameObject.SetActive(shot.loose);
+                    if (!shot.loose) return;
+                    shot.loosePlace.World(kid, out var p, out var r);
+                    loose.transform.SetPositionAndRotation(p, r);
+                });
+        }
 
         public static PoseSnapshots.Shot Shot(string id)
         {

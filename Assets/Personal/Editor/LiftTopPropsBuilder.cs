@@ -101,13 +101,14 @@ public static class LiftTopPropsBuilder
         //    and the slope down to the yard (a tilted box whose bottom hides under the yard)
         var ramp = Group("Unload Ramp", area);
         float x = p.downX, w = LiftTopGeo.RampWidth, h = LiftTopGeo.DeckY - LiftTopGeo.YardY;
-        float deckLen = LiftTopGeo.FlatEndZ - LiftTopGeo.RampTopZ;
+        float deckLen = LiftTopGeo.DeckEndZ - LiftTopGeo.RampTopZ;
         Prim(PrimitiveType.Cube, "Ramp Deck", ramp, new Vector3(x, LiftTopGeo.YardY + h * 0.5f, LiftTopGeo.RampTopZ + deckLen * 0.5f), new Vector3(w, h, deckLen), snow);
+        // lip = the seated ski tips' path (cable slope, TipReach ahead of the grip)
         float lipDrop = LiftTopGeo.LipLength * Mathf.Tan(-LiftTopGeo.ClimbDeg * Mathf.Deg2Rad);
-        Slope("Ramp Lip", ramp, x, w, new Vector3(0, LiftTopGeo.DeckY, LiftTopGeo.FlatEndZ), new Vector3(0, LiftTopGeo.DeckY - lipDrop, LiftTopGeo.FlatEndZ + LiftTopGeo.LipLength), snow);
+        Slope("Ramp Lip", ramp, x, w, new Vector3(0, LiftTopGeo.DeckY, LiftTopGeo.DeckEndZ), new Vector3(0, LiftTopGeo.DeckY - lipDrop, LiftTopGeo.DeckEndZ + LiftTopGeo.LipLength), snow);
         Slope("Ramp Slope", ramp, x, w, new Vector3(0, LiftTopGeo.YardY, LiftTopGeo.RampBottomZ), new Vector3(0, LiftTopGeo.DeckY, LiftTopGeo.RampTopZ + 0.05f), snow);
         Prim(PrimitiveType.Cube, "Unload Line", ramp, new Vector3(x, LiftTopGeo.DeckY + 0.006f, LiftTopGeo.UnloadZ - 0.4f), new Vector3(w, 0.012f, 0.14f), red, null, false);
-        for (float z = LiftTopGeo.RampBottomZ; z <= LiftTopGeo.FlatEndZ + 0.01f; z += 1.5f)
+        for (float z = LiftTopGeo.RampBottomZ; z <= LiftTopGeo.DeckEndZ + 0.01f; z += 1.5f)
             foreach (float s in new[] { -1f, 1f })
             {
                 float gy = LiftTopGeo.GroundY(z);
@@ -118,9 +119,10 @@ public static class LiftTopPropsBuilder
         float signZ = LiftTopGeo.SignZ;
         float signBaseY = LiftTopGeo.HillY(signZ) - 0.1f;
         float seatY = p.CableHeightAt(signZ) + LiftChairGeo.SeatTopY;
-        var raise = Sign(area, "Raise Bar Sign", new Vector3(LiftTopGeo.KidX - 1.4f, signBaseY, signZ), seatY + 0.9f - signBaseY,
+        var raise = Sign(area, "Raise Bar Sign", new Vector3(LiftTopGeo.DownX - LiftTopGeo.CoachSeatX - 1.3f, signBaseY, signZ),   // past the instructor (outer right seat)
+                          seatY + 0.9f - signBaseY,
                          "lift_off.sign.raise_bar", "RAISE THE BAR", yellow, wood, board, new Vector3(LiftTopGeo.KidX, seatY + 0.8f, signZ + 10f));
-        var unload = Sign(area, "Unload Sign", new Vector3(x - w * 0.5f - 0.7f, LiftTopGeo.YardY, LiftTopGeo.UnloadZ), h + 1.3f,
+        var unload = Sign(area, "Unload Sign", new Vector3(x - w * 0.5f - 1.6f, LiftTopGeo.YardY, LiftTopGeo.UnloadZ), h + 1.3f,   // 1.6 m out: the follow camera (1.5 m right of the kid) passed through the board
                           "lift_off.sign.unload", "UNLOAD HERE", red, wood, board,
                           new Vector3(LiftTopGeo.KidX, 1f, LiftTopGeo.UnloadZ + 12f));   // faces the arriving riders (the follow camera)
 

@@ -11,7 +11,9 @@ namespace SkiSafe
     {
         public readonly AgeTier Tier;
         public int Index { get; private set; }
-        public FallStep Step => FallRules.Steps[Index < FallRules.Steps.Length ? Index : FallRules.Steps.Length - 1];
+        /// <summary>This tier's steps, in order (Little and Big lose different skis, so their lists differ).</summary>
+        public readonly FallStep[] Steps;
+        public FallStep Step => Steps[Index < Steps.Length ? Index : Steps.Length - 1];
         public bool Done { get; private set; }
         /// <summary>The right option was picked; waiting for the lesson's animation and <see cref="Advance"/>.</summary>
         public bool Solved { get; private set; }
@@ -19,7 +21,7 @@ namespace SkiSafe
         public int WrongThisStep { get; private set; }
         public readonly List<string> WrongIds = new List<string>();
 
-        public FallRun(AgeTier tier) { Tier = tier; }
+        public FallRun(AgeTier tier) { Tier = tier; Steps = FallRules.StepsFor(tier); }
 
         public string Right => FallRules.Right(Step);
         public string[] Decoys => FallRules.Decoys(Step, Tier);
@@ -65,10 +67,10 @@ namespace SkiSafe
             Solved = false;
             WrongThisStep = 0;
             Index++;
-            if (Index >= FallRules.Steps.Length) { Done = true; return false; }
+            if (Index >= Steps.Length) { Done = true; return false; }
             return true;
         }
 
-        public int Stars => FallRules.Stars(FirstTryRight);
+        public int Stars => FallRules.Stars(FirstTryRight, Tier);
     }
 }

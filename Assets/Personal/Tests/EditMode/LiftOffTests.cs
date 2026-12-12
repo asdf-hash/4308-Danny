@@ -129,7 +129,7 @@ namespace SkiSafe.Tests
             // a level chair over the deck puts the seated kid's skis on the deck surface
             float skis = LiftTopGeo.CableY + LiftTopGeo.KidRootLocal.y;
             Assert.AreEqual(LiftTopGeo.DeckY, skis, 1e-4f);
-            Assert.AreEqual(LiftChairGeo.KidSeatX, LiftTopGeo.KidRootLocal.x, 1e-5f);
+            Assert.AreEqual(LiftTopGeo.KidSeatX, LiftTopGeo.KidRootLocal.x, 1e-5f);
             var p = LiftTopGeo.Path();
             for (float z = LiftTopGeo.FlatEndZ + 0.5f; z < 140f; z += 2f)
                 Assert.Greater(p.CableHeightAt(z) + LiftTopGeo.KidRootLocal.y, LiftTopGeo.HillY(z) + 0.5f, "dangling skis clear the hill at z " + z);

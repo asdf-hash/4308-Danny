@@ -13,6 +13,7 @@ namespace SkiSafe
     /// Hand orientation: the hand bone's "along" axis (toward its end bone) and its rest "facing" axis (the body's
     /// forward in the bind pose) are measured once, so a gesture can say "fingers up, back of hand forward".
     /// </summary>
+    [DefaultExecutionOrder(ExecOrder.ArmIK)]
     public class InstructorArmIK : MonoBehaviour
     {
         const string Area = "instructor.ik";
@@ -34,8 +35,12 @@ namespace SkiSafe
             public Vector3 restRootPos, restMidPos, restTipPos;
             public bool driven, orient;
             public Vector3 goalPos, goalHint, goalAlong, goalFace;
+            // eased goals in the CHARACTER's space: a moving or teleported root carries the hands along (world-space
+            // easing left them trailing 12-16 cm behind a moving chair and stretched after every teleport)
             public Vector3 curPos, curHint;
+            public Vector3 posVel, hintVel;                 // spring velocities (character space)
             public Quaternion curRot;
+            public Vector3 bendDir;                         // last elbow side (character space), keeps the elbow from flipping
             public float rotWeight;
             public float weight, want;
             public bool engaged;                            // false = goals start from the live pose next time
@@ -172,13 +177,17 @@ namespace SkiSafe
         /// <summary>Limits a pointing direction to within maxYaw of the body's facing (keeps its height).</summary>
         Vector3 ClampToFront(Vector3 dir, float maxYaw)
         {
-            Vector3 fwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+            // from the chest (the spine twists with lockFeet / seated), with a soft edge: no kink as a target crosses it
+            float twist = Posture != null ? Posture.Twist : 0f;
+            Vector3 fwd = Quaternion.AngleAxis(twist, Vector3.up) * Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
             Vector3 flat = Vector3.ProjectOnPlane(dir, Vector3.up);
             if (flat.sqrMagnitude < 1e-6f || fwd.sqrMagnitude < 1e-6f) return dir;
             float yaw = Vector3.SignedAngle(fwd, flat, Vector3.up);
-            if (Mathf.Abs(yaw) <= maxYaw) return dir;
+            float knee = maxYaw - 20f, a = Mathf.Abs(yaw);
+            if (a <= knee) return dir;
+            float soft = knee + 20f * (1f - Mathf.Exp(-(a - knee) / 20f));
             float h = flat.magnitude;
-            Vector3 clamped = Quaternion.AngleAxis(Mathf.Sign(yaw) * maxYaw, Vector3.up) * fwd * h;
+            Vector3 clamped = Quaternion.AngleAxis(Mathf.Sign(yaw) * soft, Vector3.up) * fwd * h;
             return (clamped + Vector3.up * dir.y).normalized;
         }
 
@@ -270,6 +279,9 @@ namespace SkiSafe
                 float seat = Posture != null ? Posture.SeatedBlend : 0f;
                 if (seat > 0f && Posture.SeatedHandGoal(a == right, sh, L, out var hand, out var elbow, out var along, out var face))
                 {
+                    // hands lead the hips: on the thighs within the first 40% of the sit (a hand hanging by the hip
+                    // went through the armrest as the hips came down between them), off them last when standing
+                    seat = Mathf.SmoothStep(0f, 1f, seat * 2.5f);
                     a.goalPos = Vector3.Lerp(a.goalPos, hand, seat);
                     a.goalHint = Vector3.Lerp(a.goalHint, elbow, seat);
                     a.goalAlong = Vector3.Slerp(a.goalAlong, along, seat);
@@ -295,12 +307,15 @@ namespace SkiSafe
             }
 
             // start from the live pose whenever the arm engages from rest, so nothing jumps
+            var body = transform;
             if (live && !a.engaged)
             {
                 a.engaged = true;
-                a.curPos = a.tip.position;
-                a.curHint = a.mid.position;
-                a.curRot = a.tip.rotation;
+                a.curPos = body.InverseTransformPoint(a.tip.position);
+                a.curHint = body.InverseTransformPoint(a.mid.position);
+                a.curRot = Quaternion.Inverse(body.rotation) * a.tip.rotation;
+                a.bendDir = Vector3.zero;
+                a.posVel = a.hintVel = Vector3.zero;
                 a.rotWeight = 0;
             }
 
@@ -315,22 +330,57 @@ namespace SkiSafe
                 return;
             }
 
-            float k = 1 - Mathf.Exp(-FollowSpeed * dt);
-            a.curPos = Vector3.Lerp(a.curPos, a.goalPos, k);
-            a.curHint = Vector3.Lerp(a.curHint, a.goalHint, k);
+            // critically damped spring (velocity carries over): a new goal starts the hand from its current speed,
+            // never at full speed (an exponential chase jumps ~10 cm on the first frame of a gesture)
+            float k = 1 - Mathf.Exp(-FollowSpeed * dt), tau = 2f / FollowSpeed;
+            if (dt > 0f)
+            {
+                a.curPos = Vector3.SmoothDamp(a.curPos, body.InverseTransformPoint(a.goalPos), ref a.posVel, tau, Mathf.Infinity, dt);
+                a.curHint = Vector3.SmoothDamp(a.curHint, body.InverseTransformPoint(a.goalHint), ref a.hintVel, tau, Mathf.Infinity, dt);
+            }
             if (a.orient && a.goalAlong.sqrMagnitude > 1e-6f && a.goalFace.sqrMagnitude > 1e-6f)
             {
                 // world rotation that maps the hand's measured axes onto the wanted ones
                 var rest = Quaternion.LookRotation(a.alongLocal, a.faceLocal);
                 var want = Quaternion.LookRotation(a.goalAlong.normalized, a.goalFace.normalized);
-                a.curRot = Quaternion.Slerp(a.curRot, want * Quaternion.Inverse(rest), k);
+                a.curRot = Quaternion.Slerp(a.curRot, Quaternion.Inverse(body.rotation) * want * Quaternion.Inverse(rest), k);
                 a.rotWeight = Mathf.MoveTowards(a.rotWeight, 1, dt * BlendSpeed);
             }
             else a.rotWeight = Mathf.MoveTowards(a.rotWeight, 0, dt * BlendSpeed);
 
-            a.target.SetPositionAndRotation(a.curPos, a.curRot);
-            a.hint.position = a.curHint;
+            Vector3 handW = body.TransformPoint(a.curPos);
+            a.target.SetPositionAndRotation(handW, body.rotation * a.curRot);
+            a.hint.position = HintOffLine(a, a.root.position, handW, body.TransformPoint(a.curHint));
             a.ik.data.targetRotationWeight = a.rotWeight;
+        }
+
+        /// <summary>
+        /// Keeps the elbow hint well off the shoulder→hand line (a hint on or near the line lets the solver flip the
+        /// elbow from frame to frame; easing between two goals passes right through it) and on the side it was last
+        /// on, turning to a new side gradually.
+        /// </summary>
+        Vector3 HintOffLine(Arm a, Vector3 shoulder, Vector3 hand, Vector3 hint)
+        {
+            var body = transform;
+            float L = a.length * body.lossyScale.y / a.lengthScale;
+            Vector3 line = hand - shoulder;
+            if (line.sqrMagnitude < 1e-8f) return hint;
+            Vector3 n = line.normalized;
+            Vector3 rel = hint - shoulder;
+            Vector3 along = Vector3.Project(rel, n);
+            Vector3 off = rel - along;
+            Vector3 lastW = a.bendDir.sqrMagnitude > 0.5f ? Vector3.ProjectOnPlane(body.TransformDirection(a.bendDir), n) : Vector3.zero;
+            Vector3 dir = off.sqrMagnitude > 1e-8f ? off.normalized : (lastW.sqrMagnitude > 1e-6f ? lastW.normalized : Vector3.ProjectOnPlane(-Vector3.up, n).normalized);
+            // near the arm line the wanted side is noise: keep swinging round from the last side (never jump across
+            // the line). Clearly off the line, follow the (spring-smoothed) hint: swinging round from a stale side
+            // carried the seated elbow through the chest when the chest twisted.
+            float clear = Mathf.InverseLerp(0.05f * L, 0.2f * L, off.magnitude);
+            if (lastW.sqrMagnitude > 1e-6f && Vector3.Dot(dir, lastW.normalized) < 0.5f)
+                dir = Vector3.Slerp(Vector3.Slerp(lastW.normalized, dir, 0.15f).normalized, dir, clear).normalized;
+            float min = 0.3f * L;
+            float have = Vector3.Dot(off, dir);
+            a.bendDir = body.InverseTransformDirection(dir);
+            return shoulder + along + dir * Mathf.Max(min, have);
         }
 
         // diagnostics: once a second while an arm is engaged, log where the IK put the hand vs where it was asked
@@ -350,7 +400,7 @@ namespace SkiSafe
                 Log.Info(Area, "diag " + n + (a.driven ? " drive" : " point") +
                                " shoulder=" + V(Lp(a.root.position)) + " elbow=" + V(Lp(a.mid.position)) +
                                " hand=" + V(Lp(a.tip.position)) + " goal=" + V(Lp(a.goalPos)) +
-                               " hint=" + V(Lp(a.curHint)) +
+                               " hint=" + V(a.curHint) +
                                " err=" + Vector3.Distance(a.tip.position, a.target.position).ToString("F3") +
                                " handAlong=" + V(Ld(a.tip.TransformDirection(a.alongLocal))) +
                                " handFace=" + V(Ld(a.tip.TransformDirection(a.faceLocal))) +

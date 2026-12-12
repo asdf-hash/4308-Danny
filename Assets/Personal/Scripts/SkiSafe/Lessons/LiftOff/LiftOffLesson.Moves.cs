@@ -14,6 +14,27 @@ namespace SkiSafe
 
         enum LiftDrive { Hold, ToTarget, Cruise }
 
+        /// <summary>Seconds the glide pitch takes to follow the ground (a short spring: no lag, no snap at the ramp edges).</summary>
+        const float PitchSmooth = 0.08f;
+
+        /// <summary>Half a ski's length for a skier of this scale (skis_* are 2.13 m at scale 1, <see cref="SkiStance"/>).</summary>
+        /// <summary>skier_1/2 ski mesh: 1.438 m in front of the boot, 0.679 m behind (scale 1; measured from the baked mesh).</summary>
+        const float SkiFront = 1.438f, SkiBack = 0.679f;
+
+        /// <summary>Root height and nose-down pitch for skis resting on the ground with the boot (root) at <paramref name="rootZ"/>
+        /// riding −Z: the ski is not centred on the boot, so rest the real ski span, then lift the root by the boot's
+        /// offset behind the ski centre.</summary>
+        static void RestSkis(float rootZ, float scale, out float centreY, out float pitchDeg, out float bootOff)
+        {
+            float half = 0.5f * (SkiFront + SkiBack) * scale;
+            bootOff = 0.5f * (SkiFront - SkiBack) * scale;
+            LiftTopGeo.SkiRest(rootZ - bootOff, half, out centreY, out pitchDeg);
+        }
+
+        /// <summary>Root height for the ski centre at <paramref name="centreY"/> pitched <paramref name="pitchDeg"/> (the
+        /// smoothed pitch actually applied: the raw hull pitch rocks over the ramp edge and made the root jump).</summary>
+        static float BootY(float centreY, float bootOff, float pitchDeg) => centreY + bootOff * Mathf.Tan(pitchDeg * Mathf.Deg2Rad);
+
         LiftDrive drive;
         float driveTarget, cruise;
         float sStart, sSignStop, sUnload;
@@ -97,9 +118,9 @@ namespace SkiSafe
             coachOff = null;
         }
 
-        Vector3 CoachClearSpot => instructorSpot != null ? instructorSpot.position : new Vector3(LiftTopGeo.DownX * 0.5f, LiftTopGeo.YardY, -5.6f);
+        Vector3 CoachClearSpot => instructorSpot != null ? instructorSpot.position : LiftTopGeo.CoachSpot;
 
-        /// <summary>Instructor parented to the kid's chair on the other seat (LiftChairGeo placement), sitting.</summary>
+        /// <summary>Instructor parented to the kid's chair on the outer right seat (LiftChairGeo placement, mirrored: LiftTopGeo.MirrorSeat), sitting.</summary>
         void SeatCoach(float seconds)
         {
             var c = KidChair;
@@ -109,10 +130,10 @@ namespace SkiSafe
             float s = skierScale * Instructor.AdultScale;
             t.SetParent(c, false);
             t.localScale = Vector3.one * s;
-            t.localPosition = LiftChairGeo.InstructorRootLocal(s);
+            t.localPosition = LiftTopGeo.MirrorSeat(LiftChairGeo.InstructorRootLocal(s));
             t.localRotation = Quaternion.identity;
             Coach.SetHome();
-            Coach.Posture?.Sit(c.TransformPoint(LiftChairGeo.InstructorSeatLocal(s)), seconds);
+            Coach.Posture?.Sit(c.TransformPoint(LiftTopGeo.MirrorSeat(LiftChairGeo.InstructorSeatLocal(s))), seconds);
         }
 
         /// <summary>Instructor standing at his clear spot (dev stepper, results).</summary>
@@ -128,8 +149,9 @@ namespace SkiSafe
         }
 
         /// <summary>
-        /// The instructor gets off with the kid: stands, glides down his own lane of the ramp (parallel, the other seat's
-        /// side), then turns left to his clear spot between the lines and faces the kid.
+        /// The instructor gets off with the kid: stands, glides down his own lane of the ramp (parallel, on the kid's
+        /// right, a seat apart), stops beside the kid, steps round and hooks back uphill and right to his spot on the
+        /// clear side past the kid's clear spot (LiftTopGeo.CoachSpot), uphill of its disc, and faces the kid.
         /// </summary>
         IEnumerator CoachOff(float startSpeed)
         {
@@ -138,21 +160,46 @@ namespace SkiSafe
             float yaw = KidChair != null ? KidChair.eulerAngles.y : 180f;
             t.SetParent(null, true);
             Coach.Posture?.Stand(0.6f);
-            float x = t.position.x, z = t.position.z, v = startSpeed, pitch = 0f, endZ = LiftTopGeo.GlideEndZ - 0.3f;
+            float x = t.position.x, z = t.position.z, v = startSpeed, pitch = 0f, pitchVel = 0f, endZ = LiftTopGeo.CoachGlideEndZ;
+            float sc = t.lossyScale.y, y0 = t.position.y, lift01 = 0f;
+            bool firstFrame = true;
             while (true)
             {
-                float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                // the chair already carried the rider this frame (LiftChairs runs first): don't advance twice
+                float dt = firstFrame ? 0f : Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                firstFrame = false;
                 float d = z - endZ;
                 if (d <= 0.002f) break;
                 v = Mathf.Min(LiftChairs.ApproachSpeed(d, GlideSpeed, GlideDecel), v + GlideAccel * dt);
                 z -= v * dt;
-                pitch = Mathf.MoveTowards(pitch, LiftTopGeo.PitchAt(z), 40f * dt);
-                t.SetPositionAndRotation(new Vector3(x, LiftTopGeo.GroundY(z), z), Quaternion.Euler(pitch, yaw, 0));
+                RestSkis(z, sc, out float cy, out float gp, out float boot);
+                pitch = Mathf.SmoothDamp(pitch, gp, ref pitchVel, PitchSmooth, Mathf.Infinity, dt);
+                float gy = BootY(cy, boot, pitch);
+                // the seated root sat a little off the deck: ease onto the ground instead of popping up in one frame
+                lift01 = Mathf.MoveTowards(lift01, 1f, dt / 0.35f);
+                t.SetPositionAndRotation(new Vector3(x, Mathf.Lerp(y0, gy, Mathf.SmoothStep(0, 1, lift01)), z), Quaternion.Euler(pitch, yaw, 0));
+                Coach.SetHome();
+                yield return null;
+            }
+            for (float k = 0; Mathf.Abs(pitch) > 0.05f && k < 1f; k += Time.unscaledDeltaTime)
+            {
+                pitch = Mathf.SmoothDamp(pitch, 0f, ref pitchVel, PitchSmooth, Mathf.Infinity, Time.unscaledDeltaTime);
+                t.rotation = Quaternion.Euler(pitch, yaw, 0);
                 Coach.SetHome();
                 yield return null;
             }
             Vector3 p0 = new Vector3(x, LiftTopGeo.YardY, endZ), p2 = CoachClearSpot;
-            Vector3 p1 = new Vector3(p0.x, LiftTopGeo.YardY, p2.z);
+            // hook back uphill and across (passing uphill of the kid's clear-spot disc), then ease onto the spot
+            Vector3 p1 = new Vector3(Mathf.Lerp(p0.x, p2.x, 0.2f), LiftTopGeo.YardY, p2.z + 0.3f);
+            // side-step round to face the way out before moving off (no snap turn)
+            Quaternion fromRot = t.rotation, acrossRot = Quaternion.LookRotation(p1 - p0);
+            for (float k = 0; k < 1f; k += Time.unscaledDeltaTime / 1.1f)
+            {
+                t.rotation = Quaternion.Slerp(fromRot, acrossRot, Mathf.SmoothStep(0, 1, k));
+                Coach.SetHome();
+                yield return null;
+            }
+            t.rotation = acrossRot;
             for (float k = 0; k < 1f; k += Time.unscaledDeltaTime / 2.4f)
             {
                 float u = Mathf.SmoothStep(0, 1, k);
@@ -185,7 +232,7 @@ namespace SkiSafe
             kid.localScale = Vector3.one * skierScale;
             seated = true;
             if (pose == null) return;
-            Vector3 seatW = c.TransformPoint(LiftChairGeo.KidSeatLocal);
+            Vector3 seatW = c.TransformPoint(LiftTopGeo.KidSeatLocal);
             Vector3 seat = kid.InverseTransformPoint(seatW);
             seatTop = seat.y;
             seatHips = LiftPoses.HipsOnSeat(seat, pose.HipsBind);
@@ -197,24 +244,28 @@ namespace SkiSafe
             var c = KidChair;
             if (c == null) return new Vector3(0, 1f, 0.4f);
             Vector3 end = LiftChairGeo.BarEnd(LiftChairGeo.BarAngle(down01));
-            return kid.InverseTransformPoint(c.TransformPoint(new Vector3(LiftChairGeo.KidSeatX, end.y, end.z)));
+            return kid.InverseTransformPoint(c.TransformPoint(new Vector3(LiftTopGeo.KidSeatX, end.y, end.z)));
         }
 
         IEnumerator RaiseBar()
         {
             if (lift == null) yield break;
-            if (seated && pose != null)
-                pose.Play(new[]
-                {
-                    new SkierPose.Key(LiftOffPoses.PushBar(seatHips, seatTop, BarHandsPoint(0.75f)), 0.6f),
-                    new SkierPose.Key(LiftOffPoses.BarUp(seatHips, seatTop), 0.8f),
-                });
+            // the hands stay on the bar while pushing it up (the pose aimed at a fixed 75 % point before, while the bar
+            // was already further up), let go two thirds of the way and settle to the rest pose
+            var from = pose != null ? pose.Current : default;
             for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / BarSeconds)
             {
-                lift.SetBar(chair, 1f - Mathf.SmoothStep(0, 1, t));
+                float down = 1f - Mathf.SmoothStep(0, 1, t);
+                lift.SetBar(chair, down);
+                if (seated && pose != null)
+                {
+                    var push = SkierPose.Lerp(from, LiftOffPoses.PushBar(seatHips, seatTop, BarHandsPoint(down)), Mathf.SmoothStep(0, 1, Mathf.Clamp01(t / 0.25f)));
+                    pose.Set(SkierPose.Lerp(push, LiftOffPoses.BarUp(seatHips, seatTop), Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.6f, 1f, t))));
+                }
                 yield return null;
             }
             lift.SetBar(chair, 0f);
+            if (seated && pose != null) pose.Set(LiftOffPoses.BarUp(seatHips, seatTop));
             Sfx(barClunkClip);
         }
 
@@ -229,7 +280,8 @@ namespace SkiSafe
             seated = false;
             if (Coach != null) coachOff = Coach.StartCoroutine(CoachOff(lift != null ? lift.Speed : 0f));
             Vector3 p = kid.position;
-            float x = p.x, z = p.z, v = lift != null ? lift.Speed : 0f, pitch = 0f, t = 0f;
+            float x = p.x, z = p.z, v = lift != null ? lift.Speed : 0f, pitch = 0f, pitchVel = 0f, t = 0f;
+            float sc = kid.lossyScale.y, y0 = p.y, lift01 = 0f;
             pose?.Play(new[]
             {
                 new SkierPose.Key(LiftOffPoses.Rising(seatHips, seatTop), 0.5f),
@@ -238,20 +290,33 @@ namespace SkiSafe
             Sfx(swooshClip, 0.6f);
             GlideSound(true);
             bool liftOn = false;
+            bool firstFrame = true;
             while (true)
             {
-                float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                // the chair already carried the rider this frame (LiftChairs runs first): don't advance twice
+                float dt = firstFrame ? 0f : Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                firstFrame = false;
                 t += dt;
                 if (!liftOn && t > 0.5f) { Cruise(SlowSpeed); liftOn = true; }   // the empty chair moves on behind the kid
                 float d = z - LiftTopGeo.GlideEndZ;
                 if (d <= 0.002f) break;
                 v = Mathf.Min(LiftChairs.ApproachSpeed(d, GlideSpeed, GlideDecel), v + GlideAccel * dt);
                 z -= v * dt;
-                pitch = Mathf.MoveTowards(pitch, LiftTopGeo.PitchAt(z), 40f * dt);
-                kid.SetPositionAndRotation(new Vector3(x, LiftTopGeo.GroundY(z), z), Quaternion.Euler(pitch, yaw, 0));
+                RestSkis(z, sc, out float cy, out float gp, out float boot);
+                pitch = Mathf.SmoothDamp(pitch, gp, ref pitchVel, PitchSmooth, Mathf.Infinity, dt);
+                float gy = BootY(cy, boot, pitch);
+                lift01 = Mathf.MoveTowards(lift01, 1f, dt / 0.35f);   // from where the seat left the skis onto the ground
+                kid.SetPositionAndRotation(new Vector3(x, Mathf.Lerp(y0, gy, Mathf.SmoothStep(0, 1, lift01)), z), Quaternion.Euler(pitch, yaw, 0));
                 yield return null;
             }
-            kid.SetPositionAndRotation(new Vector3(x, LiftTopGeo.YardY, LiftTopGeo.GlideEndZ), Quaternion.Euler(0, yaw, 0));
+            kid.SetPositionAndRotation(new Vector3(x, LiftTopGeo.YardY, LiftTopGeo.GlideEndZ), Quaternion.Euler(pitch, yaw, 0));
+            for (float k = 0; Mathf.Abs(pitch) > 0.05f && k < 1f; k += Time.unscaledDeltaTime)
+            {
+                pitch = Mathf.SmoothDamp(pitch, 0f, ref pitchVel, PitchSmooth, Mathf.Infinity, Time.unscaledDeltaTime);
+                kid.rotation = Quaternion.Euler(pitch, yaw, 0);
+                yield return null;
+            }
+            kid.rotation = Quaternion.Euler(0, yaw, 0);
             GlideSound(false);
             Hold();   // the operator stops the lift: someone is standing at the bottom of the ramp
             Log.Info("lesson." + LessonId, "at the bottom of the ramp");

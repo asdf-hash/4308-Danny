@@ -94,6 +94,7 @@ namespace SkiSafe
             if (first) Log.Info("lesson." + LessonId, "chair in front passed the load point");
             idle = 0;   // Big's hint counts from here
             if (run == null || run.Step != LiftStep.Line || run.Solved || !Flow.Is(LessonPhase.Play)) return;
+            GivePendingStrongHint();
             if (Tier == AgeTier.Little && !awaitingTap)
             {
                 Coach?.ClearCue();

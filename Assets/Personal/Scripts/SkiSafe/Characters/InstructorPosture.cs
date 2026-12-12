@@ -13,7 +13,7 @@ namespace SkiSafe
     /// Seated (<see cref="Sit"/>, InstructorPosture.Seated.cs): the hips ease onto a seat point instead, the same leg IK
     /// bends the knees forward onto the planted ankles and the resting hands go to the thighs.
     /// </summary>
-    [DefaultExecutionOrder(-50)]
+    [DefaultExecutionOrder(ExecOrder.Posture)]
     public partial class InstructorPosture : MonoBehaviour
     {
         const string Area = "instructor.posture";
@@ -36,7 +36,9 @@ namespace SkiSafe
         class Leg { public Transform root, mid, tip, target, hint; public Vector3 ankle; public Quaternion rr, mr; public float thigh, shin; }
 
         /// <summary>World rotation to apply on top of the head's pose so it doesn't tilt back with the spine.</summary>
-        public Quaternion HeadCorrection => spine != null ? Quaternion.AngleAxis(Straighten, body.right) : Quaternion.identity;
+        /// The spine was straightened about the body's right and THEN twisted, so the undo turns about the twisted right
+        /// (about the plain right the head rolled sideways whenever the upper body was twisted).
+        public Quaternion HeadCorrection => spine != null ? Quaternion.AngleAxis(Straighten, Quaternion.AngleAxis(Twist, body.up) * body.right) : Quaternion.identity;
 
         /// <summary>Adds the posture (and its leg IK layer) to an instructor. Null when the bones aren't there.</summary>
         public static InstructorPosture Build(Transform character)

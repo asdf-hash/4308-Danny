@@ -15,7 +15,7 @@ using UnityEngine.Rendering.Universal;
 public static class FallingSceneBuilder
 {
     const string Tag = "FALLING_BUILDER ";
-    const string Version = "2-3";
+    const string Version = "2-4";
     const string VersionKey = "SkiSafe.FallingScene.Version";
     const string Ski = "Assets/Imported/Ski - Props for Winter Runner/models/";
     const string MatDir = "Assets/Personal/Materials";

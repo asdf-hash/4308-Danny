@@ -93,6 +93,7 @@ namespace SkiSafe
                     var h = HoldFor(id);
                     poles.TipDir = h.tip;
                     poles.TipOut = h.tipOut;
+                    poles.SnapTips();
                     poles.ShowStraps(strap, h.straps);
                     poles.MoveTo(h.bothRight ? handR : handL, handR, body, 0f);
                 });

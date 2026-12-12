@@ -11,6 +11,7 @@ namespace SkiSafe
     /// with <see cref="FallPoses"/> (scripted, no ragdoll). The instructor (skier_2, adult size) stands beside the
     /// trail; Pip only on the title and results. This file: setup, phases, camera. Steps: FallingLesson.Steps.cs.
     /// </summary>
+    [DefaultExecutionOrder(ExecOrder.Lesson)]
     public partial class FallingLesson : LessonBase
     {
         public override string LessonId => FallRules.Lesson;
@@ -49,7 +50,7 @@ namespace SkiSafe
             Cam.nearClipPlane = 0.1f;
             BuildPip(c => FlatMat(c, 0.3f));
             BuildKid();
-            snapshots = FallSnapshots.Create(skierPrefab, skierScale);   // tile pictures, once
+            snapshots = FallSnapshots.Create(skierPrefab, skierScale, c => FlatMat(c, 0.3f));   // tile pictures, once
             SpawnInstructor(instructorPrefab, instructorSpot, skierScale);
             if (Coach != null) Coach.ShowSkiGear(true);   // outdoors: skis on (the instructor has no poles)
             ui = new FallingUi
@@ -85,6 +86,7 @@ namespace SkiSafe
             var anim = go.GetComponentInChildren<Animator>();
             if (anim != null) anim.enabled = false;   // no clip: the pose rig owns the bones
             SkiPoles.Remove(kid);   // no poles while learning to fall: planted hands would push them through the body
+            skiSet = SkiSet.Attach(kid);   // a ski comes off in the fall
             pose = SkierPoseRig.Build(kid);
             ResetKid();
         }
@@ -92,6 +94,7 @@ namespace SkiSafe
         void ResetKid()
         {
             pose?.Set(FallPoses.Ski);
+            ResetSkis();
             Vector3 start = kidStartSpot != null ? kidStartSpot.position : new Vector3(-1f, 0, 9f);
             PlaceKid(start, SlopeGeo.DownhillYaw);
         }
@@ -194,11 +197,11 @@ namespace SkiSafe
             if (ui == null) return;
             TickAudio(dt);
             if (Flow.Is(LessonPhase.Play)) TickPlay(dt);
-            UpdateCamera(dt);
         }
 
-        void UpdateCamera(float dt)
+        protected override void UpdateCamera(float dt)
         {
+            if (ui == null) return;
             bool lesson = Flow.Is(LessonPhase.Play) || Flow.Is(LessonPhase.Finale) || devIndex >= 0;
             if (lesson && cameraSpot != null)
             {

@@ -11,6 +11,7 @@ namespace SlopeSmart
     /// The instructor (skier_2, adult size) stands near the racks; Pip is only on the title and results.
     /// This file: setup, title/results, camera. Dressing logic: GearUpLesson.Dressing.cs.
     /// </summary>
+    [DefaultExecutionOrder(SkiSafe.ExecOrder.Lesson)]
     public partial class GearUpLesson : LessonBase
     {
         public override string LessonId => GearUpRules.Lesson;
@@ -277,14 +278,19 @@ namespace SlopeSmart
         {
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
             if (ui == null) return;
-            if (Flow.Is(LessonPhase.Play) || Flow.Is(LessonPhase.Finale)) AnimateDressSkier();
-            UpdateCamera(dt);
+            if (Flow.Is(LessonPhase.Play) || Flow.Is(LessonPhase.Finale)) TickPairs();
             ui.Tick(dt);
             world?.Tick(dt, Cam);
         }
 
-        void UpdateCamera(float dt)
+        void LateUpdate()
         {
+            if (ui != null && (Flow.Is(LessonPhase.Play) || Flow.Is(LessonPhase.Finale))) AnimateDressSkier();
+        }
+
+        protected override void UpdateCamera(float dt)
+        {
+            if (ui == null) return;
             bool dressing = Flow.Is(LessonPhase.Play) || Flow.Is(LessonPhase.Finale);
             if (dressing && dressCameraSpot != null)
             {

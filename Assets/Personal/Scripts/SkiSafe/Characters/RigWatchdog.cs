@@ -12,7 +12,7 @@ namespace SkiSafe
     /// every <see cref="MinInterval"/> s), and warns, because every rebuild resets the graph for a frame (a visible pop).
     /// <see cref="Rebuilds"/> counts them (tests expect 0). Runs after the rig has solved (LateUpdate, late order).
     /// </summary>
-    [DefaultExecutionOrder(900)]
+    [DefaultExecutionOrder(ExecOrder.Watchdog)]
     public class RigWatchdog : MonoBehaviour
     {
         const string Area = "rig.watchdog";

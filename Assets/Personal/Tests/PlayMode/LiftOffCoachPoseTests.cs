@@ -46,12 +46,17 @@ namespace SkiSafe.Tests
             yield return Load(l => lesson = l);
             var probe = Probe.On(Instructor.Current.transform);
             var cam = Camera.main.gameObject.AddComponent<CamWatch>();
+            cam.kid = (Transform)Field(lesson, "kid");
+            cam.coachHead = Find(Instructor.Current.transform, "head");
             Flow(lesson).Go(LessonPhase.Play);
             for (int i = 0; i < 90; i++) yield return null;   // the camera eases in from the title shot
             cam.on = true;
             yield return WaitFlag(lesson, "pastSign", 40f);
             yield return WaitFlag(lesson, "awaitingTap");
             probe.Set("seated", true);
+            // the instructor rides on the kid's right (the clear side), so he gets off that way
+            var coachT = Instructor.Current.transform;
+            Assert.Greater(coachT.localPosition.x, LiftTopGeo.KidSeatX + 0.3f, "instructor on the kid's right seat, chair x " + coachT.localPosition.x);
             for (int i = 0; i < 30; i++) yield return null;
             probe.Set(null, false);
             Tap(lesson, LiftOffLesson.TapBar);
@@ -60,16 +65,30 @@ namespace SkiSafe.Tests
             Stand(lesson);
             // stand-up + glide + stop at the bottom ("where now?" starts once the kid stops)
             var run = typeof(LiftOffLesson).GetField("run", BindingFlags.NonPublic | BindingFlags.Instance);
-            float t = 0;
+            float t = 0, nearClear = float.MaxValue;
+            void WatchCoach()
+            {
+                // his way to the clear side keeps away from the clear spot's disc
+                Vector3 c = coachT.position;
+                nearClear = Mathf.Min(nearClear, Vector2.Distance(new Vector2(c.x, c.z), new Vector2(LiftTopGeo.ClearSpot.x, LiftTopGeo.ClearSpot.z)));
+            }
             while (t < 40f && !(((LiftOffRun)run.GetValue(lesson)).Step == LiftOffStep.Clear && (bool)Field(lesson, "awaitingTap")))
             {
                 probe.Set(t < 0.7f ? "standing up" : "glide", t < 0.7f);
+                WatchCoach();
                 t += Time.unscaledDeltaTime;
                 yield return null;
             }
             Assert.IsTrue((bool)Field(lesson, "awaitingTap"), "'where now?'");
             probe.Set(null, false);
-            for (int i = 0; i < 120; i++) yield return null;   // camera widens over the places
+            for (int i = 0; i < 180; i++) { WatchCoach(); yield return null; }   // camera widens over the places
+            for (t = 0; t < 8f && Vector3.Distance(coachT.position, LiftTopGeo.CoachSpot) > 0.05f; t += Time.unscaledDeltaTime) { WatchCoach(); yield return null; }   // he reaches his spot
+            for (int i = 0; i < 45; i++) yield return null;   // and turns to face the kid
+            Debug.Log("[SkiSafe] test.coach: at " + coachT.position.ToString("F2") + ", nearest the clear spot " + nearClear.ToString("F2") + " m");
+            Assert.Less(Vector3.Distance(coachT.position, LiftTopGeo.CoachSpot), 0.3f, "instructor waiting at his spot on the clear side");
+            Assert.Greater(nearClear, 0.95f, "instructor's way keeps off the clear spot's disc");
+            Vector3 cv = Camera.main.WorldToViewportPoint(coachT.position + Vector3.up * 1f);
+            Assert.IsTrue(cv.z > 0 && cv.x > 0.03f && cv.x < 0.97f && cv.y > 0.03f && cv.y < 0.97f, "instructor on screen in the wide view, viewport " + cv);
             foreach (var spot in Object.FindObjectsByType<FallTarget>())
             {
                 // the camera widened enough to show every "where now?" place (16:9 and portrait alike use the lesson's horizontal FOV)
@@ -91,8 +110,10 @@ namespace SkiSafe.Tests
         class CamWatch : MonoBehaviour
         {
             public bool on;
+            public Transform kid, coachHead;
             Vector3 last; Quaternion lastRot; bool has;
             float maxMove, maxTurn; string inside;
+            float sight = float.MaxValue;   // closest the instructor's head comes to the line camera → kid's chest
             void LateUpdate()
             {
                 if (!on) { has = false; return; }
@@ -103,6 +124,12 @@ namespace SkiSafe.Tests
                     maxTurn = Mathf.Max(maxTurn, Quaternion.Angle(transform.rotation, lastRot) / Mathf.Max(1e-3f, Time.unscaledDeltaTime));
                 }
                 last = p; lastRot = transform.rotation; has = true;
+                if (kid != null && coachHead != null)
+                {
+                    Vector3 chest = kid.position + Vector3.up * 0.95f * kid.lossyScale.y, d = chest - p;
+                    float u = Mathf.Clamp(Vector3.Dot(coachHead.position - p, d) / d.sqrMagnitude, 0.05f, 0.95f);
+                    sight = Mathf.Min(sight, Vector3.Distance(coachHead.position, p + d * u));
+                }
                 if (inside != null) return;
                 foreach (var r in Object.FindObjectsByType<Renderer>())
                 {
@@ -151,8 +178,9 @@ namespace SkiSafe.Tests
             }
             public void Report()
             {
-                Debug.Log("[SkiSafe] test.camera: max speed " + maxMove.ToString("F2") + " m/s, max turn " + maxTurn.ToString("F0") + "°/s, inside " + (inside ?? "nothing"));
+                Debug.Log("[SkiSafe] test.camera: max speed " + maxMove.ToString("F2") + " m/s, max turn " + maxTurn.ToString("F0") + "°/s, inside " + (inside ?? "nothing") + ", instructor's head ≥ " + sight.ToString("F2") + " m off the line to the kid");
                 Assert.IsNull(inside, "the camera went inside " + inside);
+                if (coachHead != null) Assert.Greater(sight, 0.35f, "the instructor's head blocked the camera's view of the kid");
                 Assert.Less(maxMove, 8f, "camera snapped (m/s)");
                 Assert.Less(maxTurn, 200f, "camera snapped (°/s)");
             }
@@ -301,6 +329,13 @@ namespace SkiSafe.Tests
 
         static LessonFlow Flow(MonoBehaviour l) =>
             (LessonFlow)typeof(LessonBase).GetProperty("Flow", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(l);
+
+        static Transform Find(Transform t, string n)
+        {
+            if (t.name == n) return t;
+            foreach (Transform c in t) { var f = Find(c, n); if (f != null) return f; }
+            return null;
+        }
 
         static object Field(MonoBehaviour l, string name) =>
             l.GetType().GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(l);

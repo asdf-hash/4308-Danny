@@ -13,6 +13,7 @@ namespace SlopeSmart
         // Little tier
         int pairIndex, pairsRightFirstTry;
         bool pairWrong;
+        readonly StrongHint gearHint = new StrongHint();   // 2 wrong drops since the last right one: hint really hard
         float nextPairAt = -1f;
 
         static int IndexOf(string id) => Array.FindIndex(GearItems.All, g => g.id == id);
@@ -92,6 +93,7 @@ namespace SlopeSmart
         {
             pairIndex++;
             pairWrong = false;
+            gearHint.Reset();
             Coach?.ClearCue();
             if (pairIndex >= GearUpRules.Pairs.Length) { EndDressing(); return; }
             var p = GearUpRules.Pairs[pairIndex];
@@ -110,6 +112,22 @@ namespace SlopeSmart
             else Say("gearup.coach.try_other");
         }
 
+        /// <summary>
+        /// Strong hint (2nd wrong drop): the instructor points at and glows a card that belongs (Little: this pair's
+        /// good card; Big: the first good item not worn yet) and says the hint line.
+        /// </summary>
+        void GiveGearHint(int forPair)
+        {
+            if (!Flow.Is(LessonPhase.Play)) return;
+            int idx = -1;
+            if (Little) { if (pairIndex == forPair && pairIndex < GearUpRules.Pairs.Length) idx = IndexOf(GearUpRules.Pairs[pairIndex].good); }
+            else for (int i = 0; i < GearItems.All.Length && idx < 0; i++) if (GearItems.All[i].good && !worn[i]) idx = i;
+            if (idx < 0 || worn[idx]) return;
+            var card = world?.CardOf(idx);
+            if (card != null) StrongHint.Give(card);
+            else Say(StrongHint.LineKey);
+        }
+
         // ───────────── drops ─────────────
 
         void HandleGearDrop(int idx)
@@ -121,6 +139,7 @@ namespace SlopeSmart
             Coach?.ClearCue();
             if (item.good)
             {
+                gearHint.Reset();
                 worn[idx] = true;
                 ui.MarkWorn(idx);
                 world?.MarkWorn(idx);
@@ -149,8 +168,10 @@ namespace SlopeSmart
                 outfit.Shake(item);
                 if (!Little) Tell(Loc.Format("gearup.toast.wrong_penalty", item.Why, GearUpRules.WrongPenalty), false, 3.2f);
                 int pair = pairIndex;
-                if (Coach != null) Coach.Explain(GearUpRules.WhyKey(item.id), Little ? () => CueRightCard(pair) : (Action)null);
-                else if (Little) CueRightCard(pair);
+                bool strong = gearHint.RecordWrong();
+                Action after = strong ? () => GiveGearHint(pair) : Little ? () => CueRightCard(pair) : (Action)null;
+                if (Coach != null) Coach.Explain(GearUpRules.WhyKey(item.id), after);
+                else after?.Invoke();
             }
         }
 
@@ -186,16 +207,23 @@ namespace SlopeSmart
             outfit.Finale(() => { if (Flow.Is(LessonPhase.Finale)) { finishing = false; Flow.Go(LessonPhase.Results); } });
         }
 
-        void AnimateDressSkier()
+        void TickPairs()
         {
             if (nextPairAt > 0 && Time.unscaledTime >= nextPairAt && Flow.Is(LessonPhase.Play))
             {
                 nextPairAt = -1f;
                 ShowNextPair();
             }
+        }
+
+        /// <summary>Bob, sway and the outfit's hop / turn. LateUpdate: the outfit's coroutines (wiggle, finale spin) set
+        /// Hop/YawOffset after Update, so applying them in Update showed each frame's value a frame late (uneven turn).</summary>
+        void AnimateDressSkier()
+        {
             if (skierSpot == null) return;
-            float t = Time.time;
-            dressSkier.position = skierSpot.position + Vector3.up * (Mathf.Abs(Mathf.Sin(t * 2f)) * 0.04f + outfit.Hop);
+            float t = Time.unscaledTime;
+            // idle bob, smooth at the bottom ((1 − cos)/2, same period as the old |sin|)
+            dressSkier.position = skierSpot.position + Vector3.up * ((1f - Mathf.Cos(t * 4f)) * 0.02f + outfit.Hop);
             dressSkier.rotation = Quaternion.Euler(0, skierSpot.eulerAngles.y + Mathf.Sin(t * 0.9f) * 12f + outfit.YawOffset, 0);
         }
     }

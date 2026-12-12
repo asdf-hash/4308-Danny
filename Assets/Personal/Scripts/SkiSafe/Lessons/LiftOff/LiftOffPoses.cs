@@ -36,8 +36,10 @@ namespace SkiSafe
                 hips = hips,
                 hipsTilt = new Vector3(10f, 0, 0),
                 spineTilt = new Vector3(16f, 0, 0),
-                handL = new Vector3(-0.15f, thigh, 0.02f), handLWeight = 1f,
-                handR = new Vector3(0.15f, thigh, 0.02f), handRWeight = 1f,
+                // hands push off the knees, in front of the shoulders (a target behind them flipped the arm's
+                // push-out and swung the hands round the side and back, then forward again for the glide)
+                handL = new Vector3(-0.17f, thigh + 0.04f, 0.3f), handLWeight = 1f,
+                handR = new Vector3(0.17f, thigh + 0.04f, 0.3f), handRWeight = 1f,
                 kneeUp = 0.1f,
             };
         }
