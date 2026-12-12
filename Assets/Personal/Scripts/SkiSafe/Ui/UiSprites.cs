@@ -3,7 +3,7 @@ using UnityEngine;
 namespace SkiSafe
 {
     /// <summary>Procedural UI sprites (rounded panel, circle, star), made once and cached. No art assets needed.</summary>
-    public static class UiSprites
+    public static partial class UiSprites
     {
         static Sprite rounded, circle, star;
 

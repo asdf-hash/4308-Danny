@@ -70,8 +70,8 @@ namespace SkiSafe
             // question across the top, clear of the MAP / Grown-ups corner (top-left, 240 units wide) and the notch
             var safe = UiKit.SafeRoot(transform);
             var card = UiKit.Rect(safe, "Question", new Vector2(0f, 0.82f), new Vector2(1f, 1f), new Vector2(270, 0), new Vector2(-30, -20));
-            UiKit.Image(card, UiKit.Card);
-            var q = UiKit.Text(card, questionKey != null ? Loc.Get(questionKey) : "", 60, UiKit.Blue);
+            UiKit.Panel(card, UiTheme.Orange, new Color(1f, 0.94f, 0.70f));   // yellow speech card
+            var q = UiKit.Text(card, questionKey != null ? Loc.Get(questionKey) : "", 60, UiKit.Ink);
             q.rectTransform.offsetMin = new Vector2(30, 10);
             q.rectTransform.offsetMax = new Vector2(-30, -10);
             card.gameObject.SetActive(textOn && questionKey != null);
@@ -84,14 +84,15 @@ namespace SkiSafe
             {
                 var o = round.Options[i];
                 var rt = UiKit.Box(area, "Option " + o.id, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360, 360));
-                var b = UiKit.Button(rt, Color.white, null, 0, () => OnPick(o));
+                var b = UiKit.Button(rt, UiKit.Neutral, null, 0, () => OnPick(o));
+                b.GetComponent<UiPress>().Squash = false;   // tiles have their own cue/right/wrong motion
                 var icon = UiKit.Rect(rt, "Icon", new Vector2(0.1f, textOn ? 0.24f : 0.1f), new Vector2(0.9f, 0.9f));
                 if (o.icon != null) UiKit.Image(icon, Color.white, o.icon);
-                else UiKit.Text(icon, o.id, 60, UiKit.Blue);
+                else UiKit.Text(icon, o.id, 60, UiKit.Ink);
                 if (textOn && o.labelKey != null)
                 {
                     var lab = UiKit.Rect(rt, "Label", new Vector2(0.05f, 0.03f), new Vector2(0.95f, 0.24f));
-                    UiKit.Text(lab, Loc.Get(o.labelKey), 44, UiKit.Blue);
+                    UiKit.Text(lab, Loc.Get(o.labelKey), 44, UiKit.Ink);
                 }
                 buttons[o.id] = b;
             }
@@ -111,7 +112,7 @@ namespace SkiSafe
         {
             if (!buttons.TryGetValue(id, out var b) || cued == b) return;
             cued = b;
-            ((Image)b.targetGraphic).color = new Color(1f, 0.9f, 0.45f);
+            UiKit.Recolor(b, UiTheme.Yellow);
             StartCoroutine(Pulse(b));
             Log.Info(Area, "cue " + id);
         }
@@ -142,7 +143,7 @@ namespace SkiSafe
         IEnumerator RightThenClose(Button b)
         {
             busy = true;
-            ((Image)b.targetGraphic).color = UiKit.Green;
+            UiKit.Recolor(b, UiKit.Green);
             for (float t = 0; t < 0.9f; t += Time.unscaledDeltaTime)
             {
                 b.transform.localScale = Vector3.one * (1 + Mathf.Sin(t / 0.9f * Mathf.PI) * 0.15f);
@@ -154,7 +155,7 @@ namespace SkiSafe
         IEnumerator Wrong(ChoiceOption o, Button b)
         {
             busy = true;
-            ((Image)b.targetGraphic).color = UiKit.Red;
+            UiKit.Recolor(b, UiKit.Red);
             Vector3 home = b.transform.localPosition;
             for (float t = 0; t < 0.45f; t += Time.unscaledDeltaTime)
             {
@@ -163,7 +164,7 @@ namespace SkiSafe
             }
             b.transform.localPosition = home;
             b.interactable = false;
-            ((Image)b.targetGraphic).color = UiKit.Grey;
+            UiKit.Recolor(b, UiKit.Grey);
 
             bool waiting = true;
             if (Instructor.Current != null && o.explainKey != null)

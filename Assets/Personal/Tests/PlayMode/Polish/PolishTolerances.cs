@@ -45,6 +45,8 @@ namespace SkiSafe.Tests
         public const float SelfClip = 0.01f;
         /// <summary>Character core capsules into a prop's mesh (chair frame, bar, signs, towers…), and riders into each other.</summary>
         public const float PropClip = 0.02f, RiderClip = 0.0f;
+        /// <summary>Broken leg: the leg chain ends this far (m, × character scale) from the planted foot (a healthy pose: under 1 cm).</summary>
+        public const float LegReach = 0.03f;
         /// <summary>Camera closer than this to any visible mesh surface.</summary>
         public const float CamNear = 0.15f;
 

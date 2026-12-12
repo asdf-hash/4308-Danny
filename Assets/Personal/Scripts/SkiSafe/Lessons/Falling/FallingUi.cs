@@ -23,30 +23,30 @@ namespace SkiSafe
             var canvas = UiKit.Canvas("Falling UI", 20);
 
             titleCard = Card(canvas.transform, "Title Card");
-            UiKit.Image(titleCard, UiKit.Card);
-            title = Label(titleCard, new Vector2(0.05f, 0.82f), new Vector2(0.95f, 0.97f), 76, UiKit.Blue);
+            UiKit.Panel(titleCard);
+            title = UiKit.TitleTab(titleCard, "", UiKit.Blue, 760, 124);
             for (int i = 0; i < tips.Length; i++)
             {
                 float top = 0.80f - i * 0.135f;
-                tips[i] = Label(titleCard, new Vector2(0.07f, top - 0.13f), new Vector2(0.93f, top), 44, new Color(0.15f, 0.2f, 0.3f), TextAnchor.MiddleLeft);
+                tips[i] = Label(titleCard, new Vector2(0.07f, top - 0.13f), new Vector2(0.93f, top), 44, UiKit.Ink, TextAnchor.MiddleLeft);
             }
-            hint = Label(titleCard, new Vector2(0.07f, 0.24f), new Vector2(0.93f, 0.39f), 38, new Color(0.35f, 0.42f, 0.55f));
+            hint = Label(titleCard, new Vector2(0.07f, 0.24f), new Vector2(0.93f, 0.39f), 38, UiTheme.InkSoft);
             var start = UiKit.Rect(titleCard, "Start", new Vector2(0.25f, 0.04f), new Vector2(0.75f, 0.21f));
-            UiKit.Button(start, UiKit.Green, "", 60, () => OnStart?.Invoke());
+            UiKit.Button(start, UiKit.Green, "", 60, () => OnStart?.Invoke(), UiIcon.Play);
             startLabel = start.GetComponentInChildren<TMP_Text>();
 
             resultCard = Card(canvas.transform, "Results Card");
-            UiKit.Image(resultCard, UiKit.Card);
-            resultHead = Label(resultCard, new Vector2(0.05f, 0.83f), new Vector2(0.95f, 0.97f), 72, UiKit.Green);
+            UiKit.Panel(resultCard);
+            resultHead = UiKit.TitleTab(resultCard, "", UiKit.Green, 760, 124);
             var starRow = UiKit.Rect(resultCard, "Stars", new Vector2(0.22f, 0.60f), new Vector2(0.78f, 0.82f));
             stars = StarsDisplay.Create(starRow);
-            rememberHead = Label(resultCard, new Vector2(0.07f, 0.50f), new Vector2(0.93f, 0.59f), 36, new Color(0.35f, 0.42f, 0.55f));
-            remember = Label(resultCard, new Vector2(0.07f, 0.24f), new Vector2(0.93f, 0.50f), 42, new Color(0.15f, 0.2f, 0.3f));
+            rememberHead = Label(resultCard, new Vector2(0.07f, 0.50f), new Vector2(0.93f, 0.59f), 36, UiTheme.InkSoft);
+            remember = Label(resultCard, new Vector2(0.07f, 0.24f), new Vector2(0.93f, 0.50f), 42, UiKit.Ink);
             var retry = UiKit.Rect(resultCard, "Retry", new Vector2(0.06f, 0.04f), new Vector2(0.48f, 0.20f));
-            UiKit.Button(retry, UiKit.Blue, "", 48, () => OnRetry?.Invoke());
+            UiKit.Button(retry, UiKit.Blue, "", 48, () => OnRetry?.Invoke(), UiIcon.Retry);
             retryLabel = retry.GetComponentInChildren<TMP_Text>();
             var map = UiKit.Rect(resultCard, "Map", new Vector2(0.52f, 0.04f), new Vector2(0.94f, 0.20f));
-            UiKit.Button(map, UiKit.Green, "", 48, () => OnMap?.Invoke());
+            UiKit.Button(map, UiKit.Green, "", 48, () => OnMap?.Invoke(), UiIcon.Home);
             mapLabel = map.GetComponentInChildren<TMP_Text>();
             HideAll();
         }
@@ -88,7 +88,7 @@ namespace SkiSafe
         {
             HideAll();
             resultHead.text = Loc.Get("falling.result." + starCount);
-            resultHead.color = starCount == 3 ? UiKit.Green : starCount == 2 ? UiKit.Sky : new Color(0.94f, 0.48f, 0.16f);
+            resultHead.transform.parent.GetComponent<UiGloss>().Set(starCount == 3 ? UiKit.Green : starCount == 2 ? UiKit.Blue : UiKit.Orange);
             rememberHead.text = Loc.Get("ui.remember");
             remember.text = rememberText;
             retryLabel.text = Loc.Get("ui.try_again");

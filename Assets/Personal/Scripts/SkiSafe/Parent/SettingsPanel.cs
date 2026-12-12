@@ -40,14 +40,13 @@ namespace SkiSafe
             Current = this;
             Log.State(Area, "closed", "open");
             UiKit.Blocker(transform);
-            var card = UiKit.Rect(transform, "Card", new Vector2(0.04f, 0.03f), new Vector2(0.96f, 0.97f));
-            UiKit.Image(card, UiKit.Card);
-            var title = UiKit.Rect(card, "Title", new Vector2(0.05f, 0.93f), new Vector2(0.85f, 0.99f));
-            UiKit.Text(title, Loc.Get("settings.title"), 64, UiKit.Blue);
-            var close = UiKit.Box(card, "Close", new Vector2(1, 1), new Vector2(-75, -70), new Vector2(110, 110));
-            UiKit.Button(close, UiKit.Grey, "X", 60, Close);
+            var card = UiKit.Rect(transform, "Card", new Vector2(0.04f, 0.03f), new Vector2(0.96f, 0.94f));
+            UiKit.Panel(card, UiTheme.Purple);
+            UiKit.TitleTab(card, Loc.Get("settings.title"), UiTheme.Purple, 560, 116);
+            var close = UiKit.Box(card, "Close", new Vector2(1, 1), new Vector2(-30, -30), new Vector2(120, 120));
+            UiKit.IconButton(close, UiKit.Red, UiIcon.Close, Close);
             // rows scroll: in landscape (canvas 1080 tall) they don't all fit
-            var view = UiKit.Rect(card, "Scroll", new Vector2(0, 0.01f), new Vector2(1, 0.92f));
+            var view = UiKit.Rect(card, "Scroll", new Vector2(0, 0.01f), new Vector2(1, 1), new Vector2(UiTheme.CardFrame, UiTheme.CardFrame), new Vector2(-UiTheme.CardFrame, -80));
             view.gameObject.AddComponent<RectMask2D>();
             var hit = view.gameObject.AddComponent<Image>();
             hit.color = new Color(1, 1, 1, 0);   // drag anywhere in the list
@@ -83,7 +82,7 @@ namespace SkiSafe
             {
                 Label(Loc.Format("settings.profile", Loc.Get("avatar." + p.avatar.animal.ToString().ToLowerInvariant()),
                     p.TotalStars(), store.Profiles.Count), AvatarPalette.Get(p.avatar.color));
-                if (store.Profiles.Count > 1) Buttons(new[] { Loc.Get("settings.switch_profile") }, -1, _ => SwitchProfile());
+                if (store.Profiles.Count > 1) Buttons(new[] { Loc.Get("settings.switch_profile") }, -1, _ => SwitchProfile(), null, UiIcon.Players);
 
                 Header("settings.tier");
                 Buttons(new[] { Loc.Get("settings.tier.little"), Loc.Get("settings.tier.big") }, (int)p.tier,
@@ -114,19 +113,19 @@ namespace SkiSafe
             }
 
             Header("settings.more");
-            var skip = Buttons(new[] { Loc.Get("settings.skip_level") }, -1, _ => SkipLevel());
+            var skip = Buttons(new[] { Loc.Get("settings.skip_level") }, -1, _ => SkipLevel(), null, UiIcon.Next);
             skip[0].interactable = SkipLevelRequested != null;
             if (p != null)
                 Buttons(new[] { Arm("reset", "settings.reset_progress"), Arm("delete", "settings.delete_profile") }, -1, i =>
                 {
                     if (i == 0) Confirm("reset", () => { p.ResetProgress(); store.Save(); Log.Info(Area, "progress reset " + p.id); });
                     else Confirm("delete", () => store.Remove(p.id));
-                }, UiKit.Red);
+                }, UiKit.Red, UiIcon.Retry, UiIcon.Trash);
             Buttons(new[] { Loc.Get("settings.savecode"), Loc.Get("settings.change_pin") }, -1, i =>
             {
                 if (i == 0) SaveCodePanel.Open(Rebuild);
                 else ParentGate.ChangePin(null);
-            });
+            }, null, UiIcon.Save, UiIcon.Lock);
         }
 
         /// <summary>Full rebuild, e.g. after a language change (titles too).</summary>
@@ -188,31 +187,32 @@ namespace SkiSafe
         void Header(string key)
         {
             var row = UiKit.Row(column, key, 60);
-            UiKit.Text(row, Loc.Get(key), 44, UiKit.Blue, TextAnchor.LowerLeft);
+            UiKit.Text(row, Loc.Get(key), 44, UiTheme.Darken(UiTheme.Purple, 0.8f), TextAnchor.LowerLeft);
         }
 
         void Label(string text, Color? swatch = null)
         {
             var row = UiKit.Row(column, "Label", RowH);
-            var t = UiKit.Text(row, text, 46, UiKit.Blue, TextAnchor.MiddleLeft);
+            var t = UiKit.Text(row, text, 46, UiKit.Ink, TextAnchor.MiddleLeft);
             if (swatch == null) return;
             var sw = UiKit.Rect(row, "Swatch", new Vector2(0, 0.1f), new Vector2(0, 0.9f));
             sw.sizeDelta = new Vector2(RowH * 0.8f, sw.sizeDelta.y);
             sw.anchoredPosition = new Vector2(RowH * 0.4f, 0);
-            UiKit.Image(sw, swatch.Value, UiSprites.Circle);
+            UiKit.Image(sw, Color.white, UiSprites.Disc(swatch.Value));
             t.rectTransform.offsetMin = new Vector2(RowH, 0);
         }
 
-        /// <summary>A row of buttons; the selected one is blue, others light. Returns the buttons.</summary>
-        Button[] Buttons(string[] labels, int selected, Action<int> click, Color? color = null)
+        /// <summary>A row of buttons; the selected one is blue, others cream (actions: all blue). Optional icon per button. Returns the buttons.</summary>
+        Button[] Buttons(string[] labels, int selected, Action<int> click, Color? color = null, params UiIcon[] icons)
         {
             var row = UiKit.Row(column, "Buttons", RowH);
             var bs = new Button[labels.Length];
             for (int i = 0; i < labels.Length; i++)
             {
                 int k = i;
-                Color c = color ?? (selected < 0 || i == selected ? UiKit.Blue : UiKit.Grey);
-                bs[i] = UiKit.Button(UiKit.Cell(row, i, labels.Length), c, labels[i], 46, () => click(k));
+                Color c = color ?? (selected < 0 || i == selected ? UiKit.Blue : UiKit.Neutral);
+                var icon = icons != null && i < icons.Length ? icons[i] : UiIcon.None;
+                bs[i] = UiKit.Button(UiKit.Cell(row, i, labels.Length), c, labels[i], 46, () => click(k), icon);
             }
             return bs;
         }

@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace SkiSafe
 {
-    /// <summary>Three star icons, earned ones gold and popping in one by one. No numbers (plan).</summary>
+    /// <summary>Three glossy star icons, earned ones gold and popping in one by one (with the click). No numbers (plan).</summary>
     public class StarsDisplay : MonoBehaviour
     {
         readonly Image[] stars = new Image[StarRules.Max];
@@ -17,7 +17,7 @@ namespace SkiSafe
             for (int i = 0; i < StarRules.Max; i++)
             {
                 var cell = UiKit.Cell(rt, i, StarRules.Max, 10);
-                d.stars[i] = UiKit.Image(cell, UiKit.Grey, UiSprites.Star);
+                d.stars[i] = UiKit.Image(cell, Color.white, UiSprites.StarIcon(false));
             }
             return d;
         }
@@ -27,7 +27,7 @@ namespace SkiSafe
             StopAllCoroutines();
             for (int i = 0; i < stars.Length; i++)
             {
-                stars[i].color = i < count && !animate ? UiKit.Gold : new Color(0.8f, 0.84f, 0.9f, 0.6f);
+                stars[i].sprite = UiSprites.StarIcon(i < count && !animate);
                 stars[i].rectTransform.localScale = Vector3.one;
             }
             if (animate) StartCoroutine(PopIn(count));
@@ -38,7 +38,8 @@ namespace SkiSafe
             for (int i = 0; i < count && i < stars.Length; i++)
             {
                 yield return new WaitForSecondsRealtime(0.35f);
-                stars[i].color = UiKit.Gold;
+                stars[i].sprite = UiSprites.StarIcon(true);
+                UiClick.Play();
                 for (float t = 0; t < 1; t += Time.unscaledDeltaTime * 4f)
                 {
                     float s = 1 + Mathf.Sin(t * Mathf.PI) * 0.45f;

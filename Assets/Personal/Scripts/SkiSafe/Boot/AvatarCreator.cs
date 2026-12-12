@@ -17,9 +17,9 @@ namespace SkiSafe
         AvatarAnimal animal = AvatarAnimal.Fox;
         int color;
         AgeTier tier = AgeTier.Little;
-        readonly List<(AvatarAnimal a, Image ring)> animalRings = new List<(AvatarAnimal, Image)>();
+        readonly List<(AvatarAnimal a, Button b)> animalButtons = new List<(AvatarAnimal, Button)>();
         readonly List<(int c, Image ring, Button b)> colorButtons = new List<(int, Image, Button)>();
-        Image littleRing, bigRing;
+        Button littleButton, bigButton;
         RectTransform preview;
         Button create;
 
@@ -38,8 +38,8 @@ namespace SkiSafe
             UiKit.Blocker(transform);
             var card = UiKit.Box(transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000, 1040));
             UiKit.Fit(card);
-            UiKit.Image(card, UiKit.Card);
-            UiKit.Text(UiKit.Box(card, "Title", new Vector2(0.5f, 1), new Vector2(0, -60), new Vector2(900, 90)), Loc.Get("boot.new_player"), 56, UiKit.Blue);
+            UiKit.Panel(card);
+            UiKit.TitleTab(card, Loc.Get("boot.new_player"), UiKit.Blue, 600, 116);
 
             // animals: 4 x 2
             var animals = (AvatarAnimal[])Enum.GetValues(typeof(AvatarAnimal));
@@ -47,9 +47,8 @@ namespace SkiSafe
             {
                 var a = animals[i];
                 var cell = UiKit.Box(card, "Animal " + a, new Vector2(0.5f, 1), new Vector2(-345 + (i % 4) * 230, -200 - (i / 4) * 150), new Vector2(210, 130));
-                var b = UiKit.Button(cell, UiKit.Sky, Loc.Get(AvatarBadge.NameKey(a)), 36, () => { animal = a; Refresh(); });
-                var ring = UiKit.Image(UiKit.Rect(cell, "Ring", new Vector2(0, 0), new Vector2(1, 0), new Vector2(10, -10), new Vector2(-10, 0)), UiKit.Gold);
-                animalRings.Add((a, ring));
+                var b = UiKit.Button(cell, UiKit.Neutral, Loc.Get(AvatarBadge.NameKey(a)), 36, () => { animal = a; Refresh(); });
+                animalButtons.Add((a, b));
             }
 
             // colours
@@ -59,26 +58,27 @@ namespace SkiSafe
                 float x = (c - (AvatarPalette.Count - 1) * 0.5f) * 110f;
                 var cell = UiKit.Box(card, "Colour " + c, new Vector2(0.5f, 1), new Vector2(x, -520), new Vector2(90, 90));
                 var ringRt = UiKit.Fill(cell, "Ring");
-                ringRt.offsetMin = new Vector2(-9, -9);
-                ringRt.offsetMax = new Vector2(9, 9);
-                var ring = UiKit.Image(ringRt, UiKit.Blue, UiSprites.Circle);
+                ringRt.offsetMin = new Vector2(-14, -14);
+                ringRt.offsetMax = new Vector2(14, 14);
+                var ring = UiKit.Image(ringRt, Color.white, UiSprites.Disc(UiTheme.Gold));
                 // the disc is a sibling drawn after (above) the ring, so the ring shows as an outline around it
-                var disc = UiKit.Image(UiKit.Fill(cell, "Disc"), AvatarPalette.Get(c), UiSprites.Circle, true);
+                var disc = UiKit.Image(UiKit.Fill(cell, "Disc"), Color.white, UiSprites.Disc(AvatarPalette.Get(c)), true);
                 var b = cell.gameObject.AddComponent<Button>();
                 b.targetGraphic = disc;
+                UiPress.Add(cell.gameObject);
                 b.onClick.AddListener(() => { color = ci; Refresh(); });
                 colorButtons.Add((c, ring, b));
             }
 
             // age group
-            littleRing = TierButton(card, -230, AgeTier.Little, "settings.tier.little");
-            bigRing = TierButton(card, 230, AgeTier.Big, "settings.tier.big");
+            littleButton = TierButton(card, -230, AgeTier.Little, "settings.tier.little");
+            bigButton = TierButton(card, 230, AgeTier.Big, "settings.tier.big");
 
             preview = UiKit.Box(card, "Preview", new Vector2(0.5f, 0), new Vector2(-330, 120), new Vector2(160, 160));
             var cancel = UiKit.Box(card, "Cancel", new Vector2(0.5f, 0), new Vector2(-20, 120), new Vector2(260, 120));
-            UiKit.Button(cancel, UiKit.Grey, Loc.Get("ui.cancel"), 44, () => Close(null));
+            UiKit.Button(cancel, UiKit.Neutral, Loc.Get("ui.cancel"), 44, () => Close(null), UiIcon.Close);
             var ok = UiKit.Box(card, "Create", new Vector2(0.5f, 0), new Vector2(290, 120), new Vector2(320, 120));
-            create = UiKit.Button(ok, UiKit.Green, Loc.Get("boot.create"), 48, Create);
+            create = UiKit.Button(ok, UiKit.Green, Loc.Get("boot.create"), 48, Create, UiIcon.Check);
 
             // first free avatar as the starting choice
             var store = ProfileStore.Default;
@@ -86,25 +86,24 @@ namespace SkiSafe
             Refresh();
         }
 
-        Image TierButton(RectTransform card, float x, AgeTier t, string key)
+        Button TierButton(RectTransform card, float x, AgeTier t, string key)
         {
             var cell = UiKit.Box(card, "Tier " + t, new Vector2(0.5f, 1), new Vector2(x, -680), new Vector2(420, 120));
-            UiKit.Button(cell, t == AgeTier.Little ? UiKit.Green : UiKit.Blue, Loc.Get(key), 44, () => { tier = t; Refresh(); });
-            return UiKit.Image(UiKit.Rect(cell, "Ring", new Vector2(0, 0), new Vector2(1, 0), new Vector2(14, -14), new Vector2(-14, -4)), UiKit.Gold);
+            return UiKit.Button(cell, UiKit.Neutral, Loc.Get(key), 44, () => { tier = t; Refresh(); });
         }
 
         void Refresh()
         {
             var store = ProfileStore.Default;
-            foreach (var (a, ring) in animalRings) ring.enabled = a == animal;
+            foreach (var (a, b) in animalButtons) UiKit.Recolor(b, a == animal ? UiKit.Blue : UiKit.Neutral);
             foreach (var (c, ring, b) in colorButtons)
             {
                 bool taken = store.IsAvatarTaken(new ProfileAvatar(animal, c));
                 b.interactable = !taken;
                 ring.enabled = c == color;
             }
-            littleRing.enabled = tier == AgeTier.Little;
-            bigRing.enabled = tier == AgeTier.Big;
+            UiKit.Recolor(littleButton, tier == AgeTier.Little ? UiKit.Green : UiKit.Neutral);
+            UiKit.Recolor(bigButton, tier == AgeTier.Big ? UiKit.Blue : UiKit.Neutral);
             for (int i = preview.childCount - 1; i >= 0; i--) Destroy(preview.GetChild(i).gameObject);
             AvatarBadge.Create(preview, new ProfileAvatar(animal, color), 160, null, out _);
             create.interactable = !store.IsAvatarTaken(new ProfileAvatar(animal, color)) && !store.IsFull;

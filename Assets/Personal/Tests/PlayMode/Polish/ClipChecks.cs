@@ -71,6 +71,25 @@ namespace SkiSafe.Tests
             return best;
         }
 
+        /// <summary>
+        /// A broken leg: the leg chain's end (shin.X_end) is far from the planted foot (foot.X, which hangs off the root,
+        /// not the leg). The leg IK reaches the foot when it can; when the hips are too far from the feet (seat / hips
+        /// placed wrong) the chain runs out straight, stretched toward a foot it never meets. Worst leg, metres.
+        /// </summary>
+        public static float LegGap(BodyModel b, out string what)
+        {
+            float worst = 0; what = null;
+            foreach (var side in new[] { "L", "R" })
+            {
+                var end = InstructorArmIK.FindDeep(b.root, "shin." + side + "_end");
+                var foot = InstructorArmIK.FindDeep(b.root, "foot." + side);
+                if (end == null || foot == null) continue;
+                float g = Vector3.Distance(end.position, foot.position);
+                if (g > worst) { worst = g; what = "leg." + side + " ends " + g.ToString("F2") + " m from its foot"; }
+            }
+            return worst;
+        }
+
         /// <summary>Forearm and hand points into the torso core (worst arm).</summary>
         public static float Self(BodyModel b, out string what)
         {

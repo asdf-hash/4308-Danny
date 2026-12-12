@@ -4,14 +4,23 @@ using UnityEngine;
 namespace SkiSafe
 {
     /// <summary>
-    /// TextMesh Pro text for all game UI and 3D labels. Uses TMP's default font asset (LiberationSans SDF from TMP
-    /// Essential Resources); Chinese comes from the Noto Sans SC subset, which the editor registers in TMP Settings'
+    /// TextMesh Pro text for all game UI and 3D labels. Uses the rounded theme font (<see cref="UiTheme.Font"/>,
+    /// Fredoka, baked by LatinFontBaker), or TMP's default (LiberationSans SDF) when it is missing; Chinese comes from the Noto Sans SC subset, which the editor registers in TMP Settings'
     /// global fallback list (CjkFontSubsetter), so every TMP text picks it up, in the editor and on WebGL.
     /// Outlines use TMP's material outline (uGUI Outline components don't work on TMP meshes).
     /// </summary>
     public static class UiText
     {
-        public static TMP_FontAsset Font => TMP_Settings.defaultFontAsset;
+        public static TMP_FontAsset Font => UiTheme.Font != null ? UiTheme.Font : TMP_Settings.defaultFontAsset;
+
+        /// <summary>Applies a shared text preset (drop shadow, outline) when the theme font is in use.</summary>
+        public static T Style<T>(T t, UiTextStyle style) where T : TMP_Text
+        {
+            if (t == null) return t;
+            var m = UiTheme.Preset(style);
+            if (m != null && t.font == UiTheme.Font) t.fontSharedMaterial = m;
+            return t;
+        }
 
         public static TextAlignmentOptions Align(TextAnchor a)
         {

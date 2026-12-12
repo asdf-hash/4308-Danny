@@ -110,13 +110,14 @@ namespace SlopeSmart
                 new Vector2(-440, -190), new Vector2(440, -130), true, Color.white), "gearup.subtitle");
 
             var pill = Anchored(root, "WornPill", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -30), new Vector2(250, 80));
-            Img(pill, SlopeSprites.Round, new Color(1, 1, 1, 0.85f), true);
+            Img(pill, UiSprites.Card(UiTheme.Blue, UiTheme.Paper), Color.white, true);
             wornText = FillText(pill, Loc.Format("gearup.worn", 0), 42, Ink, TextAnchor.MiddleCenter);
 
             var toast = Anchored(root, "GearToast", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -215), new Vector2(940, 120));
-            gearToastBg = Img(toast, SlopeSprites.Round, Green, true);
-            gearToastText = FillText(toast, "", 44, Color.white, TextAnchor.MiddleCenter);
-            gearToastText.rectTransform.offsetMin = new Vector2(24, 8);
+            gearToastBg = Img(toast, null, Color.white, true);
+            UiGloss.Apply(gearToastBg, UiGlossKind.Button, Green);
+            gearToastText = UiText.Style(FillText(toast, "", 44, Color.white, TextAnchor.MiddleCenter), UiTextStyle.Button);
+            gearToastText.rectTransform.offsetMin = new Vector2(24, 8 + UiTheme.Lip);
             gearToastText.rectTransform.offsetMax = new Vector2(-24, -8);
             toast.gameObject.SetActive(false);
 
@@ -151,7 +152,7 @@ namespace SlopeSmart
             }
 
             var done = Button(root, "Done", Loc.Get("ui.done"), Green, new Vector2(1, 0), new Vector2(1, 0),
-                new Vector2(-20, 40), new Vector2(520, 124), () => OnGearDone?.Invoke());
+                new Vector2(-20, 40), new Vector2(520, 124), () => OnGearDone?.Invoke(), UiIcons.Get(UiIcon.Check));
             doneRt = (RectTransform)done.transform;
             doneLabel = done.GetComponentInChildren<TMP_Text>();
         }
@@ -342,7 +343,7 @@ namespace SlopeSmart
         public void GearToast(string msg, bool good, float seconds = 2.6f)
         {
             gearToastText.text = msg;
-            gearToastBg.color = good ? Green : Red;
+            gearToastBg.GetComponent<UiGloss>().Set(good ? Green : Red);
             gearToastBg.gameObject.SetActive(true);
             gearToastTimer = seconds;
         }

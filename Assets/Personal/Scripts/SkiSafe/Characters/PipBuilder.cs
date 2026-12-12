@@ -4,12 +4,20 @@ using UnityEngine;
 namespace SkiSafe
 {
     /// <summary>
-    /// Builds Pip (the penguin mascot) from primitives, with a <see cref="PipMascot"/> on the root.
-    /// Moved out of SlopeSmartGame in 1c so the boot screen, map and lessons share one Pip.
-    /// Flippers are named "FlipperL"/"FlipperR" (pivot at the shoulder) for PipMascot and the idle wave.
+    /// Builds Pip (the penguin mascot), with a <see cref="PipMascot"/> on the root: the rigged penguin model
+    /// (Resources/SkiSafe/Pip, made by the editor's PipModelBuilder), or the old primitive Pip when that prefab is missing.
+    /// Boot, Map and every lesson get Pip from here. Flippers are bones named "FlipperL"/"FlipperR" (pivot at the
+    /// shoulder, rest rotation identity) for PipMascot and the idle wave; the model also has "Head" (tilts) and "FootL/R".
     /// </summary>
     public static class PipBuilder
     {
+        /// <summary>Pip's height before the root scale (feet at 0): the old primitive Pip's, so placement is unchanged.</summary>
+        public const float ModelHeight = 2.16f;
+        public const float RootScale = 1.15f;
+        public const string PrefabResource = "SkiSafe/Pip";
+        /// <summary>The model's bind flippers stick out sideways: this lowers them to a relaxed stance.</summary>
+        const float ModelRelaxedFlipper = -42f;
+
         /// <summary>Plain URP Lit material (fallback when the caller has no material factory).</summary>
         public static Material Flat(Color c, float smooth = 0.3f)
         {
@@ -20,7 +28,25 @@ namespace SkiSafe
             return m;
         }
 
+        /// <summary>Pip for any scene. <paramref name="mat"/> only colours the primitive fallback.</summary>
         public static Transform Build(Transform parent, Func<Color, Material> mat = null)
+        {
+            var prefab = Resources.Load<GameObject>(PrefabResource);
+            if (prefab == null)
+            {
+                Log.Warn("pip", PrefabResource + " missing: primitive Pip");
+                return BuildPrimitive(parent, mat);
+            }
+            var pip = UnityEngine.Object.Instantiate(prefab, parent, false).transform;
+            pip.name = "Pip";
+            pip.localScale = Vector3.one * RootScale;
+            pip.gameObject.AddComponent<PipRig>().relaxedFlipper = ModelRelaxedFlipper;
+            pip.gameObject.AddComponent<PipMascot>();
+            return pip;
+        }
+
+        /// <summary>The old primitive Pip (fallback).</summary>
+        public static Transform BuildPrimitive(Transform parent, Func<Color, Material> mat = null)
         {
             mat = mat ?? (c => Flat(c));
             var pip = new GameObject("Pip").transform;
@@ -57,7 +83,7 @@ namespace SkiSafe
             fr.localPosition = new Vector3(0.5f, 1.1f, 0);
             Prim(PrimitiveType.Sphere, "Wing", fr, new Vector3(0.07f, -0.3f, 0), new Vector3(0.16f, 0.7f, 0.34f), black);
 
-            pip.localScale = Vector3.one * 1.15f;
+            pip.localScale = Vector3.one * RootScale;
             pip.gameObject.AddComponent<PipMascot>();
             return pip;
         }

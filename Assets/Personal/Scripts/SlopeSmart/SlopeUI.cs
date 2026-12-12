@@ -14,12 +14,13 @@ namespace SlopeSmart
         public Action OnStart, OnToggleTilt;
         Action resLeft, resRight;
 
-        static readonly Color Ink = new Color32(0x1d, 0x2b, 0x4f, 255);
-        static readonly Color Blue = new Color32(0x2f, 0x8f, 0xf0, 255);
-        static readonly Color Green = new Color32(0x2f, 0xb8, 0x4f, 255);
-        static readonly Color Orange = new Color32(0xf0, 0x7a, 0x2a, 255);
-        static readonly Color Gold = new Color32(0xff, 0xc2, 0x1a, 255);
-        static readonly Color Red = new Color32(0xf0, 0x3c, 0x4b, 255);
+        // the shared casual-game palette (SkiSafe.UiTheme)
+        static readonly Color Ink = UiTheme.Ink;
+        static readonly Color Blue = UiTheme.Blue;
+        static readonly Color Green = UiTheme.Green;
+        static readonly Color Orange = UiTheme.Orange;
+        static readonly Color Gold = UiTheme.Gold;
+        static readonly Color Red = UiTheme.Red;
         static readonly Color PaleBlue = new Color32(0xdc, 0xeb, 0xff, 255);
 
         readonly SteeringInput input;
@@ -144,24 +145,26 @@ namespace SlopeSmart
             Vector2 pos, Vector2 size, Action click, Sprite icon = null)
         {
             var rt = Anchored(parent, name, anchor, pivot, pos, size);
-            // darker "thick" lower lip
-            var lip = Stretch(rt, "Lip", Vector2.zero, Vector2.one, new Vector2(0, -10), new Vector2(0, -10));
-            Img(lip, SlopeSprites.Round, color * 0.68f + new Color(0, 0, 0, 0.32f), true);
+            // glossy face from the shared theme (outline, 3D lip and gloss are baked into the sprite)
             var face = Stretch(rt, "Face", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            var img = Img(face, SlopeSprites.Round, color, true, true);
+            var img = Img(face, null, Color.white, true, true);
+            UiGloss.Apply(img, UiGlossKind.Button, color);
             var btn = rt.gameObject.AddComponent<UnityEngine.UI.Button>();
             btn.targetGraphic = img;
             var cb = btn.colors;
-            cb.highlightedColor = new Color(1.05f, 1.05f, 1.05f, 1f);
-            cb.pressedColor = new Color(0.82f, 0.82f, 0.82f, 1f);
+            cb.pressedColor = new Color(0.9f, 0.9f, 0.9f, 1f);
+            cb.disabledColor = new Color(0.78f, 0.78f, 0.8f, 0.55f);
             btn.colors = cb;
             btn.onClick.AddListener(() => click?.Invoke());
-            var txt = Txt(face, label, 64, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
-                new Vector2(icon != null ? 90 : 20, 10), new Vector2(-20, -10), true, color * 0.55f);
+            UiPress.Add(rt.gameObject);
+            var txt = Txt(face, label, 64, UiTheme.LabelOn(color), TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
+                new Vector2(icon != null ? 100 : 20, 10 + UiTheme.Lip), new Vector2(-20, -8));
+            UiText.Style(txt, UiTextStyle.Button);
             if (icon != null)
             {
-                var ir = Anchored(face, "Icon", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(30, 0), new Vector2(70, 70));
-                Img(ir, icon, Color.white);
+                var ir = Anchored(face, "Icon", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(30, UiTheme.Lip * 0.5f), new Vector2(70, 70));
+                var ii = Img(ir, icon, UiTheme.LabelOn(color));
+                ii.preserveAspect = true;
             }
             return rt.gameObject;
         }
@@ -266,7 +269,7 @@ namespace SlopeSmart
             tipsTitle = Txt(title, "Slope Smart", 140, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, true, Blue);
 
             var card = Anchored(root, "Card", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 340), new Vector2(960, 560));
-            Img(card, SlopeSprites.Round, Color.white, true);
+            Img(card, UiSprites.Card(UiTheme.Sky, UiTheme.Paper), Color.white, true);
             LocLabel.Bind(Txt(card, Loc.Get("ui.tips_header"), 34, Blue, TextAnchor.MiddleCenter, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -64), new Vector2(0, -12)), "ui.tips_header");
 
             string[] tips = { "Stay in control.", "People ahead go first.", "Slow down in slow zones." };
@@ -275,7 +278,7 @@ namespace SlopeSmart
                 var row = Anchored(card, "Tip" + (i + 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -80 - i * 156), new Vector2(900, 136));
                 Img(row, SlopeSprites.Round, PaleBlue, true);
                 var num = Anchored(row, "Num", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(26, 0), new Vector2(88, 88));
-                Img(num, SlopeSprites.Circle, Blue);
+                Img(num, UiSprites.Disc(Blue), Color.white);
                 FillText(num, (i + 1).ToString(), 56, Color.white, TextAnchor.MiddleCenter);
                 tipTexts[i] = Txt(row, tips[i], 54, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, new Vector2(140, 6), new Vector2(-20, -6));
             }
@@ -289,7 +292,7 @@ namespace SlopeSmart
             tiltLabel.fontSizeMax = 52;
 
             startButton = Button(root, "Start", Loc.Get("ui.start"), Green, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
-                new Vector2(250, 50), new Vector2(430, 140), () => OnStart?.Invoke());
+                new Vector2(250, 50), new Vector2(430, 140), () => OnStart?.Invoke(), UiIcons.Get(UiIcon.Play));
             LocLabel.Bind(startButton.GetComponentInChildren<TMP_Text>(), "ui.start");
         }
 
@@ -304,7 +307,7 @@ namespace SlopeSmart
             resultTitle = Txt(title, "AMAZING!", 130, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, true, Green);
 
             var card = Anchored(root, "Card", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 340), new Vector2(960, 640));
-            Img(card, SlopeSprites.Round, Color.white, true);
+            Img(card, UiSprites.Card(UiTheme.Sky, UiTheme.Paper), Color.white, true);
 
             resultStars = new Image[3];
             float[] xs = { -230, 0, 230 };
@@ -312,7 +315,8 @@ namespace SlopeSmart
             for (int i = 0; i < 3; i++)
             {
                 var rt = Anchored(card, "Star" + i, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(xs[i], ys[i]), new Vector2(200, 200));
-                resultStars[i] = Img(rt, SlopeSprites.Star, Gold);
+                resultStars[i] = Img(rt, UiSprites.StarIcon(true), Color.white);
+                resultStars[i].preserveAspect = true;
             }
 
             var score = Anchored(card, "Score", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-40, -250), new Vector2(620, 100));
@@ -328,11 +332,11 @@ namespace SlopeSmart
             LocLabel.Bind(Txt(rem, Loc.Get("ui.remember"), 32, Green * 0.85f, TextAnchor.MiddleCenter, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -52), new Vector2(0, -8)), "ui.remember");
             rememberText = Txt(rem, "", 50, Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, new Vector2(24, 12), new Vector2(-24, -56));
 
-            var bl = Button(root, "PlayAgain", Loc.Get("ui.play_again"), Green, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
-                new Vector2(-250, 50), new Vector2(430, 140), () => resLeft?.Invoke());
+            var bl = Button(root, "PlayAgain", Loc.Get("ui.play_again"), Blue, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
+                new Vector2(-250, 50), new Vector2(430, 140), () => resLeft?.Invoke(), UiIcons.Get(UiIcon.Retry));
             resLeftLabel = bl.GetComponentInChildren<TMP_Text>();
-            var br = Button(root, "Home", Loc.Get("ui.home"), Blue, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
-                new Vector2(250, 50), new Vector2(430, 140), () => resRight?.Invoke());
+            var br = Button(root, "Home", Loc.Get("ui.home"), Green, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
+                new Vector2(250, 50), new Vector2(430, 140), () => resRight?.Invoke(), UiIcons.Get(UiIcon.Home));
             resRightLabel = br.GetComponentInChildren<TMP_Text>();
         }
 
@@ -386,7 +390,7 @@ namespace SlopeSmart
             newBestTag.SetActive(newBest && showScore);
             resultScore.gameObject.SetActive(showScore);
             for (int i = 0; i < 3; i++)
-                resultStars[i].color = i < stars ? Gold : new Color(0.8f, 0.84f, 0.9f, 1f);
+                resultStars[i].sprite = UiSprites.StarIcon(i < stars);
         }
 
         public void SetHearts(int n)
@@ -439,7 +443,7 @@ namespace SlopeSmart
                 // highlight pressed controls
                 if (leftArrow != null) leftArrow.color = input.LeftHeld ? Orange : Blue;
                 if (rightArrow != null) rightArrow.color = input.RightHeld ? Orange : Blue;
-                if (brakeImg != null) brakeImg.color = input.BrakePressed() ? new Color32(0xc9, 0x55, 0x14, 255) : Orange;
+                if (brakeImg != null) brakeImg.color = input.BrakePressed() ? new Color(0.82f, 0.82f, 0.82f) : Color.white;
             }
         }
     }

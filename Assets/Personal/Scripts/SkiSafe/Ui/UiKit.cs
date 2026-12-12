@@ -13,16 +13,20 @@ namespace SkiSafe
     /// orientation); fixed-size cards use <see cref="Fit"/> so they never clip on a landscape phone or an iPad.
     /// Text is TMP (CJK subset fallback), auto-sizes and wraps (French is longer, Chinese shorter).
     /// </summary>
-    public static class UiKit
+    public static partial class UiKit
     {
-        public static readonly Color Blue = new Color(0.13f, 0.32f, 0.62f);
-        public static readonly Color Sky = new Color(0.36f, 0.68f, 0.95f);
-        public static readonly Color Green = new Color(0.2f, 0.72f, 0.33f);
-        public static readonly Color Red = new Color(0.9f, 0.3f, 0.3f);
-        public static readonly Color Gold = new Color(1f, 0.8f, 0.15f);
-        public static readonly Color Grey = new Color(0.62f, 0.66f, 0.72f);
-        public static readonly Color Card = new Color(1f, 1f, 1f, 0.96f);
-        public static readonly Color Dim = new Color(0.05f, 0.08f, 0.15f, 0.6f);
+        // role colours, all from UiTheme (kept here because every screen already uses these names)
+        public static Color Blue => UiTheme.Blue;
+        public static Color Sky => UiTheme.Sky;
+        public static Color Green => UiTheme.Green;
+        public static Color Red => UiTheme.Red;
+        public static Color Gold => UiTheme.Gold;
+        public static Color Grey => UiTheme.Grey;
+        public static Color Dim => UiTheme.Dim;
+        /// <summary>Neutral button face (cream, ink label): Cancel, Close, unselected choices.</summary>
+        public static Color Neutral => UiTheme.Cream;
+        public static Color Orange => UiTheme.Orange;
+        public static Color Ink => UiTheme.Ink;
 
         static Font font;
         public static Font Font => font != null ? font : font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -130,23 +134,38 @@ namespace SkiSafe
             return t;
         }
 
-        /// <summary>Rounded button with a text label (label may be null for icon buttons).</summary>
-        public static Button Button(RectTransform rt, Color color, string label, int fontSize, Action onClick)
+        /// <summary>
+        /// Chunky glossy button (<see cref="UiSprites.Button"/> in <paramref name="color"/>) with a label (null for
+        /// icon-only) and an optional icon on the left; squashes and clicks when pressed (<see cref="UiPress"/>).
+        /// White labels on dark faces, ink on light ones; <see cref="Color.white"/> asks for a plain cream face.
+        /// The label is the button's first TMP_Text child (lesson UIs find it with GetComponentInChildren).
+        /// </summary>
+        public static Button Button(RectTransform rt, Color color, string label, int fontSize, Action onClick, UiIcon icon = UiIcon.None)
         {
-            var img = Image(rt, color, null, true);
+            if (color == Color.white) color = Neutral;
+            var img = rt.gameObject.AddComponent<Image>();
+            img.raycastTarget = true;
             var b = rt.gameObject.AddComponent<Button>();
             b.targetGraphic = img;
             var cb = b.colors;
-            cb.pressedColor = new Color(0.8f, 0.8f, 0.8f);
-            cb.disabledColor = new Color(1f, 1f, 1f, 0.35f);
+            cb.normalColor = Color.white;
+            cb.highlightedColor = Color.white;
+            cb.selectedColor = Color.white;
+            cb.pressedColor = new Color(0.9f, 0.9f, 0.9f);
+            cb.disabledColor = new Color(0.78f, 0.78f, 0.8f, 0.55f);
+            cb.fadeDuration = 0.06f;
             b.colors = cb;
+            UiGloss.Apply(img, UiGlossKind.Button, color);
+            UiPress.Add(rt.gameObject);
             if (onClick != null) b.onClick.AddListener(() => onClick());
+            TMP_Text t = null;
             if (label != null)
             {
-                var t = Text(rt, label, fontSize, Color.white);
-                t.rectTransform.offsetMin = new Vector2(16, 8);
-                t.rectTransform.offsetMax = new Vector2(-16, -8);
+                t = Text(rt, label, fontSize, UiTheme.LabelOn(color));
+                t.name = "Label";
+                UiText.Style(t, UiTextStyle.Button);
             }
+            if (icon != UiIcon.None || label != null) UiButtonContent.Attach(rt, t, icon, UiTheme.LabelOn(color), false);
             return b;
         }
 

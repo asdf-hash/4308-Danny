@@ -29,11 +29,7 @@ namespace SkiSafe
                 case SitIcon: Chair(px); break;
                 case WarnIcon: Bubble(px); break;
             }
-            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { name = "Lift icon " + id, wrapMode = TextureWrapMode.Clamp };
-            tex.SetPixels(px);
-            tex.Apply();
-            s = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
-            s.name = tex.name;
+            s = UiSprites.Downsampled(px, N, "Lift icon " + id);   // smooth edges
             cache[id] = s;
             return s;
         }

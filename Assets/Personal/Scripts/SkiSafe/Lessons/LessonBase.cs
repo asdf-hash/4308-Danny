@@ -132,6 +132,7 @@ namespace SkiSafe
         {
             if (Pip == null) return;
             Pip.gameObject.SetActive(true);
+            Pip.GetComponent<PipOnCard>()?.Release();
             Pip.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
             PipPlacedFrame = Time.frameCount;
             Pip.localScale = Vector3.one * scale;
@@ -147,7 +148,13 @@ namespace SkiSafe
         protected StarAward AwardStars(int stars)
         {
             var a = Stars.Award(LessonId, stars);
-            if (PipFace != null) { if (a.stars >= 2) PipFace.Cheer(); else PipFace.Sad(); }
+            if (PipFace != null)
+            {
+                // 3 stars: Pip celebrates on top of the results card; 2 cheers; 1 is sad
+                if (a.stars >= 3) { PipOnCard.Attach(Pip, Cam); PipFace.Celebrate(); }
+                else if (a.stars >= 2) PipFace.Cheer();
+                else PipFace.Sad();
+            }
             return a;
         }
 

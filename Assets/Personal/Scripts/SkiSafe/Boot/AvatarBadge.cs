@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace SkiSafe
 {
     /// <summary>
-    /// A profile avatar drawn as a coloured disc with the animal's name (placeholder until real animal art).
+    /// A profile avatar drawn as a glossy coloured disc with the animal's name (placeholder until real animal art).
     /// Used by the boot picker, the avatar creator and the map.
     /// </summary>
     public static class AvatarBadge
@@ -19,16 +19,17 @@ namespace SkiSafe
             var ringRt = UiKit.Fill(root, "Ring");
             ringRt.offsetMin = new Vector2(-12, -12);
             ringRt.offsetMax = new Vector2(12, 12);
-            ring = UiKit.Image(ringRt, UiKit.Gold, UiSprites.Circle);
+            ring = UiKit.Image(ringRt, Color.white, UiSprites.Disc(UiTheme.Gold));
             ring.enabled = false;
-            var disc = UiKit.Image(UiKit.Fill(root, "Disc"), AvatarPalette.Get(avatar.color), UiSprites.Circle, true);   // above the ring
+            var disc = UiKit.Image(UiKit.Fill(root, "Disc"), Color.white, UiSprites.Disc(AvatarPalette.Get(avatar.color)), true);   // above the ring
             var b = root.gameObject.AddComponent<Button>();
             b.targetGraphic = disc;
             if (onClick != null) b.onClick.AddListener(() => onClick());
+            UiPress.Add(root.gameObject);
             var t = UiKit.Text(root, Loc.Get(NameKey(avatar.animal)), Mathf.RoundToInt(size * 0.2f), Color.white);
-            t.rectTransform.offsetMin = new Vector2(10, 10);
-            t.rectTransform.offsetMax = new Vector2(-10, -10);
-            UiText.Outline(t, new Color(0, 0, 0, 0.45f));
+            t.rectTransform.offsetMin = new Vector2(12, 16);
+            t.rectTransform.offsetMax = new Vector2(-12, -4);
+            UiText.Style(t, UiTextStyle.Title);
             return b;
         }
     }

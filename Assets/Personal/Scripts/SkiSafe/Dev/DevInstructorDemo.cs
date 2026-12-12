@@ -115,7 +115,7 @@ namespace SkiSafe
                 var c = UiKit.Canvas("[Dev Stars]", 35);
                 starsPanel = c.gameObject;
                 var box = UiKit.Box(c.transform, "Stars Box", new Vector2(0.5f, 0.6f), Vector2.zero, new Vector2(700, 240));
-                UiKit.Image(box, UiKit.Card);
+                UiKit.Panel(box);
                 var inner = UiKit.Rect(box, "Inner", Vector2.zero, Vector2.one, new Vector2(30, 20), new Vector2(-30, -20));
                 starsView = StarsDisplay.Create(inner);
                 UiKit.Button(UiKit.Fill(box, "Tap To Close"), new Color(1, 1, 1, 0), null, 0, () => starsPanel.SetActive(false));

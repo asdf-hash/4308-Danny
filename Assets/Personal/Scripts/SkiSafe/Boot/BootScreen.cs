@@ -18,7 +18,7 @@ namespace SkiSafe
         Canvas canvas;
         RectTransform grid;
         Button start;
-        readonly List<(Lang lang, Image ring)> langRings = new List<(Lang, Image)>();
+        readonly List<(Lang lang, Button button)> langButtons = new List<(Lang, Button)>();
         readonly List<(string id, Image ring)> profileRings = new List<(string, Image)>();
         Transform pip;
         Camera cam;
@@ -36,6 +36,7 @@ namespace SkiSafe
             Log.Info(Area, "profiles " + store.Profiles.Count + ", active " + (store.Active != null ? store.Active.avatar.ToString() : "none") + ", speech " + Speech.BackendName);
             pip = PipBuilder.Build(null);
             pip.gameObject.AddComponent<PipIdle>();
+            pip.gameObject.AddComponent<PipGreeter>();   // waves hello
             Build();
             Loc.Changed += OnLangChanged;
             ProfileStore.Default.Changed += RefreshProfiles;
@@ -59,30 +60,28 @@ namespace SkiSafe
             canvas = UiKit.Canvas("Boot UI", 10);
             var card = UiKit.Box(canvas.transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000, 1040));
             UiKit.Fit(card);
-            UiKit.Image(card, UiKit.Card);
+            UiKit.Panel(card);
 
-            UiKit.Text(UiKit.Box(card, "Title", new Vector2(0.5f, 1), new Vector2(0, -80), new Vector2(940, 120)), Loc.Get("boot.title"), 80, UiKit.Blue);
+            UiKit.TitleTab(card, Loc.Get("boot.title"), UiKit.Blue, 760, 130);
 
-            // language switch: each language in its own script, no flags
-            langRings.Clear();
+            // language switch: each language in its own script, no flags; the current one is the blue pill
+            langButtons.Clear();
             for (int i = 0; i < LangInfo.All.Length; i++)
             {
                 var l = LangInfo.All[i];
-                var cell = UiKit.Box(card, "Lang " + LangInfo.Code(l), new Vector2(0.5f, 1), new Vector2(-310 + i * 310, -210), new Vector2(290, 96));
-                UiKit.Button(cell, UiKit.Sky, LangInfo.NativeName(l), 44, () => ActiveProfile.SetLanguage(l));
-                var ring = UiKit.Image(UiKit.Rect(cell, "Ring", Vector2.zero, new Vector2(1, 0), new Vector2(12, -12), new Vector2(-12, -2)), UiKit.Gold);
-                ring.enabled = l == Loc.Current;
-                langRings.Add((l, ring));
+                var cell = UiKit.Box(card, "Lang " + LangInfo.Code(l), new Vector2(0.5f, 1), new Vector2(-310 + i * 310, -200), new Vector2(290, 104));
+                var b = UiKit.Button(cell, l == Loc.Current ? UiKit.Blue : UiKit.Neutral, LangInfo.NativeName(l), 44, () => ActiveProfile.SetLanguage(l));
+                langButtons.Add((l, b));
             }
 
-            UiKit.Text(UiKit.Box(card, "Who", new Vector2(0.5f, 1), new Vector2(0, -320), new Vector2(900, 80)), Loc.Get("boot.who"), 52, UiKit.Blue);
+            UiKit.Text(UiKit.Box(card, "Who", new Vector2(0.5f, 1), new Vector2(0, -320), new Vector2(900, 80)), Loc.Get("boot.who"), 52, UiKit.Ink);
             grid = UiKit.Box(card, "Players", new Vector2(0.5f, 1), new Vector2(0, -560), new Vector2(940, 400));
 
             var startRt = UiKit.Box(card, "Start", new Vector2(0.5f, 0), new Vector2(0, 110), new Vector2(620, 150));
-            start = UiKit.Button(startRt, UiKit.Green, Loc.Get("boot.start"), 72, StartPressed);
+            start = UiKit.Button(startRt, UiKit.Green, Loc.Get("boot.start"), 72, StartPressed, UiIcon.Play);
 
-            var grown = UiKit.Box(UiKit.SafeRoot(canvas.transform), "GrownUps", new Vector2(1, 0), new Vector2(-150, 70), new Vector2(260, 90));
-            UiKit.Button(grown, UiKit.Grey, Loc.Get("ui.grownups"), 32, SettingsPanel.OpenWithGate);
+            var grown = UiKit.Box(UiKit.SafeRoot(canvas.transform), "GrownUps", new Vector2(1, 0), new Vector2(-160, 76), new Vector2(280, 100));
+            UiKit.Button(grown, UiKit.Neutral, Loc.Get("ui.grownups"), 32, SettingsPanel.OpenWithGate, UiIcon.Gear);
             RefreshProfiles();
         }
 
@@ -110,9 +109,9 @@ namespace SkiSafe
             if (!store.IsFull)
             {
                 var slot = UiKit.Box(grid, "Add", new Vector2(0.5f, 0.5f), Cell(k), new Vector2(180, 180));
-                UiKit.Button(slot, UiKit.Grey, "+", 110, AddPlayer);
+                UiKit.IconButton(slot, UiKit.Green, UiIcon.Plus, AddPlayer);
                 if (store.Profiles.Count == 0)
-                    UiKit.Text(UiKit.Box(grid, "FirstTime", new Vector2(0.5f, 0.5f), new Vector2(0, -130), new Vector2(900, 90)), Loc.Get("boot.first_time"), 36, UiKit.Blue);
+                    UiKit.Text(UiKit.Box(grid, "FirstTime", new Vector2(0.5f, 0.5f), new Vector2(0, -130), new Vector2(900, 90)), Loc.Get("boot.first_time"), 36, UiKit.Ink);
             }
             UpdateRings();
         }
@@ -121,7 +120,7 @@ namespace SkiSafe
         {
             var active = ProfileStore.Default.Active;
             foreach (var (id, ring) in profileRings) ring.enabled = active != null && active.id == id;
-            foreach (var (l, ring) in langRings) ring.enabled = l == Loc.Current;
+            foreach (var (l, b) in langButtons) UiKit.Recolor(b, l == Loc.Current ? UiKit.Blue : UiKit.Neutral);
             start.interactable = active != null && !starting;
         }
 

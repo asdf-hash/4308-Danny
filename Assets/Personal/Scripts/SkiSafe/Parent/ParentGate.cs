@@ -50,19 +50,18 @@ namespace SkiSafe
             UiKit.Blocker(transform);
             var card = UiKit.Box(transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900, 1500));
             UiKit.Fit(card);
-            UiKit.Image(card, UiKit.Card);
+            UiKit.Panel(card, UiTheme.Purple);
 
-            var title = UiKit.Rect(card, "Title", new Vector2(0.05f, 0.88f), new Vector2(0.85f, 0.97f));
-            UiKit.Text(title, Loc.Get("parent.gate.title"), 64, UiKit.Blue);
-            var close = UiKit.Box(card, "Close", new Vector2(1, 1), new Vector2(-75, -75), new Vector2(110, 110));
-            UiKit.Button(close, UiKit.Grey, "X", 60, Cancel);
+            UiKit.TitleTab(card, Loc.Get("parent.gate.title"), UiTheme.Purple, 600, 120);
+            var close = UiKit.Box(card, "Close", new Vector2(1, 1), new Vector2(-30, -30), new Vector2(120, 120));
+            UiKit.IconButton(close, UiKit.Red, UiIcon.Close, Cancel);
 
             var q = UiKit.Rect(card, "Prompt", new Vector2(0.05f, 0.76f), new Vector2(0.95f, 0.87f));
-            prompt = UiKit.Text(q, "", 60, UiKit.Blue);
+            prompt = UiKit.Text(q, "", 60, UiKit.Ink);
 
             displayBox = UiKit.Rect(card, "Answer", new Vector2(0.2f, 0.65f), new Vector2(0.8f, 0.75f));
-            UiKit.Image(displayBox, new Color(0.9f, 0.93f, 0.97f));
-            display = UiKit.Text(displayBox, "", 80, UiKit.Blue);
+            UiKit.Image(displayBox, Color.white, UiSprites.Card(UiKit.Grey, Color.white)).type = Image.Type.Sliced;
+            display = UiKit.Text(displayBox, "", 80, UiKit.Ink);
 
             var n = UiKit.Rect(card, "Note", new Vector2(0.05f, 0.6f), new Vector2(0.95f, 0.65f));
             note = UiKit.Text(n, "", 40, UiKit.Red);
@@ -75,12 +74,13 @@ namespace SkiSafe
                 var rt = UiKit.Rect(card, "Key " + keys[i],
                     new Vector2(0.08f + c * 0.28f, 0.45f - r * 0.12f), new Vector2(0.34f + c * 0.28f, 0.555f - r * 0.12f));
                 string k = keys[i];
-                var col = k == "OK" ? UiKit.Green : k == "<" ? UiKit.Grey : UiKit.Sky;
-                UiKit.Button(rt, col, k == "OK" ? Loc.Get("ui.ok") : k, 64, () => Key(k));
+                var col = k == "OK" ? UiKit.Green : k == "<" ? UiKit.Neutral : UiKit.Blue;
+                UiKit.Button(rt, col, k == "OK" ? Loc.Get("ui.ok") : k == "<" ? null : k, 64, () => Key(k),
+                    k == "OK" ? UiIcon.Check : k == "<" ? UiIcon.Back : UiIcon.None);
             }
 
             var f = UiKit.Rect(card, "Forgot", new Vector2(0.25f, 0.02f), new Vector2(0.75f, 0.08f));
-            UiKit.Button(f, UiKit.Grey, Loc.Get("parent.pin.forgot"), 38, () => SetMode(Mode.Recover));
+            UiKit.Button(f, UiKit.Neutral, Loc.Get("parent.pin.forgot"), 38, () => SetMode(Mode.Recover), UiIcon.Question);
             forgot = f.gameObject;
         }
 

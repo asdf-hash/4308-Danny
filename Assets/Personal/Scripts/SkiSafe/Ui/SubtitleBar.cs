@@ -34,8 +34,8 @@ namespace SkiSafe
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             box = UiKit.Rect(transform, "Subtitle", new Vector2(0.04f, 0.02f), new Vector2(0.96f, 0.13f));
-            UiKit.Image(box, new Color(0.05f, 0.1f, 0.2f, 0.82f));
-            text = UiKit.Text(box, "", 54, Color.white);
+            UiKit.Panel(box, UiTheme.Blue, UiTheme.Paper).raycastTarget = false;
+            text = UiKit.Text(box, "", 54, UiTheme.Ink);
             text.rectTransform.offsetMin = new Vector2(30, 14);
             text.rectTransform.offsetMax = new Vector2(-30, -14);
             group = box.gameObject.AddComponent<CanvasGroup>();

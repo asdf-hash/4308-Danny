@@ -4,21 +4,25 @@ using UnityEngine;
 namespace SkiSafe
 {
     /// <summary>
-    /// Pip's reactions (mascot only: no instructions). Attach to Pip's root. On Awake the root's children move under
-    /// a "Reaction Pivot" child that the reactions animate, so whatever moves the root (bobbing, placing) still works.
-    /// Flippers are found by name (FlipperL / FlipperR) and are optional, so any character can use it.
+    /// Pip's reactions and show moves (mascot only: no instructions). Attach to Pip's root. On Awake the root's children
+    /// move under a "Reaction Pivot" child that the moves hop / spin / squash, so whatever moves the root (bobbing,
+    /// placing) still works. Body language goes through <see cref="PipRig"/> (added if missing), which finds the model's
+    /// bones or the primitive Pip's flippers by name, so any character can use it.
+    /// Moves (PipMascot.Moves.cs): Cheer, Sad, Wave (hi!), PopUp (out from behind something), Celebrate (3 stars).
+    /// All run on unscaled time; one at a time (a new one replaces the old); <see cref="Current"/> = Idle when done.
     /// </summary>
-    public class PipMascot : MonoBehaviour
+    public partial class PipMascot : MonoBehaviour
     {
         const string Area = "pip";
 
-        public enum Mood { Idle, Cheer, Sad }
+        // append only (logged by name)
+        public enum Mood { Idle, Cheer, Sad, Wave, PopUp, Celebrate }
 
         public Mood Current { get; private set; } = Mood.Idle;
         public AudioClip cheerClip, sadClip;
 
-        Transform pivot, flipL, flipR;
-        Quaternion flipLRest, flipRRest;
+        Transform pivot;
+        PipRig rig;
         AudioSource audioSource;
 
         void Awake()
@@ -30,16 +34,21 @@ namespace SkiSafe
                 var c = transform.GetChild(i);
                 if (c != pivot) c.SetParent(pivot, false);
             }
-            flipL = InstructorArmIK.FindDeep(pivot, "FlipperL");
-            flipR = InstructorArmIK.FindDeep(pivot, "FlipperR");
-            if (flipL != null) flipLRest = flipL.localRotation;
-            if (flipR != null) flipRRest = flipR.localRotation;
+            rig = GetComponent<PipRig>();
+            if (rig == null) rig = gameObject.AddComponent<PipRig>();
+            rig.Init();
             audioSource = gameObject.AddComponent<AudioSource>();
             audioSource.playOnAwake = false;
         }
 
         public void Cheer() => Play(Mood.Cheer, CheerRoutine(), cheerClip);
         public void Sad() => Play(Mood.Sad, SadRoutine(), sadClip);
+        /// <summary>Waves hello with the right flipper (≈2.4 s).</summary>
+        public void Wave() => Play(Mood.Wave, WaveRoutine(), null);
+        /// <summary>Springs up from <paramref name="depth"/> (Pip units below its spot, hidden behind something) with a ta-da (≈1.3 s).</summary>
+        public void PopUp(float depth = 1.5f) => Play(Mood.PopUp, PopUpRoutine(depth), cheerClip);
+        /// <summary>The big one for 3 stars: hops side to side, a spin jump, a star jump (≈4.6 s).</summary>
+        public void Celebrate() => Play(Mood.Celebrate, CelebrateRoutine(), cheerClip);
 
         void Play(Mood m, IEnumerator routine, AudioClip clip)
         {
@@ -59,48 +68,22 @@ namespace SkiSafe
             Current = Mood.Idle;
         }
 
+        void OnDisable()
+        {
+            // a hidden Pip stops mid-move: come back idle, not frozen in a pose
+            if (Current == Mood.Idle) return;
+            StopAllCoroutines();
+            ResetPose();
+            Log.State(Area, Current, Mood.Idle);
+            Current = Mood.Idle;
+        }
+
         void ResetPose()
         {
             pivot.localPosition = Vector3.zero;
             pivot.localRotation = Quaternion.identity;
             pivot.localScale = Vector3.one;
-            if (flipL != null) flipL.localRotation = flipLRest;
-            if (flipR != null) flipR.localRotation = flipRRest;
-        }
-
-        // two happy hops with a spin and flapping flippers (≈1.6 s)
-        IEnumerator CheerRoutine()
-        {
-            const float dur = 1.6f;
-            for (float t = 0; t < dur; t += Time.unscaledDeltaTime)
-            {
-                float k = t / dur;
-                float hop = Mathf.Abs(Mathf.Sin(k * Mathf.PI * 2f));
-                float squash = 1f - 0.12f * Mathf.Max(0, 1 - hop * 4f);       // squash at landing
-                pivot.localPosition = Vector3.up * hop * 0.45f;
-                pivot.localScale = new Vector3(1 / squash, squash, 1 / squash);
-                pivot.localRotation = Quaternion.Euler(0, Mathf.SmoothStep(0, 360, Mathf.Clamp01((k - 0.25f) * 2f)), 0);
-                float flap = Mathf.Sin(t * 22f) * 25f;
-                if (flipL != null) flipL.localRotation = flipLRest * Quaternion.Euler(0, 0, -100f - flap);
-                if (flipR != null) flipR.localRotation = flipRRest * Quaternion.Euler(0, 0, 100f + flap);
-                yield return null;
-            }
-        }
-
-        // droop forward, sink a little, slow head-shake sway, then perk back up (≈2 s); gentle, never a fall
-        IEnumerator SadRoutine()
-        {
-            const float dur = 2f;
-            for (float t = 0; t < dur; t += Time.unscaledDeltaTime)
-            {
-                float k = t / dur;
-                float env = Mathf.Sin(Mathf.Clamp01(k) * Mathf.PI);              // in and out
-                pivot.localRotation = Quaternion.Euler(14f * env, Mathf.Sin(t * 4f) * 12f * env, 0);
-                pivot.localScale = new Vector3(1 + 0.04f * env, 1 - 0.08f * env, 1 + 0.04f * env);
-                if (flipL != null) flipL.localRotation = flipLRest * Quaternion.Euler(0, 0, 12f * env);
-                if (flipR != null) flipR.localRotation = flipRRest * Quaternion.Euler(0, 0, -12f * env);
-                yield return null;
-            }
+            rig.Pose = PipPose.Relaxed;
         }
     }
 }

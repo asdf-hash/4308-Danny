@@ -63,6 +63,7 @@ namespace SkiSafe.EditorTools
             }
             Log.Info(Area, "table built: " + res.entries.Count + " keys, missing fr=" + fr + " zh-Hans=" + zh + " -> " + AssetPath);
             CjkFontSubsetter.Run(res.entries, false);
+            LatinFontBaker.Run(res.entries, false);
         }
     }
 }

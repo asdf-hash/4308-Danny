@@ -121,6 +121,7 @@ namespace SkiSafe.Tests
             if (chair == null) foreach (var kv in skiAir) if (kv.Value.gap > flt) { flt = kv.Value.gap; fw = kv.Value.what; }
             C(b.who + " skis", "ground-sink", PolishTolerances.SinkLimit(b.root.lossyScale.y), sink, sw);
             C(b.who + " skis air", "ground-float", PolishTolerances.GroundFloat, flt, fw);
+            C(b.who + " legs", "leg", PolishTolerances.LegReach * b.root.lossyScale.y, ClipChecks.LegGap(b, out var legW), legW);
             C(b.who + " arms", "self", PolishTolerances.SelfClip, ClipChecks.Self(b, out var selfW), selfW);
             if (frames % 5 == 0)
             {
