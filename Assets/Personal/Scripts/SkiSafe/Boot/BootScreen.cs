@@ -8,7 +8,7 @@ namespace SkiSafe
     /// <summary>
     /// First scene: who is skiing (avatar picker, no typing), language switch (English / Français / 中文),
     /// and the start button. The start tap is the browser gesture that unlocks speech (iOS) and asks for the
-    /// tilt permission (<see cref="MotionPermission"/>); it speaks the welcome line, then opens the map.
+    /// tilt permission (<see cref="MotionPermission"/>); then the map opens.
     /// Adding a player goes through the parent gate, so a grown-up creates the parent PIN on first use.
     /// </summary>
     public class BootScreen : MonoBehaviour
@@ -149,15 +149,12 @@ namespace SkiSafe
             UpdateRings();
             Log.Info(Area, "start: " + ActiveProfile.Get.avatar + " tier " + ActiveProfile.Tier + " lang " + LangInfo.Code(Loc.Current));
             pip.GetComponent<PipMascot>()?.Cheer();
-            StartCoroutine(Welcome());
+            StartCoroutine(Leave());
         }
 
-        IEnumerator Welcome()
+        IEnumerator Leave()
         {
-            bool voiced = Speech.SayKey("boot.welcome");
-            float t = 0;
-            // let the welcome line play (speech starts a moment late), but never hold the kid for long
-            while (t < 4f && (t < 0.6f || (voiced && Speech.IsSpeaking))) { t += Time.unscaledDeltaTime; yield return null; }
+            yield return new WaitForSecondsRealtime(0.6f);   // let Pip cheer
             SceneFlow.Go(SceneFlow.Map);
         }
 

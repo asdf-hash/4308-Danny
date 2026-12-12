@@ -19,7 +19,7 @@ namespace SkiSafe.Tests
             "gearup.remember.all_good", "gearup.remember.also_warm",
             "gearup.coach.intro.big", "gearup.coach.intro.little", "gearup.coach.try_other", 
             "gearup.coach.missing_one", "gearup.coach.missing_many",
-            "boot.title", "boot.who", "boot.start", "boot.first_time", "boot.new_player", "boot.create", "boot.welcome",
+            "boot.title", "boot.who", "boot.start", "boot.first_time", "boot.new_player", "boot.create",
             "map.title", "map.soon", "map.switch_player",
         };
 

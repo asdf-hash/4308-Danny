@@ -159,7 +159,6 @@ boot.start,LET'S GO!,ON Y VA!,出发！,start tap also unlocks voice and tilt
 boot.first_time,A grown-up adds the first player: tap +,Un adulte ajoute le premier joueur : touche +,请家长添加第一个玩家：点 +,
 boot.new_player,New player,Nouveau joueur,新玩家,
 boot.create,ADD PLAYER,AJOUTER,添加玩家,
-boot.welcome,"Hi! Let's learn to ski safely, together with Pip!","Salut! Apprenons à skier prudemment, avec Pip!",你好！我们和Pip一起学习安全滑雪吧！,first spoken line (start tap)
 # ── map hub (1c) ──
 map.title,Ski Map,Carte de la montagne,滑雪地图,
 map.soon,Soon,Bientôt,敬请期待,locked lesson spot

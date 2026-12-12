@@ -29,19 +29,11 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Ambient: 0.35
-    - _BandSoftness: 0.04
-    - _MidStep: 0.35
-    - _OutlineWidth: 0.006
-    - _RimPower: 0.3
-    - _ShadowStep: -0.05
-    - _SpecSize: 0.08
+    - _BandSoftness: 0.1
+    - _MidLevel: 0.5
+    - _MidStep: 0.45
+    - _ShadowStep: 0.02
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _MidColor: {r: 0.82, g: 0.85, b: 0.96999997, a: 1}
-    - _OutlineColor: {r: 0.059999965, g: 0.06999998, b: 0.15999997, a: 1}
-    - _RimColor: {r: 0.75, g: 0.9, b: 1, a: 1}
-    - _ShadowColor: {r: 0.54999995, g: 0.6, b: 0.85, a: 1}
-    - _SpecColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

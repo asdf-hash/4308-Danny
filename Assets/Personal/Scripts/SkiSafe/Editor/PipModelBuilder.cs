@@ -9,19 +9,20 @@ namespace SkiSafe.EditorTools
     /// mesh, ~2000 tris, a quadruped auto-rig: Hips → Spine..Spine3 → Neck → Neck1 → Head → Jaw; Left/Right Shoulder →
     /// Arm → ForeArm → FrontFoot → FrontToeBase = flippers; Left/Right UpLeg → Leg → HindFoot → HindToeBase = feet;
     /// Tail1..6). The model is wrapped in a "Pip" root facing +Z, feet at y 0, <see cref="PipBuilder.ModelHeight"/> tall,
-    /// with the toon material (<c>SkiSafe/Pip Toon</c>). Bones are driven in code by <see cref="PipRig"/> (no clips).
+    /// with the toon material (<c>SkiSafe/Pip Toon</c>) and the outline one (<c>SkiSafe/Pip Outline</c>). Bones are driven in code by <see cref="PipRig"/> (no clips).
     /// Saved to Resources/SkiSafe/Pip (PipBuilder loads it). Runs once per <see cref="Version"/>;
     /// menu Ski Safe > Rebuild Pip Model; batch -executeMethod SkiSafe.EditorTools.PipModelBuilder.BatchBuild.
     /// </summary>
     [InitializeOnLoad]
     public static class PipModelBuilder
     {
-        public const string Version = "pip-rigged-1";
+        public const string Version = "pip-rigged-5";
         const string VersionKey = "SkiSafe.PipModel.Version";
         const string Tag = "PIP_BUILDER";
         const string Fbx = "Assets/Imported/Models/Penguin/pip_rigged.fbx";
         const string Texture = "Assets/Imported/Models/Penguin/pip_diffuse.png";
         const string Shader = "SkiSafe/Pip Toon";
+        const string OutlineShader = "SkiSafe/Pip Outline";
         const string OutDir = "Assets/Personal/Generated/Pip";
         public const string PrefabPath = "Assets/Personal/Resources/SkiSafe/Pip.prefab";
         /// <summary>Bones PipRig drives: the prefab must have them.</summary>
@@ -55,8 +56,9 @@ namespace SkiSafe.EditorTools
                 if (model == null || tex == null) throw new System.Exception("missing " + (model == null ? Fbx : Texture));
                 Directory.CreateDirectory(OutDir);
                 Directory.CreateDirectory(Path.GetDirectoryName(PrefabPath));
-                var mat = MakeMaterial(tex);
-                SavePrefab(model, mat);
+                var mat = MakeMaterial("Pip Toon", Shader);
+                mat.SetTexture("_BaseMap", tex);
+                SavePrefab(model, mat, MakeMaterial("Pip Outline", OutlineShader));
                 EditorPrefs.SetString(VersionKey, Version);
                 return true;
             }
@@ -71,7 +73,8 @@ namespace SkiSafe.EditorTools
         {
             if (AssetImporter.GetAtPath(Fbx) is ModelImporter mi
                 && (!mi.isReadable || mi.materialImportMode != ModelImporterMaterialImportMode.None || mi.importAnimation
-                    || mi.animationType != ModelImporterAnimationType.Generic))
+                    || mi.animationType != ModelImporterAnimationType.Generic
+                    || mi.importNormals != ModelImporterNormals.Calculate || mi.normalSmoothingAngle < 180))
             {
                 mi.isReadable = true;                   // the builder measures the skinned pose (2000 tris: no cost)
                 mi.materialImportMode = ModelImporterMaterialImportMode.None;
@@ -80,6 +83,8 @@ namespace SkiSafe.EditorTools
                 mi.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
                 mi.importCameras = false;
                 mi.importLights = false;
+                mi.importNormals = ModelImporterNormals.Calculate;   // fully smooth: no facets in the cel bands,
+                mi.normalSmoothingAngle = 180;                       // no gaps in the outline shell
                 mi.SaveAndReimport();
             }
             if (AssetImporter.GetAtPath(Texture) is TextureImporter ti && ti.maxTextureSize != 1024)
@@ -89,20 +94,22 @@ namespace SkiSafe.EditorTools
             }
         }
 
-        static Material MakeMaterial(Texture2D tex)
+        static Material MakeMaterial(string name, string shader)
         {
-            var path = OutDir + "/Pip Toon.mat";
-            var sh = UnityEngine.Shader.Find(Shader);
-            if (sh == null) throw new System.Exception("shader " + Shader + " not found");
+            var path = OutDir + "/" + name + ".mat";
+            var sh = UnityEngine.Shader.Find(shader);
+            if (sh == null) throw new System.Exception("shader " + shader + " not found");
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); }
             m.shader = sh;
-            m.SetTexture("_BaseMap", tex);
+            var defaults = new Material(sh);             // the shader's defaults are the look
+            m.CopyPropertiesFromMaterial(defaults);
+            Object.DestroyImmediate(defaults);
             EditorUtility.SetDirty(m);
             return m;
         }
 
-        static void SavePrefab(GameObject model, Material mat)
+        static void SavePrefab(GameObject model, Material mat, Material outline)
         {
             var root = new GameObject("Pip");
             try
@@ -129,9 +136,9 @@ namespace SkiSafe.EditorTools
                 inst.transform.position -= new Vector3(b.center.x, b.min.y, b.center.z);
                 b = Measure(smr);
 
-                smr.sharedMaterial = mat;
-                smr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                smr.receiveShadows = false;
+                smr.sharedMaterials = new[] { mat, outline };   // one submesh, drawn twice: body, then outline
+                smr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;    // lit like any other model
+                smr.receiveShadows = true;
                 smr.quality = SkinQuality.Bone4;             // the auto-rig has up to 11 influences; the 4 biggest keep ~98 %
                 smr.updateWhenOffscreen = true;             // hops and flaps never get culled (2000 tris: cheap)
 

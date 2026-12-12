@@ -597,10 +597,6 @@ MonoBehaviour:
     en: ADD PLAYER
     fr: AJOUTER
     zh: "\u6DFB\u52A0\u73A9\u5BB6"
-  - key: boot.welcome
-    en: Hi! Let's learn to ski safely, together with Pip!
-    fr: "Salut! Apprenons \xE0 skier prudemment, avec Pip!"
-    zh: "\u4F60\u597D\uFF01\u6211\u4EEC\u548CPip\u4E00\u8D77\u5B66\u4E60\u5B89\u5168\u6ED1\u96EA\u5427\uFF01"
   - key: map.title
     en: Ski Map
     fr: Carte de la montagne
