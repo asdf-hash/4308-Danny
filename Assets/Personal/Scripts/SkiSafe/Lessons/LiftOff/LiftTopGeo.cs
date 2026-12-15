@@ -63,10 +63,13 @@ namespace SkiSafe
         /// <summary>His glide stops beside the kid's (BottomSpot), skis fully on the yard (tails 1 m behind the boots).</summary>
         public const float CoachGlideEndZ = GlideEndZ - 0.3f;
         /// <summary>
-        /// Where the instructor waits (a good example): on the clear side, a bit further along than <see cref="ClearSpot"/>
-        /// and uphill of it (≥ 1 m from its disc); he hooks back uphill to it, so his way passes uphill of that disc.
+        /// Where the instructor waits (a good example): on the clear side, 2 m further out than <see cref="ClearSpot"/>
+        /// and 2.8 m further on (the kid arrives facing sideways, skis 1.4 m ahead of him) (away from the follow camera, which sits behind the kid): never between the camera and
+        /// the kid, skis well apart from the kid's. He faces the camera with a slight turn to the kid (the builder's spot).
         /// </summary>
-        public static Vector3 CoachSpot => new Vector3(KidX - 4.1f, YardY, -4f);
+        public static Vector3 CoachSpot => new Vector3(ClearSpot.x - 2f, YardY, ClearSpot.z - 2.8f);
+        /// <summary>Where the follow camera ends up in the Clear step (ground plane), for facing him and for tests.</summary>
+        public static Vector3 ClearCamXZ => new Vector3(ClearSpot.x - 1.6f, YardY, ClearSpot.z + 5.5f);
 
         public static LiftPath Path() => new LiftPath
         {

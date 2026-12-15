@@ -104,10 +104,15 @@ namespace SlopeSmart
             dropZone = Stretch(root, "DropZone", new Vector2(0, 0), new Vector2(0, 1), new Vector2(0, 200), new Vector2(500, -260));
             dropGlow = Img(dropZone, SlopeSprites.Round, new Color(1, 1, 1, 0f), true);
 
-            var title = Anchored(root, "Title", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(760, 110));
-            LocLabel.Bind(Txt(title, Loc.Get("gearup.title"), 100, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, true, Blue), "gearup.title");
+            var title = Anchored(root, "Title", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -20), new Vector2(520, 110));
+            UiGloss.Apply(Img(title, null, Color.white, true), UiGlossKind.Button, Blue);
+            var titleText = Txt(title, Loc.Get("gearup.title"), 72, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, new Vector2(16, 8 + UiTheme.Lip), new Vector2(-16, -6));
+            UiText.Style(titleText, UiTextStyle.Title);
+            LocLabel.Bind(titleText, "gearup.title");
+            var subBg = Anchored(root, "SubtitleBg", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -140), new Vector2(900, 72));
+            Img(subBg, UiSprites.Card(UiTheme.Sky, UiTheme.Paper), Color.white, true);
             LocLabel.Bind(Txt(root, Loc.Get("gearup.subtitle"), 40, Ink, TextAnchor.MiddleCenter, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                new Vector2(-440, -190), new Vector2(440, -130), true, Color.white), "gearup.subtitle");
+                new Vector2(-430, -208), new Vector2(430, -144)), "gearup.subtitle");
 
             var pill = Anchored(root, "WornPill", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -30), new Vector2(250, 80));
             Img(pill, UiSprites.Card(UiTheme.Blue, UiTheme.Paper), Color.white, true);

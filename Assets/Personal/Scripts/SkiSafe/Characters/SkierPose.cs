@@ -19,6 +19,8 @@ namespace SkiSafe
         public float handLWeight, handRWeight;
         /// <summary>0 = knees bend the bind-pose way (forward), 1 = knees up and a little out (sitting).</summary>
         public float kneeUp;
+        /// <summary>1 = both hands grip a bar: wrist in line with the forearm, palm down, fingers over it (0 = by the target's height: flat on the snow, or hanging).</summary>
+        public float grip;
         /// <summary>Head turn on top of the spine (character-space euler; y = look right (+) / left (−)).</summary>
         public Vector3 head;
         /// <summary>Degrees each foot (and its ski) turns its toes inward: &gt; ~15 crosses the ski tips.</summary>
@@ -40,6 +42,7 @@ namespace SkiSafe
                 handLWeight = Mathf.Lerp(a.handLWeight, b.handLWeight, t),
                 handRWeight = Mathf.Lerp(a.handRWeight, b.handRWeight, t),
                 kneeUp = Mathf.Lerp(a.kneeUp, b.kneeUp, t),
+                grip = Mathf.Lerp(a.grip, b.grip, t),
                 head = Vector3.Lerp(a.head, b.head, t),
                 feetCross = Mathf.Lerp(a.feetCross, b.feetCross, t),
                 footL = Vector3.Lerp(a.footL, b.footL, t),

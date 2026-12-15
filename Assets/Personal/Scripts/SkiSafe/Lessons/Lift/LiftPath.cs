@@ -37,6 +37,9 @@ namespace SkiSafe
         /// <summary>Distance along the up line where the cable is above world z (loading area only).</summary>
         public float SAtUpZ(float z) => z - wheelZ;
 
+        /// <summary>Distance s along the up line where the cable is above world z (flat loading area, then the climb).</summary>
+        public float SAtZ(float z) => z <= flatEndZ ? z - wheelZ : Flat + (z - flatEndZ) / Mathf.Cos(climbDeg * Mathf.Deg2Rad);
+
         public float Wrap(float s)
         {
             float l = Length;

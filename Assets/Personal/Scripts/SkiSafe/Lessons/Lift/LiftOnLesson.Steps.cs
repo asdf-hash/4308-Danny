@@ -57,6 +57,7 @@ namespace SkiSafe
             hinted = false;
             worldHint.Reset();
             strongPending = false;
+            slowTold = false;
             Log.State("lesson." + LessonId + ".step", run.Index == 0 ? "intro" : LiftRules.Id(LiftRules.Steps(Tier)[run.Index - 1]), LiftRules.Id(s));
             DebugInfo.Set("lift.step", LiftRules.Id(s) + " (" + (run.Index + 1) + "/" + run.Count + ")");
             if (LiftRules.UsesFreeze(s, Tier)) { Ask(s); return; }
@@ -165,6 +166,7 @@ namespace SkiSafe
             awaitingTap = false;
             if (res == ChoiceResult.Right)
             {
+                if (step == LiftStep.Bar) barDown = true;   // the lift may carry on (eases back up to cruise)
                 Coach?.ClearCue();
                 ui.SetPulse(false);
                 Highlight(null);
@@ -283,6 +285,10 @@ namespace SkiSafe
         IEnumerator LowerBar()
         {
             if (lift == null) yield break;
+            // the kid's hands go to the bar: Big's poles (both in the kid's right hand) point out and back over the empty
+            // seat beside him, clear of the bar, his mitts and his legs (hanging / forward they ran through all three).
+            // Little's are already in the instructor's hand.
+            if (Tier == AgeTier.Big && poles != null) poles.TipDir = LiftPoles.BarTip;
             var from = pose != null ? pose.Current : default;
             for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / BarSeconds)
             {

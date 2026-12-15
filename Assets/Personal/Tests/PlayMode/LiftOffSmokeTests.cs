@@ -69,8 +69,8 @@ namespace SkiSafe.Tests
             if (!(bool)Field(lesson, "skisTouched")) { Stand(lesson); wrongs++; }                    // skis still in the air
             yield return WaitFlag(lesson, "skisTouched");
             yield return WaitAwait(lesson);
-            Assert.IsTrue(StandPulsing(lesson), "Big: STAND pulses when the skis touch too");
-            Stand(lesson);
+            Assert.IsTrue(StandTargetShown(lesson), "Big: the kid glows with a ring under the skis when they touch");
+            Stand(lesson);   // HandleStand directly (the kid tap is covered in the Little run)
 
             yield return WaitClear(lesson);
             Assert.IsNull(FreezeAndChoose.Active, "'where now?' is in the world, no picture tiles");
@@ -111,8 +111,12 @@ namespace SkiSafe.Tests
             Assert.AreEqual(LiftOffStep.Stand, Run(lesson).Step);
             yield return WaitFlag(lesson, "skisTouched");
             yield return null;
-            Assert.IsTrue(StandPulsing(lesson), "Little: STAND pulses when the skis touch");
-            Stand(lesson);
+            Assert.IsTrue(StandTargetShown(lesson), "Little: the kid glows with a ring under the skis when they touch");
+            Assert.AreEqual((Transform)Field(lesson, "kid"), Instructor.Current.CueTarget, "Little: the instructor points at the kid");
+            Assert.IsNull(GameObject.Find("Stand Button"), "no action button over the picture");
+            Vector3 kv = Camera.main.WorldToViewportPoint(((Transform)Field(lesson, "kid")).position + Vector3.up);
+            Assert.IsTrue(kv.z > 0 && kv.x > 0.05f && kv.x < 0.95f && kv.y > 0.05f && kv.y < 0.95f, "the kid (the tap target) is on screen, viewport " + kv);
+            Tap(lesson, LiftOffLesson.TapKid);   // standing up = a tap on the kid
             yield return WaitClear(lesson);
             Assert.IsNull(FreezeAndChoose.Active, "'where now?' is in the world, no picture tiles");
             Assert.AreEqual(2, Object.FindObjectsByType<FallTarget>().Length, "Little: 2 places to tap");
@@ -129,7 +133,7 @@ namespace SkiSafe.Tests
 
         /// <summary>
         /// The shared "hint really hard after 2 wrong" rule, Big: two early bar presses → once past the sign the bar
-        /// glows and the instructor points at it with the hint line; two early stands → STAND pulses with the hint line
+        /// glows and the instructor points at it with the hint line; two early stands → the kid glows and the instructor points at her with the hint line
         /// once the skis touch (never before: early is still wrong); two wrong places → the instructor points at the
         /// clear spot, which glows.
         /// </summary>
@@ -171,9 +175,11 @@ namespace SkiSafe.Tests
                 yield return WaitFlag(lesson, "skisTouched", 40f);
                 yield return WaitAwait(lesson);
                 for (int i = 0; i < 5; i++) yield return null;
-                CollectionAssert.Contains(given, "stand", "2 wrong: strong hint on STAND");
-                Assert.IsTrue(StandPulsing(lesson), "STAND pulses");
-                Stand(lesson);
+                var kidT = (Transform)Field(lesson, "kid");
+                CollectionAssert.Contains(given, kidT.name, "2 wrong: strong hint on the kid");
+                Assert.IsTrue(StandTargetShown(lesson), "the kid glows");
+                Assert.AreEqual(kidT, Instructor.Current.CueTarget, "the instructor points at the kid");
+                Tap(lesson, LiftOffLesson.TapKid);
 
                 yield return WaitClear(lesson);
                 before = given.Count;
@@ -222,12 +228,9 @@ namespace SkiSafe.Tests
         static void Judge(MonoBehaviour l, string id) =>
             l.GetType().GetMethod("Judge", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(l, new object[] { id });
 
-        static bool StandPulsing(MonoBehaviour l)
-        {
-            var ui = Field(l, "ui");
-            var f = ui.GetType().GetField("pulse", BindingFlags.NonPublic | BindingFlags.Instance);
-            return f != null && (bool)f.GetValue(ui);
-        }
+        /// <summary>The kid glows and the ring marks her skis (the one thing to tap to stand up).</summary>
+        static bool StandTargetShown(MonoBehaviour l) =>
+            ((Transform)Field(l, "kid")).GetComponent<Glow>() != null && Field(l, "standRing") != null;
 
         static IEnumerator WaitClear(MonoBehaviour l)
         {

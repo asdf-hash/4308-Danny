@@ -150,8 +150,10 @@ namespace SkiSafe
             var a = Stars.Award(LessonId, stars);
             if (PipFace != null)
             {
-                // 3 stars: Pip celebrates on top of the results card; 2 cheers; 1 is sad
-                if (a.stars >= 3) { PipOnCard.Attach(Pip, Cam); PipFace.Celebrate(); }
+                // Pip stands on the results card whatever the stars (his own overlay camera sizes him to fit the screen):
+                // 3 stars celebrate, 2 cheer, 1 is sad
+                PipOnCard.Attach(Pip, Cam);
+                if (a.stars >= 3) PipFace.Celebrate();
                 else if (a.stars >= 2) PipFace.Cheer();
                 else PipFace.Sad();
             }
@@ -229,6 +231,9 @@ namespace SkiSafe
         /// <summary>Stage shot: looks at a character (facing yaw) from in front, framed above the UI card.</summary>
         protected void StageShot(Vector3 basePos, float yaw, float size, out Vector3 pos, out Quaternion rot)
         {
+            // Pip celebrating on the results card is drawn by his own overlay camera far away: frame where he stood
+            if (Pip != null && Pip.GetComponent<PipOnCard>() is PipOnCard card && card.TryGetWorldStand(out var wp, out var wy, out var ws))
+            { basePos = wp; yaw = wy; size = ws; }
             float k = size / 1.15f;
             Vector3 toCam = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
             pos = basePos + toCam * (6.2f * k) + Vector3.up * (1.6f * k);

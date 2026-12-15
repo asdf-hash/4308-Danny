@@ -20,6 +20,8 @@ namespace SkiSafe
         public static readonly Vector3 DefaultTip = new Vector3(0, -1f, -0.3f);
         /// <summary>Seated on the chair: tips forward and down, out over the skis (hanging down they went through the thigh and seat).</summary>
         public static readonly Vector3 SeatedTip = new Vector3(0, -0.55f, 1f);
+        /// <summary>Holder's hand on the lowered bar: tips out to the side and back, a little down (over the empty seat beside the holder).</summary>
+        public static readonly Vector3 BarTip = new Vector3(0.7f, -0.5f, -0.4f);
         public const float DefaultOut = 0.12f;
         /// <summary>Gap kept between a shaft and the holder's thighs / shins (m at scale 1, from the bone line: leg radius + shaft).</summary>
         public const float LegClearance = 0.1f;
@@ -124,9 +126,11 @@ namespace SkiSafe
                 p.tip = Vector3.Lerp(p.tip, TipDir, k);
                 Vector3 down = (p.body.right * (p.tip.x + p.side * TipOut) + p.body.up * p.tip.y + p.body.forward * p.tip.z).normalized;
                 Vector3 pos = p.hand.position + p.body.right * p.spread;
-                down = ClearOfLegs(p, pos, down);
+                // clear of the legs from where the grip is NOW (it slides from the old holder to the new one), not from the destination
+                Vector3 gripNow = Vector3.Lerp(p.fromPos, pos, e);
+                down = ClearOfLegs(p, gripNow, down);
                 Quaternion rot = Quaternion.FromToRotation(Vector3.down, down);
-                p.t.SetPositionAndRotation(Vector3.Lerp(p.fromPos, pos, e), Quaternion.Slerp(p.fromRot, rot, e));
+                p.t.SetPositionAndRotation(gripNow, Quaternion.Slerp(p.fromRot, rot, e));
                 sum += p.t.position + p.t.rotation * Vector3.down * (Length * 0.4f);
             }
             Centre.position = sum * 0.5f;

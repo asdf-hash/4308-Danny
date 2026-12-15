@@ -113,7 +113,7 @@ public static class LiftPropsBuilder
         float midX = (p.upX + p.downX) * 0.5f;
         float halfSpan = Mathf.Abs(p.upX - p.downX) * 0.5f + 0.5f;
         int n = 0;
-        foreach (float z in new[] { 12f, 30f, 50f, 72f, 96f, 122f })
+        foreach (float z in new[] { LiftChairGeo.FirstTowerZ, 30f, 50f, 72f, 96f, 122f })
         {
             var t = Group("Tower " + (++n), towers);
             float cableY = p.CableHeightAt(z);

@@ -92,7 +92,7 @@ namespace SkiSafe
                 if (textOn && o.labelKey != null)
                 {
                     var lab = UiKit.Rect(rt, "Label", new Vector2(0.05f, 0.03f), new Vector2(0.95f, 0.24f));
-                    UiKit.Text(lab, Loc.Get(o.labelKey), 44, UiKit.Ink);
+                    UiKit.Text(lab, Loc.Get(o.labelKey), 36, UiKit.Ink);   // capped so one-line and two-line labels look alike
                 }
                 buttons[o.id] = b;
             }

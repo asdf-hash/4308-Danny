@@ -111,6 +111,8 @@ namespace SkiSafe.Tests
             t = 0;
             while (t < 25f && FreezeAndChoose.Active == null) { t += Time.unscaledDeltaTime; yield return null; }
             Assert.IsNotNull(FreezeAndChoose.Active, "Big warn step is a freeze-and-choose");
+            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)   // -nographics: the tiles are text, no bubble is rendered
+                Assert.Greater(LiftWarnBubble.LastTailGain, 0.1f, "the speech bubble's tail points at the kid's head in the warn tile");
             yield return new WaitForSecondsRealtime(0.4f);
             Assert.AreEqual(0f, lift.Speed, 1e-4f, "the lift pauses while the choice is up");
             Assert.AreEqual(4, FreezeAndChoose.Active.Round.Options.Count);
@@ -180,7 +182,7 @@ namespace SkiSafe.Tests
             Flow(lesson).Go(LessonPhase.Play);
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftStep.Poles, Run(lesson).Step);
-            Assert.IsNull(FreezeAndChoose.Active, "Little taps the poles, no freeze panel");
+            Assert.IsTrue(FreezeAndChoose.Active == null, "Little taps the poles, no freeze panel");   // (== null: a destroyed panel from an earlier test is Unity's fake null)
             Assert.AreEqual(InstructorGestures.Kind.ReachOut, Instructor.Current.Gestures.Current, "instructor reaches for the poles");
             Tap(lesson, LiftOnLesson.TapPoles);
 
@@ -226,6 +228,73 @@ namespace SkiSafe.Tests
             Assert.AreEqual(3, p.GetStars(LiftRules.Lesson));
             Assert.IsEmpty(Run(lesson).WrongIds);
             AssertCoachRidesWithKid(lesson);
+        }
+
+        /// <summary>
+        /// The bar is never lowered: the lift slows smoothly and the chair stops exactly at the first tower, the bar
+        /// step still waiting (glowing, the coach pointing at it). Lowering it then carries on at cruise speed.
+        /// </summary>
+        [UnityTest, Timeout(240000)]
+        public IEnumerator Lift_Little_BarLate_StopsAtFirstTower()
+        {
+            var p = ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Bear, 5), AgeTier.Little);
+            var lesson = (LiftOnLesson)null;
+            yield return Load(l => lesson = l);
+            var watch = PolishWatch.Begin("lift_on", "little_bar_late");
+            Flow(lesson).Go(LessonPhase.Play);
+            yield return WaitAwait(lesson);
+            Tap(lesson, LiftOnLesson.TapPoles);
+            float t = 0;
+            while (t < 30f && Run(lesson).Step != LiftStep.Line) { t += Time.unscaledDeltaTime; yield return null; }
+            yield return WaitPassed(lesson);
+            yield return WaitAwait(lesson);
+            Tap(lesson, LiftOnLesson.TapLine);
+            yield return WaitAwait(lesson);
+            Tap(lesson, LiftOnLesson.TapChair);                // look back
+            yield return WaitAwait(lesson);
+            yield return WaitChair(lesson);                    // (missed the sit window: the operator stops it, no penalty)
+            yield return WaitAwait(lesson);
+            Tap(lesson, LiftOnLesson.TapChair);
+            yield return WaitAwait(lesson);
+            Assert.AreEqual(LiftStep.Bar, Run(lesson).Step);
+
+            // bar left up: the lift speeds up, then slows toward the first tower and stops there
+            var lift = Object.FindAnyObjectByType<LiftChairs>();
+            var chair = lift.chairs[(int)Field(lesson, "chair")];
+            float peak = 0f, last = lift.Speed, maxDecel = 0f;
+            bool told = false;
+            for (t = 0; t < 60f; t += Time.unscaledDeltaTime)
+            {
+                yield return null;
+                peak = Mathf.Max(peak, lift.Speed);
+                maxDecel = Mathf.Max(maxDecel, (last - lift.Speed) / Mathf.Max(1e-3f, Time.unscaledDeltaTime));
+                last = lift.Speed;
+                told |= (bool)Field(lesson, "slowTold");
+                if (lift.Speed == 0f && peak > 1f) break;
+            }
+            Assert.Greater(peak, 1f, "the lift rode at cruise first");
+            Assert.AreEqual(0f, lift.Speed, "the chair stopped");
+            Assert.Less(maxDecel, 0.7f, "a gentle slowdown, no sudden stop (m/s², only the last few mm/s reach 0.6)");
+            Assert.IsTrue(told, "the instructor said the lift is slowing");
+            float stopZ = LiftChairGeo.FirstTowerZ - LiftChairGeo.TowerStopGap;
+            Assert.AreEqual(stopZ, chair.position.z, 0.03f, "stopped at the first tower, not past it");
+            Assert.AreEqual(LiftStep.Bar, Run(lesson).Step, "the bar step is still waiting");
+            Assert.IsTrue((bool)Field(lesson, "awaitingTap"), "and still takes the answer");
+            Assert.IsFalse(Run(lesson).Solved);
+            Assert.AreEqual(0, Run(lesson).WrongThisStep, "no penalty for waiting");
+            yield return new WaitForSecondsRealtime(1.5f);
+            Assert.AreEqual(0f, lift.Speed, "it waits (no timer)");
+            Assert.AreEqual(stopZ, chair.position.z, 0.03f);
+            Assert.AreSame(Object.FindAnyObjectByType<LiftOnLesson>().GetType().GetProperty("KidBar", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(lesson), Instructor.Current.CueTarget, "Little: the coach points at the bar");
+
+            // the bar goes down: the lift eases back up to cruise
+            Tap(lesson, LiftOnLesson.TapBar);
+            float after = 0f;
+            for (t = 0; t < 8f; t += Time.unscaledDeltaTime) { yield return null; after = Mathf.Max(after, lift.Speed); if (after > 1.05f) break; }
+            Assert.Greater(after, 1.05f, "back to cruise speed after the bar went down");
+            yield return WaitFor(lesson, LessonPhase.Results, 40f);
+            yield return SceneSmokeTests.PolishEnd(watch);
+            Assert.IsEmpty(Run(lesson).WrongIds);
         }
 
         // ───────────── helpers ─────────────
@@ -277,7 +346,7 @@ namespace SkiSafe.Tests
                 foreach (var r in bar.GetComponentsInChildren<Renderer>())
                     foreach (var m in r.sharedMaterials)
                     {
-                        Assert.IsTrue(m != null && m.IsKeywordEnabled("_EMISSION"), "bar material without emission: " + r.name + " / " + (m != null ? m.name : "null"));
+                        Assert.IsTrue(m != null && (ToonMaterials.IsToon(m) || m.IsKeywordEnabled("_EMISSION")), "bar material without emission: " + r.name + " / " + (m != null ? m.name : "null"));
                         peak = Mathf.Max(peak, m.GetColor("_EmissionColor").maxColorComponent);
                         var bc = m.GetColor("_BaseColor");
                         tint = Mathf.Max(tint, bc.r - bc.b);   // the base colour pulses toward yellow (works without emission variants)

@@ -53,7 +53,9 @@ public static class BuildScenes
             }
             scene = NewBuildScene();
             if (File.Exists(path)) AssetDatabase.DeleteAsset(path);   // only once the new scene exists
-            build(new GameObject(sceneName).transform);
+            var sceneRoot = new GameObject(sceneName).transform;
+            build(sceneRoot);
+            WorldLook.Restyle(sceneName, sceneRoot);
             EditorSceneManager.SaveScene(scene, path);
             ok = true;
             Debug.Log(tag + "ok: built " + path);
@@ -66,7 +68,7 @@ public static class BuildScenes
         {
             if (prevActive.IsValid() && prevActive.isLoaded) SceneManager.SetActiveScene(prevActive);
             if (scene.IsValid() && scene.isLoaded && SceneManager.sceneCount > 1) EditorSceneManager.CloseScene(scene, true);
-            if (ok) { EditorPrefs.SetString(versionKey, version); Ensure(); }
+            if (ok) { EditorPrefs.SetString(versionKey, WorldLook.Stamp(version)); Ensure(); }
             if (ok && reopen) EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
         }
         return ok;
@@ -135,7 +137,7 @@ public static class BuildScenes
                 EditorApplication.playModeStateChanged += OnPlayMode;
                 return;
             }
-            if (!File.Exists(PathOf(sceneName)) || EditorPrefs.GetString(versionKey, "") != version) build();
+            if (!File.Exists(PathOf(sceneName)) || EditorPrefs.GetString(versionKey, "") != WorldLook.Stamp(version)) build();
         }
         EditorApplication.delayCall += TryBuild;
     }

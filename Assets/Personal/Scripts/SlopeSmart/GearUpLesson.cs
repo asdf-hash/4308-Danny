@@ -94,6 +94,14 @@ namespace SlopeSmart
             return m;
         }
 
+        /// <summary>Gear that sits on the skier (helmet, goggles, neck warmer, poles...) writes the character stencil too.</summary>
+        static Material Inked(Material m)
+        {
+            var sh = ToonMaterials.Toon(true);
+            if (sh != null && ToonMaterials.IsToon(m)) m.shader = sh;
+            return m;
+        }
+
         static void CheckItemIds()
         {
             foreach (var it in GearItems.All)
@@ -124,7 +132,7 @@ namespace SlopeSmart
             if (skierSpot != null) dressSkier.SetPositionAndRotation(skierSpot.position, skierSpot.rotation);
             outfit = go.AddComponent<SkierOutfit>();
             outfit.SetNeckWarmerModel(neckWarmerModel, neckWarmerShading);
-            outfit.Setup(c => FlatMat(c, 0.35f), sparkleMaterial, helmetModel, helmetShading);
+            outfit.Setup(c => Inked(FlatMat(c, 0.35f)), sparkleMaterial, helmetModel, helmetShading);
             go.SetActive(false);
         }
 

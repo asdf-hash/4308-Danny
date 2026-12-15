@@ -139,6 +139,7 @@ namespace SkiSafe
             pose?.Set(LiftPoses.Stand);
             seated = false;
             sitGo = sitWindow = operatorStop = chairAtLegs = false;
+            barDown = slowTold = false;
             poles.TipDir = LiftPoles.DefaultTip;
             poles.SnapTips();
             if (kidHandL != null && kidHandR != null) poles.MoveTo(kidHandL, kidHandR, kid, 0f);

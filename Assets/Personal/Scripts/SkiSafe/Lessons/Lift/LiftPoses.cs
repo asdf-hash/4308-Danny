@@ -77,11 +77,17 @@ namespace SkiSafe
         public static SkierPose HoldBar(Vector3 hipsOffset, float seatTopY, Vector3 bar)
         {
             var p = Seated(hipsOffset, seatTopY);
-            p.handL = bar + new Vector3(-0.17f, 0, 0);
-            p.handR = bar + new Vector3(0.17f, 0, 0);
+            // the hand bone is the wrist: the mitt reaches forward from it, so the wrist sits a little behind and above the bar
+            Vector3 wrist = new Vector3(0, GripUp, -GripBack);
+            p.handL = bar + new Vector3(-0.17f, 0, 0) + wrist;
+            p.handR = bar + new Vector3(0.17f, 0, 0) + wrist;
             p.spineTilt = new Vector3(-2f, 0, 0);
+            p.grip = 1f;
             return p;
         }
+
+        /// <summary>Where the wrist sits relative to the crossbar's centre: up and back (m, character space), so the mitt wraps the bar.</summary>
+        public const float GripUp = 0.04f, GripBack = 0.07f;
 
         /// <summary>Hips offset (from bind, character space) that puts the hips on a seat point given in character space.</summary>
         public static Vector3 HipsOnSeat(Vector3 seatPoint, Vector3 hipsBind) =>

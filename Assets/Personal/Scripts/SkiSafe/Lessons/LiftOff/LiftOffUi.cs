@@ -7,21 +7,17 @@ namespace SkiSafe
     /// <summary>
     /// Lesson 4 UI, code-built with <see cref="UiKit"/> (same layout as lesson 3's <see cref="LiftUi"/>): title card
     /// (title, three tips, hint, START), results card (heading, stars, "remember" line, TRY AGAIN / MAP), both
-    /// fixed-size cards at the bottom scaled to fit (<see cref="UiFit"/>), and the big STAND! button at the bottom
-    /// right (icon; label hidden when text is off; pulses while cued).
+    /// fixed-size cards at the bottom scaled to fit (<see cref="UiFit"/>). No action button: standing up is a tap
+    /// on the glowing kid in the world (<see cref="LiftOffLesson"/>), so nothing covers the picture or the subtitles.
     /// </summary>
     public class LiftOffUi
     {
-        public System.Action OnStart, OnRetry, OnMap, OnStand;
+        public System.Action OnStart, OnRetry, OnMap;
 
-        readonly RectTransform titleCard, resultCard, actionBox, actionButton;
-        readonly TMP_Text title, hint, resultHead, remember, startLabel, retryLabel, mapLabel, rememberHead, actionLabel;
+        readonly RectTransform titleCard, resultCard;
+        readonly TMP_Text title, hint, resultHead, remember, startLabel, retryLabel, mapLabel, rememberHead;
         readonly TMP_Text[] tips = new TMP_Text[3];
         readonly StarsDisplay stars;
-        readonly Image actionIcon;
-        bool standShown, pulse;
-
-        public bool StandShown => standShown;
 
         public LiftOffUi()
         {
@@ -54,20 +50,6 @@ namespace SkiSafe
             UiKit.Button(map, UiKit.Green, "", 48, () => OnMap?.Invoke(), UiIcon.Home);
             mapLabel = map.GetComponentInChildren<TMP_Text>();
 
-            // STAND button: bottom right inside the safe area, 520 × 210 design units, scaled down to fit
-            var safe = UiKit.SafeRoot(canvas.transform);
-            actionBox = UiKit.Box(safe, "Stand Button", new Vector2(1f, 0f), Vector2.zero, new Vector2(520, 210));
-            actionBox.pivot = new Vector2(1f, 0f);
-            actionBox.anchoredPosition = new Vector2(-30, 30);
-            UiKit.Fit(actionBox, 16f, 0.3f).UseSafeArea = false;   // already inside the safe root
-            actionButton = UiKit.Fill(actionBox, "Button");        // child, so the pulse doesn't fight UiFit's scale
-            UiKit.Button(actionButton, UiKit.Green, null, 0, () => { if (standShown) OnStand?.Invoke(); });
-            var iconRt = UiKit.Rect(actionButton, "Icon", new Vector2(0.03f, 0.08f), new Vector2(0.36f, 0.92f));
-            actionIcon = UiKit.Image(iconRt, Color.white);
-            actionIcon.preserveAspect = true;
-            actionIcon.sprite = LiftOffIcons.For(LiftOffIcons.StandIcon);
-            var labelRt = UiKit.Rect(actionButton, "Label", new Vector2(0.38f, 0.06f), new Vector2(0.97f, 0.94f));
-            actionLabel = UiText.Style(UiKit.Text(labelRt, "", 52, Color.white), UiTextStyle.Button);
             HideAll();
         }
 
@@ -90,36 +72,6 @@ namespace SkiSafe
         {
             titleCard.gameObject.SetActive(false);
             resultCard.gameObject.SetActive(false);
-            ShowStand(false);
-        }
-
-        /// <summary>Shows / hides the STAND! button. Pulse = the instructor is pointing it out.</summary>
-        public void ShowStand(bool on, bool pulsing = false)
-        {
-            standShown = on;
-            pulse = pulsing;
-            actionBox.gameObject.SetActive(on);
-            actionButton.localScale = Vector3.one;
-            if (on) RefreshStand();
-        }
-
-        public void SetPulse(bool on) { pulse = on; if (!on) actionButton.localScale = Vector3.one; }
-
-        void RefreshStand()
-        {
-            bool text = ActiveProfile.TextOn;
-            actionLabel.gameObject.SetActive(text);
-            actionLabel.text = Loc.Get("lift_off.btn.stand");
-            var irt = actionIcon.rectTransform;   // text off: the icon fills the button
-            irt.anchorMin = text ? new Vector2(0.03f, 0.08f) : new Vector2(0.2f, 0.06f);
-            irt.anchorMax = text ? new Vector2(0.36f, 0.92f) : new Vector2(0.8f, 0.94f);
-        }
-
-        public void Tick()
-        {
-            if (!pulse || !standShown) return;
-            float s = 1f + Mathf.Sin(Time.unscaledTime * 6f) * 0.06f;
-            actionButton.localScale = new Vector3(s, s, 1f);
         }
 
         public void ShowTitle()
@@ -135,7 +87,6 @@ namespace SkiSafe
 
         public void RefreshLanguage()
         {
-            if (standShown) RefreshStand();
             if (titleCard.gameObject.activeSelf) ShowTitle();
         }
 

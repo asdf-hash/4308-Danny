@@ -121,6 +121,15 @@ namespace SkiSafe.Tests
             if (chair == null) foreach (var kv in skiAir) if (kv.Value.gap > flt) { flt = kv.Value.gap; fw = kv.Value.what; }
             C(b.who + " skis", "ground-sink", PolishTolerances.SinkLimit(b.root.lossyScale.y), sink, sw);
             C(b.who + " skis air", "ground-float", PolishTolerances.GroundFloat, flt, fw);
+            if (b.who == "kid")
+            {
+                // gripping the bar: the wrist must sit in line with the forearm (not bent back / hanging off it)
+                var rig = b.root.GetComponent<SkierPoseRig>();
+                bool gripping = rig != null && rig.Current.grip > 0.95f;
+                string wristW = null;
+                float bend = gripping ? ClipChecks.WristBend(rig, out wristW) : 0f;
+                C("kid hands", "wrist", PolishTolerances.WristBend, bend, wristW);
+            }
             C(b.who + " legs", "leg", PolishTolerances.LegReach * b.root.lossyScale.y, ClipChecks.LegGap(b, out var legW), legW);
             C(b.who + " arms", "self", PolishTolerances.SelfClip, ClipChecks.Self(b, out var selfW), selfW);
             if (frames % 5 == 0)
@@ -173,7 +182,7 @@ namespace SkiSafe.Tests
                     }
                     else if (start >= 0)
                     {
-                        found.Add(new PolishEvent { kind = kind, track = kv.Key, unit = "m", limit = Mathf.Max(limit, 0.005f), peak = peak,
+                        found.Add(new PolishEvent { kind = kind, track = kv.Key, unit = kind == "wrist" ? "°" : "m", limit = Mathf.Max(limit, 0.005f), peak = peak,
                                                     frame = peakAt, frames = i - start, label = L(peakAt), detail = what[peakAt] });
                         start = -1;
                     }

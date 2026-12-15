@@ -123,6 +123,8 @@ namespace SkiSafe
         public const string SitNowKey = "lift_on.coach.sit_now";
         /// <summary>Little: the chair is coming and the sit window is open.</summary>
         public const string SitComingKey = "lift_on.coach.sit_coming";
+        /// <summary>The bar is still up and the lift is slowing to a stop at the first tower.</summary>
+        public const string BarSlowKey = "lift_on.coach.bar_slow";
         /// <summary>Little: the instructor points at the chair in front going by.</summary>
         public const string WaitPassKey = "lift_on.coach.wait_pass";
 

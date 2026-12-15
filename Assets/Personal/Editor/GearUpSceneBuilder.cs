@@ -30,7 +30,7 @@ public static class GearUpSceneBuilder
         EditorApplication.delayCall += () =>
         {
             if (Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode) return;
-            if (!File.Exists(ScenePath) || EditorPrefs.GetString(VersionKey, "") != Version) Build();
+            if (!File.Exists(ScenePath) || EditorPrefs.GetString(VersionKey, "") != WorldLook.Stamp(Version)) Build();
         };
     }
 
@@ -120,6 +120,7 @@ public static class GearUpSceneBuilder
             dressCam.SetPositionAndRotation(camPos, camRot);
             BuildGame(skier, pip, instructor, dressCam, slots);
 
+            WorldLook.Restyle(SkiSafe.SceneFlow.GearUp, root);
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings();
             ok = true;
@@ -134,7 +135,7 @@ public static class GearUpSceneBuilder
             if (prevActive.IsValid() && prevActive.isLoaded) SceneManager.SetActiveScene(prevActive);
             if (scene.IsValid() && scene.isLoaded && SceneManager.sceneCount > 1) EditorSceneManager.CloseScene(scene, true);
             AssetDatabase.SaveAssets();
-            if (ok) EditorPrefs.SetString(VersionKey, Version);
+            if (ok) EditorPrefs.SetString(VersionKey, WorldLook.Stamp(Version));
             if (ok && reopen) EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         }
     }

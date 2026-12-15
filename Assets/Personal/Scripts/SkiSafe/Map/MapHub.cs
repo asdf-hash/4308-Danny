@@ -75,6 +75,14 @@ namespace SkiSafe
                     : new Vector2(Mathf.Lerp(0.12f, 0.88f, f), i % 2 == 0 ? 0.6f : 0.4f);
                 if (i == 0) first = a;
                 if (i > 0) PathDots(root, Prev(spots.Length, i, portrait), a);
+            }
+            // spots after all path dots, so no dot is drawn over a spot
+            for (int i = 0; i < spots.Length; i++)
+            {
+                float f = spots.Length == 1 ? 0.5f : i / (float)(spots.Length - 1);
+                Vector2 a = portrait
+                    ? new Vector2(i % 2 == 0 ? 0.32f : 0.68f, Mathf.Lerp(0.78f, 0.2f, f))
+                    : new Vector2(Mathf.Lerp(0.12f, 0.88f, f), i % 2 == 0 ? 0.6f : 0.4f);
                 Spot(root, spots[i], i + 1, a, profile != null ? profile.GetStars(spots[i].id) : 0);
             }
 
@@ -151,25 +159,36 @@ namespace SkiSafe
 
         bool opening;
 
-        /// <summary>Pip pops out from behind the tapped level icon (the icon hides his feet), then the lesson loads.</summary>
+        /// <summary>
+        /// Pip pops his head out from behind the tapped level icon, springing up the way he always did but along a diagonal
+        /// (up and to the right; up-left near the right edge). He is drawn under the UI, so the disc, badge and label stay
+        /// in front; only his head and the top of his body show. Then the lesson loads (1.2 s).
+        /// </summary>
         System.Collections.IEnumerator PopThenGo(RectTransform spot, string scene)
         {
+            const float depth = 7f, slide = 0.45f, total = 1.2f;
             if (cam != null && pip != null)
             {
                 var corners = new Vector3[4];
                 spot.GetWorldCorners(corners);                           // overlay canvas: screen pixels
                 float discH = corners[1].y - corners[0].y, cx = (corners[0].x + corners[2].x) * 0.5f, cy = (corners[0].y + corners[1].y) * 0.5f;
-                const float depth = 7f;
                 float wpp = cam.orthographic ? 2f * cam.orthographicSize / Screen.height
                                              : 2f * depth * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) / Screen.height;
-                var w = cam.ScreenToWorldPoint(new Vector3(cx, cy - discH * 0.3f, depth));   // feet behind the disc
-                Vector3 face = -cam.transform.forward;
-                face.y = 0;
-                pip.SetPositionAndRotation(w, Quaternion.LookRotation(face.sqrMagnitude > 0.001f ? face : Vector3.back));
-                pip.localScale = Vector3.one * (discH * 1.25f * wpp / PipBuilder.ModelHeight);
+                float pipH = discH * PipPop.HeightShare;
+                Vector2 end = PipPop.FeetTarget(new Vector2(cx, cy), discH, pipH, Screen.safeArea, out _);
+                Vector3 from = cam.ScreenToWorldPoint(new Vector3(cx, cy, depth));                   // behind the disc's centre
+                Vector3 to = cam.ScreenToWorldPoint(new Vector3(end.x, end.y, depth));
+                pip.SetPositionAndRotation(from, PipFaceCamera.Facing(from, cam, pip.rotation));
+                pip.localScale = Vector3.one * (pipH * wpp / PipBuilder.ModelHeight);
                 pip.GetComponent<PipIdle>().Rebase();
-                pip.GetComponent<PipMascot>().PopUp(1.8f);
-                yield return new WaitForSecondsRealtime(1.2f);
+                pip.GetComponent<PipMascot>().PopUp(1.0f, false);       // the spring: starts hidden below, overshoots, settles
+                for (float t = 0; t < total; t += Time.unscaledDeltaTime)
+                {
+                    float k = Mathf.Clamp01(t / slide);
+                    pip.position = Vector3.Lerp(from, to, 1f - (1f - k) * (1f - k));   // the diagonal: same fast-out as the rise
+                    yield return null;
+                }
+                pip.position = to;
             }
             SceneFlow.Go(scene);
         }
@@ -180,9 +199,7 @@ namespace SkiSafe
             var sp = new Vector2(spotAnchor.x * Screen.width, spotAnchor.y * Screen.height);
             sp += portrait ? new Vector2(-Screen.width * 0.27f, -Screen.height * 0.07f) : new Vector2(-Screen.width * 0.07f, Screen.height * 0.14f);
             var w = cam.ScreenToWorldPoint(new Vector3(sp.x, sp.y, 7f));
-            Vector3 face = -cam.transform.forward;
-            face.y = 0;
-            pip.SetPositionAndRotation(w, Quaternion.LookRotation(face.sqrMagnitude > 0.001f ? face : Vector3.back));
+            pip.SetPositionAndRotation(w, PipFaceCamera.Facing(w, cam, pip.rotation));
             pip.localScale = Vector3.one * 0.45f;
             pip.GetComponent<PipIdle>().Rebase();
         }

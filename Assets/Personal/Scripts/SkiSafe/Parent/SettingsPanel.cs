@@ -46,7 +46,7 @@ namespace SkiSafe
             var close = UiKit.Box(card, "Close", new Vector2(1, 1), new Vector2(-30, -30), new Vector2(120, 120));
             UiKit.IconButton(close, UiKit.Red, UiIcon.Close, Close);
             // rows scroll: in landscape (canvas 1080 tall) they don't all fit
-            var view = UiKit.Rect(card, "Scroll", new Vector2(0, 0.01f), new Vector2(1, 1), new Vector2(UiTheme.CardFrame, UiTheme.CardFrame), new Vector2(-UiTheme.CardFrame, -80));
+            var view = UiKit.Rect(card, "Scroll", new Vector2(0, 0.01f), new Vector2(1, 1), new Vector2(UiTheme.CardFrame, UiTheme.CardFrame), new Vector2(-UiTheme.CardFrame, -140));
             view.gameObject.AddComponent<RectMask2D>();
             var hit = view.gameObject.AddComponent<Image>();
             hit.color = new Color(1, 1, 1, 0);   // drag anywhere in the list

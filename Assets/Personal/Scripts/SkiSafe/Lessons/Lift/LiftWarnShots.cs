@@ -73,7 +73,8 @@ namespace SkiSafe
         public static PoseSnapshots Create(GameObject skierPrefab, float scale, Transform chairSource, Material bubbleMat, Material markMat)
         {
             PoseSnapshots shots = null;
-            Transform chair = null, bar = null, bubble = null;
+            Transform chair = null, bar = null;
+            LiftWarnBubble bubble = null;
             Vector3 lastView = Vector3.back;
 
             Bounds FrameOn()
@@ -88,7 +89,7 @@ namespace SkiSafe
                         new Vector3(span.y + 0.1f, LiftChairGeo.SeatTopY + 0.6f, LiftChairGeo.SeatFrontZ) })
                         b.Encapsulate(chair.TransformPoint(c));
                 }
-                if (bubble != null && bubble.gameObject.activeSelf) b.Encapsulate(bubble.position + Vector3.up * 0.15f);
+                if (bubble != null && bubble.gameObject.activeSelf) b.Encapsulate(bubble.transform.position + Vector3.up * 0.15f);
                 return b;
             }
 
@@ -118,7 +119,11 @@ namespace SkiSafe
                         chair.position = Spot - Facing * RootLocal(scale);
                         bar = chair.Find("Safety Bar");
                     }
-                    bubble = MakeBubble(s.transform, bubbleMat, markMat);
+                    bubble = LiftWarnBubble.Create(s.transform, bubbleMat, markMat);
+                    bubble.head = InstructorArmIK.FindDeep(s.Kid, "head");
+                    bubble.scale = scale;
+                    bubble.sideDir = Facing * Vector3.left;   // the kid turns his head to his left (toward the other riders)
+                    bubble.gameObject.SetActive(false);
                 },
                 beforeShot: id =>
                 {
@@ -126,35 +131,8 @@ namespace SkiSafe
                     if (bubble == null) return;
                     bool warn = id == LiftRules.Warn;
                     bubble.gameObject.SetActive(warn);
-                    if (!warn) return;
-                    // up and to the kid's left (toward the other seats), facing the camera
-                    Vector3 head = Spot + Facing * new Vector3(-0.35f, 1.3f, -0.1f) * scale;
-                    bubble.SetPositionAndRotation(head, Quaternion.LookRotation(-lastView.normalized));
-                    bubble.localScale = Vector3.one * scale;
+                    bubble.viewDir = lastView;   // the bubble places itself beside the head each LateUpdate (after the pose is applied)
                 });
-        }
-
-        /// <summary>Placeholder speech bubble: a white oval with a small tail and a red "!" on the camera side.</summary>
-        static Transform MakeBubble(Transform parent, Material bubbleMat, Material markMat)
-        {
-            var root = new GameObject("Speech Bubble").transform;
-            root.SetParent(parent, false);
-            Part(PrimitiveType.Sphere, "Bubble", root, Vector3.zero, new Vector3(0.36f, 0.28f, 0.05f), bubbleMat);
-            Part(PrimitiveType.Sphere, "Bubble Tail", root, new Vector3(0.1f, -0.15f, 0), new Vector3(0.08f, 0.08f, 0.04f), bubbleMat);
-            Part(PrimitiveType.Cube, "Mark Line", root, new Vector3(0, 0.03f, -0.03f), new Vector3(0.045f, 0.13f, 0.01f), markMat);
-            Part(PrimitiveType.Cube, "Mark Dot", root, new Vector3(0, -0.075f, -0.03f), new Vector3(0.045f, 0.04f, 0.01f), markMat);
-            return root;
-        }
-
-        static void Part(PrimitiveType type, string name, Transform parent, Vector3 pos, Vector3 size, Material m)
-        {
-            var g = GameObject.CreatePrimitive(type);
-            g.name = name;
-            Object.Destroy(g.GetComponent<Collider>());
-            g.transform.SetParent(parent, false);
-            g.transform.localPosition = pos;
-            g.transform.localScale = size;
-            g.GetComponent<Renderer>().sharedMaterial = m;
         }
     }
 }

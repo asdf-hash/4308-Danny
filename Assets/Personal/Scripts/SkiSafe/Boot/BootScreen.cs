@@ -74,9 +74,9 @@ namespace SkiSafe
             var safe = UiKit.SafeRoot(canvas.transform);
 
             logo = UiKit.Box(safe, "Logo", Vector2.up, Vector2.zero, Vector2.one);
-            var picture = Loc.Current == Lang.En ? Resources.Load<Sprite>(Logo) : null;
+            var picture = Resources.Load<Sprite>(Logo);   // the English logo, in every language
             if (picture != null) UiKit.Image(logo, Color.white, picture);
-            else TextLogo(logo);   // the picture has English words in it
+            else TextLogo(logo);   // only if the art file is missing
 
             play = UiKit.Box(safe, "Play", Vector2.up, Vector2.zero, Vector2.one);
             UiKit.Button(play, UiKit.Green, Loc.Get("menu.play"), 68, PlayPressed, UiIcon.Play);
@@ -182,9 +182,7 @@ namespace SkiSafe
             cam.fieldOfView = 20f;
             var feet = cam.ViewportToWorldPoint(new Vector3(tall ? 0.17f : 0.12f, tall ? 0.025f : 0.035f, depth));
             float viewHeight = 2f * depth * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            Vector3 face = cam.transform.position - feet;
-            face.y = 0;
-            pip.SetPositionAndRotation(feet, Quaternion.LookRotation(face.sqrMagnitude > 0.001f ? face : Vector3.back));
+            pip.SetPositionAndRotation(feet, PipFaceCamera.Facing(feet, cam, pip.rotation));
             pip.localScale = Vector3.one * (viewHeight * (tall ? 0.17f : 0.24f) / PipBuilder.ModelHeight);
             pip.GetComponent<PipIdle>().Rebase();
         }

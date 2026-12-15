@@ -46,7 +46,8 @@ namespace SkiSafe
         /// <summary>Waves hello with the right flipper (≈2.4 s).</summary>
         public void Wave() => Play(Mood.Wave, WaveRoutine(), null);
         /// <summary>Springs up from <paramref name="depth"/> (Pip units below its spot, hidden behind something) with a ta-da (≈1.3 s).</summary>
-        public void PopUp(float depth = 1.5f) => Play(Mood.PopUp, PopUpRoutine(depth), cheerClip);
+        /// <summary><paramref name="arms"/> false = no flipper / head pose (a plain pop-up with the spring, e.g. out of a level icon).</summary>
+        public void PopUp(float depth = 1.5f, bool arms = true) => Play(Mood.PopUp, PopUpRoutine(depth, arms), cheerClip);
         /// <summary>The big one for 3 stars: hops side to side, a spin jump, a star jump (≈4.6 s).</summary>
         public void Celebrate() => Play(Mood.Celebrate, CelebrateRoutine(), cheerClip);
 

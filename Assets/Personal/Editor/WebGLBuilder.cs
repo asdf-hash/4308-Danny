@@ -39,6 +39,9 @@ public static class WebGLBuilder
             Debug.LogError(Tag + "error: WebGL Build Support is not installed (Unity Hub > Installs > 6000.6.7f1 > Add modules > WebGL Build Support)");
             return false;
         }
+        SkiSafe.EditorTools.ToonLookAssets.Ensure();   // the settings asset refers to the world shaders, so the build keeps them
+        SkiSafe.EditorTools.ToonConvert.All();
+        SkiSafe.EditorTools.ToonOutlineFeature.Ensure();
         BuildScenes.Ensure();
         var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
         if (scenes.Length == 0 || Path.GetFileNameWithoutExtension(scenes[0]) != SkiSafe.SceneFlow.Boot)

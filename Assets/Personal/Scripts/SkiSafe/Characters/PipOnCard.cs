@@ -1,20 +1,55 @@
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace SkiSafe
 {
     /// <summary>
-    /// Results screens: keeps Pip standing on the top edge of the results card (a screen-space UI rect), so the 3 star
-    /// celebration happens "on top of the menu". Pip is a 3D object, so every frame (after the camera moved) it is put
-    /// at the card's top centre, a fixed distance in front of the camera, sized to the space above the card, facing the
-    /// camera. Finds the card by name once it is active ("Results Card", or "Card" under "Results" in Gear Up).
-    /// <see cref="Release"/> (LessonBase.PlacePip) hands Pip back to the lesson.
+    /// Results screens (3 stars): Pip celebrates standing on the top edge of the results card (a screen-space UI rect),
+    /// drawn by a camera of his own so the lesson world never sees him and no lesson camera can chase him:
+    /// Pip moves to a far-away "stage" on layer <see cref="Layer"/> and an URP **overlay camera** (added to the lesson
+    /// camera's stack, culling only that layer) draws him on top of the lesson shot. The lesson camera keeps its normal
+    /// results view (its culling mask just drops the layer). The stage camera copies the lesson camera's rotation and
+    /// field of view every frame, so Pip is lit from the same direction as the scene and sized by the same lens.
+    /// Pip stands at the card's top centre, sized by <see cref="Fit"/> to the room above the card (portrait and landscape): the whole body incl. the highest jump stays on screen.
+    /// Finds the card by name once it is active ("Results Card", or "Card" under "Results" in Gear Up).
+    /// <see cref="Release"/> (LessonBase.PlacePip) hands Pip back to the world. Cost: one more camera pass of ~2000 triangles.
     /// </summary>
     [DefaultExecutionOrder(ExecOrder.Camera + 50)]
     public class PipOnCard : MonoBehaviour
     {
+        /// <summary>Highest point of any move above Pip's feet, in Pip heights (star jump 1.1 model units + 10 % stretch + head, with slack).</summary>
+        public const float TopReach = 1.75f;
+        /// <summary>Widest reach from his centre line, in Pip heights (flippers out + the side hops).</summary>
+        public const float SideReach = 0.72f;
+
+        /// <summary>
+        /// Pip's size (height in screen px) and feet height so that his whole body, with the highest jump, stays on screen:
+        /// as large as <paramref name="cardTop"/> and the screen's top (<paramref name="top"/>, the safe area's) leave room for,
+        /// at most 30 % of the screen, narrow enough to stay clear of the top corner buttons. With little room he shrinks
+        /// (and stands a little into the card's top edge) rather than being cut off. Pure.
+        /// </summary>
+        public static void Fit(float screenW, float screenH, float top, float cx, float cardTop, out float px, out float feetY)
+        {
+            float margin = 0.02f * screenH;
+            float corner = 0.21f * Mathf.Min(screenW, screenH);                // MAP / Grown-ups corner buttons
+            float byWidth = (Mathf.Min(cx, screenW - cx) - corner) / SideReach;
+            float byHeight = (top - margin - cardTop) / (TopReach - 0.2f);     // may stand up to 0.2 of him into the card
+            px = Mathf.Max(8f, Mathf.Min(Mathf.Min(0.3f * screenH, byWidth), byHeight));
+            feetY = Mathf.Min(cardTop + 4f, top - margin - TopReach * px);
+        }
+
+        /// <summary>Unity layer of the celebration stage (unnamed user layer; nothing else uses it).</summary>
+        public const int Layer = 30;
         const float Distance = 4f;
-        public Camera cam;
+        static readonly Vector3 Stage = new Vector3(0, -2000f, 0);
+
+        public Camera cam;                       // the lesson camera
         RectTransform card;
+        Camera overlay;
+        int[] layers;                            // Pip's renderers' layers before the stage
+        Transform[] nodes;
+        bool staged;
+        Vector3 worldPos; float worldYaw, worldScale;   // where Pip stood in the world before the stage
         readonly Vector3[] corners = new Vector3[4];
 
         public static PipOnCard Attach(Transform pip, Camera cam)
@@ -27,7 +62,24 @@ namespace SkiSafe
             return c;
         }
 
-        public void Release() { card = null; enabled = false; }
+        /// <summary>Where Pip stood in the world (feet at the idle base height, yaw, scale) before moving to the stage; lesson cameras frame this.</summary>
+        public bool TryGetWorldStand(out Vector3 pos, out float yaw, out float scale)
+        {
+            pos = worldPos; yaw = worldYaw; scale = worldScale;
+            return staged;
+        }
+
+        /// <summary>The camera drawing Pip while he is on the card (tests), else null.</summary>
+        public Camera OverlayCamera => staged ? overlay : null;
+
+        public void Release()
+        {
+            card = null;
+            Unstage();
+            enabled = false;
+        }
+
+        void OnDisable() => Unstage();
 
         static RectTransform FindCard()
         {
@@ -39,6 +91,61 @@ namespace SkiSafe
             return c != null ? c as RectTransform : null;
         }
 
+        void Stageup()
+        {
+            if (staged || cam == null) return;
+            if (overlay == null)
+            {
+                var go = new GameObject("Pip Overlay Camera");
+                overlay = go.AddComponent<Camera>();
+                overlay.cullingMask = 1 << Layer;
+                overlay.nearClipPlane = 0.3f;
+                overlay.farClipPlane = 40f;
+                overlay.allowHDR = cam.allowHDR;
+                overlay.allowMSAA = cam.allowMSAA;
+            }
+            var data = overlay.GetUniversalAdditionalCameraData();
+            data.renderType = CameraRenderType.Overlay;
+            var baseData = cam.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing = baseData.renderPostProcessing;   // the stack's post effects run once, on the last camera
+            cam.cullingMask &= ~(1 << Layer);
+            if (!baseData.cameraStack.Contains(overlay)) baseData.cameraStack.Add(overlay);
+            overlay.enabled = true;
+
+            var idle0 = GetComponent<PipIdle>();
+            worldPos = new Vector3(transform.position.x, idle0 != null ? idle0.baseY : transform.position.y, transform.position.z);
+            worldYaw = transform.eulerAngles.y;
+            worldScale = transform.localScale.y;
+            var rs = GetComponentsInChildren<Renderer>(true);
+            layers = new int[rs.Length];
+            nodes = new Transform[rs.Length];
+            for (int i = 0; i < rs.Length; i++) { nodes[i] = rs[i].transform; layers[i] = rs[i].gameObject.layer; rs[i].gameObject.layer = Layer; }
+            var face = GetComponent<PipFaceCamera>();
+            if (face != null) face.target = overlay;
+            staged = true;
+            LessonBase.PipPlacedFrame = Time.frameCount;       // arriving on the stage is not motion
+        }
+
+        void Unstage()
+        {
+            if (!staged) return;
+            staged = false;
+            if (nodes != null)
+                for (int i = 0; i < nodes.Length; i++) if (nodes[i] != null) nodes[i].gameObject.layer = layers[i];
+            var face = GetComponent<PipFaceCamera>();
+            if (face != null) face.target = null;
+            if (overlay != null)
+            {
+                if (cam != null) cam.GetUniversalAdditionalCameraData().cameraStack.Remove(overlay);
+                overlay.enabled = false;
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (overlay != null) Destroy(overlay.gameObject);
+        }
+
         void LateUpdate()
         {
             if (cam == null) return;
@@ -46,17 +153,24 @@ namespace SkiSafe
             {
                 card = FindCard();
                 if (card == null) return;
-                LessonBase.PipPlacedFrame = Time.frameCount;       // arriving on the card is not motion
             }
+            Stageup();
+            if (overlay == null) return;
+            // the stage camera copies the lesson camera's look (rotation, lens), far from the world
+            overlay.transform.SetPositionAndRotation(Stage, cam.transform.rotation);
+            overlay.fieldOfView = cam.fieldOfView;
+            overlay.orthographic = cam.orthographic;
+            overlay.orthographicSize = cam.orthographicSize;
+
             card.GetWorldCorners(corners);                    // overlay canvas: world = screen pixels
             float top = Mathf.Max(corners[1].y, corners[2].y), cx = (corners[0].x + corners[2].x) * 0.5f;
-            float space = Screen.height - top;
-            float px = Mathf.Clamp(space / 1.75f, 90f, Screen.height * 0.3f);   // room for the hops
-            float wpp = cam.orthographic ? 2f * cam.orthographicSize / Screen.height
-                                         : 2f * Distance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) / Screen.height;
-            var feet = cam.ScreenToWorldPoint(new Vector3(cx, top + 4f, Distance));
-            Vector3 face = -cam.transform.forward; face.y = 0;
-            transform.SetPositionAndRotation(feet, Quaternion.LookRotation(face.sqrMagnitude > 0.001f ? face : Vector3.back));
+            var title = card.parent != null ? card.parent.Find("Title") as RectTransform : null;   // Gear Up: the heading sits above its card
+            if (title != null && title.gameObject.activeInHierarchy) { title.GetWorldCorners(corners); top = Mathf.Max(top, corners[1].y, corners[2].y); }
+            Fit(Screen.width, Screen.height, Screen.safeArea.yMax, cx, top, out float px, out float feetY);
+            float wpp = overlay.orthographic ? 2f * overlay.orthographicSize / Screen.height
+                                             : 2f * Distance * Mathf.Tan(overlay.fieldOfView * 0.5f * Mathf.Deg2Rad) / Screen.height;
+            var feet = overlay.ScreenToWorldPoint(new Vector3(cx, feetY, Distance));
+            transform.SetPositionAndRotation(feet, PipFaceCamera.Facing(feet, overlay, transform.rotation));
             transform.localScale = Vector3.one * (px * wpp / PipBuilder.ModelHeight);
             var idle = GetComponent<PipIdle>();
             if (idle != null) idle.Rebase();

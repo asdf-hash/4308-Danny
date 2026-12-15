@@ -41,6 +41,7 @@ namespace SkiSafe
             pip.name = "Pip";
             pip.localScale = Vector3.one * RootScale;
             pip.gameObject.AddComponent<PipRig>().relaxedFlipper = ModelRelaxedFlipper;
+            pip.gameObject.AddComponent<PipFaceCamera>();
             pip.gameObject.AddComponent<PipMascot>();
             return pip;
         }

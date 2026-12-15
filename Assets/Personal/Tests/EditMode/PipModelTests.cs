@@ -101,6 +101,30 @@ namespace SkiSafe.Tests
         }
 
         [Test]
+        public void Beak_IsOnTheFront_PlusZ()
+        {
+            // the orange beak (texture) must stick out toward +Z: the camera-facing code assumes the model faces +Z
+            var smr = Smr();
+            var m = new Mesh();
+            smr.BakeMesh(m, false);
+            var tex = new Texture2D(2, 2);
+            tex.LoadImage(System.IO.File.ReadAllBytes("Assets/Imported/Models/Penguin/pip_diffuse.png"));
+            var l2w = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
+            var v = m.vertices; var uv = m.uv;
+            float sum = 0; int n = 0;
+            for (int i = 0; i < v.Length; i++)
+            {
+                var p = l2w.MultiplyPoint3x4(v[i]);
+                if (p.y < 0.7f) continue;                          // feet are orange too
+                var c = tex.GetPixelBilinear(uv[i].x, uv[i].y);
+                if (c.r > 0.7f && c.g > 0.3f && c.g < 0.75f && c.b < 0.35f) { sum += p.z; n++; }
+            }
+            Object.DestroyImmediate(m); Object.DestroyImmediate(tex);
+            Assert.Greater(n, 10, "beak vertices found");
+            Assert.Greater(sum / n, 0.15f, "beak is ahead of the body (+Z)");
+        }
+
+        [Test]
         public void Build_GivesPipWithMascotAndRig()
         {
             var pip = PipBuilder.Build(null);

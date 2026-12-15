@@ -15,7 +15,7 @@ using UnityEngine.Rendering.Universal;
 public static class LiftOffSceneBuilder
 {
     const string Tag = "LIFT_OFF_BUILDER ";
-    const string Version = "4-19";
+    const string Version = "4-22";
     const string VersionKey = "SkiSafe.LiftOffScene.Version";
     const string Ski = "Assets/Imported/Ski - Props for Winter Runner/models/";
     static readonly Color Sky = new Color(0.62f, 0.8f, 0.96f);
@@ -67,9 +67,11 @@ public static class LiftOffSceneBuilder
             return t;
         }
         // the instructor rides with the kid (spawned here, then seated on the chair); after unloading he moves to this
-        // spot: the clear side (the kid's right), a bit past the kid's clear spot, a good example (LiftTopGeo.CoachSpot)
+        // spot: the clear side (the kid's right), out past the kid's clear spot and further on, a good example
+        // (LiftTopGeo.CoachSpot); he faces the follow camera of the Clear step with a slight turn to the kid
         Vector3 instr = LiftTopGeo.CoachSpot;
-        Vector3 face = Vector3.Lerp(LiftTopGeo.ClearSpot, camPos, 0.3f) - instr; face.y = 0;
+        Vector3 toCam = LiftTopGeo.ClearCamXZ - instr, toKid = LiftTopGeo.ClearSpot - instr; toCam.y = 0; toKid.y = 0;
+        Vector3 face = toCam.normalized * 0.75f + toKid.normalized * 0.25f;
         var instructor = Spot("Instructor Spot", instr, Quaternion.LookRotation(face));
         var pip = Spot("Pip Spot", new Vector3(-6.2f, LiftTopGeo.YardY, -7.2f), Quaternion.Euler(0, 205f, 0));
         var cam = Spot("Camera Spot", camPos, camRot);

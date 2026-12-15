@@ -41,6 +41,10 @@ namespace SkiSafe
         /// <summary>Kid's hips sit this high above the seat surface (character space, scale 1).</summary>
         public const float HipsAboveSeat = 0.09f;
         /// <summary>The kid's hip joint above the seat (its seat mesh is lower under the joint: at 0.09 it sank ~8 cm into the cushion).</summary>
+        /// <summary>World z of the first tower (support beam) up the line; the builder puts it there.</summary>
+        public const float FirstTowerZ = 12f;
+        /// <summary>A riding chair with the bar still up stops with its grip this far before the first tower (its sheave train is 1.6 m long, centred on the tower).</summary>
+        public const float TowerStopGap = 0.9f;
         public const float KidHipsAboveSeat = 0.13f;
 
         // ── the instructor (skier_2 at Instructor.AdultScale × the kid's scale) on the other seat ──

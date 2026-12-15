@@ -191,8 +191,8 @@ namespace SkiSafe
             }
             Leg(legL, p.kneeUp);
             Leg(legR, p.kneeUp);
-            Arm(armL, p.handL, p.handLWeight);
-            Arm(armR, p.handR, p.handRWeight);
+            Arm(armL, p.handL, p.handLWeight, p.grip);
+            Arm(armR, p.handR, p.handRWeight, p.grip);
         }
 
         void Leg(Limb l, float kneeUp)
@@ -235,10 +235,25 @@ namespace SkiSafe
             return Vector3.Lerp(target, new Vector3(s.x + flat.x, target.y, s.z + flat.z), plant);
         }
 
+        /// <summary>Degrees a gripping hand's fingers tip down from the forearm line (over the bar).</summary>
+        public float GripPitch = 20f;
+
         /// <summary>Share of the arm length a planted hand sits from the shoulder (1 = locked straight).</summary>
         public float PropReach = 0.92f;
 
-        void Arm(Limb l, Vector3 target, float w)
+        /// <summary>
+        /// Wrist bend (degrees): the angle between the forearm (elbow → wrist) and the hand's own finger axis. A hand
+        /// that is gripping or resting should read well under 60°; the bind-pose pole grip and the hanging hand differ more.
+        /// </summary>
+        public float WristBend(bool left)
+        {
+            var l = left ? armL : armR;
+            if (l == null || l.alongLocal == Vector3.zero) return 0f;
+            Vector3 fore = l.tip.t.position - l.mid.t.position;
+            return Vector3.Angle(fore, l.tip.t.TransformDirection(l.alongLocal));
+        }
+
+        void Arm(Limb l, Vector3 target, float w, float grip = 0f)
         {
             if (l == null || w <= 0.001f) return;
             Vector3 shoulder = l.root.t.position;
@@ -273,7 +288,16 @@ namespace SkiSafe
             float hang = Mathf.InverseLerp(0.15f, 0.35f, target.y);
             Vector3 fingersLocal = Vector3.Slerp(new Vector3(0.8f * l.side, 0, 0.45f).normalized, new Vector3(0, -1f, 0.15f).normalized, hang);
             Vector3 fingers = body.TransformDirection(fingersLocal);
-            Vector3 palm = Vector3.ProjectOnPlane(body.TransformDirection(Vector3.Slerp(Vector3.down, new Vector3(-l.side, 0, 0), hang)), fingers).normalized;
+            Vector3 palmWorld = body.TransformDirection(Vector3.Slerp(Vector3.down, new Vector3(-l.side, 0, 0), hang));
+            if (grip > 0.001f)
+            {
+                // gripping a bar: the wrist stays in line with the forearm (tipped a little down over the bar), palm down
+                Vector3 fore = (l.tip.t.position - l.mid.t.position).normalized;
+                Vector3 over = Quaternion.AngleAxis(GripPitch, body.right) * fore;
+                fingers = Vector3.Slerp(fingers, over, Mathf.Clamp01(grip)).normalized;
+                palmWorld = Vector3.Slerp(palmWorld, -body.up, Mathf.Clamp01(grip));
+            }
+            Vector3 palm = Vector3.ProjectOnPlane(palmWorld, fingers).normalized;
             Quaternion flat = Quaternion.LookRotation(fingers, palm) * Quaternion.Inverse(Quaternion.LookRotation(l.alongLocal, l.palmLocal));
             l.tip.t.rotation = Quaternion.Slerp(l.tip.t.rotation, flat, w);
         }

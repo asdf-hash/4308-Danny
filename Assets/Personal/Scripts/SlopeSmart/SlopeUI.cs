@@ -43,6 +43,7 @@ namespace SlopeSmart
 
         // results
         TMP_Text resultTitle, resultScore, rememberText;
+        UiGloss resultTitleGloss;
         Image[] resultStars;
         GameObject newBestTag;
 
@@ -158,11 +159,11 @@ namespace SlopeSmart
             btn.onClick.AddListener(() => click?.Invoke());
             UiPress.Add(rt.gameObject);
             var txt = Txt(face, label, 64, UiTheme.LabelOn(color), TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
-                new Vector2(icon != null ? 100 : 20, 10 + UiTheme.Lip), new Vector2(-20, -8));
+                new Vector2(icon != null ? 118 : 20, 10 + UiTheme.Lip), new Vector2(-20, -8));
             UiText.Style(txt, UiTextStyle.Button);
             if (icon != null)
             {
-                var ir = Anchored(face, "Icon", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(30, UiTheme.Lip * 0.5f), new Vector2(70, 70));
+                var ir = Anchored(face, "Icon", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(28, UiTheme.Lip * 0.5f), new Vector2(64, 64));
                 var ii = Img(ir, icon, UiTheme.LabelOn(color));
                 ii.preserveAspect = true;
             }
@@ -265,8 +266,10 @@ namespace SlopeSmart
             tipsRoot = Stretch(safe, "Tips", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
             var root = Stack(tipsRoot.transform, 1110);
 
-            var title = Anchored(root, "Title", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 930), new Vector2(980, 170));
-            tipsTitle = Txt(title, "Slope Smart", 140, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, true, Blue);
+            var title = Anchored(root, "Title", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 950), new Vector2(820, 160));
+            UiGloss.Apply(Img(title, null, Color.white, true), UiGlossKind.Button, Blue);   // glossy title pill like the other cards
+            tipsTitle = Txt(title, "Slope Smart", 110, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, new Vector2(24, 12 + UiTheme.Lip), new Vector2(-24, -8));
+            UiText.Style(tipsTitle, UiTextStyle.Title);
 
             var card = Anchored(root, "Card", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 340), new Vector2(960, 560));
             Img(card, UiSprites.Card(UiTheme.Sky, UiTheme.Paper), Color.white, true);
@@ -283,8 +286,10 @@ namespace SlopeSmart
                 tipTexts[i] = Txt(row, tips[i], 54, Ink, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, new Vector2(140, 6), new Vector2(-20, -6));
             }
 
+            var hintBg = Anchored(root, "HintBg", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 205), new Vector2(1000, 132));
+            Img(hintBg, UiSprites.Card(UiTheme.Sky, UiTheme.Paper), Color.white, true);
             tipsHint = Txt(root, "Tilt your device or tap the screen edges to steer.\nHold BRAKE to slow down.", 38, Ink, TextAnchor.MiddleCenter,
-                new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-480, 215), new Vector2(480, 330), true, Color.white);
+                new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-460, 215), new Vector2(460, 330));
 
             tiltButton = Button(root, "TiltToggle", "TILT: ON", Blue, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
                 new Vector2(-250, 50), new Vector2(430, 140), () => OnToggleTilt?.Invoke());
@@ -304,7 +309,9 @@ namespace SlopeSmart
             var root = Stack(resultsRoot.transform, 1160);
 
             var title = Anchored(root, "Title", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 1000), new Vector2(980, 150));
-            resultTitle = Txt(title, "AMAZING!", 130, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, true, Green);
+            resultTitleGloss = UiGloss.Apply(Img(title, null, Color.white, true), UiGlossKind.Button, Green);   // glossy pill, coloured by the result
+            resultTitle = Txt(title, "AMAZING!", 100, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, new Vector2(30, 12 + UiTheme.Lip), new Vector2(-30, -8));
+            UiText.Style(resultTitle, UiTextStyle.Title);
 
             var card = Anchored(root, "Card", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 340), new Vector2(960, 640));
             Img(card, UiSprites.Card(UiTheme.Sky, UiTheme.Paper), Color.white, true);
@@ -384,7 +391,7 @@ namespace SlopeSmart
             HideAll();
             resultsRoot.SetActive(true);
             resultTitle.text = title;
-            SkiSafe.UiText.Outline(resultTitle, titleColor, 0.25f);
+            resultTitleGloss.Set(titleColor);
             resultScore.text = Loc.Format("ui.score", score);
             rememberText.text = remember;
             newBestTag.SetActive(newBest && showScore);

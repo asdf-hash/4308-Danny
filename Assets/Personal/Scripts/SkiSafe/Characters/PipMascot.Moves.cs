@@ -87,7 +87,7 @@ namespace SkiSafe
         }
 
         // from hidden (depth below the spot, small) spring up past the spot and settle: ta-da with both flippers (≈1.3 s)
-        IEnumerator PopUpRoutine(float depth)
+        IEnumerator PopUpRoutine(float depth, bool arms)
         {
             const float rise = 0.45f, dur = 1.3f;
             for (float t = 0; t < dur; t += Time.unscaledDeltaTime)
@@ -109,13 +109,13 @@ namespace SkiSafe
                 pivot.localPosition = Vector3.up * y;
                 Squash(s);
                 float k2 = Mathf.Clamp01(t / rise);
-                float tada = Ease(k2) * Ease(Mathf.Clamp01((dur - t) / 0.4f));
+                float tada = arms ? Ease(k2) * Ease(Mathf.Clamp01((dur - t) / 0.4f)) : 0f;
                 var p = PipPose.Relaxed;
                 p.flipL = p.flipR = 70f * tada + Mathf.Sin(t * 20f) * 10f * tada;
                 p.foreL = p.foreR = 15f * tada;
                 p.headPitch = -10f * tada;
                 p.headRoll = Mathf.Sin(t * 6f) * 6f * tada;
-                p.footL = p.footR = 20f * (1 - k2);
+                p.footL = p.footR = arms ? 20f * (1 - k2) : 0f;
                 rig.Pose = p;
                 yield return null;
             }

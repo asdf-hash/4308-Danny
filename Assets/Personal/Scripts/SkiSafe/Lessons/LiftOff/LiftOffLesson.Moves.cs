@@ -110,12 +110,14 @@ namespace SkiSafe
 
         // ───────────── the instructor on the other seat ─────────────
 
+        bool coachSettled = true;   // false while he is still moving off to his spot (the Clear step waits for him: no crossing paths)
         Coroutine coachOff;   // runs on the instructor, so a phase change (StopAllCoroutines here) doesn't freeze him mid-ramp
 
         void StopCoachOff()
         {
             if (coachOff != null && Coach != null) Coach.StopCoroutine(coachOff);
             coachOff = null;
+            coachSettled = true;
         }
 
         Vector3 CoachClearSpot => instructorSpot != null ? instructorSpot.position : LiftTopGeo.CoachSpot;
@@ -156,6 +158,7 @@ namespace SkiSafe
         IEnumerator CoachOff(float startSpeed)
         {
             if (Coach == null) yield break;
+            coachSettled = false;
             var t = Coach.transform;
             float yaw = KidChair != null ? KidChair.eulerAngles.y : 180f;
             t.SetParent(null, true);
@@ -189,8 +192,8 @@ namespace SkiSafe
                 yield return null;
             }
             Vector3 p0 = new Vector3(x, LiftTopGeo.YardY, endZ), p2 = CoachClearSpot;
-            // hook back uphill and across (passing uphill of the kid's clear-spot disc), then ease onto the spot
-            Vector3 p1 = new Vector3(Mathf.Lerp(p0.x, p2.x, 0.2f), LiftTopGeo.YardY, p2.z + 0.3f);
+            // away from the kid, out to the clear side and on (never towards the kid's way to the clear spot), then ease onto the spot
+            Vector3 p1 = new Vector3(p0.x, LiftTopGeo.YardY, p2.z);   // on down the lane first, then across at his spot's depth: ≥ 1 m below the clear disc
             // side-step round to face the way out before moving off (no snap turn)
             Quaternion fromRot = t.rotation, acrossRot = Quaternion.LookRotation(p1 - p0);
             for (float k = 0; k < 1f; k += Time.unscaledDeltaTime / 1.1f)
@@ -220,6 +223,7 @@ namespace SkiSafe
             }
             t.rotation = to;
             Coach.SetHome();
+            coachSettled = true;
         }
 
         void SeatKid()

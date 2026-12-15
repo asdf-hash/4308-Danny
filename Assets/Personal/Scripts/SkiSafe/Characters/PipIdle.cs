@@ -36,11 +36,11 @@ namespace SkiSafe
             pose.flipL = pose.flipR = 8f + flap;
             pose.bodyPitch = Mathf.Sin(t * 1.7f) * 1.5f;
             pose.tail = Mathf.Sin(t * 3f) * 10f;
-            // every few seconds: glance to one side and back (a 1.6 s eased turn)
+            // every few seconds: glance a little to one side and back (a 1.6 s eased turn; the body keeps facing the camera)
             if (t >= lookAt)
             {
                 lookStart = t;
-                lookYaw = Random.Range(18f, 30f) * (Random.value < 0.5f ? -1 : 1);
+                lookYaw = Random.Range(7f, 11f) * (Random.value < 0.5f ? -1 : 1);
                 lookPitch = Random.Range(-6f, 4f);
                 lookAt = t + Random.Range(4f, 7f);
             }

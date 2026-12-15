@@ -312,6 +312,7 @@ lift_on.step.sit.big,Tap the chair to sit at just the right moment!,Touche la ch
 lift_on.coach.sit_now,The chair is touching your legs. Tap the chair and sit down!,La chaise touche tes jambes. Touche la chaise et assieds-toi!,缆椅碰到你的腿了。点一点缆椅，坐下！,
 lift_on.coach.sit_coming,Here comes the chair! Tap the chair and sit down!,Voilà la chaise! Touche la chaise et assieds-toi!,缆椅来了！现在点一点缆椅，坐下！,Little: the moving chair is about 3 m away (sit window open)
 lift_on.wrong.sit_late,"Oops, the lift had to stop for you! Sit as the chair comes to the back of your legs.","Oups, le télésiège a dû s'arrêter pour toi! Assieds-toi quand la chaise arrive derrière tes jambes.",缆椅要停下来等你了。下次缆椅碰到你的腿就点一点，坐下。,Big: no SIT tap before the chair reached the legs (operator stop); needs ski-instructor review
+lift_on.coach.bar_slow,We are slowing down! Tap the safety bar to pull it down.,On ralentit! Touche la barre de sécurité pour la baisser.,我们慢下来了！点一点安全杆，把它放下来。,Bar still up as the chair nears the first tower: the lift slows to a stop there and waits
 lift_on.wrong.sit_early,Not yet! Wait until the chair touches the back of your legs.,Pas encore! Attends que la chaise touche l'arrière de tes jambes.,还没到！等缆椅碰到你的腿后面。,
 lift_on.good.sit.little,You did it! Sit all the way back.,Bravo! Assieds-toi bien au fond.,你做到了！往后坐好。,
 lift_on.good.sit.big,Perfect timing! Sit all the way back.,Parfait! Assieds-toi bien au fond.,时机刚好！往后坐好。,
@@ -346,9 +347,9 @@ lift_off.wrong.bar_early,Not yet! Keep the bar down until you pass the sign.,Pas
 lift_off.good.bar.little,Bar up! Now get ready to stand.,Barre levée! Maintenant prépare-toi à te lever.,安全杆抬起来了！准备站起来。,
 lift_off.good.bar.big,"Good, bar up at the sign. Get ready.","Bien, la barre levée au panneau. Prépare-toi.",很好，到牌子才抬杆。准备好。,
 lift_off.btn.stand,STAND!,DEBOUT!,站起来！,action button
-lift_off.step.stand.little,Wait for it... stand up when your skis touch the ramp.,Attends... lève-toi quand tes skis touchent la rampe.,等一等……雪板碰到坡道再站起来。,needs ski-instructor review
-lift_off.step.stand.big,Stand up at just the right moment!,Lève-toi au bon moment!,在对的时候站起来！,
-lift_off.coach.stand_now,Your skis are on the ramp. Stand up now!,Tes skis sont sur la rampe. Lève-toi maintenant!,雪板到坡道上了。现在站起来！,
+lift_off.step.stand.little,"Wait for it... when your skis touch the ramp, tap yourself to stand up!","Attends... quand tes skis touchent la rampe, touche-toi pour te lever!",等一等……雪板碰到坡道时，点一点你来站起来！,needs ski-instructor review
+lift_off.step.stand.big,Stand up at just the right moment! Tap yourself!,Lève-toi au bon moment! Touche-toi!,在对的时候站起来！点一点你！,
+lift_off.coach.stand_now,Your skis are on the ramp. Tap yourself to stand up!,Tes skis sont sur la rampe. Touche-toi pour te lever!,雪板到坡道上了。点一点你，站起来！,
 lift_off.wrong.stand_early,Wait! Stand up when your skis touch the ramp.,Attends! Lève-toi quand tes skis touchent la rampe.,等一下！雪板碰到坡道再站起来。,
 lift_off.good.stand.little,Up you go! Glide down the ramp.,Debout! Glisse le long de la rampe.,站起来啦！顺着坡道滑下去。,
 lift_off.good.stand.big,"Nice! Push off and glide down, skis straight.","Bien! Pousse et glisse, skis bien droits.",不错！推一下，雪板放直滑下去。,

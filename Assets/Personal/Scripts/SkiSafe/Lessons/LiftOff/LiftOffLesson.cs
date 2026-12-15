@@ -70,7 +70,6 @@ namespace SkiSafe
                 OnStart = () => Flow.Go(LessonPhase.Play),
                 OnRetry = () => Flow.Go(LessonPhase.Play),
                 OnMap = ExitToMap,
-                OnStand = HandleStand,
             };
             BuildAudio();
             BuildDevPanel();
@@ -194,7 +193,6 @@ namespace SkiSafe
         {
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
             if (ui == null) return;
-            ui.Tick();
             TickLift(dt);
             if (hum != null && lift != null) hum.volume = Mathf.Lerp(hum.volume, Mathf.Clamp01(Mathf.Abs(lift.Speed) / RideSpeed) * HumVolume, dt * 4f);
             if (Flow.Is(LessonPhase.Play)) TickPlay(dt);

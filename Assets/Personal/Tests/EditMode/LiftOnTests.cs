@@ -293,5 +293,41 @@ namespace SkiSafe.Tests
             Assert.IsEmpty(missing, string.Join(", ", missing));
             CollectionAssert.Contains(SceneFlow.BuildOrder, SceneFlow.Lift);
         }
+
+        [Test]
+        public void WarnBubble_TailPointsFromTheBubbleToTheHead()
+        {
+            Vector3 right = Vector3.right, up = Vector3.up;
+            // head left of the bubble in the picture: the tail goes left (and the dots lie on the way to the head)
+            var d = LiftWarnBubble.TailDirection(new Vector3(0.5f, 0.2f, 0), Vector3.zero, right, up);
+            Assert.Less(d.x, -0.9f);
+            Assert.Less(d.y, 0f);
+            // head right of and below the bubble: right and down
+            d = LiftWarnBubble.TailDirection(new Vector3(-0.5f, 0.2f, 0), Vector3.zero, right, up);
+            Assert.Greater(d.x, 0.9f);
+            Assert.AreEqual(1f, d.magnitude, 1e-4f);
+            // the oval's edge along the axes
+            Assert.AreEqual(LiftWarnBubble.Half.x, LiftWarnBubble.EdgeDistance(Vector2.right), 1e-4f);
+            Assert.AreEqual(LiftWarnBubble.Half.y, LiftWarnBubble.EdgeDistance(Vector2.up), 1e-4f);
+        }
+
+        [Test]
+        public void FirstTower_StopPoint_OnTheClimb()
+        {
+            var path = new LiftPath();
+            Assert.AreEqual(5f, path.SAtZ(-4f), 1e-3f, "flat loading area: s = z - wheelZ");
+            foreach (float z in new[] { 4f, 8f, LiftChairGeo.FirstTowerZ, 30f })
+                Assert.AreEqual(z, path.Point(path.SAtZ(z)).z, 1e-3f, "SAtZ is the inverse of Point.z on the up line, z " + z);
+            float stop = LiftChairGeo.FirstTowerZ - LiftChairGeo.TowerStopGap;
+            Assert.Greater(stop, path.flatEndZ, "the stop point is on the climb, short of the tower");
+            // the slowdown from cruise (1.1 m/s) at the gentle deceleration starts well before the stop and never overshoots
+            const float cruise = 1.1f, decel = 0.12f;
+            Assert.AreEqual(cruise, LiftChairs.ApproachSpeed(10f, cruise, decel), 1e-4f, "far away: cruise");
+            Assert.Less(LiftChairs.ApproachSpeed(2f, cruise, decel), cruise, "slowing 2 m out");
+            Assert.AreEqual(0f, LiftChairs.ApproachSpeed(0f, cruise, decel));
+            float brake = cruise * cruise / (2f * decel);
+            Assert.Greater(brake, 4f, "a long, gradual slowdown (m)");
+            Assert.Less(brake, 7f);
+        }
     }
 }

@@ -90,6 +90,19 @@ namespace SkiSafe.Tests
             return worst;
         }
 
+        /// <summary>
+        /// A hand away from its forearm: the angle between the forearm and the mitt's own axis (<see cref="SkierPoseRig.WristBend"/>),
+        /// worst of the two hands (degrees). Only meaningful for hands that grip or rest (a bar, a thigh); the kid's rig only.
+        /// </summary>
+        public static float WristBend(SkierPoseRig rig, out string what)
+        {
+            what = null;
+            if (rig == null) return 0f;
+            float l = rig.WristBend(true), r = rig.WristBend(false);
+            what = "wrist bend L " + l.ToString("F0") + "° R " + r.ToString("F0") + "°";
+            return Mathf.Max(l, r);
+        }
+
         /// <summary>Forearm and hand points into the torso core (worst arm).</summary>
         public static float Self(BodyModel b, out string what)
         {

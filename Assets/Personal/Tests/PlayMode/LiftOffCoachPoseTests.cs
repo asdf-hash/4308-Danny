@@ -66,8 +66,23 @@ namespace SkiSafe.Tests
             // stand-up + glide + stop at the bottom ("where now?" starts once the kid stops)
             var run = typeof(LiftOffLesson).GetField("run", BindingFlags.NonPublic | BindingFlags.Instance);
             float t = 0, nearClear = float.MaxValue;
+            var kidT = (Transform)Field(lesson, "kid");
+            int tooClose = 0, blocking = 0; float closest = float.MaxValue, nearestLine = float.MaxValue;
             void WatchCoach()
             {
+                if (run.GetValue(lesson) is LiftOffRun r0 && r0.Step == LiftOffStep.Clear)
+                {
+                    // Clear step: the kid's and the instructor's skis never overlap or come within a ski width, and he is
+                    // never between the camera and the kid
+                    float d = SkiGap(kidT, coachT);
+                    closest = Mathf.Min(closest, d);
+                    if (d < 0.3f) tooClose++;
+                    Vector2 cam2 = new Vector2(Camera.main.transform.position.x, Camera.main.transform.position.z);
+                    Vector2 k2 = new Vector2(kidT.position.x, kidT.position.z), c2 = new Vector2(coachT.position.x, coachT.position.z);
+                    Vector2 seg = k2 - cam2; float u = Mathf.Clamp01(Vector2.Dot(c2 - cam2, seg) / Mathf.Max(1e-4f, seg.sqrMagnitude));
+                    float line = Vector2.Distance(c2, cam2 + seg * u);
+                    if (u > 0.02f && u < 0.98f) { nearestLine = Mathf.Min(nearestLine, line); if (line < 0.9f) blocking++; }
+                }
                 // his way to the clear side keeps away from the clear spot's disc
                 Vector3 c = coachT.position;
                 nearClear = Mathf.Min(nearClear, Vector2.Distance(new Vector2(c.x, c.z), new Vector2(LiftTopGeo.ClearSpot.x, LiftTopGeo.ClearSpot.z)));
@@ -84,7 +99,9 @@ namespace SkiSafe.Tests
             for (int i = 0; i < 180; i++) { WatchCoach(); yield return null; }   // camera widens over the places
             for (t = 0; t < 8f && Vector3.Distance(coachT.position, LiftTopGeo.CoachSpot) > 0.05f; t += Time.unscaledDeltaTime) { WatchCoach(); yield return null; }   // he reaches his spot
             for (int i = 0; i < 45; i++) yield return null;   // and turns to face the kid
-            Debug.Log("[SkiSafe] test.coach: at " + coachT.position.ToString("F2") + ", nearest the clear spot " + nearClear.ToString("F2") + " m");
+            Debug.Log("[SkiSafe] test.coach: at " + coachT.position.ToString("F2") + ", nearest the clear spot " + nearClear.ToString("F2") + " m, skis closest " + closest.ToString("F2") + " m, nearest the camera line " + nearestLine.ToString("F2") + " m");
+            Vector3 toCam = Camera.main.transform.position - coachT.position; toCam.y = 0;
+            Assert.Greater(Vector3.Dot(coachT.forward, toCam.normalized), 0.5f, "instructor faces the camera, not his back to it");
             Assert.Less(Vector3.Distance(coachT.position, LiftTopGeo.CoachSpot), 0.3f, "instructor waiting at his spot on the clear side");
             Assert.Greater(nearClear, 0.95f, "instructor's way keeps off the clear spot's disc");
             Vector3 cv = Camera.main.WorldToViewportPoint(coachT.position + Vector3.up * 1f);
@@ -98,7 +115,9 @@ namespace SkiSafe.Tests
             }
             Tap(lesson, LiftOffRules.MoveClear);
             probe.Set("turn", false);
-            for (t = 0; t < 4f; t += Time.unscaledDeltaTime) yield return null;
+            for (t = 0; t < 4f; t += Time.unscaledDeltaTime) { WatchCoach(); yield return null; }
+            Assert.AreEqual(0, tooClose, "kid's and instructor's skis within a ski width during the Clear step (closest " + closest.ToString("F2") + " m)");
+            Assert.AreEqual(0, blocking, "instructor between the camera and the kid during the Clear step (" + nearestLine.ToString("F2") + " m off the line)");
             probe.Set(null, false);
             cam.on = false;
             cam.Report();
@@ -329,6 +348,24 @@ namespace SkiSafe.Tests
 
         static LessonFlow Flow(MonoBehaviour l) =>
             (LessonFlow)typeof(LessonBase).GetProperty("Flow", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(l);
+
+        /// <summary>Smallest ground-plane gap between two skiers' ski centre lines (boot 0.68 m behind … 1.44 m ahead of the root, scaled), minus a ski width.</summary>
+        static float SkiGap(Transform a, Transform b)
+        {
+            float best = float.MaxValue;
+            Vector3 fa = a.forward; fa.y = 0; fa.Normalize(); Vector3 fb = b.forward; fb.y = 0; fb.Normalize();
+            float sa = a.lossyScale.y, sb = b.lossyScale.y;
+            for (int i = 0; i <= 10; i++)
+            {
+                Vector3 pa = a.position + fa * Mathf.Lerp(-0.679f, 1.438f, i / 10f) * sa;
+                for (int j = 0; j <= 10; j++)
+                {
+                    Vector3 pb = b.position + fb * Mathf.Lerp(-0.679f, 1.438f, j / 10f) * sb;
+                    best = Mathf.Min(best, Mathf.Sqrt((pa.x - pb.x) * (pa.x - pb.x) + (pa.z - pb.z) * (pa.z - pb.z)));
+                }
+            }
+            return best;
+        }
 
         static Transform Find(Transform t, string n)
         {

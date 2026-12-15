@@ -15,7 +15,7 @@ namespace SkiSafe
     public partial class LiftOffLesson
     {
         /// <summary>World tap targets (tests call <see cref="HandleTap"/> with these).</summary>
-        public const string TapBar = "bar";
+        public const string TapBar = "bar", TapKid = "kid";
 
         LiftOffRun run;
         bool awaitingTap;
@@ -66,7 +66,6 @@ namespace SkiSafe
                     else Say(LiftOffRules.PromptKey(s, Tier));
                     break;
                 case LiftOffStep.Stand:
-                    ui.ShowStand(true);
                     if (skisTouched) OnSkisTouch();
                     else Say(LiftOffRules.PromptKey(s, Tier));
                     break;
@@ -92,26 +91,52 @@ namespace SkiSafe
             else Say(LiftOffRules.BarNowKey);
         }
 
-        /// <summary>The skis touch the deck: STAND pulses (the one thing to do); Little also gets "stand up now".</summary>
+        /// <summary>
+        /// The skis touch the deck: the kid pulses and glows with a ring under the skis (the one thing to do: tap the kid
+        /// to stand, no button over the picture); Little also gets "stand up now" and the instructor points at the kid.
+        /// </summary>
         void OnSkisTouch()
         {
             idle = 0;
-            ui.SetPulse(true);
+            ShowStandTarget();
             if (strongPending) { GiveStrongHint(LiftOffStep.Stand); return; }
-            if (Tier == AgeTier.Little) Say(LiftOffRules.StandNowKey);
+            if (Tier != AgeTier.Little) return;
+            if (Coach != null) Coach.Cue(kid, LiftOffRules.StandNowKey);
+            else Say(LiftOffRules.StandNowKey);
         }
+
+        FallTarget standRing;
+
+        /// <summary>The kid glows and a ring marks the skis on the deck.</summary>
+        void ShowStandTarget()
+        {
+            Glow.On(kid);
+            if (standRing == null && kid != null) standRing = FallTarget.Disc("stand_ring", RingPos(), Quaternion.identity, 1.7f, c => FlatMat(c, 0.3f));
+        }
+
+        void HideStandTarget()
+        {
+            Glow.Off(kid);
+            if (standRing != null) { Destroy(standRing.gameObject); standRing = null; }
+        }
+
+        Vector3 RingPos() => new Vector3(kid.position.x, LiftTopGeo.GroundY(kid.position.z) + 0.04f, kid.position.z);
+
+        /// <summary>The kid's torso: the tap target for standing up.</summary>
+        Vector3 KidTapPoint() => kid.position + Vector3.up * 0.9f * kid.lossyScale.y;
 
         // ───────────── answers ─────────────
 
-        /// <summary>A tap on a world target (<see cref="TapBar"/>, or a "where now?" spot by option id), from <see cref="TickPlay"/> or tests.</summary>
+        /// <summary>A tap on a world target (<see cref="TapBar"/>, <see cref="TapKid"/>, or a "where now?" spot by option id), from <see cref="TickPlay"/> or tests.</summary>
         void HandleTap(string target)
         {
             if (!awaitingTap || run == null) return;
-            if (target == TapBar && run.Step == LiftOffStep.Bar) Judge(LiftOffRules.JudgeBar(ChairZ() - LiftTopGeo.SignZ));
+            if (target == TapKid && run.Step == LiftOffStep.Stand) HandleStand();
+            else if (target == TapBar && run.Step == LiftOffStep.Bar) Judge(LiftOffRules.JudgeBar(ChairZ() - LiftTopGeo.SignZ));
             else if (run.Step == LiftOffStep.Clear && clearSpots.ContainsKey(target)) Judge(target);
         }
 
-        /// <summary>The STAND! button.</summary>
+        /// <summary>Standing up (a tap on the kid, <see cref="TapKid"/>).</summary>
         void HandleStand()
         {
             if (!awaitingTap || run == null || run.Step != LiftOffStep.Stand) return;
@@ -130,7 +155,7 @@ namespace SkiSafe
             {
                 Coach?.ClearCue();
                 Glow.Off(KidBar);
-                ui.SetPulse(false);
+                HideStandTarget();
                 StartCoroutine(Solved(step));
                 return;
             }
@@ -152,7 +177,6 @@ namespace SkiSafe
 
         IEnumerator Solved(LiftOffStep s)
         {
-            ui.ShowStand(false);
             switch (s)
             {
                 case LiftOffStep.Bar:
@@ -163,6 +187,9 @@ namespace SkiSafe
                 case LiftOffStep.Stand:
                     Say(LiftOffRules.GoodKey(s, Tier));
                     yield return StandAndGlide();
+                    // the instructor is on his way to his spot: let him arrive before "where now?" (the kid's turn to the
+                    // clear spot must never cross his way)
+                    for (float w = 0; !coachSettled && w < 10f; w += Time.unscaledDeltaTime) yield return null;
                     break;
                 case LiftOffStep.Clear:
                     RemoveClearSpots();
@@ -184,7 +211,7 @@ namespace SkiSafe
         {
             awaitingTap = false;
             Coach?.ClearCue();
-            if (ui != null) { ui.ShowStand(false); ui.SetPulse(false); }
+            if (kid != null) HideStandTarget();
             Glow.Off(KidBar);
             RemoveClearSpots();
         }
@@ -212,6 +239,7 @@ namespace SkiSafe
                     if (awaitingTap && run.Step == LiftOffStep.Stand) OnSkisTouch();
                 }
             }
+            if (standRing != null && kid != null) standRing.transform.position = RingPos();
             if (!awaitingTap) return;
             var step = run.Step;
             bool momentCame = step == LiftOffStep.Bar ? pastSign : step == LiftOffStep.Stand ? skisTouched : true;
@@ -226,12 +254,13 @@ namespace SkiSafe
             Vector2 at = p.position.ReadValue();
             float tolerance = 0.07f * Mathf.Min(Screen.width, Screen.height);
             if (step == LiftOffStep.Bar && KidBar != null && ScreenDistance(BarTapPoint(), 0.35f, at) <= tolerance) HandleTap(TapBar);
+            else if (step == LiftOffStep.Stand && kid != null && ScreenDistance(KidTapPoint(), 0.8f * kid.lossyScale.y, at) <= tolerance) HandleTap(TapKid);
             else if (step == LiftOffStep.Clear) { var id = ClearSpotAt(at, tolerance); if (id != null) HandleTap(id); }
         }
 
         /// <summary>
         /// The strong hint (2nd wrong answer, both tiers; replaces Big's timed hint): the bar glows and the instructor
-        /// points at it / STAND pulses / the instructor points at the clear spot, with the shared hint line. Bar and Stand
+        /// points at it / the kid pulses and the instructor points at the kid / the instructor points at the clear spot, with the shared hint line. Bar and Stand
         /// wait for their moment (past the sign, skis on the deck) so the hint never points at an early press.
         /// </summary>
         void GiveStrongHint(LiftOffStep step)
@@ -242,7 +271,7 @@ namespace SkiSafe
             switch (step)
             {
                 case LiftOffStep.Bar: Glow.On(KidBar); StrongHint.Give(KidBar); break;
-                case LiftOffStep.Stand: ui.SetPulse(true); Say(StrongHint.LineKey); StrongHint.Raise("stand"); break;
+                case LiftOffStep.Stand: ShowStandTarget(); StrongHint.Give(kid); break;
                 case LiftOffStep.Clear: StrongHint.Give(ClearSpotTarget); break;
             }
         }
@@ -254,7 +283,7 @@ namespace SkiSafe
             switch (step)
             {
                 case LiftOffStep.Bar: if (Coach != null) Coach.Cue(KidBar, LiftOffRules.HelpKey(step)); break;
-                case LiftOffStep.Stand: Say(LiftOffRules.StandNowKey); break;
+                case LiftOffStep.Stand: if (Coach != null) Coach.Cue(kid, LiftOffRules.StandNowKey); else Say(LiftOffRules.StandNowKey); break;
                 case LiftOffStep.Clear: if (Coach != null) Coach.Cue(ClearSpotTarget, LiftOffRules.OptionKey(LiftOffRules.MoveClear)); break;
             }
         }

@@ -10,7 +10,7 @@ base() {
   echo "-nologo -t:library -langversion:9 -nowarn:1701,1702"
   echo "-r:\"$U/NetStandard/ref/2.1.0/netstandard.dll\""
   for f in "$U"/Managed/UnityEngine/UnityEngine*.dll; do echo "-r:\"$f\""; done
-  for a in Unity.InputSystem Unity.TextMeshPro UnityEngine.UI; do echo "-r:\"$SA/$a.dll\""; done
+  for a in Unity.InputSystem Unity.TextMeshPro UnityEngine.UI Unity.RenderPipelines.Core.Runtime; do echo "-r:\"$SA/$a.dll\""; done
 }
 run() { # out defines rspextra-file
   local out=$1 defs=$2 extra=$3
@@ -28,10 +28,11 @@ if [ ! -f "$RIG" ]; then
 fi
 find Assets/Personal/Scripts/SkiSafe -name "*.cs" -not -path "*/Editor/*" | sed 's/.*/"&"/' > "$S/rt.src"
 echo "-r:\"$RIG\"" >> "$S/rt.src"
+echo "-r:\"$SA/Unity.RenderPipelines.Universal.Runtime.dll\" -r:\"$SA/Unity.RenderPipelines.Core.Runtime.dll\"" >> "$S/rt.src"
 run rt_editor  "UNITY_EDITOR"  "$S/rt.src"
 run rt_webgl   "UNITY_WEBGL"   "$S/rt.src"
 run rt_android "UNITY_ANDROID" "$S/rt.src"
-{ echo "-r:\"$S/rt_editor.dll\""; echo "-r:\"$U/Managed/UnityEditor.dll\""; echo "-r:\"$SA/Unity.TextMeshPro.Editor.dll\""
+{ echo "-r:\"$S/rt_editor.dll\""; echo "-r:\"$U/Managed/UnityEditor.dll\""; echo "-r:\"$SA/Unity.TextMeshPro.Editor.dll\""; echo "-r:\"$SA/Unity.RenderPipelines.Universal.Runtime.dll\""
   find Assets/Personal/Scripts/SkiSafe/Editor -name "*.cs" | sed 's/.*/"&"/'; } > "$S/ed.src"
 run ed "UNITY_EDITOR" "$S/ed.src"
 { echo "-r:\"$U/NetStandard/compat/2.1.0/shims/netfx/mscorlib.dll\""; echo "-r:\"$S/rt_editor.dll\""; echo "-r:\"$S/ed.dll\""; echo "-r:\"$U/Managed/UnityEditor.dll\""; echo "-r:\"$SA/UnityEngine.TestRunner.dll\""
@@ -49,5 +50,6 @@ run acs "UNITY_EDITOR" "$S/acs.src"
 run acs_editor "UNITY_EDITOR" "$S/acse.src"
 { echo "-r:\"$U/NetStandard/compat/2.1.0/shims/netfx/mscorlib.dll\""; echo "-r:\"$S/rt_editor.dll\""; echo "-r:\"$SA/UnityEngine.TestRunner.dll\""
   echo "-r:\"$PWD/Library/PackageCache/com.unity.ext.nunit@508b95ff9afe/net472/unity-custom/nunit.framework.dll\""
+  echo "-r:\"$SA/Unity.RenderPipelines.Universal.Runtime.dll\" -r:\"$SA/Unity.RenderPipelines.Core.Runtime.dll\""
   find Assets/Personal/Tests/PlayMode -name "*.cs" | sed 's/.*/"&"/'; } > "$S/pm.src"
 run tests_playmode "UNITY_EDITOR;UNITY_INCLUDE_TESTS" "$S/pm.src"
