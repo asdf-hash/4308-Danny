@@ -1170,9 +1170,9 @@ MonoBehaviour:
     fr: Bien, continue de surveiller la chaise.
     zh: "\u5F88\u597D\uFF0C\u7EE7\u7EED\u770B\u7740\u7F06\u6905\u8FC7\u6765\u3002"
   - key: lift_on.step.sit.little
-    en: Wait for it... when the chair touches the back of your legs
-    fr: ' tap the chair to sit.'
-    zh: "Attends... quand la chaise touche l'arri\xE8re de tes jambes"
+    en: Wait for it... when the chair touches the back of your legs, tap the chair to sit.
+    fr: "Attends... quand la chaise touche l'arri\xE8re de tes jambes, touche la chaise pour t'asseoir."
+    zh: "\u7B49\u4E00\u7B49\u2026\u2026\u7F06\u6905\u78B0\u5230\u4F60\u7684\u817F\u540E\u9762\uFF0C\u518D\u70B9\u4E00\u70B9\u7F06\u6905\u5750\u4E0B\u3002"
   - key: lift_on.step.sit.big
     en: Tap the chair to sit at just the right moment!
     fr: Touche la chaise pour t'asseoir au bon moment!

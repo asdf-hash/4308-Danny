@@ -160,13 +160,13 @@ namespace SkiSafe
         bool opening;
 
         /// <summary>
-        /// Pip pops his head out from behind the tapped level icon, springing up the way he always did but along a diagonal
-        /// (up and to the right; up-left near the right edge). He is drawn under the UI, so the disc, badge and label stay
-        /// in front; only his head and the top of his body show. Then the lesson loads (1.2 s).
+        /// Pip pops his head out from behind the tapped level icon along a 45° line: his whole body is tilted 45° clockwise
+        /// on screen (counter-clockwise near the right edge) and he springs out along his own axis, the original pop-up
+        /// spring. He is drawn under the UI, so the disc, badge and label stay in front. Then the lesson loads (1.2 s).
         /// </summary>
         System.Collections.IEnumerator PopThenGo(RectTransform spot, string scene)
         {
-            const float depth = 7f, slide = 0.45f, total = 1.2f;
+            const float depth = 7f, total = 1.2f;
             if (cam != null && pip != null)
             {
                 var corners = new Vector3[4];
@@ -175,20 +175,16 @@ namespace SkiSafe
                 float wpp = cam.orthographic ? 2f * cam.orthographicSize / Screen.height
                                              : 2f * depth * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) / Screen.height;
                 float pipH = discH * PipPop.HeightShare;
-                Vector2 end = PipPop.FeetTarget(new Vector2(cx, cy), discH, pipH, Screen.safeArea, out _);
-                Vector3 from = cam.ScreenToWorldPoint(new Vector3(cx, cy, depth));                   // behind the disc's centre
-                Vector3 to = cam.ScreenToWorldPoint(new Vector3(end.x, end.y, depth));
-                pip.SetPositionAndRotation(from, PipFaceCamera.Facing(from, cam, pip.rotation));
+                var plan = PipPop.For(new Vector2(cx, cy), discH, pipH, Screen.safeArea);
+                Vector3 at = cam.ScreenToWorldPoint(new Vector3(plan.feet.x, plan.feet.y, depth));
+                var face = pip.GetComponent<PipFaceCamera>();
+                if (face != null) face.roll = plan.roll;                  // the tilt (PipFaceCamera keeps facing the camera)
+                pip.SetPositionAndRotation(at, PipFaceCamera.Facing(at, cam, pip.rotation) * Quaternion.Euler(0, 0, plan.roll));
                 pip.localScale = Vector3.one * (pipH * wpp / PipBuilder.ModelHeight);
                 pip.GetComponent<PipIdle>().Rebase();
-                pip.GetComponent<PipMascot>().PopUp(1.0f, false);       // the spring: starts hidden below, overshoots, settles
-                for (float t = 0; t < total; t += Time.unscaledDeltaTime)
-                {
-                    float k = Mathf.Clamp01(t / slide);
-                    pip.position = Vector3.Lerp(from, to, 1f - (1f - k) * (1f - k));   // the diagonal: same fast-out as the rise
-                    yield return null;
-                }
-                pip.position = to;
+                // the spring rises along his own (tilted) up axis, starting hidden behind the disc
+                pip.GetComponent<PipMascot>().PopUp(0.4f, true);                         // arms out: surprise
+                for (float t = 0; t < total; t += Time.unscaledDeltaTime) yield return null;
             }
             SceneFlow.Go(scene);
         }

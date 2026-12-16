@@ -139,6 +139,13 @@ namespace SkiSafe
             pipIdle.Rebase();
         }
 
+        /// <summary>Title screen: Pip stands on the title card, sized to the room above it (any screen shape); the camera frames his world spot.</summary>
+        protected void PipOnTitle()
+        {
+            if (Pip == null) return;
+            PipOnCard.Attach(Pip, Cam, PipOnCard.TitleReach);
+        }
+
         protected void ShowPip(bool on) { if (Pip != null) Pip.gameObject.SetActive(on); }
         protected float PipBaseY => pipIdle != null ? pipIdle.baseY : 0f;
 

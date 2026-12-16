@@ -235,8 +235,8 @@ namespace SkiSafe
             return Vector3.Lerp(target, new Vector3(s.x + flat.x, target.y, s.z + flat.z), plant);
         }
 
-        /// <summary>Degrees a gripping hand's fingers tip down from the forearm line (over the bar).</summary>
-        public float GripPitch = 20f;
+        /// <summary>Degrees a gripping hand's fingers tip down from the forearm line: the mitt hooks over the bar and hangs down in front of it (20° lay flat on top, 75° went stubby).</summary>
+        public float GripPitch = 48f;
 
         /// <summary>Share of the arm length a planted hand sits from the shoulder (1 = locked straight).</summary>
         public float PropReach = 0.92f;

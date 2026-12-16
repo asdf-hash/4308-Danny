@@ -6,6 +6,7 @@ namespace SkiSafe
     /// Speech facade. <c>Speech.Say(text)</c> speaks in <see cref="Loc.Current"/> and raises <see cref="Subtitle"/>
     /// with <c>voiced</c> = whether a voice was used. The subtitle UI (1b, Instructor) shows the line when text
     /// is on, and always when <c>voiced</c> is false.
+    /// Pre-recorded clips (<see cref="ClipSpeech"/>) play first; device TTS covers lines without one.
     /// Backends: WebGL = browser speechSynthesis, Android = TextToSpeech, editor/other = subtitle only.
     /// iOS Safari only speaks after a user tap: the WebGL bridge unlocks speech on the first touch/click.
     /// </summary>
@@ -25,7 +26,7 @@ namespace SkiSafe
             {
                 if (backend == null)
                 {
-                    backend = CreateDefault();
+                    backend = new ClipSpeech(CreateDefault());
                     Log.Info(Area, "backend " + backend.Name);
                 }
                 return backend;

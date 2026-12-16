@@ -143,6 +143,7 @@ namespace SkiSafe
             ShowCorner(true);
             PlacePipAtSpot();
             ui.ShowTitle();
+            PipOnTitle();
         }
 
         void PlacePipAtSpot()
@@ -154,7 +155,7 @@ namespace SkiSafe
         System.Collections.IEnumerator Finale()
         {
             ClearStep();
-            camMode = CamMode.Main;
+            camMode = CamMode.Follow;   // stay on the wide shot behind the kid (the instructor stands out to the side, behind her)
             Say("lift_off.coach.finale");
             if (Coach != null && Coach.Gestures != null) Coach.Gestures.Wave(3f);
             Cruise(RideSpeed);   // the next chair comes in over the empty ramp
@@ -164,12 +165,15 @@ namespace SkiSafe
                 yield return null;
             }
             yield return WaitTalk(6f);
+            CoachExit();   // out of the end shots
+            for (float w = 0; !coachSettled && w < 6f; w += Time.unscaledDeltaTime) yield return null;
             Flow.Go(LessonPhase.Results);
         }
 
         void ShowResults()
         {
             ClearStep();
+            if (!coachSettled) { StopCoachOff(); FinishCoachExit(); }   // (skipped Finale): he is out of the shot anyway
             Hold();
             if (lift != null) lift.Speed = 0f;
             PlacePipAtSpot();
@@ -211,7 +215,7 @@ namespace SkiSafe
                     // behind the kid's LEFT shoulder (the instructor rides on the kid's right) along the lift's heading, riding, standing and gliding down the ramp alike: the kid sees the
                     // station, the ramp and the signs ahead. High enough to pass over the "raise the bar" board; for the
                     // move-clear step it swings back, up and over to the right shoulder (the clear side, the instructor's spot).
-                    float wantWide = run != null && run.Step == LiftOffStep.Clear ? 1f : 0f;
+                    float wantWide = (run != null && run.Step == LiftOffStep.Clear) || Flow.Is(LessonPhase.Finale) ? 1f : 0f;
                     camWide = Mathf.MoveTowards(camWide, wantWide, dt * 0.6f);
                     float w = Mathf.SmoothStep(0, 1, camWide);
                     Vector3 f = Quaternion.Euler(0, followYaw, 0) * Vector3.forward, r = Vector3.Cross(Vector3.up, f);

@@ -40,7 +40,7 @@ namespace SkiSafe.Tests
         static LessonFlow Flow(LessonBase l) =>
             (LessonFlow)typeof(LessonBase).GetProperty("Flow", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(l);
 
-        IEnumerator Celebrate(string scene, AgeTier tier, int stars = 3)
+        IEnumerator Celebrate(string scene, AgeTier tier, int stars = 3, bool allMoves = false)
         {
             ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Fox, 1), tier);
             SceneManager.LoadScene(scene);
@@ -55,6 +55,8 @@ namespace SkiSafe.Tests
             typeof(LessonBase).GetMethod("AwardStars", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(lesson, new object[] { stars });   // the ending under test
             var pip = Object.FindAnyObjectByType<PipMascot>();
             Assert.IsNotNull(pip, scene + ": Pip");
+            var joints = JointWatch.Pip(pip);       // range-of-motion watch on Pip's bones for the whole move
+            joints.label = scene + "/" + tier + "/" + stars + "*";
             var card = pip.GetComponent<PipOnCard>();
             var cam = Camera.main;
             Assert.IsNotNull(card, scene + ": 3 stars put Pip on the card");
@@ -95,6 +97,22 @@ namespace SkiSafe.Tests
                 frames++;
                 yield return null;
             }
+            if (allMoves)
+            {
+                // every other move once, with Pip back on the world spot: his joints must stay in range through all of them
+                foreach (var move in new System.Action[] { pip.Wave, () => pip.PopUp(), pip.Cheer, pip.Sad, pip.Celebrate })
+                {
+                    move();
+                    joints.label = scene + "/" + tier + "/" + pip.Current;
+                    float stop = Time.realtimeSinceStartup + 8f;
+                    while (pip.Current != PipMascot.Mood.Idle && Time.realtimeSinceStartup < stop) yield return null;
+                }
+                for (int i = 0; i < 60; i++) yield return null;   // idle
+            }
+            var breaches = joints.Breaches();
+            Debug.Log("[SkiSafe] polish: pip joints " + joints.label + " frames " + joints.frames + " breaches " + breaches.Count + "; top " + joints.Summary());
+            Object.Destroy(joints.gameObject);
+            if (PolishTolerances.Enforce) Assert.IsEmpty(breaches, scene + ": Pip's joints went out of range:\n" + string.Join("\n", breaches));
             Assert.Greater(frames, 5, scene + ": the move was still running after the shot settled");
             Assert.AreEqual(0, outside, scene + ": Pip left the screen in " + outside + " of " + frames + " frames (stars " + stars + ")");
             Assert.Less(maxMove, 0.02f, scene + ": lesson camera moved " + maxMove.ToString("F3") + " m during the celebration");
@@ -104,12 +122,12 @@ namespace SkiSafe.Tests
             Assert.Less(Mathf.Abs(pip.transform.position.y - overlay.transform.position.y), 50f, scene + ": Pip on the stage");
         }
 
-        [UnityTest] public IEnumerator Falling_Big() => Celebrate(SceneFlow.Falling, AgeTier.Big);
+        [UnityTest] public IEnumerator Falling_Big() => Celebrate(SceneFlow.Falling, AgeTier.Big, 3, true);
         [UnityTest] public IEnumerator Falling_Big_TwoStars() => Celebrate(SceneFlow.Falling, AgeTier.Big, 2);
         [UnityTest] public IEnumerator Lift_Little_OneStar() => Celebrate(SceneFlow.Lift, AgeTier.Little, 1);
         [UnityTest] public IEnumerator Lift_Big_TwoStars() => Celebrate(SceneFlow.Lift, AgeTier.Big, 2);
         [UnityTest] public IEnumerator GearUp_Big() => Celebrate(SceneFlow.GearUp, AgeTier.Big);
-        [UnityTest] public IEnumerator GearUp_Little_TwoStars() => Celebrate(SceneFlow.GearUp, AgeTier.Little, 2);
+        [UnityTest] public IEnumerator GearUp_Little_TwoStars() => Celebrate(SceneFlow.GearUp, AgeTier.Little, 2, true);
         [UnityTest] public IEnumerator Falling_Little() => Celebrate(SceneFlow.Falling, AgeTier.Little);
         [UnityTest] public IEnumerator Lift_Big() => Celebrate(SceneFlow.Lift, AgeTier.Big);
         [UnityTest] public IEnumerator LiftOff_Big() => Celebrate(SceneFlow.LiftOff, AgeTier.Big);

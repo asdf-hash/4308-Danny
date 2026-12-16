@@ -20,6 +20,9 @@ namespace SkiSafe.Tests
         public LiftChairs lift;
         public MonoBehaviour lesson;
         public Transform pip;
+        /// <summary>Range-of-motion checks (kid, coach; Pip is added when he shows up): measured every frame in LateUpdate.</summary>
+        public readonly List<JointChecks> joints = new List<JointChecks>();
+        JointChecks pipJoints;
         public bool recording = true;
         public int skipUntil;   // frames before this (probe frame count) are not judged (scene load, title shot)
 
@@ -74,6 +77,8 @@ namespace SkiSafe.Tests
                     if (t != null) P(b.who + " " + n + " (local)", b.root.InverseTransformPoint(t.position) , limbTracks);
                 Clips(b);
             }
+            foreach (var jc in joints) jc.Measure(JointSink);
+            MeasurePip();
             if (bodies.Count == 2 && bodies[0].root != null && bodies[1].root != null)
             {
                 float o = ClipChecks.Riders(bodies[0], bodies[1], out var w);
@@ -98,6 +103,21 @@ namespace SkiSafe.Tests
             foreach (var l in pos.Values) while (l.Count < frames) l.Add(l.Count > 0 ? l[l.Count - 1] : Vector3.zero);
             foreach (var l in rot.Values) while (l.Count < frames) l.Add(l.Count > 0 ? l[l.Count - 1] : Quaternion.identity);
             foreach (var c in clips.Values) while (c.v.Count < frames) { c.v.Add(0); c.what.Add(null); }
+        }
+
+        void JointSink(string track, float limit, float value, string detail) => C(track, "joint", limit, value, detail);
+
+        /// <summary>Pip's joints, once he exists (lessons build him late): his bind pose is read from his prefab, so when he is found does not matter.</summary>
+        void MeasurePip()
+        {
+            if (pipJoints == null || pipJoints.root == null)
+            {
+                if (frames % 15 != 0) return;
+                var m = FindAnyObjectByType<PipMascot>();
+                if (m == null || !m.gameObject.activeInHierarchy) return;
+                pipJoints = new JointChecks("pip", m.transform, BindPose.Pip(), JointLimits.Pip, JointLimits.PipSides);
+            }
+            if (pipJoints.root.gameObject.activeInHierarchy) pipJoints.Measure(JointSink);
         }
 
         void Clips(BodyModel b)
@@ -182,7 +202,7 @@ namespace SkiSafe.Tests
                     }
                     else if (start >= 0)
                     {
-                        found.Add(new PolishEvent { kind = kind, track = kv.Key, unit = kind == "wrist" ? "°" : "m", limit = Mathf.Max(limit, 0.005f), peak = peak,
+                        found.Add(new PolishEvent { kind = kind, track = kv.Key, unit = kind == "wrist" || kind == "joint" ? "°" : "m", limit = Mathf.Max(limit, 0.005f), peak = peak,
                                                     frame = peakAt, frames = i - start, label = L(peakAt), detail = what[peakAt] });
                         start = -1;
                     }
@@ -202,7 +222,7 @@ namespace SkiSafe.Tests
                 var (kind, limit, v, what) = kv.Value;
                 int at = -1; float worst = 0;
                 for (int i = 0; i < v.Count; i++) if (valid[i] && v[i] > worst) { worst = v[i]; at = i; }
-                yield return $"{kv.Key} ({kind}): worst {worst:F3} m (limit {limit:F3})" + (at >= 0 ? $" {what[at]} [{labels[at]}]" : "");
+                yield return $"{kv.Key} ({kind}): worst {worst:F3} {(kind == "joint" || kind == "wrist" ? "°" : "m")} (limit {limit:F3})" + (at >= 0 ? $" {what[at]} [{labels[at]}]" : "");
             }
         }
 

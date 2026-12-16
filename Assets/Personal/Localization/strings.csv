@@ -307,7 +307,7 @@ lift_on.step.look.little,Here comes a chair! Look back over your shoulder. Tap t
 lift_on.step.look.big,The lift is starting. Look back for your chair and tap it!,Le télésiège démarre. Regarde derrière toi et touche ta chaise!,缆车开动了。转头往后看，点一点你的缆椅！,
 lift_on.good.look.little,That's it! Watch the chair come.,C'est ça! Regarde la chaise arriver.,对了！看着缆椅过来。,
 lift_on.good.look.big,"Good, keep watching the chair come.","Bien, continue de surveiller la chaise.",很好，继续看着缆椅过来。,
-lift_on.step.sit.little,Wait for it... when the chair touches the back of your legs, tap the chair to sit.,Attends... quand la chaise touche l'arrière de tes jambes, touche la chaise pour t'asseoir.,等一等……缆椅碰到你的腿后面，再点一点缆椅坐下。,needs ski-instructor review
+lift_on.step.sit.little,"Wait for it... when the chair touches the back of your legs, tap the chair to sit.","Attends... quand la chaise touche l'arrière de tes jambes, touche la chaise pour t'asseoir.",等一等……缆椅碰到你的腿后面，再点一点缆椅坐下。,needs ski-instructor review
 lift_on.step.sit.big,Tap the chair to sit at just the right moment!,Touche la chaise pour t'asseoir au bon moment!,在对的时候点一点缆椅坐下！,
 lift_on.coach.sit_now,The chair is touching your legs. Tap the chair and sit down!,La chaise touche tes jambes. Touche la chaise et assieds-toi!,缆椅碰到你的腿了。点一点缆椅，坐下！,
 lift_on.coach.sit_coming,Here comes the chair! Tap the chair and sit down!,Voilà la chaise! Touche la chaise et assieds-toi!,缆椅来了！现在点一点缆椅，坐下！,Little: the moving chair is about 3 m away (sit window open)

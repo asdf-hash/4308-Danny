@@ -31,8 +31,8 @@ namespace SkiSafe
         public bool lockFeet;
         /// <summary>The left hand holds something (a kid's poles): point with the right arm only (waves use the right arm anyway).</summary>
         public bool leftHandBusy;
-        /// <summary>Most the upper body twists with <see cref="lockFeet"/>.</summary>
-        public float maxTwist = 70f;
+        /// <summary>Most the upper body twists with <see cref="lockFeet"/> (a torso turns ~45-50° each way; the joint-limit probe allows 50 for the spine; the arm and head turn the rest).</summary>
+        public float maxTwist = 48f;
         int pointSide;
 
         public bool IsTalking { get; private set; }

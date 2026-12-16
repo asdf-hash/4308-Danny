@@ -11,7 +11,8 @@ namespace SkiSafe
     /// results view (its culling mask just drops the layer). The stage camera copies the lesson camera's rotation and
     /// field of view every frame, so Pip is lit from the same direction as the scene and sized by the same lens.
     /// Pip stands at the card's top centre, sized by <see cref="Fit"/> to the room above the card (portrait and landscape): the whole body incl. the highest jump stays on screen.
-    /// Finds the card by name once it is active ("Results Card", or "Card" under "Results" in Gear Up).
+    /// Finds the card by name once it is active ("Results Card", or "Card" under "Results" in Gear Up). Title screens use it too
+    /// (<see cref="LessonBase"/>.PipOnTitle: "Title Card"; not Gear Up, whose tall tips card leaves no room), so Pip fits above the card on any screen shape.
     /// <see cref="Release"/> (LessonBase.PlacePip) hands Pip back to the world. Cost: one more camera pass of ~2000 triangles.
     /// </summary>
     [DefaultExecutionOrder(ExecOrder.Camera + 50)]
@@ -21,6 +22,8 @@ namespace SkiSafe
         public const float TopReach = 1.75f;
         /// <summary>Widest reach from his centre line, in Pip heights (flippers out + the side hops).</summary>
         public const float SideReach = 0.72f;
+        /// <summary>Title screens: Pip only idles (bob, glances), so he needs room for his height plus a little.</summary>
+        public const float TitleReach = 1.2f;
 
         /// <summary>
         /// Pip's size (height in screen px) and feet height so that his whole body, with the highest jump, stays on screen:
@@ -28,14 +31,15 @@ namespace SkiSafe
         /// at most 30 % of the screen, narrow enough to stay clear of the top corner buttons. With little room he shrinks
         /// (and stands a little into the card's top edge) rather than being cut off. Pure.
         /// </summary>
-        public static void Fit(float screenW, float screenH, float top, float cx, float cardTop, out float px, out float feetY)
+        public static void Fit(float screenW, float screenH, float top, float cx, float cardTop, out float px, out float feetY, float reach = TopReach)
         {
             float margin = 0.02f * screenH;
             float corner = 0.21f * Mathf.Min(screenW, screenH);                // MAP / Grown-ups corner buttons
             float byWidth = (Mathf.Min(cx, screenW - cx) - corner) / SideReach;
-            float byHeight = (top - margin - cardTop) / (TopReach - 0.2f);     // may stand up to 0.2 of him into the card
+            float sink = reach > 1.5f ? 0.2f : 0.05f;                           // jumps: may stand up to 0.2 of him into the card
+            float byHeight = (top - margin - cardTop) / (reach - sink);
             px = Mathf.Max(8f, Mathf.Min(Mathf.Min(0.3f * screenH, byWidth), byHeight));
-            feetY = Mathf.Min(cardTop + 4f, top - margin - TopReach * px);
+            feetY = Mathf.Min(cardTop + 4f, top - margin - reach * px);
         }
 
         /// <summary>Unity layer of the celebration stage (unnamed user layer; nothing else uses it).</summary>
@@ -44,6 +48,7 @@ namespace SkiSafe
         static readonly Vector3 Stage = new Vector3(0, -2000f, 0);
 
         public Camera cam;                       // the lesson camera
+        public float reach = TopReach;           // headroom above his feet, in Pip heights (TitleReach on title screens)
         RectTransform card;
         Camera overlay;
         int[] layers;                            // Pip's renderers' layers before the stage
@@ -52,11 +57,12 @@ namespace SkiSafe
         Vector3 worldPos; float worldYaw, worldScale;   // where Pip stood in the world before the stage
         readonly Vector3[] corners = new Vector3[4];
 
-        public static PipOnCard Attach(Transform pip, Camera cam)
+        public static PipOnCard Attach(Transform pip, Camera cam, float reach = TopReach)
         {
             var c = pip.GetComponent<PipOnCard>();
             if (c == null) c = pip.gameObject.AddComponent<PipOnCard>();
             c.cam = cam;
+            c.reach = reach;
             c.card = null;
             c.enabled = true;
             return c;
@@ -81,14 +87,23 @@ namespace SkiSafe
 
         void OnDisable() => Unstage();
 
+        /// <summary>The active results card, else the active title card ("Title Card"); Gear Up results: "Card" under "Results".</summary>
         static RectTransform FindCard()
         {
-            var go = GameObject.Find("Results Card");
-            if (go != null) return go.GetComponent<RectTransform>();
-            var r = GameObject.Find("Results");
-            var c = r != null ? r.transform.Find("Stack/Card") ?? r.transform.Find("Card") : null;
-            if (c == null && r != null) foreach (var rt in r.GetComponentsInChildren<RectTransform>()) if (rt.name == "Card") { c = rt; break; }
-            return c != null ? c as RectTransform : null;
+            foreach (var name in new[] { "Results Card", "Title Card" })
+            {
+                var go = GameObject.Find(name);
+                if (go != null) return go.GetComponent<RectTransform>();
+            }
+            foreach (var root in new[] { "Results" })
+            {
+                var r = GameObject.Find(root);
+                if (r == null) continue;
+                var c = r.transform.Find("Stack/Card") ?? r.transform.Find("Card");
+                if (c == null) foreach (var rt in r.GetComponentsInChildren<RectTransform>()) if (rt.name == "Card") { c = rt; break; }
+                if (c != null) return c as RectTransform;
+            }
+            return null;
         }
 
         void Stageup()
@@ -141,6 +156,17 @@ namespace SkiSafe
             }
         }
 
+        void BackToWorld()
+        {
+            if (!staged) return;
+            Unstage();
+            transform.SetPositionAndRotation(worldPos, Quaternion.Euler(0, worldYaw, 0));
+            transform.localScale = Vector3.one * worldScale;
+            var idle = GetComponent<PipIdle>();
+            if (idle != null) idle.Rebase();
+            LessonBase.PipPlacedFrame = Time.frameCount;
+        }
+
         void OnDestroy()
         {
             if (overlay != null) Destroy(overlay.gameObject);
@@ -152,7 +178,7 @@ namespace SkiSafe
             if (card == null || !card.gameObject.activeInHierarchy)
             {
                 card = FindCard();
-                if (card == null) return;
+                if (card == null) { BackToWorld(); return; }   // the card closed (title → play): Pip goes back where he stood
             }
             Stageup();
             if (overlay == null) return;
@@ -166,7 +192,7 @@ namespace SkiSafe
             float top = Mathf.Max(corners[1].y, corners[2].y), cx = (corners[0].x + corners[2].x) * 0.5f;
             var title = card.parent != null ? card.parent.Find("Title") as RectTransform : null;   // Gear Up: the heading sits above its card
             if (title != null && title.gameObject.activeInHierarchy) { title.GetWorldCorners(corners); top = Mathf.Max(top, corners[1].y, corners[2].y); }
-            Fit(Screen.width, Screen.height, Screen.safeArea.yMax, cx, top, out float px, out float feetY);
+            Fit(Screen.width, Screen.height, Screen.safeArea.yMax, cx, top, out float px, out float feetY, reach);
             float wpp = overlay.orthographic ? 2f * overlay.orthographicSize / Screen.height
                                              : 2f * Distance * Mathf.Tan(overlay.fieldOfView * 0.5f * Mathf.Deg2Rad) / Screen.height;
             var feet = overlay.ScreenToWorldPoint(new Vector3(cx, feetY, Distance));

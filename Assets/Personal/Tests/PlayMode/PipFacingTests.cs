@@ -92,20 +92,27 @@ namespace SkiSafe.Tests
                 Vector2 badgeC = (corners[0] + corners[2]) * 0.5f;
                 float badgeW = corners[2].x - corners[0].x;
                 spot.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
-                yield return new WaitForSecondsRealtime(0.95f);          // popped, before the scene loads
+                yield return new WaitForSecondsRealtime(0.8f);           // popped (the spring is nearly settled), well before the scene loads at 1.2 s
                 var pip = Object.FindAnyObjectByType<PipMascot>();
                 var cam = Camera.main;
                 Assert.IsNotNull(pip, name);
                 var feet = (Vector2)cam.WorldToScreenPoint(pip.transform.position);
                 
-                // he stands behind the disc (UI draws over him): feet inside the disc, head clear above it and off the badge
+                // he is tilted 45° (clockwise, or counter-clockwise near the right edge), behind the disc (UI draws over him):
+                // feet hidden, head along the axis, clear of the badge
                 var discC = (Vector2)((corners2[0] + corners2[2]) * 0.5f);
                 float discH = corners2[1].y - corners2[0].y;
                 Assert.IsTrue(PipPop.FeetBehindDisc(feet, discC, discH), name + ": feet hidden behind the disc");
-                float pipPx = discH * PipPop.HeightShare;
-                var head = feet + Vector2.up * pipPx * 0.7f;
+                float scaleY = pip.transform.localScale.y;
+                var headW = pip.transform.position + pip.transform.up * (0.8f * PipBuilder.ModelHeight * scaleY);
+                var head = (Vector2)cam.WorldToScreenPoint(headW);
+                var dir = head - feet;
+                float tilt = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg;           // + = leaning right (clockwise)
+                Assert.AreEqual(45f, Mathf.Abs(tilt), 4f, name + ": body axis on screen is 45° off vertical (was " + tilt.ToString("F1") + "°)");
                 Assert.GreaterOrEqual(Vector2.Distance(head, badgeC), badgeW, name + ": his head is a badge width from the badge");
-                Assert.Greater(head.y, discC.y + discH * 0.3f, name + ": head above the disc's middle");
+                Assert.Greater(Vector2.Distance(head, discC), discH * 0.5f, name + ": head beyond the disc's edge");
+                var chin = (Vector2)cam.WorldToScreenPoint(pip.transform.position + pip.transform.up * (PipPop.ChinShare * PipBuilder.ModelHeight * scaleY));
+                Assert.Greater(Vector2.Dot(chin - discC, dir.normalized), discH * 0.5f * 0.95f, name + ": whole head (chin) past the disc's edge");
                 Assert.GreaterOrEqual(feet.x, Screen.safeArea.xMin); Assert.LessOrEqual(feet.x, Screen.safeArea.xMax);
                 tested++;
             }

@@ -33,6 +33,22 @@ namespace SkiSafe.Tests
         }
 
         [Test]
+        public void Title_WholeBodyOnScreen_StandsOnTheCard_AllAspects()
+        {
+            foreach (var (w, h, name) in Screens)
+                foreach (float cardShare in new[] { 0.4f, 0.55f, 0.7f })
+                {
+                    float cardTop = cardShare * h, cx = w * 0.5f;
+                    PipOnCard.Fit(w, h, h, cx, cardTop, out float px, out float feet, PipOnCard.TitleReach);
+                    PipOnCard.Fit(w, h, h, cx, cardTop, out float pxJump, out _);
+                    string why = $"title {name} {w}x{h}, card top {cardShare:P0}";
+                    Assert.LessOrEqual(feet + PipOnCard.TitleReach * px, h + 0.5f, why + ": head on screen");
+                    Assert.GreaterOrEqual(feet, cardTop - 0.06f * px, why + ": stands on the card, not behind it");
+                    Assert.GreaterOrEqual(px, pxJump - 0.01f, why + ": no smaller than on the results card");
+                }
+        }
+
+        [Test]
         public void RoomToSpare_StandsOnTheCardTop()
         {
             PipOnCard.Fit(1080, 1920, 1920, 540, 700, out float px, out float feet);

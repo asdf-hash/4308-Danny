@@ -80,15 +80,35 @@ namespace SkiSafe.Tests
             Assert.Less(kid.position.z, LiftTopGeo.RampBottomZ, "stopped past the ramp bottom");
             Tap(lesson, LiftOffRules.MoveClear);
 
-            yield return WaitFor(lesson, LessonPhase.Results, 60f);
+            // Finale: the instructor is never between the camera and the kid, and never close to the camera
+            int blockedFrames = 0; float nearest = float.MaxValue; float tf = 0; bool sawFinale = false;
+            while (tf < 60f && !Flow(lesson).Is(LessonPhase.Results))
+            {
+                if (Flow(lesson).Is(LessonPhase.Finale))
+                {
+                    sawFinale = true;
+                    if (BlocksView(Camera.main, kid, Instructor.Current.transform, out float cd)) blockedFrames++;
+                    nearest = Mathf.Min(nearest, cd);
+                }
+                tf += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            Assert.IsTrue(sawFinale, "went through the Finale");
+            Assert.AreEqual(0, blockedFrames, "Finale: the instructor stood between the camera and the kid");
+            Assert.Greater(nearest, 3f, "Finale: the instructor came within 3 m of the camera");
+            yield return WaitFor(lesson, LessonPhase.Results, 5f);
+            for (int i = 0; i < 150; i++) yield return null;   // the results camera eases in
+            Assert.IsFalse(BlocksView(Camera.main, kid, Instructor.Current.transform, out float rd), "Results: the instructor is between the camera and the kid");
+            Assert.Greater(rd, 3f, "Results: the instructor is close to the camera");
+            Vector3 iv = Camera.main.WorldToViewportPoint(Instructor.Current.transform.position + Vector3.up * 1.5f);
+            Assert.IsTrue(iv.z <= 0 || iv.x < 0f || iv.x > 1f || iv.y < 0f || iv.y > 1f, "Results: the instructor is out of the shot, viewport " + iv);
             yield return SceneSmokeTests.PolishEnd(watch);
             Assert.AreEqual(wrongs, Run(lesson).WrongIds.Count);
             Assert.AreEqual(LiftOffRules.Stars(3 - wrongs, AgeTier.Big), p.GetStars(LiftOffRules.Lesson));
             Assert.Less(Vector3.Distance(kid.position, LiftTopGeo.ClearSpot), 0.2f, "moved clear to the side");
             Assert.IsNull(kid.parent, "off the chair");
             Assert.IsNull(Instructor.Current.transform.parent, "the instructor got off too");
-            Assert.Less(Vector3.Distance(Instructor.Current.transform.position, lesson.instructorSpot.position), 0.2f, "the instructor moved to his own side");
-            Assert.Greater(Vector3.Distance(Instructor.Current.transform.position, kid.position), 1.2f, "waiting near the kid on the clear side, not on top of them");
+            Assert.Less(Vector3.Distance(Instructor.Current.transform.position, LiftTopGeo.CoachOutSpot), 0.2f, "the instructor stepped out of the end shots");
         }
 
         [UnityTest, Timeout(180000)]
@@ -224,6 +244,16 @@ namespace SkiSafe.Tests
 
         static void Tap(MonoBehaviour l, string target) =>
             l.GetType().GetMethod("HandleTap", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(l, new object[] { target });
+
+        /// <summary>True when the coach stands between the camera and the kid (ground plane, within 0.9 m of the line); also gives his distance to the camera.</summary>
+        static bool BlocksView(Camera cam, Transform kid, Transform coach, out float camDistance)
+        {
+            Vector2 c = new Vector2(cam.transform.position.x, cam.transform.position.z);
+            Vector2 k = new Vector2(kid.position.x, kid.position.z), p = new Vector2(coach.position.x, coach.position.z);
+            camDistance = Vector3.Distance(cam.transform.position, coach.position);
+            Vector2 seg = k - c; float u = Vector2.Dot(p - c, seg) / Mathf.Max(1e-4f, seg.sqrMagnitude);
+            return u > 0.02f && u < 0.98f && Vector2.Distance(p, c + seg * Mathf.Clamp01(u)) < 0.9f;
+        }
 
         static void Judge(MonoBehaviour l, string id) =>
             l.GetType().GetMethod("Judge", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(l, new object[] { id });

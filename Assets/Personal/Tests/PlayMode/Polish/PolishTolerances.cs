@@ -47,8 +47,8 @@ namespace SkiSafe.Tests
         public const float PropClip = 0.02f, RiderClip = 0.0f;
         /// <summary>Broken leg: the leg chain ends this far (m, × character scale) from the planted foot (a healthy pose: under 1 cm).</summary>
         public const float LegReach = 0.03f;
-        /// <summary>Hand away from its forearm: degrees between the forearm and the mitt's axis while the kid grips the bar (a straight wrist is under 40°).</summary>
-        public const float WristBend = 40f;
+        /// <summary>Hand away from its forearm: degrees between the forearm and the mitt's axis while the kid grips the bar (a mitt hooked over the bar reads at about 48° + the arm's own angle, so up to 75°; a hand pointing off the arm is over 90°).</summary>
+        public const float WristBend = 75f;
         /// <summary>The seated instructor's legs while he slides onto his seat: his ankles are planted, so the leg chain falls short by up to 16 cm for ~0.7 s (m).</summary>
         public const float AllowCoachLeg = 0.2f;
         /// <summary>Camera closer than this to any visible mesh surface.</summary>

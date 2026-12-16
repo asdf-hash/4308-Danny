@@ -37,13 +37,6 @@ namespace SkiSafe
                 Vector3 p = ClearOptionSpot(id);
                 var rot = id == LiftOffRules.WaitRamp ? Quaternion.Euler(-LiftTopGeo.RampPitchDeg, 0, 0) : Quaternion.identity;
                 var t = FallTarget.Disc(id, p, rot, 1.1f, c => FlatMat(c, 0.3f));
-                if (ActiveProfile.TextOn)
-                {
-                    var label = UiText.World(t.transform, Loc.Get(LiftOffRules.OptionKey(id)), 0.2f, Color.white, new Vector2(0.5f, 0f));
-                    UiText.Outline(label, Color.black, 0.25f);
-                    label.transform.localPosition = new Vector3(0, 1.05f, 0);
-                    label.gameObject.AddComponent<Billboard>();
-                }
                 clearSpots[id] = t;
             }
         }

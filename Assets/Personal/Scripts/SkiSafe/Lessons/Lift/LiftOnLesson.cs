@@ -202,6 +202,7 @@ namespace SkiSafe
             ShowCorner(true);
             PlacePipAtSpot();
             ui.ShowTitle();
+            PipOnTitle();
         }
 
         void PlacePipAtSpot()

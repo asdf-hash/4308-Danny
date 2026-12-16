@@ -38,6 +38,8 @@ namespace SkiSafe.Tests
             var roots = new List<Transform>();
             if (kid != null) { p.bodies.Add(new BodyModel("kid", kid)); roots.Add(kid); }
             if (coach != null) { p.bodies.Add(new BodyModel("coach", coach)); roots.Add(coach); }
+            var skierBind = BindPose.Skier();
+            foreach (var b in p.bodies) p.joints.Add(new JointChecks(b.who, b.root, skierBind, JointLimits.Skier, JointLimits.SkierSides));
             p.cam = Camera.main;
             p.lift = Object.FindAnyObjectByType<LiftChairs>();
             var pip = Object.FindAnyObjectByType<PipMascot>();
@@ -47,6 +49,8 @@ namespace SkiSafe.Tests
             foreach (var b in p.bodies)
                 Debug.Log("[SkiSafe] polish: " + lesson + "/" + tier + " " + b.who + " bones " + b.bones.Count + ", capsules " +
                           string.Join(" ", b.capsules.Select(c => c.name + "=" + c.r.ToString("F3"))) + ", ski points " + b.skiPoints.Count);
+            foreach (var jc in p.joints)
+                Debug.Log("[SkiSafe] polish: " + lesson + "/" + tier + " " + jc.who + " joints " + jc.JointCount + (jc.Skipped.Count > 0 ? ", skipped " + string.Join(", ", jc.Skipped) : "") + ", start " + jc.StartOffset.ToString("F0") + "° from bind");
             Debug.Log("[SkiSafe] polish: ground " + string.Join(", ", p.clip.groundNames.Distinct()) + "; props " + p.clip.props.Count);
             current = new PolishWatch(lesson + "-" + tier, p);
             return current;
@@ -105,7 +109,7 @@ namespace SkiSafe.Tests
                 csv.Append($"{e.kind},{e.track},{e.Severity:F2},{e.peak:F4},{e.limit:F4},{e.unit},{e.frames},{e.frame},\"{e.label.Replace("\"", "'")}\",\"{(e.detail ?? "").Replace("\"", "'")}\"\n");
             File.WriteAllText(Path.Combine(dir, name + ".csv"), csv.ToString());
             Debug.Log($"[SkiSafe] polish: {name} frames {probe.Frames}, events {events.Count}, dt error {probe.worstDtError * 1000f:F2} ms, rebuilds {RigWatchdog.Rebuilds} -> {dir}/{name}.md");
-            foreach (var s in probe.ClipSummary()) Debug.Log("[SkiSafe] polish: " + name + " clip " + s);
+            foreach (var s in probe.ClipSummary().Where(x => !x.Contains("(joint)"))) Debug.Log("[SkiSafe] polish: " + name + " clip " + s);   // joint tracks: in the .md only
             foreach (var e in events.Take(30)) Debug.Log("[SkiSafe] polish: " + name + " " + e);
         }
 

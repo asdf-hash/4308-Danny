@@ -10,15 +10,30 @@ namespace SkiSafe.Tests
         const float D = 180, H = D * PipPop.HeightShare;
 
         [Test]
-        public void Pops_UpAndRight_FeetBehindTheDisc_HeadAboveIt()
+        public void Tilts45Clockwise_AndPopsAlongTheAxis_FeetBehindTheDisc()
         {
             var c = new Vector2(600, 500);
-            var f = PipPop.FeetTarget(c, D, H, Safe, out int side);
-            Assert.AreEqual(1, side);
-            Assert.Greater(f.x, c.x, "shifted to the right");
-            Assert.IsTrue(PipPop.FeetBehindDisc(f, c, D), "the disc hides his feet");
-            Assert.Greater(f.y + H, c.y + D * 0.5f + D * 0.3f, "his head clears the disc's top");
-            Assert.Less(f.y + H, c.y + D * 0.5f + D * 0.6f, "only head and top of the body, not all of him");
+            var p = PipPop.For(c, D, H, Safe);
+            Assert.AreEqual(1, p.side);
+            Assert.AreEqual(45f, p.roll, 0.01f, "clockwise");
+            Assert.AreEqual(1f, p.axis.magnitude, 0.001f);
+            Assert.AreEqual(p.axis.x, p.axis.y, 0.001f, "45° up-right");
+            Assert.IsTrue(PipPop.FeetBehindDisc(p.feet, c, D), "the disc hides his feet");
+            var tip = p.feet + p.axis * H;
+            Assert.AreEqual(D * PipPop.ReachShare, Vector2.Dot(tip - c, p.axis), 0.5f, "head top is ReachShare beyond the centre along the axis");
+            Assert.AreEqual(0f, Vector2.Dot(tip - c, new Vector2(-p.axis.y, p.axis.x)), 0.5f, "the axis passes through the disc's centre");
+            Assert.Greater(Vector2.Distance(tip, c), D * 0.5f + D * 0.3f, "head clears the disc's edge");
+            var chin = p.feet + p.axis * H * PipPop.ChinShare;
+            Assert.GreaterOrEqual(Vector2.Dot(chin - c, p.axis), D * 0.5f, "the whole head (chin too) is past the disc's edge");
+        }
+
+        [Test]
+        public void NearTop_WholeHeadStillClearsTheDisc()
+        {
+            var c = new Vector2(500, 900);
+            var p = PipPop.For(c, D, H, Safe);
+            var chin = p.feet + p.axis * H * PipPop.ChinShare;
+            Assert.GreaterOrEqual(Vector2.Dot(chin - c, p.axis), D * 0.5f - 0.5f, "showing less of him never hides his head");
         }
 
         [Test]
@@ -26,27 +41,30 @@ namespace SkiSafe.Tests
         {
             // badge: top-left of the disc, 64 wide, its centre 50 px in from the disc's corner
             var c = new Vector2(600, 500);
-            var f = PipPop.FeetTarget(c, D, H, Safe, out _);
+            var p = PipPop.For(c, D, H, Safe);
             var badge = new Vector2(c.x - D * 0.5f + 50, c.y + D * 0.5f - 50);
-            var head = f + Vector2.up * H * 0.7f;
+            var head = p.feet + p.axis * H * 0.8f;
             Assert.GreaterOrEqual(Vector2.Distance(head, badge), 64f);
         }
 
         [Test]
-        public void NearRightEdge_MirrorsLeft_AndStaysInside()
+        public void NearRightEdge_TiltsCounterClockwise_UpLeft_AndStaysInside()
         {
-            var f = PipPop.FeetTarget(new Vector2(1850, 500), D, H, Safe, out int side);
-            Assert.AreEqual(-1, side);
-            Assert.Less(f.x, 1850);
-            Assert.GreaterOrEqual(f.x - H * PipPop.HalfWidthShare, Safe.xMin);
-            Assert.LessOrEqual(f.x + H * PipPop.HalfWidthShare, Safe.xMax);
+            var p = PipPop.For(new Vector2(1850, 500), D, H, Safe);
+            Assert.AreEqual(-1, p.side);
+            Assert.AreEqual(-45f, p.roll, 0.01f);
+            Assert.Less(p.axis.x, 0f);
+            var tip = p.feet + p.axis * H;
+            Assert.GreaterOrEqual(tip.x - H * 0.2f, Safe.xMin);
+            Assert.LessOrEqual(tip.x + H * 0.2f, Safe.xMax);
         }
 
         [Test]
-        public void NearTop_StaysOnScreen()
+        public void NearTop_HeadStaysOnScreen()
         {
-            var f = PipPop.FeetTarget(new Vector2(500, 1050), D, H, Safe, out _);
-            Assert.LessOrEqual(f.y + H * 1.2f, Safe.yMax + 0.01f);
+            var p = PipPop.For(new Vector2(500, 900), D, H, Safe);   // a disc near the top of the screen: he shows less of himself
+            var tip = p.feet + p.axis * H;
+            Assert.LessOrEqual(tip.y + D * PipPop.OvershootShare * p.axis.y, Safe.yMax + 1f);
         }
     }
 }

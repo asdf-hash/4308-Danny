@@ -226,6 +226,59 @@ namespace SkiSafe
             coachSettled = true;
         }
 
+        /// <summary>The Finale is over: he walks away behind the cameras so he is never in the end shots.</summary>
+        void CoachExit()
+        {
+            if (Coach == null) return;
+            StopCoachOff();
+            coachSettled = false;
+            coachOff = Coach.StartCoroutine(CoachExitRoutine());
+        }
+
+        IEnumerator CoachExitRoutine()
+        {
+            var t = Coach.transform;
+            Coach.Gestures?.Stop();
+            Vector3 p0 = t.position, p2 = LiftTopGeo.CoachOutSpot;
+            Vector3 p1 = new Vector3(Mathf.Lerp(p0.x, p2.x, 0.8f), LiftTopGeo.YardY, Mathf.Lerp(p0.z, p2.z, 0.2f));   // out to the side first, then back
+            Quaternion fromRot = t.rotation, firstRot = Quaternion.LookRotation(p1 - p0);
+            for (float k = 0; k < 1f; k += Time.unscaledDeltaTime / 0.7f)
+            {
+                t.rotation = Quaternion.Slerp(fromRot, firstRot, Mathf.SmoothStep(0, 1, k));
+                Coach.SetHome();
+                yield return null;
+            }
+            for (float k = 0; k < 1f; k += Time.unscaledDeltaTime / 3.2f)
+            {
+                float u = Mathf.SmoothStep(0, 1, k);
+                Vector3 tan = 2 * (1 - u) * (p1 - p0) + 2 * u * (p2 - p1); tan.y = 0;
+                t.position = (1 - u) * (1 - u) * p0 + 2 * (1 - u) * u * p1 + u * u * p2;
+                if (tan.sqrMagnitude > 1e-6f) t.rotation = Quaternion.LookRotation(tan);
+                Coach.SetHome();
+                yield return null;
+            }
+            // turn to face the kid (no snap at the end)
+            Vector3 look = LiftTopGeo.ClearSpot - LiftTopGeo.CoachOutSpot; look.y = 0;
+            Quaternion from = t.rotation, to = Quaternion.LookRotation(look);
+            for (float k = 0; k < 1f; k += Time.unscaledDeltaTime / 0.8f)
+            {
+                t.rotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0, 1, k));
+                Coach.SetHome();
+                yield return null;
+            }
+            FinishCoachExit();
+        }
+
+        void FinishCoachExit()
+        {
+            if (Coach == null) return;
+            var t = Coach.transform;
+            Vector3 look = LiftTopGeo.ClearSpot - LiftTopGeo.CoachOutSpot; look.y = 0;
+            t.SetPositionAndRotation(LiftTopGeo.CoachOutSpot, Quaternion.LookRotation(look));
+            Coach.SetHome();
+            coachSettled = true;
+        }
+
         void SeatKid()
         {
             var c = KidChair;
