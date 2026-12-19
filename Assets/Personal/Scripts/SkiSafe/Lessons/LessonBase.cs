@@ -247,5 +247,18 @@ namespace SkiSafe
             Vector3 look = basePos + toCam * (0.2f * k) + Vector3.down * (0.7f * k);
             rot = Quaternion.LookRotation(look - pos);
         }
+
+        /// <summary>
+        /// Stage shot that also keeps the kid in frame (results): Pip's spot shot when the kid is already in it, else the
+        /// camera on the kid from the same side, pulled back up to <paramref name="maxPull"/> × the stage distance.
+        /// </summary>
+        protected void StageShot(Vector3 basePos, float yaw, float size, Transform kid, float vfov, float maxPull, out Vector3 pos, out Quaternion rot)
+        {
+            StageShot(basePos, yaw, size, out pos, out rot);
+            if (kid == null || !kid.gameObject.activeInHierarchy) return;
+            if (LessonFraming.KidVisible(pos, rot, vfov, Cam.aspect, kid, LessonFraming.SafeRect)) return;
+            float d0 = Mathf.Max(3f, 6.2f * size / 1.15f);
+            LessonFraming.FrameKid(kid, pos - kid.position, d0 * 0.6f, d0 * maxPull, vfov, Cam.aspect, out pos, out rot);
+        }
     }
 }

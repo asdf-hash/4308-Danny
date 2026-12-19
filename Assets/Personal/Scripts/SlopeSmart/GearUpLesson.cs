@@ -313,9 +313,10 @@ namespace SlopeSmart
             if (Pip == null || !Pip.gameObject.activeSelf) return;
             // stage shot: Pip faces the camera, framed above the tips/results card
             var basePos = new Vector3(Pip.position.x, PipBaseY, Pip.position.z);
-            StageShot(basePos, Pip.eulerAngles.y, Pip.localScale.y, out var p, out var r);
+            float fov = Screen.height >= Screen.width ? 62f : 48f;
+            StageShot(basePos, Pip.eulerAngles.y, Pip.localScale.y, dressSkier, fov, 2.5f, out var p, out var r);
             MoveCamera(p, r, 4f, dt);
-            EaseFov(Screen.height >= Screen.width ? 62f : 48f, dt);
+            EaseFov(fov, dt);
         }
 
 #if UNITY_EDITOR

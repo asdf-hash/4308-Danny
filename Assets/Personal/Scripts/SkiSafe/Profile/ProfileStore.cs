@@ -137,15 +137,31 @@ namespace SkiSafe
             return true;
         }
 
-        public string ExportCode() => SaveCode.Encode(Data);
+        /// <summary>Manual save code: the PIN travels with it, the account fields never do.</summary>
+        public string ExportCode() => SaveCode.Encode(SaveCode.Strip(Data, false));
 
-        /// <summary>Replaces every profile on this device with the ones in the code, then saves.</summary>
-        public bool ImportCode(string code, out string error)
+        /// <summary>Cloud backup: no PIN, no account fields.</summary>
+        public string ExportCloudCode() => SaveCode.Encode(SaveCode.Strip(Data, true));
+
+        /// <summary>
+        /// Replaces every profile on this device with the ones in the code, then saves. The device's own account fields
+        /// are always kept; <paramref name="keepPin"/> also keeps its PIN (cloud restore).
+        /// </summary>
+        public bool ImportCode(string code, out string error, bool keepPin = false)
         {
             if (!SaveCode.TryDecode(code, out var file, out error))
             {
                 Log.Warn(Area, "import rejected: " + error);
                 return false;
+            }
+            var old = Data;
+            if (old != null)
+            {
+                file.parentMode = old.parentMode;
+                file.parentEmail = old.parentEmail;
+                file.parentPwHash = old.parentPwHash;
+                file.parentPwSalt = old.parentPwSalt;
+                if (keepPin) { file.parentPinHash = old.parentPinHash; file.parentPinSalt = old.parentPinSalt; }
             }
             Data = file;
             Log.Info(Area, "imported " + file.profiles.Count + " profile(s)");

@@ -1,0 +1,26 @@
+{
+    "name": "SkiSafeFirebase",
+    "rootNamespace": "SkiSafe.Cloud",
+    "references": [
+        "SkiSafe"
+    ],
+    "includePlatforms": [
+        "Android",
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Firebase.App.dll",
+        "Firebase.Auth.dll",
+        "Firebase.Firestore.dll",
+        "Firebase.TaskExtension.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "SKISAFE_FIREBASE"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

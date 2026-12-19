@@ -121,6 +121,9 @@ namespace SkiSafe
                 }
                 StartCoroutine(Ride(lift.Speed));
             }
+            // the operator is braking (tapped after SitBrakeAt): wait for the chair to stop at the legs. Sitting down
+            // onto a chair still sliding in sat the kid in front of the seat with her legs stretched back to it.
+            while (operatorStop && !chairAtLegs) yield return null;
             yield return SitDown();
             if (operatorStop) StartCoroutine(Ride(0f));
         }

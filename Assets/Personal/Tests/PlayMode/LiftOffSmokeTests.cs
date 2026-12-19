@@ -146,6 +146,7 @@ namespace SkiSafe.Tests
             Assert.AreEqual(1, Object.FindObjectsByType<FallTarget>().Length, "the wrong place is removed");
             Tap(lesson, LiftOffRules.MoveClear);
             yield return WaitFor(lesson, LessonPhase.Results, 60f);
+            yield return SceneSmokeTests.AssertKidInResults(lesson, "kid");
             yield return SceneSmokeTests.PolishEnd(watch);
             Assert.AreEqual(LiftOffRules.Stars(2, AgeTier.Little), p.GetStars(LiftOffRules.Lesson));
             CollectionAssert.AreEqual(new[] { LiftOffRules.StopBottom }, Run(lesson).WrongIds);
@@ -216,6 +217,7 @@ namespace SkiSafe.Tests
                 Assert.IsTrue((bool)Field(lesson, "hinted"), "replaces Big's timed hint");
                 Tap(lesson, LiftOffRules.MoveClear);
                 yield return WaitFor(lesson, LessonPhase.Results, 60f);
+                yield return SceneSmokeTests.AssertKidInResults(lesson, "kid");
                 Assert.AreEqual(3, given.Count, "one strong hint per step");
             }
             finally { StrongHint.Given -= onHint; }

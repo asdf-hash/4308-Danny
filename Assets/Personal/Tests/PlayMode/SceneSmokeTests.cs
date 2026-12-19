@@ -75,6 +75,7 @@ namespace SkiSafe.Tests
                 }
             Call(lesson, "HandleGearDone");
             yield return WaitFor(lesson, LessonPhase.Results, 15f);
+            yield return AssertKidInResults(lesson, "dressSkier");
             yield return PolishEnd(watch);
             Assert.AreEqual(3, p.GetStars(GearUpRules.Lesson), "all good + 1 wrong = 3 stars");
         }
@@ -98,6 +99,7 @@ namespace SkiSafe.Tests
                 while (t < 3f && (int)Field(lesson, "pairIndex") == k && Flow(lesson).Is(LessonPhase.Play)) { t += Time.unscaledDeltaTime; yield return null; }
             }
             yield return WaitFor(lesson, LessonPhase.Results, 15f);
+            yield return AssertKidInResults(lesson, "dressSkier");
             yield return PolishEnd(watch);
             Assert.AreEqual(GearUpRules.LittleStars(GearUpRules.Pairs.Length - 1), p.GetStars(GearUpRules.Lesson));
         }
@@ -140,6 +142,7 @@ namespace SkiSafe.Tests
             yield return Answer(lesson, FallStep.StepInTwo, FallRules.StepInSecond);
             yield return Answer(lesson, FallStep.MoveAside, FallRules.TrailSide);
             yield return WaitFor(lesson, LessonPhase.Results, 30f);
+            yield return AssertKidInResults(lesson, "kid");
             yield return PolishEnd(watch);
             Assert.IsTrue(SkisOn(lesson, false) && SkisOn(lesson, true), "both skis back on");
             Assert.AreEqual(FallRules.Stars(7, AgeTier.Big), p.GetStars(FallRules.Lesson), "7 of 9 steps first try");
@@ -168,12 +171,22 @@ namespace SkiSafe.Tests
             yield return Answer(lesson, FallStep.StepInTwo, FallRules.StepInSecond);
             yield return Answer(lesson, FallStep.MoveAside, FallRules.TrailSide);
             yield return WaitFor(lesson, LessonPhase.Results, 30f);
+            yield return AssertKidInResults(lesson, "kid");
             yield return PolishEnd(watch);
             Assert.IsTrue(SkisOn(lesson, false), "ski back on");
             Assert.AreEqual(FallRules.Stars(6, AgeTier.Little), p.GetStars(FallRules.Lesson), "6 of 7 steps first try");
         }
 
         /// <summary>Lets the results shot settle for a second, then judges the run.</summary>
+        /// <summary>At the results the kid (private Transform field <paramref name="kidField"/>) is in the upper part of the screen, above the card.</summary>
+        internal static IEnumerator AssertKidInResults(MonoBehaviour lesson, string kidField)
+        {
+            for (int i = 0; i < 240; i++) yield return null;   // the results camera eases in
+            var kid = (Transform)lesson.GetType().GetField(kidField, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(lesson);
+            Assert.IsTrue(LessonFraming.KidInFrame(Camera.main, kid, LessonFraming.LooseRect),
+                "Results: the kid is in view, viewport " + Camera.main.WorldToViewportPoint(kid.position + Vector3.up * 0.7f));
+        }
+
         internal static IEnumerator PolishEnd(PolishWatch w)
         {
             for (float t = 0; t < 1f; t += Time.unscaledDeltaTime) yield return null;

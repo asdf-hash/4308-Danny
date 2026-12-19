@@ -111,6 +111,7 @@ namespace SkiSafe
         // ───────────── the instructor on the other seat ─────────────
 
         bool coachSettled = true;   // false while he is still moving off to his spot (the Clear step waits for him: no crossing paths)
+        bool coachExiting;   // the walk out behind the cameras is running (it carries on through the Results, never snapped)
         Coroutine coachOff;   // runs on the instructor, so a phase change (StopAllCoroutines here) doesn't freeze him mid-ramp
 
         void StopCoachOff()
@@ -118,6 +119,7 @@ namespace SkiSafe
             if (coachOff != null && Coach != null) Coach.StopCoroutine(coachOff);
             coachOff = null;
             coachSettled = true;
+            coachExiting = false;
         }
 
         Vector3 CoachClearSpot => instructorSpot != null ? instructorSpot.position : LiftTopGeo.CoachSpot;
@@ -232,6 +234,7 @@ namespace SkiSafe
             if (Coach == null) return;
             StopCoachOff();
             coachSettled = false;
+            coachExiting = true;
             coachOff = Coach.StartCoroutine(CoachExitRoutine());
         }
 
@@ -277,6 +280,7 @@ namespace SkiSafe
             t.SetPositionAndRotation(LiftTopGeo.CoachOutSpot, Quaternion.LookRotation(look));
             Coach.SetHome();
             coachSettled = true;
+            coachExiting = false;
         }
 
         void SeatKid()
@@ -304,11 +308,15 @@ namespace SkiSafe
             return kid.InverseTransformPoint(c.TransformPoint(new Vector3(LiftTopGeo.KidSeatX, end.y, end.z)));
         }
 
+        /// <summary>How far down the bar still is (0..1) when the hands let go of it: about level, in front of the shoulders.</summary>
+        const float ReleaseDown = 0.55f;
+
         IEnumerator RaiseBar()
         {
             if (lift == null) yield break;
-            // the hands stay on the bar while pushing it up (the pose aimed at a fixed 75 % point before, while the bar
-            // was already further up), let go two thirds of the way and settle to the rest pose
+            // the hands stay on the bar while pushing it up to about shoulder height (ReleaseDown), then let go and
+            // settle to the rest pose while the bar swings on up by itself. Following it to the top put the hands
+            // ~0.75 m above the shoulders: arms folded overhead, upper arms twisted 158°, wrists 175° (joint probe).
             var from = pose != null ? pose.Current : default;
             for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / BarSeconds)
             {

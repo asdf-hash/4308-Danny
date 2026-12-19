@@ -121,11 +121,25 @@ namespace SkiSafe
                     if (i == 0) Confirm("reset", () => { p.ResetProgress(); store.Save(); Log.Info(Area, "progress reset " + p.id); });
                     else Confirm("delete", () => store.Remove(p.id));
                 }, UiKit.Red, UiIcon.Retry, UiIcon.Trash);
-            Buttons(new[] { Loc.Get("settings.savecode"), Loc.Get("settings.change_pin") }, -1, i =>
+            bool account = ParentLock.UsesPassword(store.Data);
+            if (account)
+                Buttons(new[] { Loc.Get("settings.cloud") }, -1, _ => CloudPanel.Open(Rebuild), null, UiIcon.Save);
+            if (account)
+                Buttons(new[] { Loc.Get("settings.savecode") }, -1, _ => SaveCodePanel.Open(Rebuild), null, UiIcon.Save);
+            else
+                Buttons(new[] { Loc.Get("settings.savecode"), Loc.Get("settings.change_pin") }, -1, i =>
+                {
+                    if (i == 0) SaveCodePanel.Open(Rebuild);
+                    else ParentGate.ChangePin(null);
+                }, null, UiIcon.Save, UiIcon.Lock);
+            if (ParentLock.CloudAvailable)
             {
-                if (i == 0) SaveCodePanel.Open(Rebuild);
-                else ParentGate.ChangePin(null);
-            }, null, UiIcon.Save, UiIcon.Lock);
+                Header("settings.parent_lock");
+                if (account)
+                    Buttons(new[] { Loc.Get("settings.use_pin") }, -1, _ => SwitchToGuest(), null, UiIcon.Lock);
+                else
+                    Buttons(new[] { Loc.Get("settings.use_account") }, -1, _ => CloudPanel.Open(Rebuild, Rebuild), null, UiIcon.Players);
+            }
         }
 
         /// <summary>Full rebuild, e.g. after a language change (titles too).</summary>
@@ -166,6 +180,15 @@ namespace SkiSafe
             store.SetActive(next.id);
             Loc.Current = next.Lang;
             Rebuild();
+        }
+
+        /// <summary>Account -> guest: sign out, drop the password, ask for a new PIN.</summary>
+        void SwitchToGuest()
+        {
+            CloudAccount.Current.SignOut();
+            ParentLock.EnterGuestMode(ProfileStore.Default.Data);
+            ProfileStore.Default.Save();
+            ParentGate.ChangePin(Rebuild);
         }
 
         void SkipLevel()

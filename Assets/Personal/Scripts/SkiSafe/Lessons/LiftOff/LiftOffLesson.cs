@@ -159,21 +159,24 @@ namespace SkiSafe
             Say("lift_off.coach.finale");
             if (Coach != null && Coach.Gestures != null) Coach.Gestures.Wave(3f);
             Cruise(RideSpeed);   // the next chair comes in over the empty ramp
+            // he walks out behind the cameras while the finale plays (nothing waits for him: the walk takes ~4.7 s and
+            // runs on into the results, where he is already behind the camera)
+            bool leaving = false;
             for (float t = 0; t < 6f; t += Time.unscaledDeltaTime)
             {
+                if (!leaving && t > 0.9f) { leaving = true; CoachExit(); }
                 if (t > 4f && !(Coach != null && Coach.IsTalking)) break;
                 yield return null;
             }
             yield return WaitTalk(6f);
-            CoachExit();   // out of the end shots
-            for (float w = 0; !coachSettled && w < 6f; w += Time.unscaledDeltaTime) yield return null;
+            if (!leaving) CoachExit();
             Flow.Go(LessonPhase.Results);
         }
 
         void ShowResults()
         {
             ClearStep();
-            if (!coachSettled) { StopCoachOff(); FinishCoachExit(); }   // (skipped Finale): he is out of the shot anyway
+            if (!coachSettled && !coachExiting) { StopCoachOff(); FinishCoachExit(); }   // (skipped Finale): he is out of the shot anyway
             Hold();
             if (lift != null) lift.Speed = 0f;
             PlacePipAtSpot();
@@ -233,9 +236,10 @@ namespace SkiSafe
             }
             if (Pip == null || !Pip.gameObject.activeSelf) return;
             var basePos = new Vector3(Pip.position.x, PipBaseY, Pip.position.z);
-            StageShot(basePos, Pip.eulerAngles.y, Pip.localScale.y, out var p, out var rr);
+            float fov = Screen.height >= Screen.width ? 62f : 48f;
+            StageShot(basePos, Pip.eulerAngles.y, Pip.localScale.y, kid, fov, 1.25f, out var p, out var rr);   // small pull: the instructor waits behind this camera
             MoveCamera(p, rr, 4f, dt);
-            EaseFov(Screen.height >= Screen.width ? 62f : 48f, dt);
+            EaseFov(fov, dt);
         }
 
         // ───────────── sound (2D, no falloff on WebGL) ─────────────

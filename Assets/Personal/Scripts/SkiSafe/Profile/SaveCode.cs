@@ -14,6 +14,16 @@ namespace SkiSafe
     {
         public const string Prefix = "SKI1-";
 
+        /// <summary>Copy without the account fields (and, for the cloud, without the PIN): nothing that guards the settings leaves the device.</summary>
+        public static SaveFile Strip(SaveFile file, bool alsoPin)
+        {
+            var c = JsonUtility.FromJson<SaveFile>(JsonUtility.ToJson(file));
+            c.parentMode = 0;
+            c.parentEmail = c.parentPwHash = c.parentPwSalt = "";
+            if (alsoPin) c.parentPinHash = c.parentPinSalt = "";
+            return c;
+        }
+
         public static string Encode(SaveFile file)
         {
             var json = Encoding.UTF8.GetBytes(JsonUtility.ToJson(file));

@@ -232,7 +232,6 @@ namespace SkiSafe
             ClearStep();
             if (lift != null) lift.Speed = 0f;
             PlacePipAtSpot();
-            CutCamera();   // the finale camera was out by the riding chair: cut to the results shot, no swing
             resultStars = run != null ? run.Stars : StarRules.Max;
             AwardStars(resultStars);
             RenderResults(true);
@@ -278,18 +277,28 @@ namespace SkiSafe
                 {
                     // stay put and watch the chair ride up the line
                     pos = rideCamPos;
-                    Vector3 look = Vector3.Lerp(pos + Cam.transform.forward * 4f, kid.position + Vector3.up * 0.6f, 0.85f);
-                    rot = Quaternion.LookRotation(look - pos);
+                    rot = Quaternion.LookRotation(kid.position + Vector3.up * 0.6f - pos);   // always on the kid, riding away
                 }
                 MoveCamera(pos, rot, camMode == CamMode.Ride ? 2f : 3f, dt);
                 EaseFov(Mathf.Clamp(VerticalFov(lessonHFov, Cam.aspect), 35f, 100f), dt);
                 return;
             }
             if (Pip == null || !Pip.gameObject.activeSelf) return;
+            // results: the kid is up the line on the stopped chair, far from Pip's spot: the camera stays on the kid
+            // (from where the finale camera stood), in the upper part of the screen above the card. Pip is drawn by his own camera.
+            float fov = Screen.height >= Screen.width ? 62f : 48f;
+            if (kid != null)
+            {
+                Vector3 away = rideCamPos == Vector3.zero ? -kid.forward : rideCamPos - kid.position;
+                LessonFraming.FrameKid(kid, away, 6f, 20f, fov, Cam.aspect, out var kp, out var kr);
+                MoveCamera(kp, kr, 3f, dt);
+                EaseFov(fov, dt);
+                return;
+            }
             var basePos = new Vector3(Pip.position.x, PipBaseY, Pip.position.z);
             StageShot(basePos, Pip.eulerAngles.y, Pip.localScale.y, out var p, out var r);
             MoveCamera(p, r, 4f, dt);
-            EaseFov(Screen.height >= Screen.width ? 62f : 48f, dt);
+            EaseFov(fov, dt);
         }
 
         // ───────────── sound (2D, no falloff on WebGL) ─────────────

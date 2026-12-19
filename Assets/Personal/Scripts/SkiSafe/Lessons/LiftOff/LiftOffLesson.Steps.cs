@@ -187,13 +187,14 @@ namespace SkiSafe
                 case LiftOffStep.Stand:
                     Say(LiftOffRules.GoodKey(s, Tier));
                     yield return StandAndGlide();
-                    // the instructor is on his way to his spot: let him arrive before "where now?" (the kid's turn to the
-                    // clear spot must never cross his way)
-                    for (float w = 0; !coachSettled && w < 10f; w += Time.unscaledDeltaTime) yield return null;
+                    // the instructor is still on his way to his spot: "where now?" starts right away, he keeps walking
+                    // (only the kid's own move to the clear spot waits for him, below)
                     break;
                 case LiftOffStep.Clear:
                     RemoveClearSpots();
                     Say(LiftOffRules.GoodKey(s, Tier));
+                    // the kid's turn to the clear spot must never cross his way: only this move waits for him (normally he arrived long ago)
+                    for (float w = 0; !coachSettled && w < 10f; w += Time.unscaledDeltaTime) yield return null;
                     yield return MoveClear();
                     break;
             }

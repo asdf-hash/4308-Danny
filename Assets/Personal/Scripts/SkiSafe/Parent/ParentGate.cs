@@ -29,7 +29,16 @@ namespace SkiSafe
         SaveFile Save => ProfileStore.Default.Data;
 
         /// <summary>Asks for the PIN (or has the parent create one if none is set yet).</summary>
-        public static ParentGate Ask(Action onPass, Action onCancel = null) => Open(onPass, onCancel, false);
+        public static void Ask(Action onPass, Action onCancel = null)
+        {
+            var save = ProfileStore.Default.Data;
+            if (ParentLock.UsesPassword(save)) PasswordGate.Ask(onPass, onCancel);
+            else if (ParentLock.NeedsChoice(save)) ParentSetupChoice.Open(onPass, onCancel);
+            else AskPin(onPass, onCancel);
+        }
+
+        /// <summary>The PIN keypad (guest mode).</summary>
+        public static ParentGate AskPin(Action onPass, Action onCancel = null) => Open(onPass, onCancel, false);
 
         /// <summary>From the settings (already past the gate): type a new PIN twice.</summary>
         public static ParentGate ChangePin(Action onDone) => Open(onDone, onDone, true);

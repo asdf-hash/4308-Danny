@@ -110,3 +110,18 @@ InitTestScene*.unity*
 
 # voice clip generator
 Tools/voice/.venv/
+
+# Firebase SDK + config (user's local import; a plugin is over GitHub's 100 MB limit, config holds API keys)
+/[Aa]ssets/Firebase/
+/[Aa]ssets/Firebase.meta
+/[Aa]ssets/Plugins/
+/[Aa]ssets/Plugins.meta
+/[Aa]ssets/ExternalDependencyManager/
+/[Aa]ssets/ExternalDependencyManager.meta
+/[Aa]ssets/StreamingAssets/
+/[Aa]ssets/StreamingAssets.meta
+/[Aa]ssets/Editor Default Resources/
+/[Aa]ssets/Editor Default Resources.meta
+/[Aa]ssets/google-services.json*
+/[Aa]ssets/GoogleService-Info.plist*
+/ProjectSettings/GvhProjectSettings.xml

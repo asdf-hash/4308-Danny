@@ -215,9 +215,10 @@ namespace SkiSafe
             }
             if (Pip == null || !Pip.gameObject.activeSelf) return;
             var basePos = new Vector3(Pip.position.x, PipBaseY, Pip.position.z);
-            StageShot(basePos, Pip.eulerAngles.y, Pip.localScale.y, out var p, out var r);
+            float fov = Screen.height >= Screen.width ? 62f : 48f;
+            StageShot(basePos, Pip.eulerAngles.y, Pip.localScale.y, kid, fov, 3f, out var p, out var r);
             MoveCamera(p, r, 4f, dt);
-            EaseFov(Screen.height >= Screen.width ? 62f : 48f, dt);
+            EaseFov(fov, dt);
         }
     }
 }
