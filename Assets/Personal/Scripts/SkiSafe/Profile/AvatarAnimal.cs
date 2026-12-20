@@ -11,5 +11,6 @@ namespace SkiSafe
         Moose = 5,
         Beaver = 6,
         Raccoon = 7,
+        Deer = 8,
     }
 }

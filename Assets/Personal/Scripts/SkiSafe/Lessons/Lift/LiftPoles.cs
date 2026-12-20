@@ -18,10 +18,10 @@ namespace SkiSafe
         /// <summary>Extra outward tilt per pole (left pole to the left, right pole to the right).</summary>
         public float TipOut = DefaultOut;
         public static readonly Vector3 DefaultTip = new Vector3(0, -1f, -0.3f);
-        /// <summary>Seated on the chair: tips forward and down, out over the skis (hanging down they went through the thigh and seat).</summary>
-        public static readonly Vector3 SeatedTip = new Vector3(0, -0.55f, 1f);
-        /// <summary>Holder's hand on the lowered bar: tips out to the side and back, a little down (over the empty seat beside the holder).</summary>
-        public static readonly Vector3 BarTip = new Vector3(0.7f, -0.5f, -0.4f);
+        /// <summary>Seated on the chair: hanging straight down (user: "the sticks should hang straight down"); the leg clearance swings them just off the thighs / shins.</summary>
+        public static readonly Vector3 SeatedTip = new Vector3(0, -1f, 0.02f);
+        /// <summary>Holder's hand on the lowered bar: hanging straight down too, like <see cref="SeatedTip"/>.</summary>
+        public static readonly Vector3 BarTip = SeatedTip;
         public const float DefaultOut = 0.12f;
         /// <summary>Gap kept between a shaft and the holder's thighs / shins (m at scale 1, from the bone line: leg radius + shaft).</summary>
         public const float LegClearance = 0.1f;

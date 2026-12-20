@@ -14,9 +14,16 @@ namespace SkiSafe
 
         public static void Build(Camera cam)
         {
-            var tex = Resources.Load<Texture2D>(Picture);
-            if (cam == null || tex == null) { Log.Warn("boot", "no menu backdrop (Resources/" + Picture + ")"); return; }
-            var canvas = new GameObject("Boot Backdrop", typeof(Canvas)).GetComponent<Canvas>();
+            var rt = Build(cam, Picture, "Boot Backdrop");
+            if (rt != null) Focus(rt);
+        }
+
+        /// <summary>A picture filling the screen behind the 3D scene (cropped, never stretched); null if it is missing. Set its pivot to choose the crop.</summary>
+        public static RectTransform Build(Camera cam, string picture, string name)
+        {
+            var tex = Resources.Load<Texture2D>(picture);
+            if (cam == null || tex == null) { Log.Warn("ui", "no backdrop picture (Resources/" + picture + ")"); return null; }
+            var canvas = new GameObject(name, typeof(Canvas)).GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = cam;
             canvas.planeDistance = Distance;
@@ -28,7 +35,7 @@ namespace SkiSafe
             var fit = rt.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectRatio = (float)tex.width / tex.height;
             fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-            Focus(rt);
+            return rt;
         }
 
         /// <summary>Which part survives the crop: the pivot is the point of the picture that stays put.</summary>

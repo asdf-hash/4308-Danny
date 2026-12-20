@@ -29,10 +29,18 @@ MonoBehaviour:
     en: HOME
     fr: ACCUEIL
     zh: "\u4E3B\u9875"
+  - key: ui.back
+    en: Back
+    fr: Retour
+    zh: "\u8FD4\u56DE"
   - key: ui.start
     en: START!
     fr: C'EST PARTI!
     zh: "\u5F00\u59CB\uFF01"
+  - key: ui.rotate
+    en: Turn your phone sideways
+    fr: "Tourne ton t\xE9l\xE9phone sur le c\xF4t\xE9"
+    zh: "\u8BF7\u628A\u624B\u673A\u6A2A\u8FC7\u6765"
   - key: ui.play_again
     en: PLAY AGAIN
     fr: REJOUER
@@ -313,6 +321,10 @@ MonoBehaviour:
     en: "Forgot PIN? What is {0} \xD7 {1}?"
     fr: "NIP oubli\xE9? Combien font {0} \xD7 {1}?"
     zh: "\u5FD8\u8BB0\u5BC6\u7801\uFF1F{0} \xD7 {1} \u7B49\u4E8E\u591A\u5C11\uFF1F"
+  - key: parent.gate.question_pw
+    en: "Forgot password? What is {0} \xD7 {1}?"
+    fr: "Mot de passe oubli\xE9? Combien font {0} \xD7 {1}?"
+    zh: "\u5FD8\u8BB0\u5BC6\u7801\uFF1F{0} \xD7 {1} \u7B49\u4E8E\u591A\u5C11\uFF1F"
   - key: parent.gate.wrong
     en: Not quite. Here's a new one.
     fr: "Pas tout \xE0 fait. En voici un autre."
@@ -437,6 +449,130 @@ MonoBehaviour:
     en: Change PIN
     fr: Changer le NIP
     zh: "\u4FEE\u6539\u5BC6\u7801"
+  - key: settings.cloud
+    en: Cloud save
+    fr: Sauvegarde en ligne
+    zh: "\u4E91\u5B58\u6863"
+  - key: cloud.help
+    en: Back up all players to your account or restore them on this device.
+    fr: 
+    zh: 
+  - key: cloud.signin_help
+    en: Sign in with a grown-up's email to back up progress online.
+    fr: 
+    zh: 
+  - key: cloud.signed_in
+    en: Signed in as {0}
+    fr: 
+    zh: 
+  - key: cloud.sign_in
+    en: Sign in
+    fr: 
+    zh: 
+  - key: cloud.create
+    en: Create account
+    fr: 
+    zh: 
+  - key: cloud.sign_out
+    en: Sign out
+    fr: 
+    zh: 
+  - key: cloud.backup
+    en: Back up now
+    fr: 
+    zh: 
+  - key: cloud.restore
+    en: Restore
+    fr: 
+    zh: 
+  - key: cloud.restore_again
+    en: Tap again
+    fr: 
+    zh: 
+  - key: cloud.restore_confirm
+    en: This replaces every player on this device. Tap Restore again.
+    fr: 
+    zh: 
+  - key: cloud.backed_up
+    en: Backed up!
+    fr: 
+    zh: 
+  - key: cloud.restored
+    en: Progress restored!
+    fr: 
+    zh: 
+  - key: cloud.none
+    en: No backup found.
+    fr: 
+    zh: 
+  - key: cloud.fill_in
+    en: Type an email and a password.
+    fr: 
+    zh: 
+  - key: cloud.working
+    en: One moment...
+    fr: 
+    zh: 
+  - key: cloud.failed
+    en: That didn't work.
+    fr: 
+    zh: 
+  - key: settings.parent_lock
+    en: Grown-ups lock
+    fr: 
+    zh: 
+  - key: settings.use_pin
+    en: Use PIN instead (signs out)
+    fr: 
+    zh: 
+  - key: settings.use_account
+    en: Use account password
+    fr: 
+    zh: 
+  - key: parent.choice.help
+    en: How should the grown-ups lock work? An account lets you back up progress online. Without one nothing leaves this device.
+    fr: 
+    zh: 
+  - key: parent.choice.pin
+    en: Use without account (PIN)
+    fr: 
+    zh: 
+  - key: parent.choice.account
+    en: Sign in / create account
+    fr: 
+    zh: 
+  - key: parent.pw.enter
+    en: Enter your account password.
+    fr: 
+    zh: 
+  - key: parent.pw.wrong
+    en: That password is not right.
+    fr: 
+    zh: 
+  - key: parent.pw.forgot
+    en: Forgot password?
+    fr: 
+    zh: 
+  - key: parent.pw.reset
+    en: Email me a reset link
+    fr: 
+    zh: 
+  - key: parent.pw.reset_sent
+    en: Reset email sent. Check your inbox.
+    fr: 
+    zh: 
+  - key: parent.pw.reset_failed
+    en: Could not send the email. Are you online?
+    fr: 
+    zh: 
+  - key: parent.pw.checking
+    en: Checking...
+    fr: 
+    zh: 
+  - key: cloud.password_short
+    en: Password needs {0} or more characters.
+    fr: 
+    zh: 
   - key: settings.savecode.help
     en: 'Copy this code to keep progress safe or move it to another device. To load a code: paste it in the box and press Import.'
     fr: "Copiez ce code pour garder la progression en s\xE9curit\xE9 ou la transf\xE9rer sur un autre appareil. Pour charger un code : collez-le dans la case et appuyez sur Importer."
@@ -501,6 +637,10 @@ MonoBehaviour:
     en: Raccoon
     fr: Raton laveur
     zh: "\u6D63\u718A"
+  - key: avatar.deer
+    en: Deer
+    fr: Cerf
+    zh: "\u5C0F\u9E7F"
   - key: lost.rule.default.name
     en: 'Default: on a trail wait at the side; at the base tell the lift operator'
     fr: "Par d\xE9faut : sur une piste, attendre sur le c\xF4t\xE9; en bas, aller voir le pr\xE9pos\xE9 au remonte-pente"

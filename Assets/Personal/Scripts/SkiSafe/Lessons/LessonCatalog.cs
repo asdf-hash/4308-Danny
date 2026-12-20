@@ -1,6 +1,10 @@
 namespace SkiSafe
 {
-    /// <summary>The lesson spots on the map hub, in final game order. Only lessons with a scene are playable.</summary>
+    /// <summary>
+    /// The lesson spots on the map hub, in final game order. Only lessons with a scene are playable, and each one opens
+    /// only once the lesson before it is complete (has stars, as every finished run earns at least one, or was skipped by
+    /// a grown-up in settings).
+    /// </summary>
     public static class LessonCatalog
     {
         public struct Spot
@@ -22,5 +26,20 @@ namespace SkiSafe
             new Spot("slope", null),
             new Spot("help", null),
         };
+
+        /// <summary>Spot i can be played: it has a scene and it is the first, or the spot before it has stars.</summary>
+        public static bool IsOpen(int i, ProfileData profile)
+        {
+            if (i < 0 || i >= Spots.Length || !Spots[i].Playable) return false;
+            return i == 0 || IsComplete(i - 1, profile);
+        }
+
+        /// <summary>Unlock entry a grown-up's "skip this level" leaves (opens the next level, gives no stars).</summary>
+        public static string SkippedKey(string lesson) => "skipped." + lesson;
+
+        /// <summary>Spot i has been finished at least once, or a grown-up skipped it.</summary>
+        public static bool IsComplete(int i, ProfileData profile) =>
+            profile != null && i >= 0 && i < Spots.Length
+            && (profile.GetStars(Spots[i].id) > 0 || profile.IsUnlocked(SkippedKey(Spots[i].id)));
     }
 }

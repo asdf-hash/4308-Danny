@@ -31,6 +31,9 @@ namespace SkiSafe
             public Transform root, mid, tip, target, hint;
             public float length, lengthScale = 1;
             public Vector3 alongLocal, faceLocal;          // hand bone axes in its own local frame
+            public Quaternion liveMidBody;                  // forearm rotation in character space after last frame's solve
+            public Vector3 liveForeBody;                    // forearm direction (elbow → wrist) after last frame's solve, character space
+            public bool haveLive;
             public Quaternion restRoot, restMid, restTip;   // bind pose, restored every frame
             public Vector3 restRootPos, restMidPos, restTipPos;
             public bool driven, orient;
@@ -299,7 +302,7 @@ namespace SkiSafe
                 Vector3 o = Vector3.ProjectOnPlane(a.root.position - transform.position, Vector3.up).normalized;
                 // elbow down and in (toward the body), slightly back along the pointing line
                 Vector3 back = Vector3.ProjectOnPlane(dir, Vector3.up);
-                a.goalHint = sh + dir * (0.4f * L) + (o * 0.05f - Vector3.up * 0.75f - back * 0.2f) * L;
+                a.goalHint = sh + dir * (0.4f * L) + (o * 0.05f - Vector3.up * 0.75f - back * 0.1f) * L;   // back 0.2: upper arm rolled 102°
                 // fingers along the line, back of the hand up (the arm on the target's side never crosses the body)
                 a.orient = true;
                 a.goalAlong = dir;
@@ -342,8 +345,14 @@ namespace SkiSafe
             {
                 // world rotation that maps the hand's measured axes onto the wanted ones
                 var rest = Quaternion.LookRotation(a.alongLocal, a.faceLocal);
-                var want = Quaternion.LookRotation(a.goalAlong.normalized, a.goalFace.normalized);
+                Vector3 along = a.goalAlong.normalized;
+                along = LimitBend(a, body, along);
+                var want = Quaternion.LookRotation(along, LimitRoll(a, body, along, a.goalFace.normalized));
                 a.curRot = Quaternion.Slerp(a.curRot, Quaternion.Inverse(body.rotation) * want * Quaternion.Inverse(rest), k);
+                // the eased hand lags the forearm when a gesture starts (the wrist rolled 127° for a few frames): limit it too
+                Vector3 curAlong = body.rotation * a.curRot * a.alongLocal, curFace = body.rotation * a.curRot * a.faceLocal;
+                curAlong = LimitBend(a, body, curAlong.normalized);
+                a.curRot = Quaternion.Inverse(body.rotation) * Quaternion.LookRotation(curAlong, LimitRoll(a, body, curAlong, curFace)) * Quaternion.Inverse(rest);
                 a.rotWeight = Mathf.MoveTowards(a.rotWeight, 1, dt * BlendSpeed);
             }
             else a.rotWeight = Mathf.MoveTowards(a.rotWeight, 0, dt * BlendSpeed);
@@ -387,8 +396,29 @@ namespace SkiSafe
         /// <summary>Log arm positions once a second while an arm is engaged (off by default; for tuning poses).</summary>
         public bool Diagnostics;
         float nextDiag;
+        Vector3 LimitBend(Arm a, Transform body, Vector3 along) =>
+            a.haveLive ? HandLimits.Bend(body.TransformDirection(a.liveForeBody).normalized, along, false) : along;
+
+        /// <summary>Hand roll limited around its natural roll: the bind hand (carried by last frame's forearm) swung the
+        /// shortest way onto <paramref name="along"/>, the same reference the joint probe measures twist from.</summary>
+        Vector3 LimitRoll(Arm a, Transform body, Vector3 along, Vector3 face)
+        {
+            if (!a.haveLive) return face;
+            Quaternion handBind = body.rotation * a.liveMidBody * a.restTip;
+            Vector3 bindAlong = handBind * a.alongLocal, bindFace = handBind * a.faceLocal;
+            return HandLimits.Roll(Quaternion.FromToRotation(bindAlong, along) * bindFace, along, face);
+        }
+
         void LateUpdate()
         {
+            // the rig has solved by now: remember each forearm's rotation for next frame's hand-roll limit
+            foreach (var arm in new[] { right, left })
+                if (arm != null)
+                {
+                    arm.liveMidBody = Quaternion.Inverse(transform.rotation) * arm.mid.rotation;
+                    arm.liveForeBody = transform.InverseTransformDirection(arm.tip.position - arm.mid.position);
+                    arm.haveLive = true;
+                }
             if (!Diagnostics || Time.unscaledTime < nextDiag) return;
             nextDiag = Time.unscaledTime + 1f;
             foreach (var (a, n) in new[] { (right, "R"), (left, "L") })

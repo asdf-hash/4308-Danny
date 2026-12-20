@@ -17,7 +17,7 @@ namespace SkiSafe
         AvatarAnimal animal = AvatarAnimal.Fox;
         int color;
         AgeTier tier = AgeTier.Little;
-        readonly List<(AvatarAnimal a, Button b)> animalButtons = new List<(AvatarAnimal, Button)>();
+        readonly List<(AvatarAnimal a, Image ring)> animalButtons = new List<(AvatarAnimal, Image)>();
         readonly List<(int c, Image ring, Button b)> colorButtons = new List<(int, Image, Button)>();
         Button littleButton, bigButton;
         RectTransform preview;
@@ -41,14 +41,24 @@ namespace SkiSafe
             UiKit.Panel(card);
             UiKit.TitleTab(card, Loc.Get("boot.new_player"), UiKit.Blue, 600, 116);
 
-            // animals: 4 x 2
-            var animals = (AvatarAnimal[])Enum.GetValues(typeof(AvatarAnimal));
+            // animals: 4 x 2 portraits, gold ring on the chosen one
+            var animals = AvatarBadge.Pickable;
             for (int i = 0; i < animals.Length; i++)
             {
                 var a = animals[i];
-                var cell = UiKit.Box(card, "Animal " + a, new Vector2(0.5f, 1), new Vector2(-345 + (i % 4) * 230, -200 - (i / 4) * 150), new Vector2(210, 130));
-                var b = UiKit.Button(cell, UiKit.Neutral, Loc.Get(AvatarBadge.NameKey(a)), 36, () => { animal = a; Refresh(); });
-                animalButtons.Add((a, b));
+                var cell = UiKit.Box(card, "Animal " + a, new Vector2(0.5f, 1), new Vector2(-345 + (i % 4) * 230, -215 - (i / 4) * 150), new Vector2(130, 130));
+                var ringRt = UiKit.Fill(cell, "Ring");
+                ringRt.offsetMin = new Vector2(-10, -10);
+                ringRt.offsetMax = new Vector2(10, 10);
+                var ring = UiKit.Image(ringRt, Color.white, UiSprites.Disc(UiTheme.Gold));
+                var disc = UiKit.Image(UiKit.Fill(cell, "Disc"), Color.white, UiSprites.Disc(UiTheme.Cream), true);
+                if (AvatarBadge.AddPicture(cell, a, 7) == null)
+                    UiKit.Text(cell, Loc.Get(AvatarBadge.NameKey(a)), 30, UiTheme.Ink);
+                var b = cell.gameObject.AddComponent<Button>();
+                b.targetGraphic = disc;
+                UiPress.Add(cell.gameObject);
+                b.onClick.AddListener(() => { animal = a; Refresh(); });
+                animalButtons.Add((a, ring));
             }
 
             // colours
@@ -95,7 +105,7 @@ namespace SkiSafe
         void Refresh()
         {
             var store = ProfileStore.Default;
-            foreach (var (a, b) in animalButtons) UiKit.Recolor(b, a == animal ? UiKit.Blue : UiKit.Neutral);
+            foreach (var (a, ring) in animalButtons) ring.enabled = a == animal;
             foreach (var (c, ring, b) in colorButtons)
             {
                 bool taken = store.IsAvatarTaken(new ProfileAvatar(animal, c));

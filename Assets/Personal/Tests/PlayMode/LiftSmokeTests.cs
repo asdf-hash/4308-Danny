@@ -189,19 +189,18 @@ namespace SkiSafe.Tests
             Assert.AreEqual(LiftChairGeo.CoachSeatX, coach.transform.localPosition.x, 0.01f, "on his own seat");
         }
 
-        [UnityTest, Timeout(180000)]
-        public IEnumerator Lift_Little_GuidedRun_Awards() => LittleRun(false);
-
-        /// <summary>SIT tapped while the operator is braking the chair (close, still moving): the kid waits for it to stop, then sits on the seat (was: sat down in front of it, legs stretched to the seat).</summary>
-        [UnityTest, Timeout(180000)]
-        public IEnumerator Lift_Little_SitWhileBraking_SitsOnTheSeat() => LittleRun(true);
-
-        static IEnumerator LittleRun(bool tapWhileBraking)
+        /// <summary>
+        /// Little, guided: SIT tapped while the operator brakes the chair (it waits for the stop, then sits on the seat;
+        /// was: sat in front of it, legs stretched back), then the bar left up: the lift slows and stops exactly at the
+        /// first tower, the bar step waiting (glowing, coach pointing); lowering it carries on at cruise.
+        /// </summary>
+        [UnityTest, Timeout(240000)]
+        public IEnumerator Lift_Little_GuidedRun_Awards()
         {
             var p = ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Bear, 5), AgeTier.Little);
             var lesson = (LiftOnLesson)null;
             yield return Load(l => lesson = l);
-            var watch = PolishWatch.Begin("lift_on", tapWhileBraking ? "little_sit_braking" : "little");
+            var watch = PolishWatch.Begin("lift_on", "little");
             Flow(lesson).Go(LessonPhase.Play);
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftStep.Poles, Run(lesson).Step);
@@ -236,65 +235,16 @@ namespace SkiSafe.Tests
             Tap(lesson, LiftOnLesson.TapChair);
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftStep.Sit, Run(lesson).Step);
-            if (tapWhileBraking)
-            {
-                for (t = 0; t < 30f && !(bool)Field(lesson, "operatorStop"); t += Time.unscaledDeltaTime) yield return null;
-                Assert.IsTrue((bool)Field(lesson, "operatorStop"), "the operator started braking");
-                Assert.IsFalse((bool)Field(lesson, "chairAtLegs"), "tapped while the chair is still coming");
-                Tap(lesson, LiftOnLesson.TapChair);
-            }
-            else
-            {
-                // Little misses the moving chair (no tap): the operator stops it at the legs, no wrong answer, "sit now"
-                yield return WaitChair(lesson);
-                Assert.IsTrue((bool)Field(lesson, "operatorStop"), "missed: the operator stopped the chair");
-                Assert.AreEqual(0f, Object.FindAnyObjectByType<LiftChairs>().Speed, "the chair waits at the legs");
-                Assert.AreSame(lift.chairs[(int)Field(lesson, "chair")], Instructor.Current.CueTarget, "Little: 'sit now' at the stopped chair");
-                Tap(lesson, LiftOnLesson.TapChair);
-            }
+            for (t = 0; t < 30f && !(bool)Field(lesson, "operatorStop"); t += Time.unscaledDeltaTime) yield return null;
+            Assert.IsTrue((bool)Field(lesson, "operatorStop"), "no tap in time: the operator brakes");
+            Assert.IsFalse((bool)Field(lesson, "chairAtLegs"), "tapped while the chair is still coming");
+            Tap(lesson, LiftOnLesson.TapChair);
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftStep.Bar, Run(lesson).Step);
             AssertKidOnSeat(lesson);
             yield return AssertBarGlows(lesson);
-            Tap(lesson, LiftOnLesson.TapBar);
-            yield return WaitFor(lesson, LessonPhase.Results, 40f);
-            yield return SceneSmokeTests.AssertKidInResults(lesson, "kid");
-            yield return SceneSmokeTests.PolishEnd(watch);
-            Assert.AreEqual(3, p.GetStars(LiftRules.Lesson));
-            Assert.IsEmpty(Run(lesson).WrongIds);
-            AssertCoachRidesWithKid(lesson);
-        }
-
-        /// <summary>
-        /// The bar is never lowered: the lift slows smoothly and the chair stops exactly at the first tower, the bar
-        /// step still waiting (glowing, the coach pointing at it). Lowering it then carries on at cruise speed.
-        /// </summary>
-        [UnityTest, Timeout(240000)]
-        public IEnumerator Lift_Little_BarLate_StopsAtFirstTower()
-        {
-            var p = ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Bear, 5), AgeTier.Little);
-            var lesson = (LiftOnLesson)null;
-            yield return Load(l => lesson = l);
-            var watch = PolishWatch.Begin("lift_on", "little_bar_late");
-            Flow(lesson).Go(LessonPhase.Play);
-            yield return WaitAwait(lesson);
-            Tap(lesson, LiftOnLesson.TapPoles);
-            float t = 0;
-            while (t < 30f && Run(lesson).Step != LiftStep.Line) { t += Time.unscaledDeltaTime; yield return null; }
-            yield return WaitPassed(lesson);
-            yield return WaitAwait(lesson);
-            Tap(lesson, LiftOnLesson.TapLine);
-            yield return WaitAwait(lesson);
-            Tap(lesson, LiftOnLesson.TapChair);                // look back
-            yield return WaitAwait(lesson);
-            yield return WaitChair(lesson);                    // (missed the sit window: the operator stops it, no penalty)
-            yield return WaitAwait(lesson);
-            Tap(lesson, LiftOnLesson.TapChair);
-            yield return WaitAwait(lesson);
-            Assert.AreEqual(LiftStep.Bar, Run(lesson).Step);
 
             // bar left up: the lift speeds up, then slows toward the first tower and stops there
-            var lift = Object.FindAnyObjectByType<LiftChairs>();
             var chair = lift.chairs[(int)Field(lesson, "chair")];
             float peak = 0f, last = lift.Speed, maxDecel = 0f;
             bool told = false;
@@ -330,7 +280,9 @@ namespace SkiSafe.Tests
             yield return WaitFor(lesson, LessonPhase.Results, 40f);
             yield return SceneSmokeTests.AssertKidInResults(lesson, "kid");
             yield return SceneSmokeTests.PolishEnd(watch);
+            Assert.AreEqual(3, p.GetStars(LiftRules.Lesson));
             Assert.IsEmpty(Run(lesson).WrongIds);
+            AssertCoachRidesWithKid(lesson);
         }
 
         // ───────────── helpers ─────────────

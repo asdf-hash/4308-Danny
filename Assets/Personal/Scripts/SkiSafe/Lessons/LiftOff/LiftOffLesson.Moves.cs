@@ -324,8 +324,8 @@ namespace SkiSafe
                 lift.SetBar(chair, down);
                 if (seated && pose != null)
                 {
-                    var push = SkierPose.Lerp(from, LiftOffPoses.PushBar(seatHips, seatTop, BarHandsPoint(down)), Mathf.SmoothStep(0, 1, Mathf.Clamp01(t / 0.25f)));
-                    pose.Set(SkierPose.Lerp(push, LiftOffPoses.BarUp(seatHips, seatTop), Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.6f, 1f, t))));
+                    var push = SkierPose.Lerp(from, LiftOffPoses.PushBar(seatHips, seatTop, BarHandsPoint(Mathf.Max(down, ReleaseDown))), Mathf.SmoothStep(0, 1, Mathf.Clamp01(t / 0.25f)));
+                    pose.Set(SkierPose.Lerp(push, LiftOffPoses.BarUp(seatHips, seatTop), Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.4f, 0.85f, t))));
                 }
                 yield return null;
             }

@@ -4,10 +4,10 @@ using UnityEngine.UI;
 namespace SkiSafe
 {
     /// <summary>
-    /// Map hub stub (milestone 1c): lesson spots on a path with the active player's stars per spot; only
-    /// lessons with a scene (Gear Up) can be opened, the rest show as "soon". The player's avatar and Pip stand
-    /// by the first spot. Placeholder look (no map art yet): sky background, snow band, coloured discs.
-    /// Portrait = path goes down the screen, landscape = across.
+    /// The level selector: the painted mountain (<see cref="MapArt"/>) with one round picture icon per lesson standing
+    /// on the painted trail, bottom to top, the active player's stars above each and its name on a ribbon below.
+    /// Lessons with a scene open (Pip pops out of the icon first); the rest are greyed with a lock, "soon".
+    /// The game is played in landscape (<see cref="RotateCard"/> asks phones held upright to turn).
     /// </summary>
     public class MapHub : MonoBehaviour
     {
@@ -54,107 +54,126 @@ namespace SkiSafe
             if (Time.unscaledTime >= pollAt) { pollAt = Time.unscaledTime + 0.5f; MotionPermission.Poll(); }
         }
 
+        const float SpotSize = 150f;
+
         void Build()
         {
-            bool portrait = Screen.height >= Screen.width;
             canvas = UiKit.Canvas("Map UI", 10);
             var root = canvas.transform;
-            UiKit.Image(UiKit.Rect(root, "Snow", Vector2.zero, new Vector2(1, 0.45f)), new Color(0.95f, 0.97f, 1f));
+            if (backdrop == null)
+            {
+                backdrop = BootBackdrop.Build(cam, MapArt.Picture, "Map Backdrop");
+                if (backdrop != null) backdrop.pivot = MapArt.Focus;
+            }
+            if (backdrop == null) UiKit.Image(UiKit.Rect(root, "Snow", Vector2.zero, new Vector2(1, 0.45f)), new Color(0.95f, 0.97f, 1f));
 
-            var titleHolder = UiKit.Box(UiKit.SafeRoot(root), "Title", new Vector2(0.5f, 1), new Vector2(0, -100), new Vector2(700, 0));
-            UiKit.TitleTab(titleHolder, Loc.Get("map.title"), UiKit.Blue, 700, 130);
+            var safe = UiKit.SafeRoot(root);
+            var badge = Resources.Load<Sprite>(MapArt.TitleBadge);   // English art, in every language (like the menu logo)
+            if (badge != null)
+            {
+                float h = 270f, w = h * badge.rect.width / badge.rect.height;
+                var b = UiKit.Box(safe, "Title Badge", new Vector2(0, 1), new Vector2(20 + w / 2, -(16 + h / 2)), new Vector2(w, h));
+                UiKit.Image(b, Color.white, badge).raycastTarget = false;
+            }
+            else
+            {
+                var titleHolder = UiKit.Box(safe, "Title", new Vector2(0, 1), new Vector2(330, -90), new Vector2(560, 0));
+                UiKit.TitleTab(titleHolder, Loc.Get("map.title"), UiKit.Blue, 560, 120);
+            }
 
             var spots = LessonCatalog.Spots;
             var profile = ActiveProfile.Get;
             Vector2 first = Vector2.zero;
             for (int i = 0; i < spots.Length; i++)
             {
-                float f = spots.Length == 1 ? 0.5f : i / (float)(spots.Length - 1);
-                Vector2 a = portrait
-                    ? new Vector2(i % 2 == 0 ? 0.32f : 0.68f, Mathf.Lerp(0.78f, 0.2f, f))
-                    : new Vector2(Mathf.Lerp(0.12f, 0.88f, f), i % 2 == 0 ? 0.6f : 0.4f);
+                Vector2 a = SpotAnchor(i);
                 if (i == 0) first = a;
-                if (i > 0) PathDots(root, Prev(spots.Length, i, portrait), a);
-            }
-            // spots after all path dots, so no dot is drawn over a spot
-            for (int i = 0; i < spots.Length; i++)
-            {
-                float f = spots.Length == 1 ? 0.5f : i / (float)(spots.Length - 1);
-                Vector2 a = portrait
-                    ? new Vector2(i % 2 == 0 ? 0.32f : 0.68f, Mathf.Lerp(0.78f, 0.2f, f))
-                    : new Vector2(Mathf.Lerp(0.12f, 0.88f, f), i % 2 == 0 ? 0.6f : 0.4f);
-                Spot(root, spots[i], i + 1, a, profile != null ? profile.GetStars(spots[i].id) : 0);
+                Spot(root, spots[i], i + 1, a, profile != null ? profile.GetStars(spots[i].id) : 0, LessonCatalog.IsOpen(i, profile));
             }
 
-            // the player's avatar next to the first spot (Pip stands beside it in 3D)
+            // the player's avatar beside the first spot (Pip stands on its other side, in 3D)
             if (profile != null)
             {
                 var holder = UiKit.Rect(root, "Player", first, first);
-                holder.anchoredPosition = portrait ? new Vector2(-250, 0) : new Vector2(0, 230);
-                holder.sizeDelta = new Vector2(130, 130);
-                AvatarBadge.Create(holder, profile.avatar, 130, null, out _);
+                holder.anchoredPosition = new Vector2(190, 40);
+                holder.sizeDelta = new Vector2(120, 120);
+                AvatarBadge.Create(holder, profile.avatar, 120, null, out _);
             }
 
-            var safe = UiKit.SafeRoot(root);
-            var sw = UiKit.Box(safe, "Switch", new Vector2(0, 0), new Vector2(170, 70), new Vector2(300, 90));
+            var back = UiKit.Box(safe, "Back", new Vector2(0, 0), new Vector2(110, 70), new Vector2(180, 90));
+            UiKit.Button(back, UiKit.Blue, Loc.Get("ui.back"), 32, SceneFlow.ToBoot, UiIcon.Back);
+            var sw = UiKit.Box(safe, "Switch", new Vector2(0, 0), new Vector2(380, 70), new Vector2(300, 90));
             UiKit.Button(sw, UiKit.Blue, Loc.Get("map.switch_player"), 32, BootScreen.SwitchPlayer, UiIcon.Players);
             var grown = UiKit.Box(safe, "GrownUps", new Vector2(1, 0), new Vector2(-160, 76), new Vector2(280, 100));
             UiKit.Button(grown, UiKit.Neutral, Loc.Get("ui.grownups"), 32, SettingsPanel.OpenWithGate, UiIcon.Gear);
-            PlacePip(first, portrait);
-            Log.Info(Area, "built " + (portrait ? "portrait" : "landscape") + " " + Screen.width + "x" + Screen.height);
+            PlacePip(first);
+            Log.Info(Area, "built " + Screen.width + "x" + Screen.height);
         }
 
-        static Vector2 Prev(int n, int i, bool portrait)
+        RectTransform backdrop;
+
+        /// <summary>
+        /// Spot i on the painted trail, as a screen fraction: the trail point where the cropped picture shows it, kept
+        /// inside the screen with room for the stars above and the name below (very wide or tall screens crop the
+        /// picture's ends, so the first and last spots may sit a little off the trail there).
+        /// </summary>
+        static Vector2 SpotAnchor(int i)
         {
-            float f = (i - 1) / (float)(n - 1);
-            return portrait ? new Vector2((i - 1) % 2 == 0 ? 0.32f : 0.68f, Mathf.Lerp(0.78f, 0.2f, f))
-                            : new Vector2(Mathf.Lerp(0.12f, 0.88f, f), (i - 1) % 2 == 0 ? 0.6f : 0.4f);
+            float aspect = Screen.height > 0 ? Screen.width / (float)Screen.height : 16f / 9f;
+            Vector2 a = MapArt.ToScreen(MapArt.TrailPoint(i), aspect, MapArt.Focus);
+            float unitsHigh = UiScreenScaler.Portrait ? 1080f / aspect : 1080f;   // canvas height in UI units
+            float unitsWide = unitsHigh * aspect;
+            float padY = 120f / unitsHigh, padX = 140f / unitsWide;
+            return new Vector2(Mathf.Clamp(a.x, padX, 1f - padX), Mathf.Clamp(a.y, padY, 1f - padY));
         }
 
-        static void PathDots(Transform root, Vector2 from, Vector2 to)
-        {
-            for (int k = 1; k < 6; k++)
-            {
-                var a = Vector2.Lerp(from, to, k / 6f);
-                var d = UiKit.Rect(root, "Dot", a, a);
-                d.sizeDelta = new Vector2(30, 30);
-                UiKit.Image(d, Color.white, UiSprites.Disc(UiTheme.Sky));
-            }
-        }
-
-        /// <summary>A level spot: glossy disc (green = playable, cream + lock = coming soon), number badge, stars below.</summary>
-        void Spot(Transform root, LessonCatalog.Spot s, int number, Vector2 anchor, int stars)
+        /// <summary>
+        /// A level spot: the lesson's round picture, number badge, stars above, name ribbon below. Not open = greyed + lock:
+        /// "· Soon" when the lesson isn't built, no stars when it waits for the level before it.
+        /// </summary>
+        void Spot(Transform root, LessonCatalog.Spot s, int number, Vector2 anchor, int stars, bool open)
         {
             var rt = UiKit.Rect(root, "Spot " + s.id, anchor, anchor);
-            rt.sizeDelta = new Vector2(180, 180);
-            var disc = UiKit.Image(rt, Color.white, UiSprites.Disc(s.Playable ? UiKit.Green : UiKit.Neutral), true);
+            rt.sizeDelta = new Vector2(SpotSize, SpotSize);
+            var shadow = UiKit.Box(rt, "Shadow", new Vector2(0.5f, 0.5f), new Vector2(0, -8), new Vector2(SpotSize + 10, SpotSize + 10));
+            UiKit.Image(shadow, new Color(0, 0, 0, 0.25f), UiSprites.Circle);
+            var icon = Resources.Load<Sprite>(MapArt.IconPrefix + s.id);
+            var disc = UiKit.Image(rt, open ? Color.white : new Color(0.62f, 0.66f, 0.72f), icon != null ? icon : UiSprites.Disc(open ? UiKit.Green : UiKit.Neutral), true);
             var b = rt.gameObject.AddComponent<Button>();
             b.targetGraphic = disc;
-            b.interactable = s.Playable;
+            b.interactable = open;
             var cb = b.colors;
-            cb.disabledColor = Color.white;   // locked spots keep their cream look
+            cb.disabledColor = Color.white;   // locked spots keep their own (greyed) look
             b.colors = cb;
-            if (s.Playable) UiPress.Add(rt.gameObject);
-            var badge = UiKit.Box(rt, "Number", new Vector2(0, 1), new Vector2(18, -18), new Vector2(64, 64));
-            UiKit.Image(badge, Color.white, UiSprites.Disc(s.Playable ? UiTheme.Yellow : UiKit.Grey));
-            var num = UiKit.Text(badge, number.ToString(), 36, s.Playable ? UiTheme.Ink : Color.white);
-            num.rectTransform.offsetMin = new Vector2(4, 8);
-            if (!s.Playable)
+            if (open) UiPress.Add(rt.gameObject);
+            var badge = UiKit.Box(rt, "Number", new Vector2(0, 1), new Vector2(14, -14), new Vector2(56, 56));
+            UiKit.Image(badge, Color.white, UiSprites.Disc(open ? UiTheme.Yellow : UiKit.Grey));
+            var num = UiKit.Text(badge, number.ToString(), 32, open ? UiTheme.Ink : Color.white);
+            num.rectTransform.offsetMin = new Vector2(4, 7);
+            if (!open)
             {
-                var lk = UiKit.Box(rt, "Lock", new Vector2(0.5f, 1), new Vector2(0, -44), new Vector2(52, 52));
-                UiKit.Image(lk, UiTheme.InkSoft, UiIcons.Get(UiIcon.Lock));
+                var lk = UiKit.Box(rt, "Lock", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(64, 64));
+                UiKit.Image(lk, Color.white, UiIcons.Get(UiIcon.Lock));
+                lk.gameObject.AddComponent<UnityEngine.UI.Shadow>().effectDistance = new Vector2(2, -3);
             }
             string scene = s.scene, id = s.id;
-            if (s.Playable) b.onClick.AddListener(() => { if (opening) return; opening = true; Log.Info(Area, "open " + id); StartCoroutine(PopThenGo(rt, scene)); });
-            var name = UiKit.Text(rt, Loc.Get(s.NameKey), 30, s.Playable ? Color.white : UiTheme.InkSoft);
-            name.rectTransform.offsetMin = new Vector2(18, s.Playable ? 22 : 18);
-            name.rectTransform.offsetMax = new Vector2(-18, s.Playable ? -14 : -66);
-            if (s.Playable) UiText.Style(name, UiTextStyle.Title);
-            var starRow = UiKit.Rect(rt, "StarRow", new Vector2(0.5f, 0), new Vector2(0.5f, 0));
-            starRow.anchoredPosition = new Vector2(0, -38);
-            starRow.sizeDelta = new Vector2(190, 60);
-            if (s.Playable) StarsDisplay.Create(starRow).Show(stars, false);
-            else UiText.Style(UiKit.Text(starRow, Loc.Get("map.soon"), 30, UiTheme.InkSoft), UiTextStyle.Body);
+            if (open) b.onClick.AddListener(() => { if (opening) return; opening = true; Log.Info(Area, "open " + id); StartCoroutine(PopThenGo(rt, scene)); });
+
+            // name on a ribbon across the bottom of the picture
+            var ribbon = UiKit.Box(rt, "Name", new Vector2(0.5f, 0), new Vector2(0, -6), new Vector2(230, 54));
+            var face = UiKit.Image(ribbon, Color.white, UiSprites.Button(open ? UiKit.Neutral : UiKit.Grey));
+            face.type = UnityEngine.UI.Image.Type.Sliced;
+            face.preserveAspect = false;
+            var name = UiKit.Text(ribbon, s.Playable ? Loc.Get(s.NameKey) : Loc.Get(s.NameKey) + " · " + Loc.Get("map.soon"), 26, open ? UiTheme.Ink : Color.white);
+            name.rectTransform.offsetMin = new Vector2(14, 8);
+            name.rectTransform.offsetMax = new Vector2(-14, -4);
+
+            // stars above the picture (a level still waiting for the one before it shows none)
+            if (open)
+            {
+                var starRow = UiKit.Box(rt, "StarRow", new Vector2(0.5f, 1), new Vector2(0, 26), new Vector2(150, 46));
+                StarsDisplay.Create(starRow).Show(stars, false);
+            }
         }
 
         bool opening;
@@ -189,14 +208,15 @@ namespace SkiSafe
             SceneFlow.Go(scene);
         }
 
-        void PlacePip(Vector2 spotAnchor, bool portrait)
+        /// <summary>Pip stands on the trail just left of the first spot (opposite the avatar).</summary>
+        void PlacePip(Vector2 spotAnchor)
         {
             if (cam == null || pip == null) return;
-            var sp = new Vector2(spotAnchor.x * Screen.width, spotAnchor.y * Screen.height);
-            sp += portrait ? new Vector2(-Screen.width * 0.27f, -Screen.height * 0.07f) : new Vector2(-Screen.width * 0.07f, Screen.height * 0.14f);
+            float px = Mathf.Min(Screen.width, Screen.height) / 1080f;   // screen pixels per UI unit
+            var sp = new Vector2(spotAnchor.x * Screen.width, spotAnchor.y * Screen.height) + new Vector2(-200f, -60f) * px;
             var w = cam.ScreenToWorldPoint(new Vector3(sp.x, sp.y, 7f));
             pip.SetPositionAndRotation(w, PipFaceCamera.Facing(w, cam, pip.rotation));
-            pip.localScale = Vector3.one * 0.45f;
+            pip.localScale = Vector3.one * 0.4f;
             pip.GetComponent<PipIdle>().Rebase();
         }
     }

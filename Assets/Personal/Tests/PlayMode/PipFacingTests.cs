@@ -71,7 +71,9 @@ namespace SkiSafe.Tests
         [UnityTest]
         public IEnumerator Pip_PopsOutClearOfTheNumberBadge()
         {
-            ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Owl, 2), AgeTier.Little);
+            var kid = ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Owl, 2), AgeTier.Little);
+            foreach (var s in LessonCatalog.Spots) kid.RecordStars(s.id, 1);   // every built level open (they unlock in order)
+            ProfileStore.Default.Save();
             SceneManager.LoadScene(SceneFlow.Map);
             for (int i = 0; i < 20; i++) yield return null;
             int tested = 0;

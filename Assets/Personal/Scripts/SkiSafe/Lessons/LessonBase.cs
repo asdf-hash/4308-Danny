@@ -94,6 +94,12 @@ namespace SkiSafe
         void HandleSkip()
         {
             Log.Info("lesson." + LessonId, "skipped from settings");
+            var p = ActiveProfile.Get;
+            if (p != null && !p.IsUnlocked(LessonCatalog.SkippedKey(LessonId)))
+            {
+                p.Unlock(LessonCatalog.SkippedKey(LessonId));   // opens the next level on the map, no stars
+                ProfileStore.Default.Save();
+            }
             ExitToMap();
         }
 

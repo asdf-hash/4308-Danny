@@ -297,6 +297,9 @@ namespace SkiSafe
                 fingers = Vector3.Slerp(fingers, over, Mathf.Clamp01(grip)).normalized;
                 palmWorld = Vector3.Slerp(palmWorld, -body.up, Mathf.Clamp01(grip));
             }
+            // never bend the hand more than MaxHandBend off the forearm's line (grip ↔ rest blends bent it ~90° for a few
+            // frames; the joint probe's wrist limit is 85°)
+            fingers = HandLimits.Bend((l.tip.t.position - l.mid.t.position).normalized, fingers, hang < 0.5f);
             Vector3 palm = Vector3.ProjectOnPlane(palmWorld, fingers).normalized;
             Quaternion flat = Quaternion.LookRotation(fingers, palm) * Quaternion.Inverse(Quaternion.LookRotation(l.alongLocal, l.palmLocal));
             l.tip.t.rotation = Quaternion.Slerp(l.tip.t.rotation, flat, w);

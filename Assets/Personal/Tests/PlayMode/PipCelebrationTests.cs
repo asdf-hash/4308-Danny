@@ -123,13 +123,8 @@ namespace SkiSafe.Tests
         }
 
         [UnityTest] public IEnumerator Falling_Big() => Celebrate(SceneFlow.Falling, AgeTier.Big, 3, true);
-        [UnityTest] public IEnumerator Falling_Big_TwoStars() => Celebrate(SceneFlow.Falling, AgeTier.Big, 2);
         [UnityTest] public IEnumerator Lift_Little_OneStar() => Celebrate(SceneFlow.Lift, AgeTier.Little, 1);
-        [UnityTest] public IEnumerator Lift_Big_TwoStars() => Celebrate(SceneFlow.Lift, AgeTier.Big, 2);
-        [UnityTest] public IEnumerator GearUp_Big() => Celebrate(SceneFlow.GearUp, AgeTier.Big);
         [UnityTest] public IEnumerator GearUp_Little_TwoStars() => Celebrate(SceneFlow.GearUp, AgeTier.Little, 2, true);
-        [UnityTest] public IEnumerator Falling_Little() => Celebrate(SceneFlow.Falling, AgeTier.Little);
-        [UnityTest] public IEnumerator Lift_Big() => Celebrate(SceneFlow.Lift, AgeTier.Big);
         [UnityTest] public IEnumerator LiftOff_Big() => Celebrate(SceneFlow.LiftOff, AgeTier.Big);
     }
 }

@@ -5,7 +5,9 @@ ui.done,DONE,TERMINÉ,完成,
 ui.try_again,TRY AGAIN,ENCORE UNE FOIS,再试一次,
 ui.next,NEXT,SUIVANT,下一个,
 ui.home,HOME,ACCUEIL,主页,
+ui.back,Back,Retour,返回,back to the main menu
 ui.start,START!,C'EST PARTI!,开始！,
+ui.rotate,Turn your phone sideways,Tourne ton téléphone sur le côté,请把手机横过来,landscape-only card (phone held upright)
 ui.play_again,PLAY AGAIN,REJOUER,再玩一次,
 ui.new_best,NEW BEST!,NOUVEAU RECORD!,新纪录！,
 ui.remember,REMEMBER,À RETENIR,记住,
@@ -163,6 +165,7 @@ avatar.penguin,Penguin,Pingouin,企鹅,
 avatar.moose,Moose,Orignal,驼鹿,
 avatar.beaver,Beaver,Castor,海狸,
 avatar.raccoon,Raccoon,Raton laveur,浣熊,
+avatar.deer,Deer,Cerf,小鹿,
 # ── lost-child rule variants (parent setting; Help! lesson speaks lost.rule.<id>) ──
 lost.rule.default.name,Default: on a trail wait at the side; at the base tell the lift operator,"Par défaut : sur une piste, attendre sur le côté; en bas, aller voir le préposé au remonte-pente",默认：在雪道上就在路边等；在山脚就告诉缆车工作人员,
 lost.rule.default,"Tell a grown-up in uniform. On a trail, stop at the side, stay put and wait for your grown-up. At the bottom or a lift, tell the lift operator you're lost.","Parle à un adulte en uniforme. Sur une piste, arrête-toi sur le côté, ne bouge pas et attends ton adulte. En bas ou à un remonte-pente, dis au préposé que tu es perdu.",告诉穿制服的大人。在雪道上，停在路边，待着别动，等你的家人。在山脚或缆车旁，告诉缆车工作人员你走丢了。,needs ski-instructor review

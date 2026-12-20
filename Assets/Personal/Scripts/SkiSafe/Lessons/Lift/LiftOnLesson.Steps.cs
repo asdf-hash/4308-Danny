@@ -282,6 +282,9 @@ namespace SkiSafe
             return kid.InverseTransformPoint(c.TransformPoint(new Vector3(LiftChairGeo.KidSeatX, end.y, end.z)));
         }
 
+        /// <summary>How far down the bar is (0..1) where the hands take it: about level, in front of the shoulders.</summary>
+        const float GrabDown = 0.55f;
+
         IEnumerator LowerBar()
         {
             if (lift == null) yield break;
@@ -295,9 +298,10 @@ namespace SkiSafe
                 float down = Mathf.SmoothStep(0, 1, t);
                 lift.SetBar(chair, down);
                 // the hands meet the bar on its way down and ride it (they reached for where it would END before,
-                // arriving early and waiting while the bar came down onto them)
+                // arriving early and waiting while the bar came down onto them). They never reach up for it above
+                // about shoulder height (GrabDown): high up the arms folded overhead and twisted (joint probe).
                 if (seated && pose != null)
-                    pose.Set(SkierPose.Lerp(from, LiftPoses.HoldBar(seatHips, seatTop, BarHandsPoint(down)), Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.3f, 0.75f, t))));
+                    pose.Set(SkierPose.Lerp(from, LiftPoses.HoldBar(seatHips, seatTop, BarHandsPoint(Mathf.Max(down, GrabDown))), Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.3f, 0.75f, t))));
                 if (t > 0.6f) coachOnBar = true;   // his near hand joins the kid's on the bar (and stays there riding away)
                 yield return null;
             }
