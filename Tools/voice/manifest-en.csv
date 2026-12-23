@@ -1,26 +1,28 @@
 id,key,text
-a8e0c348,falling.ask.sit,You're losing your balance! What should you do?
+a4c3ddbb,falling.ask.sit,Quick! What should you do?
 ce5efd04,falling.ask.ski_one,Where does your first ski go?
 64f65dc2,falling.ask.ski_two,Where do you put your loose ski?
+e424b8d2,falling.ask.skis,Which way should your skis point?
 b178c707,falling.coach.feet_below,"Both skis came off! First turn your feet across the hill, below you."
 3480202a,falling.coach.finale,"Great job! Sit to the side, skis across below you, push up, put your skis back on, then move to the side."
+69b49ed4,falling.coach.finale.alt1,"Well done! Sit to the side, skis across below you, push up, put your skis back on, then move to the side."
+49d6a06d,falling.coach.finale.alt2,"You did it! Sit to the side, skis across below you, push up, put your skis back on, then move to the side."
 8ef771d6,falling.coach.intro,Let's practise falling safely. Everyone falls sometimes!
 cda294b8,falling.coach.ski_off,"Oops, a ski came off! We'll put it back on once you're up."
 97f57ead,falling.coach.wobble,"Whoa, you're losing your balance!"
 abb4f8d5,falling.good.aside,"Safe at the side, where others can see you."
 678504e0,falling.good.clear_boot_one,Snow's off!
 04a25ad9,falling.good.push,Push... and up you get!
-7f6087a1,falling.good.sit,"Nice and gentle, on your bottom."
+284e3763,falling.good.sit,"Nice and gentle, sit down to the side."
 4b94e0ff,falling.good.ski_one,"Across the hill, so it won't slide."
 0d99058a,falling.good.ski_two,Above you and across the hill. Perfect.
+b0fc905e,falling.good.ski_two.alt1,Above you and across the hill. Great.
+8c5bcbe5,falling.good.ski_two.alt2,Above you and across the hill. Well done.
 fbdb3691,falling.good.skis,"Skis across the hill, so you won't slide."
 1633663e,falling.good.step_in_one,Click! One ski on.
 0566831f,falling.good.step_in_two,Click! Your skis are back on.
-12c745ea,falling.hint,Pick what you should do. Think first!
-2613a4a6,falling.hint.little,Pick the right picture to help!
 a3efe5b5,falling.opt.across_above,"Skis across, above me"
 6da9e7f9,falling.opt.across_below,"Skis across, below me"
-b174ae62,falling.opt.clear_boot_one,Knock the snow off
 d4e0d132,falling.opt.crossed,Skis crossed
 b9a50c4a,falling.opt.downhill,Skis pointing downhill
 06ec147f,falling.opt.first_above,"Across, on the uphill side"
@@ -28,229 +30,181 @@ b9a50c4a,falling.opt.downhill,Skis pointing downhill
 b6d68df2,falling.opt.first_downhill,Pointing downhill
 2088a29b,falling.opt.first_uphill,Pointing uphill
 dc30a02d,falling.opt.forward,Fall forward
-04760c9d,falling.opt.hands,Push with hands by my hip
 4cfa2f0d,falling.opt.loose_above,"Above me, across the hill"
 45961937,falling.opt.loose_below,Below my other ski
 b48f4ba5,falling.opt.loose_crossed,Across my other ski
 134f0a1c,falling.opt.side,Sit down to the side
 11b6cebe,falling.opt.sit_back,Sit back on the skis
 4fde5360,falling.opt.stay_standing,Try to stay standing
-ee256e6d,falling.opt.step_in_one,Step into the ski
-78e2b3d9,falling.opt.trail_middle,Stay in the middle
-4d01ed8d,falling.opt.trail_side,Move to the side
-28b0aa0e,falling.opt.uphill,Pointing up the hill
-40837707,falling.remember.all_good,"Sit to the side, skis across the hill below you, push up, put a loose ski on above you, and move to the side."
-431a9459,falling.result.1,KEEP PRACTISING!
-b131dd9c,falling.result.2,ALMOST THERE!
-aebaa6a6,falling.result.3,GREAT GETTING UP!
-9f5231c8,falling.step.aside.big,You're up! Where do you go now?
-6ce983bc,falling.step.aside.little,"You're up! Now move to the side of the trail, out of the way. Tap the glowing spot."
+710e699b,falling.remember.all_good,"Sit to the side, skis across the hill below you, push up, lay a lost ski above you and step in, then move to the side."
+e8123f99,falling.step.aside.big,All set! Where do you go now?
+e1fdac89,falling.step.aside.little,"Now move to the side of the trail, out of the way. Tap the glowing spot."
 19c8b667,falling.step.clear_boot_one.big,"Knock the snow off your boot first, so the binding can click."
-3c2e400e,falling.step.clear_boot_one.little,"First knock the snow off your boot, so the ski clicks on. Tap your boot!"
 59c0430a,falling.step.clear_boot_two.big,Knock the snow off this boot too.
-7d17113f,falling.step.clear_boot_two.little,Now knock the snow off this boot. Tap your boot!
+f287f1cc,falling.step.clear_boot_two.little,"Knock the snow off your boot, so the ski clicks on. Tap your boot!"
 db4f8c16,falling.step.push.big,Time to get up. Where do your hands go?
-0bb9587c,falling.step.push.little,Put your hands on the snow on the uphill side and push up. Tap your hands!
-78a077b4,falling.step.sit.big,You're falling! Where do you go down?
+f6e2d574,falling.step.push.little,Put your hands in the snow by your uphill hip and push up. Tap the glowing snow!
 57688657,falling.step.sit.little,Sit down to the side. Tap the glowing snow beside you.
-e424b8d2,falling.step.skis.big,Which way should your skis point?
-c6b3d5ca,falling.step.skis.little,"Now put your skis across the hill, below you. Which skis are right?"
 10c1c13f,falling.step.step_in_one.big,"Now toe in, then press your heel down."
-19b23c23,falling.step.step_in_one.little,"Step into your ski: toe in, then heel down! Tap your ski."
 f5e72bcb,falling.step.step_in_two.big,"Stand on your downhill ski. Toe in, then heel down."
-e7f0510c,falling.step.step_in_two.little,"Stand on your downhill ski. Now step into the other one: toe in, then heel down! Tap your ski."
-6ddda1ee,falling.tip.1,Everyone falls. That's OK!
-a5f7d359,falling.tip.2,"Sit down to the side, skis across the hill below you."
-1967fd37,falling.tip.3,"Push up, then move to the side of the trail."
-c90d94ff,falling.title,Falling & getting up
-7e65235e,falling.wrong.across_above,Skis above you make it hard to get up. Put them below you.
-db9c290c,falling.wrong.across_below,Put your skis across the hill below you.
-a45441a5,falling.wrong.clear_boot_one,Knock the snow off your boot first.
-7849ea55,falling.wrong.crossed,"Crossed skis tangle up. Put them side by side, across the hill below you."
+bd31affe,falling.step.step_in_two.little,"Stand on the ski that's still on. Now step into the other one: toe in, heel down! Tap your ski."
+279e2c6f,falling.wrong.across_above,"With your skis above you, it's hard to get up. Put them below you."
+cfaaebd2,falling.wrong.crossed,"Crossed skis get tangled. Put them side by side, across the hill below you."
 246b5920,falling.wrong.downhill,Skis pointing down the hill slide away. Turn them across the hill.
 9242bdd9,falling.wrong.first_above,"Start with your downhill foot. The first ski goes below, the second one above it."
-6dfee7d3,falling.wrong.first_across,"Put your first ski across the hill, under your downhill foot."
 10708531,falling.wrong.first_downhill,A ski pointing downhill slides away. Put it across the hill.
 9438b028,falling.wrong.first_uphill,A ski pointing uphill slides backwards. Put it across the hill.
 239f855f,falling.wrong.forward,"Not forward! Sit down to the side, it's softer and safer."
-8d9bf70b,falling.wrong.hands,"Put your hands on the snow beside your uphill hip, then push."
-b166f8b9,falling.wrong.loose_above,"Put your loose ski above you, across the hill."
-5c286406,falling.wrong.loose_below,"Below you, you'd have to step down onto it and you could slide. Put it above you, across the hill."
-6d5f3334,falling.wrong.loose_crossed,"Crossed skis tangle. Put it above you, side by side."
+331afbc5,falling.wrong.loose_below,"If it's below you, you have to step down onto it, and you might slide. Put it above you, across the hill."
+52ff01b2,falling.wrong.loose_crossed,"Crossed skis get tangled. Put it above you, side by side."
 6cacc8a0,falling.wrong.loose_downhill,"Pointing downhill, it slides away. Put it above you, across the hill."
-976d0cb6,falling.wrong.side,Sit down to the side.
 8f9298ef,falling.wrong.sit_back,Sitting back on your skis makes them slide away. Sit down to the side.
-fb00fda1,falling.wrong.stay_standing,"Fighting to stay up makes a bigger fall. Sit down to the side, gently."
-a181346b,falling.wrong.step_in_one,"Step into your ski: toe in, then heel down."
+66a95ecb,falling.wrong.stay_standing,Fighting to stay up makes you fall harder. Sit down gently to the side.
 79d536e5,falling.wrong.trail_middle,"The middle of the trail is busy. Move to the side, where it's safe."
-59c57619,falling.wrong.trail_side,Move to the side of the trail.
-00f3c3ff,falling.wrong.uphill,Skis pointing up the hill slide backwards. Turn them across the hill.
-e1e286cc,freeze.demo.question,What keeps your head safe?
 2c9cee17,gear.goggles.name,Goggles
 d63a0b65,gear.goggles.why,Goggles protect your eyes from sun and snow.
 af1f017f,gear.hand_warmers.name,Hand Warmers
-c8e892cf,gear.hand_warmers.why,Hand warmers beat frozen fingers.
+96bb26b5,gear.hand_warmers.why,Hand warmers keep your fingers toasty.
 d6085f40,gear.helmet.name,Helmet
-391fcf4b,gear.helmet.why,Helmet! It protects your head.
+08d0f642,gear.helmet.why,Helmet on! It protects your head.
 fd6ae67b,gear.jacket.name,Jacket
 cfb04130,gear.jacket.why,A warm waterproof jacket. Nice!
 7c267704,gear.jeans.name,Jeans
-cc66e498,gear.jeans.why,Jeans soak up water and freeze. Use snow pants.
+55772b28,gear.jeans.why,Jeans get wet and freeze. Wear snow pants.
 18c41be7,gear.knit_mittens.name,Knit Mittens
-de594cbe,gear.knit_mittens.why,Knitted mittens soak up snow. Use ski gloves.
+72b4bb21,gear.knit_mittens.why,Knit mittens get soaked in the snow. Wear ski gloves.
 b1633970,gear.neck_warmer.name,Neck Warmer
-f0aee92e,gear.neck_warmer.why,A neck warmer is warm and can't catch on lifts.
+75862dcd,gear.neck_warmer.why,A neck warmer keeps you cozy and won't flap around and get caught on the lift.
 1ba1ae60,gear.poles.name,Poles
 8cba1c16,gear.poles.why,Poles help you balance and turn.
 251c6f5e,gear.scarf.name,Scarf
-75a641ad,gear.scarf.why,Scarves can tangle in lifts. Use a neck warmer.
+19d93ad9,gear.scarf.why,A scarf can get caught on the lift. Wear a neck warmer instead.
 fdacdf7f,gear.ski_boots.name,Ski Boots
 5517b389,gear.ski_boots.why,Ski boots hold your feet to your skis.
 4f8deaf8,gear.ski_gloves.name,Ski Gloves
 187b8b8f,gear.ski_gloves.why,Ski gloves keep your hands warm and dry.
 82a520cb,gear.ski_socks.name,Ski Socks
-dbfc5928,gear.ski_socks.why,Ski socks stay warm and wick sweat.
+2cbbbdc8,gear.ski_socks.why,Ski socks keep your feet warm and dry.
 c097c64f,gear.skis.name,Skis
 c1f6c931,gear.skis.why,Skis! You can't ski without them.
 488092d0,gear.snow_pants.name,Snow Pants
 5de79c7b,gear.snow_pants.why,Snow pants keep you dry and warm.
 045830e7,gear.sunglasses.name,Sunglasses
-0334c94e,gear.sunglasses.why,Sunglasses can fall off. Use goggles.
+cb967d9c,gear.sunglasses.why,Sunglasses can fall off when you ski. Wear goggles.
 0f98fd4d,gear.wool_hat.name,Wool Hat
-d9e02002,gear.wool_hat.why,A wool hat can't protect your head like a helmet.
-81f29174,gearup.coach.intro.big,Let's get ready to ski! Drag the right gear onto the skier. Careful: not everything belongs on the slopes!
-ca098320,gearup.coach.intro.little,Let's get dressed for skiing! Each time I show you two things. Pick the right one!
+9295aa6d,gear.wool_hat.why,"A wool hat is warm, but it can't protect your head like a helmet."
+2412aa30,gearup.coach.intro.big,Let's get ready to ski! Drag the right gear onto your skier. Careful: not everything belongs on the slopes!
+24f614ed,gearup.coach.intro.little,Let's get ready for skiing! Each time you'll see two things. Drag the right one onto your skier!
 1d11534c,gearup.coach.missing_many,Some important things are still missing. Look again!
 dad5440f,gearup.coach.missing_one,One important thing is still missing. Look again!
 a0f89bfa,gearup.coach.try_other,Try the other one!
 a48d6c47,gearup.finish_anyway,FINISH ANYWAY
-da464ed5,gearup.hint,Drag each item onto the skier.\nCareful: not everything belongs on the slopes!
-2e8321f6,gearup.hint.little,Two things at a time: pick the right one!
 90928082,gearup.pair.goggles,Which one protects your eyes?
 6d478ce9,gearup.pair.helmet,Which one keeps your head safe?
 417b34b1,gearup.pair.neck_warmer,Which one keeps your neck warm and safe on the lift?
 bbff692b,gearup.pair.ski_gloves,Which ones keep your hands warm and dry?
 a97d45a5,gearup.pair.snow_pants,Which pants keep you dry in the snow?
 034d6797,gearup.remember.all_good,"Safe and warm: helmet, goggles, gloves, boots, skis and warm layers!"
-4f6281ae,gearup.result.0,NOT READY YET!
-58c20d5d,gearup.result.1,MISSING GEAR!
-2a499677,gearup.result.2,ALMOST READY!
-924b23e2,gearup.result.3,FULLY GEARED!
-510c698d,gearup.subtitle,Drag the right gear onto the skier!
-3a8e0efd,gearup.tip.1,Dress warm and dry.
-cf0d8b44,gearup.tip.2,"Protect head, eyes, hands."
-951ddb53,gearup.tip.3,Check you have it all!
-85b32772,gearup.title,Gear Up!
-846573b7,gearup.toast.missing_one,"Wait, 1 important item is missing! Check again."
+07101773,gearup.subtitle,Drag the right gear onto your skier!
+011beb36,gearup.toast.missing_one,"Wait, one important thing is missing! Look again."
 e1d88405,gearup.wardrobe,WARDROBE
-97a229bf,hint.strong,Here's a big clue: it's this one! Tap the one that's glowing.
-7fbf8dd8,instructor.good,Great choice!
-011eb590,instructor.hello,Hi! I'm your ski instructor. Stay close to me!
-2d81927d,instructor.look,Look over here!
-964d74d4,instructor.try_again,Let's try that again.
-29463f08,lesson.falling.name,Falling
-2d6b2a27,lesson.gearup.name,Gear Up
-dba12ce1,lesson.help.name,Help!
-b080e8b3,lesson.lift_off.name,Lift: off
-eff0636f,lesson.lift_on.name,Lift: on
-ddcbab89,lesson.slope.name,Slope Smart
-80cc7311,lift_off.ask.clear,Where do you go now?
-e1e620c6,lift_off.btn.stand,STAND!
+a75c95fb,hint.strong,"Here's a big clue: it's this one, the glowing one!"
 f367df66,lift_off.coach.bar_now,There's the sign! Lift the bar now. Tap it!
-114cec4e,lift_off.coach.finale,"You did it! Bar up at the sign, stand when your skis touch, glide, then move to the side."
-a5346028,lift_off.coach.intro,We're almost at the top! Keep the bar down and sit back.
-d3b2946d,lift_off.coach.stand_now,Your skis are on the ramp. Tap yourself to stand up!
-17790cf8,lift_off.good.bar.big,"Good, bar up at the sign. Get ready."
+bc9a92ef,lift_off.coach.finale,"Awesome! Bar up at the sign, stand when your skis touch the ramp, glide, then move to the side."
+16567755,lift_off.coach.finale.alt1,"You did it! Bar up at the sign, stand when your skis touch the ramp, glide, then move to the side."
+04d01812,lift_off.coach.finale.alt2,"Great job! Bar up at the sign, stand when your skis touch the ramp, glide, then move to the side."
+99036a32,lift_off.coach.intro,We're almost at the top! Sit back and get ready.
+291f52fe,lift_off.coach.stand_now,Your skis are on the ramp. Tap the glowing skier to stand up!
+f88bb6dd,lift_off.good.bar.big,"Well done, you waited for the sign. Get ready to stand."
+b0254862,lift_off.good.bar.big.alt1,"Good, you waited for the sign. Get ready to stand."
+4c0ef664,lift_off.good.bar.big.alt2,"Perfect, you waited for the sign. Get ready to stand."
 c0ee8474,lift_off.good.bar.little,Bar up! Now get ready to stand.
-eb4c9326,lift_off.good.clear.big,Right! Move clear so the next chair can unload.
+877835fb,lift_off.good.clear.big,Way to go! Move away so the next riders can get off.
+8b818eed,lift_off.good.clear.big.alt1,Exactly! Move away so the next riders can get off.
+1a3372d4,lift_off.good.clear.big.alt2,Nice! Move away so the next riders can get off.
 582e297b,lift_off.good.clear.little,Great! Now the next skiers have room.
-ac86c68e,lift_off.good.stand.big,"Nice! Push off and glide down, skis straight."
+a123a107,lift_off.good.clear.little.alt1,Yay! Now the next skiers have room.
+12797d26,lift_off.good.clear.little.alt2,Well done! Now the next skiers have room.
+7ccf52ef,lift_off.good.stand.big,Nice! Push off and glide down with your skis straight.
+41680b25,lift_off.good.stand.big.alt1,Great! Push off and glide down with your skis straight.
+4fb1b708,lift_off.good.stand.big.alt2,Well done! Push off and glide down with your skis straight.
 0855ff74,lift_off.good.stand.little,Up you go! Glide down the ramp.
-4c12f1de,lift_off.opt.follow_chair,Follow the chair
 82d30a01,lift_off.opt.move_clear,Ski away to the side
-654e8627,lift_off.opt.stop_bottom,Stop right here
-a6f446ce,lift_off.opt.wait_ramp,Wait on the ramp for a friend
 436ce6b9,lift_off.remember.all_good,"Bar up at the sign, stand when your skis touch the ramp, glide, then move away to the side."
-1c99f900,lift_off.result.3,SAFE AT THE TOP!
-108c7c6d,lift_off.sign.raise_bar,RAISE THE BAR
-c31250d8,lift_off.sign.unload,UNLOAD HERE
 d79bfbcf,lift_off.step.bar.big,Watch for the sign. When do you lift the bar?
 ddc70913,lift_off.step.bar.little,Keep the bar down. I'll tell you when to lift it.
 11365539,lift_off.step.clear.big,You're at the bottom of the ramp. Where do you go now?
 40a327c4,lift_off.step.clear.little,Now where do you go? Tap a spot!
-2737346a,lift_off.step.stand.big,Stand up at just the right moment! Tap yourself!
-ba1668ea,lift_off.step.stand.little,"Wait for it... when your skis touch the ramp, tap yourself to stand up!"
-4455236f,lift_off.tip.1.big,Bar up when you see the sign.
-657a978d,lift_off.tip.1.little,Bar up when your instructor says.
-c7e13de9,lift_off.tip.2,Stand up when your skis touch the ramp.
-59e3774b,lift_off.tip.3,"Glide down, then move to the side."
-5c223bf2,lift_off.title,Getting off the lift
+53b81903,lift_off.step.stand.big,Stand up at just the right moment! Tap the skier.
+50c34693,lift_off.step.stand.little,"Wait for it... when your skis touch the ramp, tap the glowing skier to stand up!"
 00b503d4,lift_off.wrong.bar_early,Not yet! Keep the bar down until you pass the sign.
 1456d0f7,lift_off.wrong.follow_chair,The chair swings around at the top. Stay away from it and move to the side.
 ad025df5,lift_off.wrong.stand_early,Wait! Stand up when your skis touch the ramp.
-416f03e2,lift_off.wrong.stop_bottom,The next chair is coming! Move away to the side so it has room.
+4d2f52d4,lift_off.wrong.stop_bottom,The next chair is coming! Move away to the side so the next skiers have room.
 c9f6826c,lift_off.wrong.wait_ramp,"The ramp is for getting off. Meet your friend away from the ramp, at the side."
 9d538929,lift_on.ask.poles,How should you hold your poles?
 75a32f73,lift_on.ask.warn,The bar is about to come down. What do you do first?
-d4b203c2,lift_on.btn.warn,BAR COMING DOWN!
-0f54191b,lift_on.coach.bar_slow,We are slowing down! Tap the safety bar to pull it down.
-5c6fc72e,lift_on.coach.finale,"Great riding! Look back, sit when the chair touches you, then bar down."
+eeaf2c4f,lift_on.coach.bar_slow,The lift is slowing down! Tap the safety bar to pull it down.
+453b6988,lift_on.coach.finale,"You did it! Look back, sit when the chair touches your legs, then lower the bar."
+1713f96b,lift_on.coach.finale.alt1,"Great job! Look back, sit when the chair touches your legs, then lower the bar."
+508bc166,lift_on.coach.finale.alt2,"Awesome! Look back, sit when the chair touches your legs, then lower the bar."
 be00dd59,lift_on.coach.intro,"Let's ride the chairlift! We wait here beside the lane, behind the blue line."
 0e7d01aa,lift_on.coach.sit_coming,Here comes the chair! Tap the chair and sit down!
 7a9d019f,lift_on.coach.sit_now,The chair is touching your legs. Tap the chair and sit down!
 3536fbc8,lift_on.coach.wait_pass,Wait for this chair to go by. Watch it pass!
 d495fd46,lift_on.good.bar.big,Bar down. Sit back and hold on.
 dce67723,lift_on.good.bar.little,"Bar coming down, everyone! There, sit back and hold on."
-62cdee24,lift_on.good.line.big,"Right, it went by! Slide in and turn, your back to the next chair."
-1f123d87,lift_on.good.line.little,"Good! Slide onto the red line and turn around, your back to the next chair."
-f33b8372,lift_on.good.look.big,"Good, keep watching the chair come."
+3e8d30c1,lift_on.good.line.big,"Exactly, the chair went by! Slide in and turn, your back to the next chair."
+a3b1f8e8,lift_on.good.line.big.alt1,"Good timing, the chair went by! Slide in and turn, your back to the next chair."
+5e4f2343,lift_on.good.line.big.alt2,"Right, the chair went by! Slide in and turn, your back to the next chair."
+f2e72f20,lift_on.good.line.little,"Nice work! Slide onto the red line and turn around, your back to the next chair."
+81944ae9,lift_on.good.line.little.alt1,"Great! Slide onto the red line and turn around, your back to the next chair."
+a446015a,lift_on.good.line.little.alt2,"That's it! Slide onto the red line and turn around, your back to the next chair."
+4693a2ea,lift_on.good.look.big,Good eye! Keep watching the chair come.
+b5c8ee75,lift_on.good.look.big.alt1,Nice! Keep watching the chair come.
+95352284,lift_on.good.look.big.alt2,Smart move! Keep watching the chair come.
 c052371d,lift_on.good.look.little,That's it! Watch the chair come.
-7a0a6f1e,lift_on.good.poles.big,"Good! Poles in one hand, the other hand is free."
+65c29401,lift_on.good.look.little.alt1,Good job! Watch the chair come.
+e24f2888,lift_on.good.look.little.alt2,Yes! Watch the chair come.
+c25dc6cc,lift_on.good.poles.big,"Smart! Poles in one hand, the other hand is free."
+dd8c32ae,lift_on.good.poles.big.alt1,"Good thinking! Poles in one hand, the other hand is free."
+77c0ae21,lift_on.good.poles.big.alt2,"Well done! Poles in one hand, the other hand is free."
 6fbde31a,lift_on.good.poles.little,Thank you! Now your hands are free.
-dd7b61fb,lift_on.good.sit.big,Perfect timing! Sit all the way back.
-0d2ac5e5,lift_on.good.sit.little,You did it! Sit all the way back.
+52b8902c,lift_on.good.sit.big,Nice and smooth! Sit all the way back.
+346e2d67,lift_on.good.sit.big.alt1,Good! Sit all the way back.
+2604beac,lift_on.good.sit.big.alt2,Nicely done! Sit all the way back.
+6cc8059d,lift_on.good.sit.little,Yay! Sit all the way back.
+79a0310a,lift_on.good.sit.little.alt1,Hooray! Sit all the way back.
+0d2ac5e5,lift_on.good.sit.little.alt2,You did it! Sit all the way back.
 8017936b,lift_on.good.warn.big,"Bar coming down! Now everyone knows, so heads and hands stay clear."
-1f5c0a69,lift_on.hint,Tap the right button or spot. Think first!
-397a12d6,lift_on.hint.little,Tap the glowing things to help!
 6c36a0c8,lift_on.opt.bar_early,Pull the bar right away
 c1d9d34e,lift_on.opt.drag_poles,Dragging behind me
 2691224a,lift_on.opt.lean_reach,Lean forward to grab it
 2a66d569,lift_on.opt.one_hand,Both poles in one hand
 034718d8,lift_on.opt.poles_up,Up in the air
 ad4cfd0f,lift_on.opt.stand_reach,Stand up to reach it
-d125d6d5,lift_on.opt.straps_on,Straps around my wrists
-faf6241c,lift_on.opt.warn,"Say ""bar coming down"""
-d0cee27f,lift_on.remember.all_good,"Look back, sit when the chair touches your legs, say 'bar coming down', then lower the bar."
-6439cd54,lift_on.result.3,READY TO RIDE!
-23f34615,lift_on.sign.load,LOAD HERE
-17032bde,lift_on.sign.wait,WAIT HERE
+c9b71211,lift_on.opt.straps_on,Straps on my wrists
+8a2c1d09,lift_on.opt.warn,Say: bar coming down!
+c049c7e2,lift_on.remember.all_good,"Look back, sit when the chair touches your legs, warn everyone that the bar is coming down, then lower it."
 9d436ee3,lift_on.step.bar.big,Now lower the bar. Tap it!
 c742bab6,lift_on.step.bar.little,Time for the safety bar. Tap the glowing bar!
 05081692,lift_on.step.line.big,"Wait for the chair to pass, then go to the red line!"
-e303bd99,lift_on.step.line.little,It went by! Now slide onto the red line. Tap the red line!
-5e056d72,lift_on.step.look.big,The lift is starting. Look back for your chair and tap it!
+e5b74b5c,lift_on.step.line.little,The chair went by! Now slide onto the red line. Tap the red line!
+7a56c3fa,lift_on.step.look.big,Your chair is next. Look back for it and tap it!
 5a9d443c,lift_on.step.look.little,Here comes a chair! Look back over your shoulder. Tap the chair!
-75f62801,lift_on.step.poles.big,How do you hold your poles to get on the lift?
-307f9a70,lift_on.step.poles.little,Give me your poles. Tap them!
+524e4a69,lift_on.step.poles.little,Give me your poles. Tap the glowing poles!
 a6a8b5da,lift_on.step.sit.big,Tap the chair to sit at just the right moment!
 d192da56,lift_on.step.sit.little,"Wait for it... when the chair touches the back of your legs, tap the chair to sit."
-6da50a85,lift_on.step.warn.big,Time for the safety bar. What comes first?
-3c06744a,lift_on.tip.1.big,Hold both poles in one hand.
-b65714b7,lift_on.tip.1.little,Give your poles to your instructor.
-db0e7953,lift_on.tip.2,Look back and watch the chair come.
-8e1a3749,lift_on.tip.3,"Sit when it touches your legs, then bar down."
-51cbf210,lift_on.title,Getting on the lift
-6748ce0d,lift_on.wrong.bar_early,Wait! Say 'bar coming down' first so nobody gets bumped.
+8f405b50,lift_on.wrong.bar_early,Wait! First say: bar coming down. Then nobody gets bumped.
 6adc0aef,lift_on.wrong.drag_poles,Poles dragging behind you can get caught. Hold both poles in one hand.
 e9532aea,lift_on.wrong.lean_reach,Stay sitting back! Leaning forward on a chair can make you slip off.
 fe65c825,lift_on.wrong.line_early,"Wait! That chair hasn't gone by yet. Let it pass, then go to the red line."
 f97200c3,lift_on.wrong.poles_up,Poles up in the air can poke someone. Hold both poles in one hand.
-404d5990,lift_on.wrong.sit_early,Not yet! Wait until the chair touches the back of your legs.
-a32182aa,lift_on.wrong.sit_late,"Oops, the lift had to stop for you! Sit as the chair comes to the back of your legs."
-330bfa27,lift_on.wrong.stand_reach,"Never stand up on the chair! Stay seated, then say 'bar coming down'."
+3dfa305e,lift_on.wrong.sit_early,Not yet! Wait until the chair is right behind your legs.
+78244237,lift_on.wrong.sit_late,"Oops, the lift had to stop for you! Tap the chair while it comes up behind you. Then you sit just as it touches your legs."
+1764bdeb,lift_on.wrong.stand_reach,"Never stand up on the chair! Stay seated, then say: bar coming down."
 41b16f3e,lift_on.wrong.straps_on,Straps on your wrists can catch on the chair. Take them off and hold both poles in one hand.
-a99da79d,lost.rule.default,"Tell a grown-up in uniform. On a trail, stop at the side, stay put and wait for your grown-up. At the bottom or a lift, tell the lift operator you're lost."
+700305dc,lost.rule.default,"Tell a grown-up in uniform. On a trail, stop at the side, stay where you are and wait for your grown-up. At the bottom or a lift, tell the lift operator you're lost."
 bcd029cb,lost.rule.default.name,Default: on a trail wait at the side; at the base tell the lift operator
 f0876f61,lost.rule.meeting_spot,"Tell a grown-up in uniform, then go to your family's meeting spot and wait there."
 78ad6a95,lost.rule.meeting_spot.name,Go to our family meeting spot
-81e5d17f,stars.unlocked,You unlocked a new prize!

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Collections;
 using UnityEngine;
@@ -110,13 +111,29 @@ namespace SkiSafe
 
         // ───────────── talking ─────────────
 
-        /// <summary>Speaks a string-table line with TTS (subtitle only when Read aloud is Off or no voice exists).</summary>
+        /// <summary>
+        /// Speaks a string-table line (voice clip / TTS; subtitle only when Read aloud is Off or no voice exists).
+        /// A line never cuts off the one being spoken: it waits in a short queue (user: "the next instructions come in"
+        /// and cut the TTS). The same line already playing or waiting is not repeated (its callback is chained);
+        /// past <see cref="MaxQueued"/> waiting lines the oldest waiting one is dropped (its callback still runs).
+        /// </summary>
         public void Say(string lineId) => Say(lineId, null);
 
-        public void Say(string lineId, Action done)
+        public void Say(string lineId, Action done) => Enqueue(new Pending { key = lineId, done = done });
+
+        /// <summary>
+        /// Speaks text that is not a table key (results "remember" line). Text with the same <paramref name="tag"/>
+        /// playing or waiting is replaced (a re-render after a language change), not queued twice.
+        /// </summary>
+        public void SayText(string text, string tag, Action done = null) => Enqueue(new Pending { text = text, tag = tag, done = done });
+
+        /// <summary>Restarts the line being spoken (e.g. in the new language after a switch); waiting lines and callbacks are kept.</summary>
+        public void Restart()
         {
-            if (lineRoutine != null) { StopCoroutine(lineRoutine); EndLine(); }
-            lineRoutine = StartCoroutine(Line(lineId, done));
+            if (lineRoutine == null) return;
+            StopCoroutine(lineRoutine);
+            Speech.Stop();
+            lineRoutine = StartCoroutine(Line(current, false));
         }
 
         /// <summary>Short explanation after a wrong choice, then <paramref name="retry"/> (e.g. unfreeze the options).</summary>
@@ -126,25 +143,81 @@ namespace SkiSafe
             Say(lineId, () => { SetState("idle"); retry?.Invoke(); });
         }
 
-        IEnumerator Line(string lineId, Action done)
+        /// <summary>Most lines waiting behind the one being spoken.</summary>
+        public const int MaxQueued = 3;
+        /// <summary>Pause between two queued lines.</summary>
+        public const float LineGap = 0.25f;
+
+        class Pending { public string key, text, tag; public Action done; }
+        readonly List<Pending> queue = new List<Pending>();
+        Pending current;
+
+        /// <summary>Lines waiting behind the one being spoken.</summary>
+        public int QueuedLines => queue.Count;
+
+        void Enqueue(Pending p)
         {
-            string text = Loc.Get(lineId);
-            CurrentLine = lineId;
+            if (lineRoutine == null) { current = p; lineRoutine = StartCoroutine(Line(p, false)); return; }
+            if (p.tag != null)
+            {
+                if (current.tag == p.tag) { p.done = Chain(current.done, p.done); current = p; Restart(); return; }
+                int at = queue.FindIndex(q => q.tag == p.tag);
+                if (at >= 0) { p.done = Chain(queue[at].done, p.done); queue[at] = p; return; }
+            }
+            else if (p.key != null)
+            {
+                if (current.key == p.key) { current.done = Chain(current.done, p.done); return; }
+                var same = queue.Find(q => q.key == p.key);
+                if (same != null) { same.done = Chain(same.done, p.done); return; }
+            }
+            queue.Add(p);
+            while (queue.Count > MaxQueued)
+            {
+                // feedback (praise / why / explanation) goes first; a question or instruction is dropped only when nothing else can be
+                int at = queue.FindIndex(q => IsFeedback(q.key));
+                if (at < 0) at = 0;
+                var old = queue[at];
+                queue.RemoveAt(at);
+                Log.Info(Area, "dropped waiting line " + (old.key ?? old.tag));
+                old.done?.Invoke();
+            }
+        }
+
+        static bool IsFeedback(string key) =>
+            key != null && (key.Contains(".why") || key.Contains(".good.") || key.Contains(".wrong.") || key.Contains(".explain"));
+
+        static Action Chain(Action a, Action b) => a == null ? b : b == null ? a : a + b;
+
+        IEnumerator Line(Pending p, bool afterAnother)
+        {
+            string text = p.text ?? Loc.Get(LineVariants.Pick(p.key));   // random alternate (<key>.altN) when the table has some
+            CurrentLine = p.key;
             IsTalking = true;
             if (state == "idle") SetState("talk");
-            LineStarted?.Invoke(lineId);
+            if (afterAnother) yield return Wait(LineGap, null);
+            LineStarted?.Invoke(p.key);
 
             bool voiced = Speech.Say(text);
             float seconds = Mathf.Clamp(text.Length * SecondsPerChar, MinLineSeconds, MaxLineSeconds);
             if (voiced) yield return Wait(MaxLineSeconds, () => Speech.IsSpeaking, seconds * 0.5f);
             else yield return Wait(seconds, null);
-            EndLine();
+
+            var done = p.done;
+            if (queue.Count > 0)
+            {
+                LineEnded?.Invoke(CurrentLine);
+                current = queue[0];
+                queue.RemoveAt(0);
+                lineRoutine = StartCoroutine(Line(current, true));   // still talking: IsTalking stays true
+            }
+            else EndLine();
             done?.Invoke();
         }
 
         void EndLine()
         {
             lineRoutine = null;
+            current = null;
             bool was = IsTalking;
             IsTalking = false;
             if (state == "talk") SetState("idle");
@@ -163,8 +236,10 @@ namespace SkiSafe
             }
         }
 
+        /// <summary>Stops the line being spoken and forgets the waiting ones (their callbacks do not run).</summary>
         public void StopTalking()
         {
+            queue.Clear();
             if (lineRoutine != null) StopCoroutine(lineRoutine);
             Speech.Stop();
             EndLine();

@@ -86,7 +86,7 @@ namespace SkiSafe
                     // hand a little forward with the elbow under it (not behind): hand beside the ear with the elbow
                     // behind needed 105° of outward upper-arm roll (joint probe limit 100°)
                     Vector3 hand = sh + o * ((0.5f + 0.07f * sway) * L) + up * (0.5f * L) + fwd * (0.42f * L);
-                    Vector3 elbow = sh + o * (0.35f * L) - up * (0.6f * L) + fwd * (0.15f * L);
+                    Vector3 elbow = sh + o * (0.35f * L) - up * (0.6f * L) - fwd * (0.3f * L);
                     Vector3 along = (up + o * (0.35f * sway)).normalized;
                     arms.Drive(rightArm, hand, elbow, along, fwd);
                     break;

@@ -6,7 +6,7 @@ using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// Builds "Assets/Personal/Scenes/Falling.unity" for lesson 2: a gentle practice slope (SlopeGeo: 10°, trail
-/// x = ±5 m) in the parked Slope Smart look (snow.mat, the Winter Runner trees, sky colour and fog, distant peaks),
+/// x = ±5 m) in the parked Slope Smart look (snow.mat, the pines (PineTrees), sky colour and fog; the mountains are the skybox, set by WorldLook),
 /// orange trail markers along the edges, sun, camera and the FallingLesson wired to named spots and its sounds
 /// (FallSounds paths).
 /// Runs once per Version; rebuild: Ski Safe > Rebuild Falling Scene.
@@ -15,7 +15,7 @@ using UnityEngine.Rendering.Universal;
 public static class FallingSceneBuilder
 {
     const string Tag = "FALLING_BUILDER ";
-    const string Version = "2-4";
+    const string Version = "2-6";
     const string VersionKey = "SkiSafe.FallingScene.Version";
     const string Ski = "Assets/Imported/Ski - Props for Winter Runner/models/";
     const string MatDir = "Assets/Personal/Materials";
@@ -34,13 +34,11 @@ public static class FallingSceneBuilder
     public static bool Build() => BuildScenes.Run(SceneFlow.Falling, Tag, VersionKey, Version, root =>
     {
         var snow = AssetDatabase.LoadAssetAtPath<Material>(Ski + "Materials/snow.mat");
-        var tree = AssetDatabase.LoadAssetAtPath<GameObject>(Ski + "prefab/tree.prefab");
         if (snow == null) throw new System.Exception("snow.mat not found");
 
         BuildSlope(root, snow);
-        BuildTrees(root, tree);
+        BuildTrees(root);
         BuildMarkers(root, MakeMat("Falling Marker", new Color(1f, 0.5f, 0.12f)));
-        BuildPeaks(root, MakeMat("Falling Peak", new Color(0.72f, 0.8f, 0.9f)), MakeMat("Falling Peak Cap", new Color(0.97f, 0.98f, 1f)));
         BuildLight(root);
 
         // camera downhill and a little right of the trail centre, looking up at the fall spot
@@ -106,12 +104,13 @@ public static class FallingSceneBuilder
         r.receiveShadows = true;
     }
 
-    static void BuildTrees(Transform root, GameObject tree)
+    static void BuildTrees(Transform root)
     {
-        if (tree == null) { Debug.LogWarning(Tag + "tree.prefab not found: no trees"); return; }
         var parent = new GameObject("Trees").transform;
         parent.SetParent(root, false);
+        var pines = PineTrees.Load();
         var rng = new System.Random(2);
+        var pick = new System.Random(12);
         float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
         for (float z = -10f; z < 45f; z += R(1.8f, 3.2f))
             foreach (float sideSign in new[] { -1f, 1f })
@@ -121,10 +120,8 @@ public static class FallingSceneBuilder
                 {
                     float x = sideSign * (SlopeGeo.TrailHalfWidth + 2f + k * 3.2f + R(0, 1.8f));
                     float zz = z + R(-1f, 1f);
-                    var t = (GameObject)PrefabUtility.InstantiatePrefab(tree, parent);
-                    t.transform.SetPositionAndRotation(SlopeGeo.On(x, zz) + Vector3.down * 0.05f, Quaternion.Euler(0, R(0, 360), 0));
-                    t.transform.localScale = Vector3.one * R(1.5f, 2.7f) * (1 + k * 0.2f);
-                    foreach (var c in t.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+                    float yaw = R(0, 360), scale = R(1.5f, 2.7f) * (1 + k * 0.2f);
+                    PineTrees.Plant(pines, pick, parent, x, zz, SlopeGeo.On, yaw, scale, SlopeGeo.TrailHalfWidth - 0.1f);
                 }
             }
     }
@@ -145,35 +142,6 @@ public static class FallingSceneBuilder
                 p.transform.localScale = new Vector3(0.07f, 0.6f, 0.07f);
                 p.GetComponent<Renderer>().sharedMaterial = orange;
             }
-    }
-
-    static void BuildPeaks(Transform root, Material rock, Material cap)
-    {
-        var parent = new GameObject("Mountains").transform;
-        parent.SetParent(root, false);
-        var rng = new System.Random(7);
-        for (int i = 0; i < 9; i++)
-        {
-            float x = -260 + i * 65 + (float)rng.NextDouble() * 30f;
-            float h = 70f + (float)rng.NextDouble() * 70f;
-            float w = 110f + (float)rng.NextDouble() * 60f;
-            var p = Prim(PrimitiveType.Sphere, "Peak", parent, new Vector3(x, SlopeGeo.Height(160f) + h * 0.1f, 160f + (float)rng.NextDouble() * 40f), new Vector3(w, h, w * 0.7f), rock);
-            Prim(PrimitiveType.Sphere, "Cap", p.transform, new Vector3(0, 0.36f, 0), new Vector3(0.62f, 0.4f, 0.62f), cap);
-        }
-    }
-
-    static GameObject Prim(PrimitiveType t, string name, Transform parent, Vector3 pos, Vector3 scale, Material m)
-    {
-        var go = GameObject.CreatePrimitive(t);
-        go.name = name;
-        Object.DestroyImmediate(go.GetComponent<Collider>());
-        go.transform.SetParent(parent, false);
-        go.transform.localPosition = pos;
-        go.transform.localScale = scale;
-        var r = go.GetComponent<Renderer>();
-        r.sharedMaterial = m;
-        r.shadowCastingMode = ShadowCastingMode.Off;
-        return go;
     }
 
     static Material MakeMat(string name, Color c)

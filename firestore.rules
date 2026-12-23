@@ -1,0 +1,14 @@
+rules_version = '2';
+// Ski Safe with Pip: each grown-up can read and write only their own cloud save (users/{their uid}). Everything else is closed.
+// Apply: Firebase console > Firestore Database > Rules > paste this > Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['saveCode', 'updated'])
+        && request.resource.data.saveCode is string
+        && request.resource.data.saveCode.size() < 500000;
+    }
+  }
+}

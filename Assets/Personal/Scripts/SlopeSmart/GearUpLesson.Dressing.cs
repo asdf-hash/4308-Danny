@@ -94,6 +94,7 @@ namespace SlopeSmart
             pairIndex++;
             pairWrong = false;
             gearHint.Reset();
+            ui.CancelDrag();   // the old pair's cards go away, maybe under a finger
             Coach?.ClearCue();
             if (pairIndex >= GearUpRules.Pairs.Length) { EndDressing(); return; }
             var p = GearUpRules.Pairs[pairIndex];
@@ -204,7 +205,14 @@ namespace SlopeSmart
             finishing = true;
             Coach?.ClearCue();
             Flow.Go(LessonPhase.Finale);
-            outfit.Finale(() => { if (Flow.Is(LessonPhase.Finale)) { finishing = false; Flow.Go(LessonPhase.Results); } });
+            outfit.Finale(() => StartCoroutine(ResultsAfterTalk()));
+        }
+
+        /// <summary>Results only once the instructor has finished talking (the card covered his last line).</summary>
+        System.Collections.IEnumerator ResultsAfterTalk()
+        {
+            yield return WaitForCoach(FinaleTalkMax);
+            if (Flow.Is(LessonPhase.Finale)) { finishing = false; Flow.Go(LessonPhase.Results); }
         }
 
         void TickPairs()

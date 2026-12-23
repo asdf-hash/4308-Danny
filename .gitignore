@@ -125,3 +125,8 @@ Tools/voice/.venv/
 /[Aa]ssets/google-services.json*
 /[Aa]ssets/GoogleService-Info.plist*
 /ProjectSettings/GvhProjectSettings.xml
+Tools/voice/review/
+Tools/voice/__pycache__/
+__pycache__/
+# recordings of a real voice: public repo, keep local
+Tools/voice/ref/

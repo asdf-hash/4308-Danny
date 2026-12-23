@@ -9,8 +9,8 @@ using UnityEngine;
 /// (Assets/Personal/Generated/Lift) so 30 chairs share two meshes and nothing depends on the import transforms:
 ///   • the user's "assembled chairlift" prefab (chairlift.fbx + "pivot" + safetybar.obj): the chair body in chair space
 ///     (origin = cable grip, +Z = riding direction) scaled by <see cref="ChairScale"/>, its thin hanger lengthened so the
-///     seat sits <see cref="LiftChairGeo.SeatTopY"/> under the grip (the model's hanger is only ~1.05 m); the safety bar
-///     in "Safety Bar" pivot space with its arm along +Z, so <see cref="LiftChairs.SetBar"/> (rotation about X) drives it;
+///     seat sits <see cref="LiftChairGeo.SeatTopY"/> under the grip (the model's hanger is only ~1.05 m); our own safety
+///     bar (safety_bar.fbx, the chair's chamfered beams + seat-red pads) in "Safety Bar" pivot space with its arm along +Z, so <see cref="LiftChairs.SetBar"/> (rotation about X) drives it;
 ///   • bullwheel.obj split into the spinning wheel (rim centred on the origin, rim radius = the cable loop's) and its
 ///     static support arm.
 /// Measured model numbers (native units, after the import rotation): see the constants below.
@@ -19,6 +19,7 @@ public static class LiftModels
 {
     const string Models = "Assets/Imported/Models/";
     const string ChairPrefab = Models + "assembled chairlift.prefab";
+    const string BarModel = "Assets/Personal/Models/Lift/safety_bar.fbx";   // Tools/lift/make_safety_bar.py
     const string WheelObj = Models + "bullwheel.obj";
     const string OutDir = "Assets/Personal/Generated/Lift";
 
@@ -33,7 +34,7 @@ public static class LiftModels
     // bull wheel model, native: the wheel ring + hub is everything above this height (the support arm is below)
     const float WheelSplitY = 0.92f;
 
-    public class Chair { public Mesh body; public Material[] bodyMats; public Material barMat; public Vector3 pivot; public float arm; }
+    public class Chair { public Mesh body, bar; public Material[] bodyMats, barMats; public Vector3 pivot; public float arm; }
     public class Wheel { public Mesh wheel, support; public Material mat; public float scale; public Bounds supportBounds; }
 
     static Chair chair;
@@ -58,16 +59,17 @@ public static class LiftModels
 
             var c = new Chair();
             c.body = Bake(bodyMf, w => ToChair(w), "Chair Body", null, ChairPart, 2);
-            // the model's own safety bar is not used (its low pivot swung the crossbar through the riders and a longer
-            // copy floated off the frame): BuildChair makes a placeholder bar hinged on the outside of the side frames
+            // the prefab's own safety bar is not used (its low pivot swung the crossbar through the riders and a longer
+            // copy floated off the frame): safety_bar.fbx is made to measure, clamped onto the side frames
             c.pivot = new Vector3(0, LiftChairGeo.BarPivotY, LiftChairGeo.BarPivotZ);
-            c.arm = LiftChairGeo.BarArm;
+            c.bar = BakeBar();
+            c.arm = c.bar.GetSubMesh(1).bounds.center.z;   // the pads sit on the crossbar
             c.bodyMats = new[]
             {
                 LiftPropsBuilder.Mat("Lift Chair Seat", SeatColour, 0.3f),                 // submesh 0: cushions + backrest
                 LiftPropsBuilder.Mat("Lift Chair Frame", FrameColour, 0.5f, 0.6f),         // submesh 1: frame, armrests, hanger, grip
             };
-            c.barMat = LiftPropsBuilder.Mat("Lift Safety Bar Steel", BarColour, 0.45f, 0.6f);
+            c.barMats = new[] { c.bodyMats[1], c.bodyMats[0] };   // the chair's own materials: beams = frame, pads = seats
             Check("bar pivot y", c.pivot.y, LiftChairGeo.BarPivotY);
             Check("bar pivot z", c.pivot.z, LiftChairGeo.BarPivotZ);
             Check("bar arm", c.arm, LiftChairGeo.BarArm);
@@ -104,11 +106,9 @@ public static class LiftModels
     }
     static float NativeRim = 1f;
 
-    /// <summary>Seat cushions + backrest: chairlift red (like the terminal housings); the dark blue-grey PBR bar reads against it.</summary>
-    /// <summary>Safety bar steel: darker than the frame so the yellow highlight pulse reads on it.</summary>
-    public static readonly Color BarColour = new Color(0.34f, 0.38f, 0.44f);
+    /// <summary>Seat cushions, backrest and safety bar pads: chairlift red (like the terminal housings).</summary>
     public static readonly Color SeatColour = new Color(0.78f, 0.16f, 0.14f);
-    /// <summary>Frame, armrests, hanger and grip: light galvanised steel, so the dark safety bar stands out.</summary>
+    /// <summary>Frame, armrests, hanger, grip and safety bar: light galvanised steel.</summary>
     public static readonly Color FrameColour = new Color(0.68f, 0.7f, 0.72f);
     /// <summary>Wheel pedestal and housing post: charcoal metal next to the grey bull wheel.</summary>
     public static readonly Color PedestalColour = new Color(0.22f, 0.23f, 0.26f);
@@ -205,7 +205,17 @@ public static class LiftModels
         EnsureDir();
         var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
         if (existing == null) { AssetDatabase.CreateAsset(m, path); return m; }
-        EditorUtility.CopySerialized(m, existing);
+        // refill through the Mesh API: CopySerialized keeps the old vertex buffer on the GPU, so a changed model draws
+        // as torn pieces of the previous one until the editor restarts
+        existing.Clear();
+        existing.indexFormat = m.indexFormat;
+        existing.SetVertices(m.vertices);
+        existing.SetNormals(m.normals);
+        existing.SetTangents(m.tangents);
+        existing.SetUVs(0, m.uv);
+        existing.subMeshCount = m.subMeshCount;
+        for (int k = 0; k < m.subMeshCount; k++) existing.SetTriangles(m.GetTriangles(k), k);
+        existing.RecalculateBounds();
         EditorUtility.SetDirty(existing);
         Object.DestroyImmediate(m);
         return existing;
@@ -297,7 +307,7 @@ public static class LiftModels
         barPivot.SetParent(ch, false);
         barPivot.localPosition = c.pivot;
         barPivot.localRotation = Quaternion.Euler(LiftChairGeo.BarUpDeg, 0, 0);
-        BuildBar(barPivot, c.barMat);
+        Part("Safety Bar Model", barPivot, c.bar, c.barMats);
         return ch;
     }
 
@@ -328,23 +338,36 @@ public static class LiftModels
     /// <summary>Shared charcoal metal for the wheel pedestal and the housing posts.</summary>
     public static Material PedestalMaterial => LiftPropsBuilder.Mat("Lift Wheel Pedestal", PedestalColour, 0.4f, 0.5f);
 
-    /// <summary>
-    /// Placeholder safety bar in hinge space (+Z = along the arm, closed / open by the pivot's X angle): a knuckle on the
-    /// outside of each side frame, a straight side arm to the front, a crossbar across the full width. Named so a real
-    /// model can replace it ("Safety Bar Model" with the same hinge and arm, LiftChairGeo).
-    /// </summary>
-    static void BuildBar(Transform pivot, Material m)
+    /// <summary>After a new safety_bar.fbx: refills the shared bar mesh in place, so scenes and lightmaps stay as they are. Batch: -executeMethod LiftModels.RebakeBar.</summary>
+    [MenuItem("Ski Safe/Rebake Safety Bar Mesh")]
+    public static void RebakeBar()
     {
-        var bar = new GameObject("Safety Bar Model").transform;
-        bar.SetParent(pivot, false);
-        float x = LiftChairGeo.BarHalfWidth, arm = LiftChairGeo.BarArm, tube = LiftChairGeo.BarTube;
-        foreach (float s in new[] { -1f, 1f })
-        {
-            LiftPropsBuilder.Prim(PrimitiveType.Cylinder, s < 0 ? "Hinge L" : "Hinge R", bar, new Vector3(s * (x - 0.02f), 0, 0),
-                                  new Vector3(tube * 2.2f, 0.06f, tube * 2.2f), m, Quaternion.Euler(0, 0, 90));
-            LiftPropsBuilder.Rod(s < 0 ? "Bar Arm L" : "Bar Arm R", bar, new Vector3(s * x, 0, 0), new Vector3(s * x, 0, arm), tube, m);
-        }
-        LiftPropsBuilder.Rod("Crossbar", bar, new Vector3(-x - tube * 0.5f, 0, arm), new Vector3(x + tube * 0.5f, 0, arm), tube * 1.2f, m);
+        AssetDatabase.ImportAsset(BarModel, ImportAssetOptions.ForceUpdate);
+        var m = BakeBar();
+        AssetDatabase.SaveAssets();
+        Debug.Log("LIFT_MODELS ok: safety bar mesh rebaked, " + m.vertexCount + " vertices");
+    }
+
+    /// <summary>
+    /// The safety bar in hinge space (+Z = along the arm), submeshes 0 = steel, 1 = pads: a readable copy without the
+    /// import transform (the clipping checks read its vertices).
+    /// </summary>
+    static Mesh BakeBar()
+    {
+        var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(BarModel);
+        if (fbx == null) throw new System.Exception(BarModel + " not found");
+        var mf = fbx.GetComponentInChildren<MeshFilter>();
+        var src = mf.sharedMesh;
+        if (src.subMeshCount != 2) throw new System.Exception(BarModel + ": needs 2 material slots (steel, pads), has " + src.subMeshCount);
+        var tr = mf.transform.localToWorldMatrix;
+        var m = new Mesh { name = "Safety Bar" };
+        m.SetVertices(System.Array.ConvertAll(src.vertices, v => tr.MultiplyPoint3x4(v)));
+        m.SetNormals(System.Array.ConvertAll(src.normals, n => tr.MultiplyVector(n).normalized));
+        m.subMeshCount = 2;
+        for (int k = 0; k < 2; k++) m.SetTriangles(src.GetTriangles(k), k);
+        m.RecalculateBounds();
+        Check("bar half width", m.GetSubMesh(0).bounds.extents.x, LiftChairGeo.BarHalfWidth + 0.078f);   // + the hinge bolts
+        return SaveMesh(m, OutDir + "/Safety Bar.asset");
     }
 
     static GameObject Part(string name, Transform parent, Mesh mesh, Material[] mats)

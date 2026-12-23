@@ -27,6 +27,7 @@ namespace SkiSafe.Tests
             var store = new ProfileStore(folder);
             store.Load();
             StoreField.SetValue(null, store);
+            QuickSpeech.Use();
             RigWatchdog.ResetRebuilds();
         }
 
@@ -34,6 +35,7 @@ namespace SkiSafe.Tests
         public void TearDown()
         {
             StoreField.SetValue(null, null);
+            QuickSpeech.Reset();
             Time.timeScale = 1f;
             try { Directory.Delete(folder, true); } catch { }
         }

@@ -228,7 +228,7 @@ namespace SkiSafe
             coachSettled = true;
         }
 
-        /// <summary>The Finale is over: he walks away behind the cameras so he is never in the end shots.</summary>
+        /// <summary>The Finale is over: he walks away behind the results camera so he is never in the end shots.</summary>
         void CoachExit()
         {
             if (Coach == null) return;
@@ -242,10 +242,9 @@ namespace SkiSafe
         {
             var t = Coach.transform;
             Coach.Gestures?.Stop();
-            Vector3 p0 = t.position, p2 = LiftTopGeo.CoachOutSpot;
-            Vector3 p1 = new Vector3(Mathf.Lerp(p0.x, p2.x, 0.8f), LiftTopGeo.YardY, Mathf.Lerp(p0.z, p2.z, 0.2f));   // out to the side first, then back
+            Vector3 p0 = t.position, p1 = LiftTopGeo.CoachOutBend, p2 = LiftTopGeo.CoachOutSpot;   // away from the pines, then on across the open yard
             Quaternion fromRot = t.rotation, firstRot = Quaternion.LookRotation(p1 - p0);
-            for (float k = 0; k < 1f; k += Time.unscaledDeltaTime / 0.7f)
+            for (float k = 0; k < 1f; k += Time.unscaledDeltaTime / 0.8f)   // he stays ≥ 4 m ahead of the camera swinging round behind him
             {
                 t.rotation = Quaternion.Slerp(fromRot, firstRot, Mathf.SmoothStep(0, 1, k));
                 Coach.SetHome();
@@ -260,15 +259,6 @@ namespace SkiSafe
                 Coach.SetHome();
                 yield return null;
             }
-            // turn to face the kid (no snap at the end)
-            Vector3 look = LiftTopGeo.ClearSpot - LiftTopGeo.CoachOutSpot; look.y = 0;
-            Quaternion from = t.rotation, to = Quaternion.LookRotation(look);
-            for (float k = 0; k < 1f; k += Time.unscaledDeltaTime / 0.8f)
-            {
-                t.rotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0, 1, k));
-                Coach.SetHome();
-                yield return null;
-            }
             FinishCoachExit();
         }
 
@@ -276,7 +266,7 @@ namespace SkiSafe
         {
             if (Coach == null) return;
             var t = Coach.transform;
-            Vector3 look = LiftTopGeo.ClearSpot - LiftTopGeo.CoachOutSpot; look.y = 0;
+            Vector3 look = LiftTopGeo.CoachOutSpot - LiftTopGeo.CoachOutBend; look.y = 0;   // the way he walked: no turn on the spot (long skis)
             t.SetPositionAndRotation(LiftTopGeo.CoachOutSpot, Quaternion.LookRotation(look));
             Coach.SetHome();
             coachSettled = true;
@@ -331,7 +321,7 @@ namespace SkiSafe
             }
             lift.SetBar(chair, 0f);
             if (seated && pose != null) pose.Set(LiftOffPoses.BarUp(seatHips, seatTop));
-            Sfx(barClunkClip);
+            Sfx(barClunkClip, 0.5f);
         }
 
         // ───────────── stand, glide, move clear ─────────────
@@ -352,7 +342,7 @@ namespace SkiSafe
                 new SkierPose.Key(LiftOffPoses.Rising(seatHips, seatTop), 0.5f),
                 new SkierPose.Key(LiftOffPoses.Glide, 0.6f),
             });
-            Sfx(swooshClip, 0.6f);
+            Sfx(swooshClip, 0.25f);
             GlideSound(true);
             bool liftOn = false;
             bool firstFrame = true;
@@ -393,7 +383,7 @@ namespace SkiSafe
             Vector3 p0 = kid.position, p2 = LiftTopGeo.ClearSpot;
             Vector3 p1 = new Vector3(p0.x, LiftTopGeo.YardY, p2.z - 0.2f);
             pose?.Play(new[] { new SkierPose.Key(LiftOffPoses.TurnRight, 0.6f) });
-            GlideSound(true, 0.35f);
+            GlideSound(true, 0.14f);
             int steps = 0;
             for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / ClearSeconds)
             {
@@ -415,7 +405,7 @@ namespace SkiSafe
             for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / 0.9f)
             {
                 kid.rotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0, 1, t));
-                if (t > steps / 3f) { Sfx(stepClip, 0.5f); steps++; }
+                if (t > steps / 3f) { Sfx(stepClip, 0.25f); steps++; }
                 yield return null;
             }
             kid.rotation = to;

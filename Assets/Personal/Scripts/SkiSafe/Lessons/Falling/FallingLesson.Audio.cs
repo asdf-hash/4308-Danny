@@ -15,7 +15,7 @@ namespace SkiSafe
         public AudioClip glideLoopClip, snowThumpClip, skisClickClip, snowCrunchClip, snowStepClip, windLoopClip;
         public AudioClip popClip, wrongClip;
 
-        const float GlideVolume = 0.6f;
+        const float GlideVolume = 0.22f;   // user: ski/snow sounds were far too loud
         const float FadeSpeed = 1.6f;   // volume per second
 
         AudioSource sfx, glide, wind;
@@ -34,6 +34,10 @@ namespace SkiSafe
 
         void BuildAudio()
         {
+            // cartoon sounds in place of the foley (see CartoonSfx); no glide loop
+            glideSwooshClip = CartoonSfx.Get(CartoonSfx.Whee); glideLoopClip = null;
+            snowThumpClip = CartoonSfx.Get(CartoonSfx.Boop); skisClickClip = CartoonSfx.Get(CartoonSfx.Bonk);
+            snowCrunchClip = CartoonSfx.Get(CartoonSfx.Boing); snowStepClip = CartoonSfx.Get(CartoonSfx.Pip);
             sfx = Source("Sfx", false);
             glide = Source("Glide Loop", true);
             glide.clip = glideLoopClip;
@@ -72,7 +76,7 @@ namespace SkiSafe
         /// <summary>Gliding in: swoosh + the ski-glide loop fading in.</summary>
         void StartGlideSound()
         {
-            Sfx(glideSwooshClip, 0.8f);
+            Sfx(glideSwooshClip, 0.3f);
             if (glideLoopClip == null) return;
             if (!glide.isPlaying) { glide.volume = 0; glide.Play(); }
             glideTarget = GlideVolume;
@@ -89,6 +93,6 @@ namespace SkiSafe
         }
 
         /// <summary>One snow step with a little pitch variation (moving aside).</summary>
-        void StepSound() => Sfx(snowStepClip, 0.9f, Random.Range(0.9f, 1.1f));
+        void StepSound() => Sfx(snowStepClip, 0.35f, Random.Range(0.9f, 1.1f));
     }
 }

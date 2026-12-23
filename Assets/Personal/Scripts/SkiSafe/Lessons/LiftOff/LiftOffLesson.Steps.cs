@@ -235,7 +235,7 @@ namespace SkiSafe
                 if (!skisTouched && z <= LiftTopGeo.TouchZ)
                 {
                     skisTouched = true;
-                    Sfx(skisTouchClip, 0.6f);
+                    Sfx(skisTouchClip, 0.35f);
                     Log.Info("lesson." + LessonId, "skis touch the deck");
                     if (awaitingTap && run.Step == LiftOffStep.Stand) OnSkisTouch();
                 }
@@ -283,7 +283,7 @@ namespace SkiSafe
             Log.Info("lesson." + LessonId, "hint after " + LiftOffRules.BigHintSeconds + " s");
             switch (step)
             {
-                case LiftOffStep.Bar: if (Coach != null) Coach.Cue(KidBar, LiftOffRules.HelpKey(step)); break;
+                case LiftOffStep.Bar: if (Coach != null) Coach.Cue(KidBar, LiftOffRules.BarNowKey); break;   // past the sign: lift it now
                 case LiftOffStep.Stand: if (Coach != null) Coach.Cue(kid, LiftOffRules.StandNowKey); else Say(LiftOffRules.StandNowKey); break;
                 case LiftOffStep.Clear: if (Coach != null) Coach.Cue(ClearSpotTarget, LiftOffRules.OptionKey(LiftOffRules.MoveClear)); break;
             }

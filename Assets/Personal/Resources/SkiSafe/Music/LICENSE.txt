@@ -1,0 +1,3 @@
+winter_synths.ogg = "Happy synths loop with slight christmas feeling" by 3xBlast
+https://opengameart.org/content/happy-synths-loop-with-slight-christmas-feeling
+License: CC0 1.0 (public domain), https://creativecommons.org/publicdomain/zero/1.0/

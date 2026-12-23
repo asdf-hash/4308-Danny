@@ -69,7 +69,7 @@ namespace SkiSafe
         /// <summary>The right tile for a ski-on step: the loose ski goes to its foot's place.</summary>
         IEnumerator PlaceLoose(bool right)
         {
-            Sfx(snowStepClip, 0.6f, 1.2f);
+            Sfx(snowStepClip, 0.3f, 1.2f);
             yield return MoveLoose(Loose(right), FallSkiPlace.OnFoot(right), PlaceSeconds, 0.12f);
         }
 
@@ -78,7 +78,7 @@ namespace SkiSafe
         {
             var before = right ? FallSkiPoses.StandBoots : FallSkiPoses.StandOneSki;
             yield return PlayPose(FallSkiPoses.StepIn(right, before));
-            Sfx(skisClickClip, 1f, 1.15f);   // binding click (reuses the CC0 binding-strap clip)
+            Sfx(skisClickClip, 0.5f, 1.15f);   // binding click (reuses the CC0 binding-strap clip)
             if (Loose(right) != null) { Glow.Off(Loose(right).transform); Destroy(Loose(right).gameObject); }
             if (right) looseR = null; else looseL = null;
             skiSet?.Show(!right || skiSet.LeftOn, right || skiSet.RightOn);
@@ -100,9 +100,9 @@ namespace SkiSafe
             bool done = false;
             pose?.Play(FallSkiPoses.KnockBoot(right, before), () => done = true);
             yield return new WaitForSecondsRealtime(0.25f);
-            Sfx(snowStepClip, 0.7f, 1.3f);
+            Sfx(snowStepClip, 0.3f, 1.3f);
             yield return new WaitForSecondsRealtime(0.37f);
-            Sfx(snowStepClip, 0.7f, 1.4f);
+            Sfx(snowStepClip, 0.3f, 1.4f);
             while (pose != null && !done) yield return null;
         }
 

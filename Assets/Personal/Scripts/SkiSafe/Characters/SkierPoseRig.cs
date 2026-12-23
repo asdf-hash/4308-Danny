@@ -299,7 +299,7 @@ namespace SkiSafe
             }
             // never bend the hand more than MaxHandBend off the forearm's line (grip ↔ rest blends bent it ~90° for a few
             // frames; the joint probe's wrist limit is 85°)
-            fingers = HandLimits.Bend((l.tip.t.position - l.mid.t.position).normalized, fingers, hang < 0.5f);
+            fingers = HandLimits.Bend((l.tip.t.position - l.mid.t.position).normalized, fingers, grip > 0.001f && hang < 0.5f);   // push-up hands too (flat they were 105° off the forearm; the fingertips dip a few cm into the snow instead); low bar-gripping hands keep their pose (limiting them twisted the upper arms past 100°)
             Vector3 palm = Vector3.ProjectOnPlane(palmWorld, fingers).normalized;
             Quaternion flat = Quaternion.LookRotation(fingers, palm) * Quaternion.Inverse(Quaternion.LookRotation(l.alongLocal, l.palmLocal));
             l.tip.t.rotation = Quaternion.Slerp(l.tip.t.rotation, flat, w);

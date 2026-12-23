@@ -17,6 +17,13 @@ namespace SkiSafe
     {
         public ToonScene kind = ToonScene.Outdoor;
 
+        [Header("Set by LightBaker")]
+        public bool baked;
+        [Tooltip("Average ambient (linear) when the scene was baked: other looks scale the bake by the difference.")]
+        public Color bakedAmbient;
+        [Tooltip("Share of the flat ambient on baked scenery. Lodge: added to the lightmap; outdoors: replaces that share of it.")]
+        public float ambientFill;
+
         static ToonLookSettings settings;
         static ToonPreset[] presets;
         static int index;
@@ -116,7 +123,33 @@ namespace SkiSafe
         }
 
         /// <summary>Applies the current look to this scene (Outdoor: sun, ambient, fog; both: globals, post volumes).</summary>
-        public void ApplyScene() => ApplyTo(kind, FindSun());
+        public void ApplyScene()
+        {
+            ApplyTo(kind, FindSun());
+            ApplyBake(this);
+        }
+
+        /// <summary>Average ambient colour of the active scene, linear.</summary>
+        public static Color AmbientAverage() =>
+            (RenderSettings.ambientSkyColor.linear + RenderSettings.ambientEquatorColor.linear + RenderSettings.ambientGroundColor.linear) / 3f;
+
+        /// <summary>Shader globals of a baked scene (null or not baked = neutral).</summary>
+        public static void ApplyBake(ToonLook look)
+        {
+            bool on = look != null && look.baked;
+            float fill = on ? look.ambientFill : 0f;
+            Shader.SetGlobalColor("_ToonFillSky", RenderSettings.ambientSkyColor.linear * fill);
+            Shader.SetGlobalColor("_ToonFillMid", RenderSettings.ambientEquatorColor.linear * fill);
+            Shader.SetGlobalColor("_ToonFillGround", RenderSettings.ambientGroundColor.linear * fill);
+            var shift = Vector4.zero;
+            if (on && look.kind == ToonScene.Outdoor)
+            {
+                Color now = AmbientAverage(), then = look.bakedAmbient;
+                for (int c = 0; c < 3; c++) shift[c] = now[c] / Mathf.Max(then[c], 0.01f) - 1f;
+                shift.w = fill;
+            }
+            Shader.SetGlobalVector("_ToonBakeShift", shift);
+        }
 
         static Light FindSun()
         {

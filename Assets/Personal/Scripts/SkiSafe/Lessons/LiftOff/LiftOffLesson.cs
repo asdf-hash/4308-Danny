@@ -107,6 +107,7 @@ namespace SkiSafe
         {
             StopAllCoroutines();
             devIndex = -1;
+            if (to != LessonPhase.Results) endArc = 1f;
             if (devLabel != null) devLabel.text = "dev poses";
             switch (to)
             {
@@ -131,7 +132,7 @@ namespace SkiSafe
                 case LessonPhase.Results: RenderResults(false); break;
                 case LessonPhase.Play:
                 case LessonPhase.Finale:
-                    if (Coach != null && Coach.IsTalking) Coach.Say(Coach.CurrentLine);
+                    if (Coach != null && Coach.IsTalking) Coach.Restart();
                     break;
             }
         }
@@ -155,21 +156,13 @@ namespace SkiSafe
         System.Collections.IEnumerator Finale()
         {
             ClearStep();
-            camMode = CamMode.Follow;   // stay on the wide shot behind the kid (the instructor stands out to the side, behind her)
             Say("lift_off.coach.finale");
-            if (Coach != null && Coach.Gestures != null) Coach.Gestures.Wave(3f);
             Cruise(RideSpeed);   // the next chair comes in over the empty ramp
-            // he walks out behind the cameras while the finale plays (nothing waits for him: the walk takes ~4.7 s and
-            // runs on into the results, where he is already behind the camera)
-            bool leaving = false;
-            for (float t = 0; t < 6f; t += Time.unscaledDeltaTime)
-            {
-                if (!leaving && t > 0.9f) { leaving = true; CoachExit(); }
-                if (t > 4f && !(Coach != null && Coach.IsTalking)) break;
-                yield return null;
-            }
-            yield return WaitTalk(6f);
-            if (!leaving) CoachExit();
+            // all at once: he talks, walks off across the open yard, and the camera swings round the kid to the end shot
+            StartEndArc();
+            CoachExit();
+            while (endArc < 1f) yield return null;
+            yield return WaitTalk(FinaleTalkMax);   // never show results over a line still being spoken
             Flow.Go(LessonPhase.Results);
         }
 
@@ -177,8 +170,7 @@ namespace SkiSafe
         {
             ClearStep();
             if (!coachSettled && !coachExiting) { StopCoachOff(); FinishCoachExit(); }   // (skipped Finale): he is out of the shot anyway
-            Hold();
-            if (lift != null) lift.Speed = 0f;
+            Hold();   // eases to a stop (~1 s): it is in view while the camera glides round
             PlacePipAtSpot();
             resultStars = run != null ? run.Stars : StarRules.Max;
             AwardStars(resultStars);
@@ -191,7 +183,7 @@ namespace SkiSafe
         {
             string remember = run != null && run.WrongIds.Count > 0 ? Loc.Get(LiftOffRules.WrongKey(run.WrongIds[0])) : Loc.Get("lift_off.remember.all_good");
             ui.ShowResults(resultStars, remember, animate);
-            if (Tier == AgeTier.Little || !ActiveProfile.TextOn) Speech.Say(remember);
+            if (Tier == AgeTier.Little || !ActiveProfile.TextOn) SayRemember(remember);
         }
 
         // ───────────── update / camera ─────────────
@@ -208,7 +200,7 @@ namespace SkiSafe
         protected override void UpdateCamera(float dt)
         {
             if (ui == null) return;
-            bool lesson = Flow.Is(LessonPhase.Play) || Flow.Is(LessonPhase.Finale) || devIndex >= 0;
+            bool lesson = Flow.Is(LessonPhase.Play) || devIndex >= 0;   // Finale: already the end shot (EndArc swings there)
             if (lesson && cameraSpot != null)
             {
                 Vector3 pos = cameraSpot.position;
@@ -218,7 +210,7 @@ namespace SkiSafe
                     // behind the kid's LEFT shoulder (the instructor rides on the kid's right) along the lift's heading, riding, standing and gliding down the ramp alike: the kid sees the
                     // station, the ramp and the signs ahead. High enough to pass over the "raise the bar" board; for the
                     // move-clear step it swings back, up and over to the right shoulder (the clear side, the instructor's spot).
-                    float wantWide = (run != null && run.Step == LiftOffStep.Clear) || Flow.Is(LessonPhase.Finale) ? 1f : 0f;
+                    float wantWide = run != null && run.Step == LiftOffStep.Clear ? 1f : 0f;
                     camWide = Mathf.MoveTowards(camWide, wantWide, dt * 0.6f);
                     float w = Mathf.SmoothStep(0, 1, camWide);
                     Vector3 f = Quaternion.Euler(0, followYaw, 0) * Vector3.forward, r = Vector3.Cross(Vector3.up, f);
@@ -228,19 +220,52 @@ namespace SkiSafe
                     // wide: back and up so every "where now?" place shows (the ramp behind to the bull wheel ahead)
                     pos = chest - f * Mathf.Lerp(2.6f, 5.5f, w) + r * Mathf.Lerp(-1.25f, 1.6f, w) + Vector3.up * Mathf.Lerp(0.9f, 2.6f, w);
                     Vector3 look = chest + f * Mathf.Lerp(7f, 3f, w) + r * Mathf.Lerp(0f, 0.6f, w) - Vector3.up * 0.9f;
+                    // the wide shot swings out over the line: never into a parked chair (the push eases in and out, no snap)
+                    Vector3 push = w > 0.001f ? ClearOfChairs(pos) - pos : Vector3.zero;
+                    chairPush = Vector3.SmoothDamp(chairPush, push, ref chairPushVel, 0.3f, Mathf.Infinity, dt);
+                    pos += chairPush;
                     rot = Quaternion.LookRotation(look - pos);
                 }
                 MoveCamera(pos, rot, camMode == CamMode.Follow ? 5f : 2.5f, dt);
                 EaseFov(Mathf.Clamp(VerticalFov(lessonHFov, Cam.aspect), 35f, 100f), dt);
                 return;
             }
-            if (Pip == null || !Pip.gameObject.activeSelf) return;
-            var basePos = new Vector3(Pip.position.x, PipBaseY, Pip.position.z);
             float fov = Screen.height >= Screen.width ? 62f : 48f;
-            StageShot(basePos, Pip.eulerAngles.y, Pip.localScale.y, kid, fov, 1.25f, out var p, out var rr);   // small pull: the instructor waits behind this camera
+            Vector3 p; Quaternion rr;
+            if (kid != null && (Flow.Is(LessonPhase.Finale) || Flow.Is(LessonPhase.Results))) EndShot(fov, out p, out rr);
+            else
+            {
+                if (Pip == null || !Pip.gameObject.activeSelf) return;
+                StageShot(new Vector3(Pip.position.x, PipBaseY, Pip.position.z), Pip.eulerAngles.y, Pip.localScale.y, kid, fov, 1.25f, out p, out rr);
+            }
+            EndArc(ref p, ref rr, ref fov, dt);
             MoveCamera(p, rr, 4f, dt);
             EaseFov(fov, dt);
         }
+
+        /// <summary>
+        /// Pushes a camera position out of every chair's box (chair space: seat width, grip down past the footrest, bar arm
+        /// in front) plus <see cref="ChairCamMargin"/>, along the shortest sideways way out. Only the wide shots use it.
+        /// </summary>
+        Vector3 ClearOfChairs(Vector3 pos)
+        {
+            if (lift == null) return pos;
+            const float halfX = LiftChairGeo.Width * 0.5f + 0.2f + ChairCamMargin, top = 0.3f + ChairCamMargin, bottom = -3.4f - ChairCamMargin;
+            const float back = -0.9f - ChairCamMargin, front = 1.3f + ChairCamMargin;
+            foreach (var c in lift.chairs)
+            {
+                if (c == null) continue;
+                Vector3 l = c.InverseTransformPoint(pos);
+                if (l.x < -halfX || l.x > halfX || l.y < bottom || l.y > top || l.z < back || l.z > front) continue;
+                float dx = l.x < 0 ? -halfX - l.x : halfX - l.x, dz = l.z < (back + front) * 0.5f ? back - l.z : front - l.z;
+                if (Mathf.Abs(dx) < Mathf.Abs(dz)) l.x += dx; else l.z += dz;
+                pos = c.TransformPoint(l);
+            }
+            return pos;
+        }
+
+        const float ChairCamMargin = 0.5f;   // wide: the eased push may lag a little
+        Vector3 chairPush, chairPushVel;
 
         // ───────────── sound (2D, no falloff on WebGL) ─────────────
 
@@ -256,6 +281,10 @@ namespace SkiSafe
                 a.spatialBlend = 0f;
                 return a;
             }
+            // cartoon sounds in place of the foley (see CartoonSfx); no glide loop, lift hum or tower clatter
+            barClunkClip = CartoonSfx.Get(CartoonSfx.Bonk); skisTouchClip = CartoonSfx.Get(CartoonSfx.Blop);
+            swooshClip = CartoonSfx.Get(CartoonSfx.Whee); stepClip = CartoonSfx.Get(CartoonSfx.Pip);
+            glideLoopClip = null; liftLoopClip = null; towerClatterClip = null;
             sfx = Source("Sfx", false);
             wind = Source("Wind", true);
             wind.clip = windLoopClip;
@@ -281,7 +310,7 @@ namespace SkiSafe
             sfx.PlayOneShot(c, volume);
         }
 
-        void GlideSound(bool on, float volume = 0.5f)
+        void GlideSound(bool on, float volume = 0.2f)
         {
             if (glide == null || glide.clip == null) return;
             glide.volume = volume;

@@ -26,12 +26,14 @@ namespace SkiSafe.Tests
             var store = new ProfileStore(folder);
             store.Load();
             StoreField.SetValue(null, store);
+            QuickSpeech.Use();
         }
 
         [TearDown]
         public void TearDown()
         {
             StoreField.SetValue(null, null);
+            QuickSpeech.Reset();
             Time.timeScale = 1f;
             PolishWatch.Cleanup();
             try { Directory.Delete(folder, true); } catch { }
@@ -49,7 +51,7 @@ namespace SkiSafe.Tests
             Assert.IsNotNull(lesson.raiseBarSign, "raise-the-bar sign");
             Assert.IsNotNull(lesson.unloadSign, "unload sign");
             foreach (var f in typeof(LiftOffLesson).GetFields(BindingFlags.Public | BindingFlags.Instance))
-                if (f.FieldType == typeof(AudioClip)) Assert.IsNotNull(f.GetValue(lesson), "sound not assigned: " + f.Name);
+                if (f.FieldType == typeof(AudioClip) && !DroppedFoley.Contains(f.Name)) Assert.IsNotNull(f.GetValue(lesson), "sound not assigned: " + f.Name);
             var watch = PolishWatch.Begin("lift_off", "big");
             Flow(lesson).Go(LessonPhase.Play);
             var chair0 = Object.FindAnyObjectByType<LiftChairs>().chairs[0];
@@ -81,14 +83,25 @@ namespace SkiSafe.Tests
             Tap(lesson, LiftOffRules.MoveClear);
 
             // Finale: the instructor is never between the camera and the kid, and never close to the camera
+            var coachT = Instructor.Current.transform; Vector3 coachFrom = coachT.position;
+            var trees = Trees(); int inTrees = 0, camInTrees = 0;
+            float camToKid = float.MaxValue, finaleTime = 0f; Vector3 camFrom = default; bool together = false;
+            int cutBefore = LessonBase.CameraCutFrame;
             int blockedFrames = 0; float nearest = float.MaxValue; float tf = 0; bool sawFinale = false;
             while (tf < 60f && !Flow(lesson).Is(LessonPhase.Results))
             {
                 if (Flow(lesson).Is(LessonPhase.Finale))
                 {
+                    if (!sawFinale) camFrom = Camera.main.transform.position;
                     sawFinale = true;
+                    finaleTime += Time.unscaledDeltaTime;
+                    // the camera swings round while he walks: nobody waits for the other
+                    if (finaleTime < 2.5f && Vector3.Distance(Camera.main.transform.position, camFrom) > 1f && Vector3.Distance(coachT.position, coachFrom) > 0.5f) together = true;
+                    camToKid = Mathf.Min(camToKid, Vector3.Distance(Camera.main.transform.position, kid.position + Vector3.up * 0.8f));
+                    if (InTree(trees, Camera.main.transform.position, 0.1f)) camInTrees++;
                     if (BlocksView(Camera.main, kid, Instructor.Current.transform, out float cd)) blockedFrames++;
                     nearest = Mathf.Min(nearest, cd);
+                    if (Vector3.Distance(coachT.position, coachFrom) > 0.3f && InTree(trees, coachT.position, 0.5f, 2.2f)) inTrees++;
                 }
                 tf += Time.unscaledDeltaTime;
                 yield return null;
@@ -97,7 +110,25 @@ namespace SkiSafe.Tests
             Assert.AreEqual(0, blockedFrames, "Finale: the instructor stood between the camera and the kid");
             Assert.Greater(nearest, 3f, "Finale: the instructor came within 3 m of the camera");
             yield return WaitFor(lesson, LessonPhase.Results, 5f);
-            for (int i = 0; i < 150; i++) yield return null;   // the results camera eases in
+            Assert.IsTrue(together, "Finale: the camera and the instructor move at the same time");
+            for (int i = 0; i < 300; i++)   // the camera glides round to the end shot
+            {
+                camToKid = Mathf.Min(camToKid, Vector3.Distance(Camera.main.transform.position, kid.position + Vector3.up * 0.8f));
+                if (InTree(trees, Camera.main.transform.position, 0.1f)) camInTrees++;
+                if (InTree(trees, coachT.position, 0.5f, 2.2f)) inTrees++;
+                yield return null;
+            }
+            Assert.AreEqual(0, inTrees, "the instructor walked through a pine on his way out");
+            Assert.AreEqual(0, camInTrees, "the end camera swung through a pine");
+            Assert.Greater(camToKid, 1.2f, "the end camera swung too close to the kid");
+            Assert.AreEqual(cutBefore, LessonBase.CameraCutFrame, "the end camera glides, no cut");
+            int chairsSeen = 0;
+            foreach (var c in lesson.lift.chairs)
+            {
+                Vector3 cv = Camera.main.WorldToViewportPoint(c.position + Vector3.up * LiftChairGeo.SeatTopY);
+                if (cv.z > 0 && cv.z < 30f && cv.x > 0f && cv.x < 1f && cv.y > 0.4f && cv.y < 1f) chairsSeen++;
+            }
+            Assert.Greater(chairsSeen, 0, "Results: lift chairs are in the picture");
             Assert.IsFalse(BlocksView(Camera.main, kid, Instructor.Current.transform, out float rd), "Results: the instructor is between the camera and the kid");
             Assert.Greater(rd, 3f, "Results: the instructor is close to the camera");
             Vector3 iv = Camera.main.WorldToViewportPoint(Instructor.Current.transform.position + Vector3.up * 1.5f);
@@ -109,6 +140,56 @@ namespace SkiSafe.Tests
             Assert.IsNull(kid.parent, "off the chair");
             Assert.IsNull(Instructor.Current.transform.parent, "the instructor got off too");
             Assert.Less(Vector3.Distance(Instructor.Current.transform.position, LiftTopGeo.CoachOutSpot), 0.2f, "the instructor stepped out of the end shots");
+        }
+
+        /// <summary>A pine as measured from its mesh: trunk position and how far the branches reach per 0.25 m of height.</summary>
+        class Pine { public Vector3 at; public float[] reach = new float[60]; }
+        const float Slab = 0.25f;
+
+        static System.Collections.Generic.List<Pine> Trees()
+        {
+            var list = new System.Collections.Generic.List<Pine>();
+            var root = GameObject.Find("Trees");
+            Assert.IsNotNull(root, "Trees group");
+            foreach (Transform t in root.transform)
+            {
+                if (t.position.z > 10f || t.position.z < -25f || t.position.x > 0) continue;   // only those near his way and the end camera
+                var mf = t.GetComponentInChildren<MeshFilter>();
+                var pine = new Pine { at = t.position };
+                foreach (var v in Vertices(mf.sharedMesh))
+                {
+                    Vector3 d = mf.transform.TransformPoint(v) - pine.at;
+                    int i = Mathf.Clamp(Mathf.FloorToInt(d.y / Slab), 0, pine.reach.Length - 1);
+                    pine.reach[i] = Mathf.Max(pine.reach[i], new Vector2(d.x, d.z).magnitude);
+                }
+                list.Add(pine);
+            }
+            Assert.Greater(list.Count, 4, "pines found");
+            return list;
+        }
+
+        /// <summary>The pines are not Read/Write, so their vertices come through the editor's mesh access (by reflection: the assembly needs no UnityEditor reference).</summary>
+        static Vector3[] Vertices(Mesh m)
+        {
+            var util = System.Type.GetType("UnityEditor.MeshUtility, UnityEditor.CoreModule") ?? System.Type.GetType("UnityEditor.MeshUtility, UnityEditor");
+            using (var data = (Mesh.MeshDataArray)util.GetMethod("AcquireReadOnlyMeshData", new[] { typeof(Mesh) }).Invoke(null, new object[] { m }))
+            using (var v = new Unity.Collections.NativeArray<Vector3>(data[0].vertexCount, Unity.Collections.Allocator.Temp))
+            {
+                data[0].GetVertices(v);
+                return v.ToArray();
+            }
+        }
+
+        /// <summary>Does an upright body (feet at <paramref name="p"/>, <paramref name="height"/> tall, this wide) touch a pine's branches?</summary>
+        static bool InTree(System.Collections.Generic.List<Pine> trees, Vector3 p, float radius, float height = 0f)
+        {
+            foreach (var t in trees)
+            {
+                float d = new Vector2(p.x - t.at.x, p.z - t.at.z).magnitude;
+                int lo = Mathf.Max(0, Mathf.FloorToInt((p.y - t.at.y) / Slab) - 1), hi = Mathf.Min(t.reach.Length - 1, Mathf.FloorToInt((p.y + height - t.at.y) / Slab) + 1);
+                for (int i = lo; i <= hi; i++) if (t.reach[i] > 0f && d < t.reach[i] + radius) return true;
+            }
+            return false;
         }
 
         [UnityTest, Timeout(180000)]
@@ -185,6 +266,8 @@ namespace SkiSafe.Tests
                 Assert.IsNotNull(bar.GetComponent<Glow>(), "the bar glows");
                 Assert.AreEqual(bar, Instructor.Current.CueTarget, "the instructor points at the bar");
                 Tap(lesson, LiftOffLesson.TapBar);
+                yield return null;
+                Instructor.Current.StopTalking();   // skip the queued lines so the chair is still short of the deck
 
                 yield return WaitAwait(lesson);
                 Assert.AreEqual(LiftOffStep.Stand, Run(lesson).Step);
@@ -215,10 +298,7 @@ namespace SkiSafe.Tests
                 CollectionAssert.Contains(given, clear.name, "2 wrong: strong hint on the clear spot");
                 Assert.AreEqual(clear.transform, Instructor.Current.CueTarget, "the instructor points at the clear spot");
                 Assert.IsTrue((bool)Field(lesson, "hinted"), "replaces Big's timed hint");
-                Tap(lesson, LiftOffRules.MoveClear);
-                yield return WaitFor(lesson, LessonPhase.Results, 60f);
-                yield return SceneSmokeTests.AssertKidInResults(lesson, "kid");
-                Assert.AreEqual(3, given.Count, "one strong hint per step");
+                Assert.AreEqual(3, given.Count, "one strong hint per step");   // the ending is covered by the full runs
             }
             finally { StrongHint.Given -= onHint; }
         }

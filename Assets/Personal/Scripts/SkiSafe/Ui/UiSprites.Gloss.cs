@@ -5,8 +5,8 @@ namespace SkiSafe
 {
     /// <summary>
     /// Glossy, full-colour UI sprites baked in code from <see cref="UiTheme"/> and cached per colour (Image tint
-    /// stays white): chunky buttons (dark outline, darker 3D lip, light-to-dark face, white gloss band), round
-    /// buttons, cards with a coloured frame, a soft drop shadow, and outlined stars. Anti-aliased from signed
+    /// stays white): chunky buttons (dark outline, darker 3D lip, light-to-dark face, faint gloss band), round
+    /// buttons, cards with a coloured frame, a soft drop shadow, and 3D stars (UiSprites.Star.cs). Anti-aliased from signed
     /// distances. 9-sliced sprites keep their corners at 1 sprite pixel = 1 canvas unit.
     /// </summary>
     public static partial class UiSprites
@@ -25,7 +25,7 @@ namespace SkiSafe
             int w = 2 * r + 8, h = 2 * r + lip + 8;
             var px = new Color[w * h];
             Color dark = UiTheme.Darken(c), lipC = UiTheme.Darken(c, 0.74f);
-            Color top = UiTheme.Lighten(c, 0.18f), bottom = UiTheme.Darken(c, 0.92f);
+            Color top = UiTheme.Lighten(c, UiTheme.FaceLighten), bottom = UiTheme.Darken(c, UiTheme.FaceDarken);
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
@@ -59,7 +59,7 @@ namespace SkiSafe
             float o = UiTheme.Outline * 1.2f, lip = UiTheme.Lip * 1.2f, R = n * 0.5f;
             var px = new Color[n * n];
             Color dark = UiTheme.Darken(c), lipC = UiTheme.Darken(c, 0.74f);
-            Color top = UiTheme.Lighten(c, 0.2f), bottom = UiTheme.Darken(c, 0.9f);
+            Color top = UiTheme.Lighten(c, UiTheme.FaceLighten), bottom = UiTheme.Darken(c, UiTheme.FaceDarken);
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
@@ -129,39 +129,6 @@ namespace SkiSafe
             }
         }
 
-        /// <summary>Five-point star with a dark outline and a highlight (filled = gold, else a pale slot).</summary>
-        public static Sprite StarIcon(bool filled)
-        {
-            string k = filled ? "starF" : "starE";
-            if (cache.TryGetValue(k, out var s) && s != null) return s;
-            const int n = 160;
-            Color fill = filled ? UiTheme.Gold : UiTheme.StarEmpty;
-            Color line = filled ? new Color(0.78f, 0.45f, 0.05f) : new Color(0.62f, 0.67f, 0.80f);
-            var px = new Color[n * n];
-            for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
-                {
-                    float a = 0, inner = 0;
-                    for (int sy = 0; sy < 3; sy++)
-                        for (int sx = 0; sx < 3; sx++)
-                        {
-                            float u = (x + 0.17f + sx * 0.33f) / n * 2 - 1, v = (y + 0.17f + sy * 0.33f) / n * 2 - 1;
-                            if (InStar(u, v + 0.04f)) a++;
-                            if (InStar(u / 0.80f, (v + 0.02f) / 0.80f + 0.04f)) inner++;
-                        }
-                    a /= 9f; inner /= 9f;
-                    float fy = (float)y / n;
-                    Color face = Color.Lerp(UiTheme.Darken(fill, 0.9f), UiTheme.Lighten(fill, 0.25f), fy);
-                    // highlight streak on the upper left
-                    float hx = (x - n * 0.42f) / (n * 0.16f), hy = (y - n * 0.66f) / (n * 0.07f);
-                    face = Color.Lerp(face, Color.white, Mathf.Clamp01(1 - Mathf.Sqrt(hx * hx + hy * hy)) * (filled ? 0.7f : 0.4f));
-                    Color col = Color.Lerp(line, face, inner);
-                    col.a = a;
-                    px[y * n + x] = col;
-                }
-            return cache[k] = Bake(px, n, n, Vector4.zero);
-        }
-
         // ---- helpers ----
 
         /// <summary>Signed distance to a rounded rectangle (negative inside).</summary>
@@ -182,11 +149,11 @@ namespace SkiSafe
 
         static Color Clear(Color c) => new Color(c.r, c.g, c.b, 0);
 
-        static Sprite Bake(Color[] px, int w, int h, Vector4 border)
+        static Sprite Bake(Color[] px, int w, int h, Vector4 border, bool mips = false)
         {
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "SkiSafeUiGloss" };
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, mips) { wrapMode = TextureWrapMode.Clamp, name = "SkiSafeUiGloss" };
             tex.SetPixels(px);
-            tex.Apply(false, false);   // stays readable (tiny; tests sample it)
+            tex.Apply(mips, false);   // stays readable (tiny; tests sample it)
             return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect, border);
         }
 

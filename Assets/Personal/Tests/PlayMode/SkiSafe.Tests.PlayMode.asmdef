@@ -4,6 +4,7 @@
     "references": [
         "SkiSafe",
         "Unity.RenderPipelines.Universal.Runtime",
+        "UnityEngine.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -6,6 +6,7 @@ namespace SkiSafe
         public static ProfileData Get => ProfileStore.Default.Active;
         public static AgeTier Tier => Get != null ? Get.tier : AgeTier.Big;
         public static bool TextOn => Get == null || Get.textOn;
+        public static bool MusicOn => Get == null || !Get.musicOff;
         public static ReadAloudMode ReadAloud => AgeTierRules.ReadAloud(Get);
         public static string LostRule => Get != null ? Get.lostRule : LostRules.Default;
 

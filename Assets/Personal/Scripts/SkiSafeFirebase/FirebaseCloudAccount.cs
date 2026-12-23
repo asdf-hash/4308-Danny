@@ -10,7 +10,7 @@ namespace SkiSafe.Cloud
 {
     /// <summary>
     /// Firebase email/password sign-in plus the save code in Firestore document users/{uid} (field "saveCode").
-    /// Android + editor only; compiled only when SKISAFE_FIREBASE is defined (Firebase DLLs present). No analytics.
+    /// Android + editor (not with the WebGL target: that uses <see cref="WebCloudAccount"/>); compiled only when SKISAFE_FIREBASE is defined (Firebase DLLs present). No analytics.
     /// </summary>
     public sealed class FirebaseCloudAccount : ICloudAccount
     {
@@ -59,13 +59,20 @@ namespace SkiSafe.Cloud
         {
             if (t.IsFaulted || t.IsCanceled)
             {
-                string msg = t.Exception != null ? t.Exception.GetBaseException().Message : "cancelled";
+                string msg = Describe(t.Exception);
                 Log.Warn(Area, what + " failed: " + msg);
                 done?.Invoke(false, msg);
                 return;
             }
             Log.State(Area, "signed out", "signed in");
             done?.Invoke(true, "");
+        }
+
+        /// <summary>The AuthError name (e.g. EmailAlreadyInUse), which <see cref="CloudErrors"/> turns into a readable line.</summary>
+        static string Describe(AggregateException e)
+        {
+            var b = e?.GetBaseException();
+            return b is FirebaseException f ? ((AuthError)f.ErrorCode).ToString() : b != null ? b.Message : "cancelled";
         }
 
         public void SendPasswordReset(string email, Action<bool, string> done)
@@ -75,7 +82,7 @@ namespace SkiSafe.Cloud
             {
                 bool ok = !t.IsFaulted && !t.IsCanceled;
                 Log.Info(Area, ok ? "password reset sent" : "password reset failed");
-                done?.Invoke(ok, ok ? "" : (t.Exception != null ? t.Exception.GetBaseException().Message : "cancelled"));
+                done?.Invoke(ok, ok ? "" : Describe(t.Exception));
             });
         }
 

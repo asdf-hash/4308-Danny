@@ -22,7 +22,7 @@ public static class GearUpSceneBuilder
     const string Lpi = "Assets/Imported/LowPolyInteriorsFree/";
     const string MatDir = "Assets/Personal/Materials";
     const string Log = "GEARUP_BUILDER ";
-    const string Version = "lodge-4";
+    const string Version = "lodge-6";
     const string VersionKey = "SlopeSmart.GearUpScene.Version";
 
     static GearUpSceneBuilder()
@@ -135,7 +135,7 @@ public static class GearUpSceneBuilder
             if (prevActive.IsValid() && prevActive.isLoaded) SceneManager.SetActiveScene(prevActive);
             if (scene.IsValid() && scene.isLoaded && SceneManager.sceneCount > 1) EditorSceneManager.CloseScene(scene, true);
             AssetDatabase.SaveAssets();
-            if (ok) EditorPrefs.SetString(VersionKey, WorldLook.Stamp(Version));
+            if (ok) { EditorPrefs.SetString(VersionKey, WorldLook.Stamp(Version)); LightBaker.Bake(SkiSafe.SceneFlow.GearUp); }
             if (ok && reopen) EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         }
     }
@@ -236,7 +236,7 @@ public static class GearUpSceneBuilder
         float w = X1 - X0, d = Z1 - Z0, cx = (X0 + X1) * 0.5f, cz = (Z0 + Z1) * 0.5f;
 
         // floor: brown-grey tiles
-        var floor = Box("Tile Floor", new Vector3(cx, -0.05f, cz), new Vector3(w, 0.1f, d), TileMaterial(w, d), hall);
+        var floor = Box("Tile Floor", new Vector3(cx, -0.05f, cz), new Vector3(w, 0.1f, d), MakeMat("Lodge Tile", Color.white, Color.black), hall);
         floor.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.On;
 
         // walls (outside the hall box) + timber dado and rail
@@ -294,11 +294,10 @@ public static class GearUpSceneBuilder
             Box("Ceiling Light", new Vector3(x, CeilY - rafterH - 0.03f, z), new Vector3(0.3f, 0.05f, 1.4f), lamp, frame);
     }
 
-    /// <summary>Window on a wall: snow + sky panes (emissive), timber frame with mullion, transom and sill.</summary>
+    /// <summary>Window on a wall: painted winter view (emissive), timber frame with mullion, transom and sill.</summary>
     static void Window(Transform parent, Vector3 onWall, Vector3 inward, Material frameMat)
     {
-        var snow = MakeMat("Window Snow", new Color(0.9f, 0.93f, 0.97f), new Color(0.82f, 0.86f, 0.92f));
-        var sky = MakeMat("Window Sky", new Color(0.62f, 0.78f, 0.95f), new Color(0.55f, 0.72f, 0.93f));
+        var view = MakeMat("Window View", Color.white, new Color(0.62f, 0.66f, 0.7f));   // painted winter view, lit from outside
         const float W = 1.4f, H = 1.7f;
         var t = new GameObject("Window").transform;
         t.SetParent(parent, false);
@@ -310,49 +309,13 @@ public static class GearUpSceneBuilder
             go.transform.localRotation = Quaternion.identity;
             return go;
         }
-        L("Snow", new Vector3(0, -H * 0.3f, -0.005f), new Vector3(W, H * 0.4f, 1f), snow, PrimitiveType.Quad);
-        L("Sky", new Vector3(0, H * 0.2f, -0.005f), new Vector3(W, H * 0.6f, 1f), sky, PrimitiveType.Quad);
+        L("View", new Vector3(0, 0, -0.005f), new Vector3(W, H, 1f), view, PrimitiveType.Quad);
         L("Head", new Vector3(0, H * 0.5f + 0.04f, -0.04f), new Vector3(W + 0.16f, 0.08f, 0.08f), frameMat);
         L("Sill", new Vector3(0, -H * 0.5f - 0.03f, -0.08f), new Vector3(W + 0.24f, 0.06f, 0.16f), frameMat);
         L("Jamb L", new Vector3(-W * 0.5f - 0.04f, 0, -0.04f), new Vector3(0.08f, H, 0.08f), frameMat);
         L("Jamb R", new Vector3(W * 0.5f + 0.04f, 0, -0.04f), new Vector3(0.08f, H, 0.08f), frameMat);
         L("Mullion", new Vector3(0, 0, -0.03f), new Vector3(0.05f, H, 0.05f), frameMat);
         L("Transom", new Vector3(0, H * 0.22f, -0.03f), new Vector3(W, 0.05f, 0.05f), frameMat);
-    }
-
-    /// <summary>Procedural 4x4 tile texture (brown-grey, light grout), tiled so one tile is 0.5 m.</summary>
-    static Material TileMaterial(float w, float d)
-    {
-        if (!AssetDatabase.IsValidFolder(MatDir)) AssetDatabase.CreateFolder("Assets/Personal", "Materials");
-        string texPath = MatDir + "/Lodge Tile.png";
-        if (!File.Exists(texPath))
-        {
-            const int N = 256, T = N / 4;
-            var tex = new Texture2D(N, N, TextureFormat.RGB24, false);
-            var rng = new System.Random(5);
-            var tone = new float[16];
-            for (int i = 0; i < 16; i++) tone[i] = 0.9f + (float)rng.NextDouble() * 0.2f;
-            var baseC = new Color(0.5f, 0.42f, 0.36f);
-            var grout = new Color(0.62f, 0.58f, 0.53f);
-            for (int y = 0; y < N; y++)
-            for (int x = 0; x < N; x++)
-            {
-                int tx = x % T, ty = y % T;
-                bool g = tx < 2 || ty < 2 || tx >= T - 1 || ty >= T - 1;
-                float k = tone[(y / T) * 4 + x / T] * (0.97f + 0.06f * Mathf.PerlinNoise(x * 0.11f, y * 0.11f));
-                tex.SetPixel(x, y, g ? grout : baseC * k);
-            }
-            tex.Apply();
-            File.WriteAllBytes(texPath, tex.EncodeToPNG());
-            Object.DestroyImmediate(tex);
-            AssetDatabase.ImportAsset(texPath);
-        }
-        var m = MakeMat("Lodge Tile", Color.white, Color.black);
-        m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texPath));
-        m.SetTextureScale("_BaseMap", new Vector2(w / 2f, d / 2f));
-        m.SetFloat("_Smoothness", 0.35f);
-        EditorUtility.SetDirty(m);
-        return m;
     }
 
     /// <summary>Cafeteria tables with chairs filling the hall behind the skier (LPI dining table + chairs).</summary>
@@ -595,6 +558,11 @@ public static class GearUpSceneBuilder
         g.helmetShading = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Imported/Models/helmet shading.png");
         g.neckWarmerModel = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Imported/Models/neckwarmer.obj");
         g.neckWarmerShading = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Imported/Models/neckwarmer.png");
+        g.gogglesModel = AssetDatabase.LoadAssetAtPath<GameObject>(GearModelImporter.Dir + "/goggles.fbx");
+        g.gogglesPaint = AssetDatabase.LoadAssetAtPath<Texture2D>(GearModelImporter.Dir + "/goggles_paint.png");
+        g.skisModel = AssetDatabase.LoadAssetAtPath<GameObject>(GearModelImporter.Dir + "/skis.fbx");
+        g.skisPaint = AssetDatabase.LoadAssetAtPath<Texture2D>(GearModelImporter.Dir + "/skis_paint.png");
+        if (g.gogglesModel == null || g.skisModel == null) throw new System.Exception("goggles.fbx / skis.fbx not found (run Tools/gear/make_gear.py)");
 
         Sprite S(string f) => AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Imported/Icons/" + f + ".png");
         g.iconHelmet = S("helmet"); g.iconGoggles = S("goggles"); g.iconGloves = S("gloves");

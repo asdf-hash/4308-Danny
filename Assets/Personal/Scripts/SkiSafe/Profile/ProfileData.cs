@@ -23,6 +23,8 @@ namespace SkiSafe
         public string lostRule = "default";
         /// <summary>Read aloud setting (0 = tier default, so older saves keep working).</summary>
         public ReadAloudMode readAloud;
+        /// <summary>Background music off (stored inverted so older saves default to music on).</summary>
+        public bool musicOff;
 
         public static ProfileData Create(ProfileAvatar avatar, AgeTier tier, Lang lang)
         {

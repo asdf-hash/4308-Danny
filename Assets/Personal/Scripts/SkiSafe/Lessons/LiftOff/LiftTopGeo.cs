@@ -70,9 +70,12 @@ namespace SkiSafe
         public static Vector3 CoachSpot => new Vector3(ClearSpot.x - 2f, YardY, ClearSpot.z - 2.8f);
         /// <summary>
         /// Where the instructor goes at the end (Finale), out of the shot: well behind the Results camera (which looks
-        /// at Pip from the far side of the yard) and left of the Finale camera, 3 m clear of the tree line.
+        /// at Pip from the far side of the yard), in the open strip between the pines (branches from x −8.9 out) and
+        /// the bull wheel's chairs (x −5.4 in).
         /// </summary>
-        public static Vector3 CoachOutSpot => new Vector3(ClearSpot.x - 3.5f, YardY, -15f);
+        public static Vector3 CoachOutSpot => new Vector3(ClearSpot.x - 0.1f, YardY, -16.5f);
+        /// <summary>Bend of his way there: in from the tree line first, then straight on.</summary>
+        public static Vector3 CoachOutBend => new Vector3(ClearSpot.x - 0.3f, YardY, -10.5f);
         /// <summary>Where the follow camera ends up in the Clear step (ground plane), for facing him and for tests.</summary>
         public static Vector3 ClearCamXZ => new Vector3(ClearSpot.x - 1.6f, YardY, ClearSpot.z + 5.5f);
 

@@ -63,7 +63,8 @@ namespace SlopeSmart
         Image gearToastBg;
         float gearToastTimer;
         TileView[] tiles;
-        bool dragging;
+        /// <summary>The one drag in progress: item index (-1 = none) and the finger that started it.</summary>
+        int dragIdx = -1, dragPointer;
         RectTransform wardrobeCard, doneRt;
 
         /// <summary>Screen x (0..1) where the skier should stand: centre of the free area left of the wardrobe.</summary>
@@ -214,9 +215,15 @@ namespace SlopeSmart
 
         // ───────────── dragging ─────────────
 
+        // One drag at a time: there is one ghost and one highlight, so while a finger drags, other fingers are ignored
+        // (a second drag used to orphan the first ghost and pull the new one between both fingers).
+        bool OwnsDrag(int idx, PointerEventData e) => dragIdx == idx && dragPointer == e.pointerId;
+
         void BeginTileDrag(int idx, PointerEventData e)
         {
-            dragging = true;
+            if (dragIdx >= 0) return;
+            dragIdx = idx;
+            dragPointer = e.pointerId;
             var go = new GameObject("DragGhost", typeof(RectTransform));
             ghost = (RectTransform)go.transform;
             ghost.SetParent(safe, false);
@@ -228,12 +235,13 @@ namespace SlopeSmart
             icon.anchorMin = icon.anchorMax = new Vector2(0.5f, 0.5f);
             MoveGhost(e);
             tiles[idx].bg.color = TileDrag;
+            OnDragState?.Invoke(idx, true);
         }
 
-        void DragTile(int idx, PointerEventData e) => MoveGhost(e);
+        void DragTile(int idx, PointerEventData e) { if (OwnsDrag(idx, e)) MoveGhost(e); }
 
         // drag entry points for gear cards standing in the 3D room
-        public void WorldBeginDrag(int idx, PointerEventData e) { BeginTileDrag(idx, e); OnDragState?.Invoke(idx, true); }
+        public void WorldBeginDrag(int idx, PointerEventData e) => BeginTileDrag(idx, e);
         public void WorldDrag(int idx, PointerEventData e) => DragTile(idx, e);
         public void WorldEndDrag(int idx, PointerEventData e) => EndTileDrag(idx, e);
 
@@ -247,18 +255,27 @@ namespace SlopeSmart
 
         void EndTileDrag(int idx, PointerEventData e)
         {
-            bool inside = false;
-            LastDropScreen = ghost != null ? (Vector2)ghost.position : e.position;
-            if (ghost != null)
-                inside = DropTest != null
-                    ? DropTest((Vector2)ghost.position)
-                    : RectTransformUtility.RectangleContainsScreenPoint(dropZone, (Vector2)ghost.position, null);
-            if (ghost != null) UnityEngine.Object.Destroy(ghost.gameObject);
+            if (!OwnsDrag(idx, e)) return;
+            Vector2 at = ghost.position;
+            bool inside = DropTest != null
+                ? DropTest(at)
+                : RectTransformUtility.RectangleContainsScreenPoint(dropZone, at, null);
+            CancelDrag();
+            if (inside) OnGearDrop?.Invoke(idx);
+        }
+
+        /// <summary>Stops the current drag without a drop. Needed when the cards change under the finger: a card that is
+        /// switched off never gets its end-drag event, and the drag would block every later one.</summary>
+        public void CancelDrag()
+        {
+            if (dragIdx < 0) return;
+            int idx = dragIdx;
+            dragIdx = -1;
+            LastDropScreen = ghost.position;
+            UnityEngine.Object.Destroy(ghost.gameObject);
             ghost = null;
-            dragging = false;
             if (!tiles[idx].worn && !tiles[idx].rejected) tiles[idx].bg.color = TileBase;
             OnDragState?.Invoke(idx, false);
-            if (inside) OnGearDrop?.Invoke(idx);
         }
 
         // ───────────── public API (gear) ─────────────
@@ -270,9 +287,6 @@ namespace SlopeSmart
             worldMode = worldWardrobe;
             wardrobeCard.gameObject.SetActive(!worldMode);
             dropZone.gameObject.SetActive(!worldMode);
-            dragging = false;
-            if (ghost != null) UnityEngine.Object.Destroy(ghost.gameObject);
-            ghost = null;
 
             // Wardrobe sits on the right, scaled to fit; the skier gets the space to its left.
             Canvas.ForceUpdateCanvases();
@@ -357,7 +371,7 @@ namespace SlopeSmart
         {
             if (!dressRoot.activeSelf) return;
             var g = dropGlow.color;
-            g.a = Mathf.MoveTowards(g.a, dragging ? 0.28f : 0f, dt * 2f);
+            g.a = Mathf.MoveTowards(g.a, dragIdx >= 0 ? 0.28f : 0f, dt * 2f);
             dropGlow.color = g;
 
             if (gearToastTimer > 0)

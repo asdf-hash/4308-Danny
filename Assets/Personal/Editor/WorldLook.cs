@@ -14,7 +14,7 @@ using UnityEngine.Rendering.Universal;
 /// </summary>
 public static class WorldLook
 {
-    public const string Version = "look-3";
+    public const string Version = "look-4";
     const string ProfilePath = "Assets/Personal/Settings/SkiSafe World Profile.asset";
     const string SnowPath = ToonLookAssets.GenDir + "/Toon Snow.mat";
 
@@ -40,7 +40,9 @@ public static class WorldLook
         var cam = root.GetComponentInChildren<Camera>(true);
         if (outdoor)
         {
-            if (settings.skyMaterial != null) RenderSettings.skybox = settings.skyMaterial;
+            var sky = MountainSky.Material(sceneName == SceneFlow.LiftOff);   // painted mountain range; plain gradient if it is missing
+            if (sky == null) sky = settings.skyMaterial;
+            if (sky != null) RenderSettings.skybox = sky;
             if (cam != null) cam.clearFlags = CameraClearFlags.Skybox;
             SwapSnow(root);
         }
@@ -68,6 +70,7 @@ public static class WorldLook
         snow.SetColor("_BaseColor", new Color(0.98f, 0.99f, 1f));   // the plain snow.mat is 0.8 grey: reads dull once lit
         snow.SetFloat("_Noise", 0.7f);
         snow.SetFloat("_NoiseScale", 0.3f);
+        WorldTextures.Apply(snow);
         EditorUtility.SetDirty(snow);
         foreach (var r in root.GetComponentsInChildren<Renderer>(true))
             if (r.sharedMaterial == plain && r.name.StartsWith("Snow")) r.sharedMaterial = snow;

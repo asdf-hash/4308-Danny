@@ -40,8 +40,9 @@ run ed "UNITY_EDITOR" "$S/ed.src"
   find Assets/Personal/Tests/EditMode -name "*.cs" | sed 's/.*/"&"/'; } > "$S/tests.src"
 run tests "UNITY_EDITOR;UNITY_INCLUDE_TESTS" "$S/tests.src"
 # Assembly-CSharp (SlopeSmart lessons, imported scripts) and Assembly-CSharp-Editor (scene builders, WebGL build)
+# Firebase folders are left out: they have their own asmdefs, so only Unity compiles them
 { echo "-r:\"$S/rt_editor.dll\""; echo "-r:\"$U/Managed/UnityEditor.dll\""; echo "-r:\"$RIG\""; echo "-nowarn:0618,0219,0414,0649,0168"
-  find Assets -name "*.cs" -not -path "Assets/Personal/Scripts/SkiSafe/*" -not -path "Assets/Personal/Tests/*" -not -path "*/Editor/*" | sed 's/.*/"&"/'; } > "$S/acs.src"
+  find Assets -name "*.cs" -not -path "Assets/Personal/Scripts/SkiSafe/*" -not -path "Assets/Personal/Scripts/SkiSafeFirebase/*" -not -path "Assets/Firebase/*" -not -path "Assets/Personal/Tests/*" -not -path "*/Editor/*" | sed 's/.*/"&"/'; } > "$S/acs.src"
 run acs "UNITY_EDITOR" "$S/acs.src"
 { echo "-r:\"$S/rt_editor.dll\""; echo "-r:\"$S/ed.dll\""; echo "-r:\"$S/acs.dll\""; echo "-r:\"$U/Managed/UnityEditor.dll\""; echo "-r:\"$RIG\""
   echo "-r:\"$U/NetStandard/compat/2.1.0/shims/netfx/mscorlib.dll\""

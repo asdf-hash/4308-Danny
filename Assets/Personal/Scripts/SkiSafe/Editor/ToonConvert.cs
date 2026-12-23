@@ -15,7 +15,7 @@ namespace SkiSafe.EditorTools
     [InitializeOnLoad]
     public static class ToonConvert
     {
-        public const string Version = "convert-1";
+        public const string Version = "convert-2";
         const string VersionKey = "SkiSafe.ToonConvert.Version";
         const string Lit = "Universal Render Pipeline/Lit";
         const string Ski = "Assets/Imported/Ski - Props for Winter Runner/models/";
@@ -72,6 +72,7 @@ namespace SkiSafe.EditorTools
                     changed++;
                 }
                 Extras(m, role);
+                WorldTextures.Apply(m);
                 EditorUtility.SetDirty(m);
             }
             AssetDatabase.SaveAssets();

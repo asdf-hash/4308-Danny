@@ -31,7 +31,13 @@ namespace SkiSafe
         public static readonly Color Grey = new Color(0.70f, 0.73f, 0.80f);
         public static readonly Color Dim = new Color(0.12f, 0.10f, 0.30f, 0.62f);
         public static readonly Color Gold = new Color(1f, 0.80f, 0.12f);
+        // 3D stars: face, side (edge + shaded facets), outline
+        public static readonly Color StarFace = new Color(1f, 0.88f, 0.08f);
+        public static readonly Color StarSide = new Color(0.93f, 0.62f, 0.02f);
+        public static readonly Color StarLine = new Color(0.62f, 0.38f, 0.02f);
         public static readonly Color StarEmpty = new Color(0.86f, 0.89f, 0.95f);
+        public static readonly Color StarEmptySide = new Color(0.66f, 0.71f, 0.83f);
+        public static readonly Color StarEmptyLine = new Color(0.50f, 0.55f, 0.70f);
 
         // shapes, in canvas units (1 sprite pixel = 1 unit at the 1080 short side)
         public const int ButtonRadius = 40;
@@ -42,7 +48,9 @@ namespace SkiSafe
         public const int ShadowBlur = 18;
         public static readonly Vector2 ShadowOffset = new Vector2(0, -14);
         public const float ShadowAlpha = 0.28f;
-        public const float GlossAlpha = 0.38f;
+        public const float GlossAlpha = 0.12f;   // soft on purpose (0.38 was too shiny)
+        public const float FaceLighten = 0.10f;  // button face: top edge towards white
+        public const float FaceDarken = 0.95f;   // button face: bottom edge shade
 
         // press feel
         public const float PressScale = 0.9f;

@@ -43,6 +43,8 @@ Shader "SkiSafe/Pip Toon"
             #pragma fragment Frag
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ LIGHTMAP_SHADOW_MIXING
+            #pragma multi_compile _ SHADOWS_SHADOWMASK
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
@@ -84,7 +86,8 @@ Shader "SkiSafe/Pip Toon"
                 half4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor;
                 float3 n = normalize(i.normalWS);
                 float4 shadowCoord = TransformWorldToShadowCoord(i.positionWS);
-                half3 light = SampleSH(n) + Cel(GetMainLight(shadowCoord, i.positionWS, half4(1, 1, 1, 1)), n);
+                half4 bakedShadow = SAMPLE_SHADOWMASK(0);   // shade of the baked scenery, from the light probes
+                half3 light = SampleSH(n) + Cel(GetMainLight(shadowCoord, i.positionWS, bakedShadow), n);
 
                 #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData = (InputData)0;   // the clustered (Forward+) light loop reads these two

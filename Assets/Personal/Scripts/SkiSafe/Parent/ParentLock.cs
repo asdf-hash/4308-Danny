@@ -3,7 +3,7 @@ namespace SkiSafe
     public enum ParentMode { Guest = 0, Account = 1 }
 
     /// <summary>
-    /// Which lock guards the settings. Guest (default, and always when no cloud backend exists, e.g. WebGL): the PIN,
+    /// Which lock guards the settings. Guest (default, and always when no cloud backend exists): the PIN,
     /// nothing online. Account: email + password (Firebase), checked offline via <see cref="ParentPassword"/>.
     /// </summary>
     public static class ParentLock

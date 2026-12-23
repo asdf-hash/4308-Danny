@@ -302,7 +302,7 @@ namespace SkiSafe
                 Vector3 o = Vector3.ProjectOnPlane(a.root.position - transform.position, Vector3.up).normalized;
                 // elbow down and in (toward the body), slightly back along the pointing line
                 Vector3 back = Vector3.ProjectOnPlane(dir, Vector3.up);
-                a.goalHint = sh + dir * (0.4f * L) + (o * 0.05f - Vector3.up * 0.75f - back * 0.1f) * L;   // back 0.2: upper arm rolled 102°
+                a.goalHint = sh + dir * (0.4f * L) + (o * -0.3f - Vector3.up * 0.75f - back * 0.1f) * L;   // o +0.05: 103° (+0.25: 106°) pointing at the chair, elbow tucked in; back 0.2: upper arm rolled 102°
                 // fingers along the line, back of the hand up (the arm on the target's side never crosses the body)
                 a.orient = true;
                 a.goalAlong = dir;

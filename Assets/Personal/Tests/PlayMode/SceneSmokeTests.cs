@@ -27,12 +27,14 @@ namespace SkiSafe.Tests
             var store = new ProfileStore(folder);
             store.Load();
             StoreField.SetValue(null, store);
+            QuickSpeech.Use();
         }
 
         [TearDown]
         public void TearDown()
         {
             StoreField.SetValue(null, null);
+            QuickSpeech.Reset();
             Time.timeScale = 1f;
             PolishWatch.Cleanup();
             try { Directory.Delete(folder, true); } catch { }
@@ -114,7 +116,7 @@ namespace SkiSafe.Tests
             Assert.IsNotNull(Instructor.Current, "instructor spawned");
             Assert.IsNotNull(Object.FindAnyObjectByType<SkierPoseRig>(), "kid pose rig built");
             foreach (var f in typeof(FallingLesson).GetFields(BindingFlags.Public | BindingFlags.Instance))
-                if (f.FieldType == typeof(AudioClip)) Assert.IsNotNull(f.GetValue(lesson), "sound not assigned: " + f.Name);
+                if (f.FieldType == typeof(AudioClip) && !DroppedFoley.Contains(f.Name)) Assert.IsNotNull(f.GetValue(lesson), "sound not assigned: " + f.Name);
             var watch = PolishWatch.Begin("falling", "big");
             Flow(lesson).Go(LessonPhase.Play);
             yield return Answer(lesson, FallStep.Sit, FallRules.Forward);        // Big sit = tiles; one wrong pick: fall forward
@@ -181,10 +183,21 @@ namespace SkiSafe.Tests
         /// <summary>At the results the kid (private Transform field <paramref name="kidField"/>) is in the upper part of the screen, above the card.</summary>
         internal static IEnumerator AssertKidInResults(MonoBehaviour lesson, string kidField)
         {
-            for (int i = 0; i < 240; i++) yield return null;   // the results camera eases in
+            // the results camera eases in: until it has stood still for half a second (4 s at most)
+            var cam = Camera.main.transform;
+            Vector3 at = cam.position; Quaternion turn = cam.rotation;
+            for (int i = 0, still = 0; i < 240 && still < 30; i++)
+            {
+                yield return null;
+                still = i > 30 && Vector3.Distance(at, cam.position) < 0.0005f && Quaternion.Angle(turn, cam.rotation) < 0.02f ? still + 1 : 0;
+                at = cam.position; turn = cam.rotation;
+            }
             var kid = (Transform)lesson.GetType().GetField(kidField, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(lesson);
+            if (!kid.gameObject.activeInHierarchy) yield break;   // Gear Up hides the dressed skier at the results (Pip alone stands on the card): nothing to frame
             Assert.IsTrue(LessonFraming.KidInFrame(Camera.main, kid, LessonFraming.LooseRect),
-                "Results: the kid is in view, viewport " + Camera.main.WorldToViewportPoint(kid.position + Vector3.up * 0.7f));
+                "Results: the kid is in view, viewport " + Camera.main.WorldToViewportPoint(kid.position + Vector3.up * 0.7f) +
+                " feet " + Camera.main.WorldToViewportPoint(kid.position) + " top " + Camera.main.WorldToViewportPoint(kid.position + Vector3.up * LessonFraming.HeightPerScale * kid.lossyScale.y) +
+                " cam " + Camera.main.name + " fov " + Camera.main.fieldOfView + " aspect " + Camera.main.aspect + " scale " + kid.lossyScale.y + " kid " + kid.position + " campos " + Camera.main.transform.position);
         }
 
         internal static IEnumerator PolishEnd(PolishWatch w)

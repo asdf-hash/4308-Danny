@@ -51,6 +51,7 @@ namespace SkiSafe
             field = fr.gameObject.AddComponent<InputField>();
             field.textComponent = txt;
             field.lineType = InputField.LineType.SingleLine;
+            field.onSubmit.AddListener(_ => Submit());   // Enter key
             note = UiKit.Text(UiKit.Rect(card, "Note", new Vector2(0.05f, 0.44f), new Vector2(0.95f, 0.53f)), "", 36, UiKit.Red);
             UiKit.Button(UiKit.Rect(card, "OK", new Vector2(0.25f, 0.30f), new Vector2(0.75f, 0.42f)), UiKit.Green, Loc.Get("ui.ok"), 52, Submit, UiIcon.Check);
             var f = UiKit.Rect(card, "Forgot", new Vector2(0.15f, 0.15f), new Vector2(0.85f, 0.26f));

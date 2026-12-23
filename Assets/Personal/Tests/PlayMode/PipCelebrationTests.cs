@@ -27,12 +27,14 @@ namespace SkiSafe.Tests
             var store = new ProfileStore(folder);
             store.Load();
             StoreField.SetValue(null, store);
+            QuickSpeech.Use();
         }
 
         [TearDown]
         public void TearDown()
         {
             StoreField.SetValue(null, null);
+            QuickSpeech.Reset();
             Time.timeScale = 1f;
             try { Directory.Delete(folder, true); } catch { }
         }
@@ -77,6 +79,7 @@ namespace SkiSafe.Tests
             float until = Time.realtimeSinceStartup + 10f;
             var smr = pip.GetComponentInChildren<SkinnedMeshRenderer>();
             int outside = 0;
+            var baked = new Mesh(); float topmost = 0f;
             while (pip.Current != PipMascot.Mood.Idle && Time.realtimeSinceStartup < until)
             {
                 maxMove = Mathf.Max(maxMove, Vector3.Distance(cam.transform.position, p0));
@@ -85,12 +88,14 @@ namespace SkiSafe.Tests
                 // on the overlay camera's screen: the head is inside the viewport
                 var head = overlay.WorldToViewportPoint(pip.transform.position + Vector3.up * pip.transform.localScale.y * PipBuilder.ModelHeight * 0.5f);
                 if (head.z > 0 && head.x > 0 && head.x < 1 && head.y > 0 && head.y < 1) seen++;
-                // his whole body (renderer bounds, hops and all) stays inside the overlay camera's view
-                var bb = smr.bounds;
+                // his whole body, hops and all, stays inside the overlay camera's view (the posed mesh itself: a world-axis
+                // box around him sticks out past his head when the camera is turned)
+                smr.BakeMesh(baked, true);
                 bool inside = true;
-                for (int c = 0; c < 8; c++)
+                foreach (var v in baked.vertices)
                 {
-                    var vp = overlay.WorldToViewportPoint(bb.center + Vector3.Scale(bb.extents, new Vector3((c & 1) * 2 - 1, ((c >> 1) & 1) * 2 - 1, ((c >> 2) & 1) * 2 - 1)));
+                    var vp = overlay.WorldToViewportPoint(smr.transform.TransformPoint(v));
+                    topmost = Mathf.Max(topmost, vp.y);
                     if (vp.x < -0.005f || vp.x > 1.005f || vp.y < -0.005f || vp.y > 1.005f) inside = false;
                 }
                 if (!inside) outside++;
@@ -114,7 +119,9 @@ namespace SkiSafe.Tests
             Object.Destroy(joints.gameObject);
             if (PolishTolerances.Enforce) Assert.IsEmpty(breaches, scene + ": Pip's joints went out of range:\n" + string.Join("\n", breaches));
             Assert.Greater(frames, 5, scene + ": the move was still running after the shot settled");
-            Assert.AreEqual(0, outside, scene + ": Pip left the screen in " + outside + " of " + frames + " frames (stars " + stars + ")");
+            Assert.AreEqual(0, outside, scene + ": Pip left the screen in " + outside + " of " + frames + " frames (stars " + stars + "), highest point " + topmost.ToString("F3"));
+            Assert.Greater(topmost, 0.5f, scene + ": his mesh was measured");
+            Object.Destroy(baked);
             Assert.Less(maxMove, 0.02f, scene + ": lesson camera moved " + maxMove.ToString("F3") + " m during the celebration");
             Assert.Less(maxTurn, 0.5f, scene + ": lesson camera turned " + maxTurn.ToString("F2") + "°");
             Assert.Less(maxFov, 0.5f, scene + ": lesson camera zoomed");
@@ -124,7 +131,7 @@ namespace SkiSafe.Tests
 
         [UnityTest] public IEnumerator Falling_Big() => Celebrate(SceneFlow.Falling, AgeTier.Big, 3, true);
         [UnityTest] public IEnumerator Lift_Little_OneStar() => Celebrate(SceneFlow.Lift, AgeTier.Little, 1);
-        [UnityTest] public IEnumerator GearUp_Little_TwoStars() => Celebrate(SceneFlow.GearUp, AgeTier.Little, 2, true);
+        [UnityTest] public IEnumerator GearUp_Little_TwoStars() => Celebrate(SceneFlow.GearUp, AgeTier.Little, 2);   // all of Pip's moves: once, in Falling_Big
         [UnityTest] public IEnumerator LiftOff_Big() => Celebrate(SceneFlow.LiftOff, AgeTier.Big);
     }
 }

@@ -6,7 +6,7 @@ namespace SkiSafe
 {
     /// <summary>
     /// First scene, the main menu: the mountain picture, the game's logo, Play / Settings / About, the player chip,
-    /// Grown-ups, and Pip waving in the corner. Play is the browser gesture that unlocks speech (iOS) and asks for the
+    /// Grown-ups, the grown-ups' account (cloud save), and Pip waving in the corner. Play is the browser gesture that unlocks speech (iOS) and asks for the
     /// tilt permission (<see cref="MotionPermission"/>); with no player yet it opens the picker first.
     /// Adding a player goes through the parent gate, so a grown-up creates the parent PIN on first use.
     /// </summary>
@@ -20,7 +20,7 @@ namespace SkiSafe
         public static void SwitchPlayer() { openPlayers = true; SceneFlow.ToBoot(); }
 
         Canvas canvas;
-        RectTransform logo, play, settings, about, chip;
+        RectTransform logo, play, settings, about, chip, account;
         BootPanels panels;
         Transform pip;
         Camera cam;
@@ -90,9 +90,16 @@ namespace SkiSafe
 
             var grown = UiKit.Box(safe, "GrownUps", new Vector2(1, 0), new Vector2(-170, 80), new Vector2(300, 104));
             UiKit.Button(grown, UiKit.Neutral, Loc.Get("ui.grownups"), 34, SettingsPanel.OpenWithGate, UiIcon.Lock);
+            // grown-ups' account (cloud save), above it; only where accounts exist
+            account = UiKit.Box(safe, "Account", new Vector2(1, 0), new Vector2(-170, 200), new Vector2(300, 104));
+            UiKit.Button(account, UiTheme.Purple, Loc.Get("menu.account"), 34, OpenAccount, UiIcon.Save);
+            account.gameObject.SetActive(ParentLock.CloudAvailable);
             laidOut = default;
             Layout();
         }
+
+        /// <summary>Behind the parent gate (which on first use offers "PIN" or "account"), then the account card.</summary>
+        static void OpenAccount() => ParentGate.Ask(() => CloudPanel.Open());
 
         static void TextLogo(RectTransform rt)
         {
@@ -168,7 +175,12 @@ namespace SkiSafe
 
         void Update()
         {
-            if (Time.unscaledTime >= pollAt) { pollAt = Time.unscaledTime + 0.5f; MotionPermission.Poll(); }
+            if (Time.unscaledTime >= pollAt)
+            {
+                pollAt = Time.unscaledTime + 0.5f;
+                MotionPermission.Poll();
+                if (account != null) account.gameObject.SetActive(ParentLock.CloudAvailable);   // the backend may turn out to be missing
+            }
             Layout();
         }
 

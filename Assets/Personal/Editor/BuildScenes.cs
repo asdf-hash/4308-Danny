@@ -68,7 +68,7 @@ public static class BuildScenes
         {
             if (prevActive.IsValid() && prevActive.isLoaded) SceneManager.SetActiveScene(prevActive);
             if (scene.IsValid() && scene.isLoaded && SceneManager.sceneCount > 1) EditorSceneManager.CloseScene(scene, true);
-            if (ok) { EditorPrefs.SetString(versionKey, WorldLook.Stamp(version)); Ensure(); }
+            if (ok) { EditorPrefs.SetString(versionKey, WorldLook.Stamp(version)); Ensure(); LightBaker.Bake(sceneName); }
             if (ok && reopen) EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
         }
         return ok;

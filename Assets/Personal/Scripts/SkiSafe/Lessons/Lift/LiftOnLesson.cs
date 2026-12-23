@@ -190,7 +190,7 @@ namespace SkiSafe
                 case LessonPhase.Results: RenderResults(false); break;
                 case LessonPhase.Play:
                 case LessonPhase.Finale:
-                    if (Coach != null && Coach.IsTalking) Coach.Say(Coach.CurrentLine);
+                    if (Coach != null && Coach.IsTalking) Coach.Restart();
                     break;
             }
         }
@@ -223,7 +223,7 @@ namespace SkiSafe
                 if (t > 4f && !(Coach != null && Coach.IsTalking)) break;
                 yield return null;
             }
-            yield return WaitTalk(6f);
+            yield return WaitTalk(FinaleTalkMax);   // never show results over a line still being spoken
             Flow.Go(LessonPhase.Results);
         }
 
@@ -243,7 +243,7 @@ namespace SkiSafe
         {
             string remember = run != null && run.WrongIds.Count > 0 ? Loc.Get(LiftRules.WrongKey(run.WrongIds[0])) : Loc.Get("lift_on.remember.all_good");
             ui.ShowResults(resultStars, remember, animate);
-            if (Tier == AgeTier.Little || !ActiveProfile.TextOn) Speech.Say(remember);
+            if (Tier == AgeTier.Little || !ActiveProfile.TextOn) SayRemember(remember);
         }
 
         // ───────────── update / camera ─────────────
@@ -315,6 +315,9 @@ namespace SkiSafe
                 a.spatialBlend = 0f;
                 return a;
             }
+            // cartoon sounds in place of the foley (see CartoonSfx); no motor hum or rattles
+            chairBumpClip = CartoonSfx.Get(CartoonSfx.Boop); barClunkClip = CartoonSfx.Get(CartoonSfx.Bonk);
+            swooshClip = CartoonSfx.Get(CartoonSfx.Whee); motorLoopClip = null; sheaveClip = null;
             sfx = Source("Sfx", false);
             wind = Source("Wind", true);
             wind.clip = windLoopClip;

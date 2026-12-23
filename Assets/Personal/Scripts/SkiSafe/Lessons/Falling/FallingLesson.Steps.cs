@@ -149,7 +149,7 @@ namespace SkiSafe
                 case FallStep.Sit:
                     StopGlideSound();
                     yield return PlayPose(FallPoses.TipAndSit);
-                    Sfx(snowThumpClip);
+                    Sfx(snowThumpClip, 0.5f);
                     yield return WaitTalk(6f);
                     yield return PopSkisOff();
                     if (FallRules.LosesRightSki(Tier))
@@ -162,10 +162,10 @@ namespace SkiSafe
                     break;
                 case FallStep.Skis:
                     yield return SwingSkis();
-                    Sfx(skisClickClip);
+                    Sfx(skisClickClip, 0.5f);
                     break;
                 case FallStep.PushUp:
-                    Sfx(snowCrunchClip);
+                    Sfx(snowCrunchClip, 0.4f);
                     yield return PlayPose(PushUpKeys());
                     break;
                 case FallStep.SkiOne: yield return PlaceLoose(true); break;

@@ -132,7 +132,7 @@ namespace SkiSafe
         IEnumerator GlideToLine()
         {
             if (kidSpot == null) yield break;
-            Sfx(swooshClip, 0.7f);
+            Sfx(swooshClip, 0.3f);
             camMode = CamMode.Main;
             Vector3 k0 = kid.position, k2 = kidSpot.position;
             Vector3 k1 = HeadingCorner(k0, kid.forward, k2, kidSpot.forward);

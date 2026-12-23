@@ -15,7 +15,7 @@ namespace SkiSafe.Tests
         [Test]
         public void Shaders_AreFoundAndSupported()
         {
-            foreach (var n in new[] { ToonMaterials.ShaderName, ToonMaterials.OutlinedShaderName, ToonMaterials.SkyShaderName })
+            foreach (var n in new[] { ToonMaterials.ShaderName, ToonMaterials.OutlinedShaderName, ToonMaterials.SkyShaderName, "SkiSafe/Sky Mountains" })
             {
                 var sh = Shader.Find(n);
                 Assert.IsNotNull(sh, n + " not found");

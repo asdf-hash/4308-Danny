@@ -123,7 +123,23 @@ namespace SkiSafe
         protected void Say(string key, Action done = null)
         {
             if (Coach != null) Coach.Say(key, done);
-            else { Speech.SayKey(key); done?.Invoke(); }
+            else { Speech.SayKey(LineVariants.Pick(key)); done?.Invoke(); }
+        }
+
+        /// <summary>Longest a finale waits for the instructor to finish (the last step's praise + the finale line, queued).</summary>
+        protected const float FinaleTalkMax = 30f;
+
+        /// <summary>Waits until the instructor has said everything (including waiting lines), at most <paramref name="max"/> seconds.</summary>
+        protected System.Collections.IEnumerator WaitForCoach(float max)
+        {
+            for (float t = 0; t < max && Coach != null && Coach.IsTalking; t += Time.unscaledDeltaTime) yield return null;
+        }
+
+        /// <summary>Speaks the results "remember" text after whatever the instructor is saying (re-renders replace it).</summary>
+        protected void SayRemember(string text)
+        {
+            if (Coach != null) Coach.SayText(text, "results.remember");
+            else Speech.Say(text);
         }
 
         protected Transform BuildPip(Func<Color, Material> mat = null)

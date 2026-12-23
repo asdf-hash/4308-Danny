@@ -7,7 +7,7 @@ using UnityEngine.Rendering.Universal;
 /// <summary>
 /// Builds "Assets/Personal/Scenes/Lift.unity" for lesson 3 (getting on the lift): a flat snowy loading area with a
 /// hill rising behind it, a placeholder chairlift (LiftPropsBuilder: terminal + bull wheel, cable, towers, 30 chairs
-/// with safety bars, load / wait lines and signs, operator hut), the Winter Runner trees, distant peaks, sun, camera
+/// with safety bars, load / wait lines and signs, operator hut), the pines (PineTrees), sun (the mountains are the skybox, set by WorldLook), camera
 /// and the LiftOnLesson wired to named spots and its sounds (LiftSounds paths). Kid and instructor start side by side
 /// behind the blue wait line beside the lane (Kid Start Spot / Instructor Spot, facing the lane, ski tips at the line,
 /// out of the chairs' path) and slide onto the red load line (kid at the right seat, LiftChairGeo.KidSeatX), framed
@@ -17,7 +17,7 @@ using UnityEngine.Rendering.Universal;
 public static class LiftSceneBuilder
 {
     const string Tag = "LIFT_BUILDER ";
-    const string Version = "3-15";
+    const string Version = "3-20";
     const string VersionKey = "SkiSafe.LiftScene.Version";
     const string Ski = "Assets/Imported/Ski - Props for Winter Runner/models/";
 
@@ -43,13 +43,11 @@ public static class LiftSceneBuilder
     public static bool Build() => BuildScenes.Run(SceneFlow.Lift, Tag, VersionKey, Version, root =>
     {
         var snow = AssetDatabase.LoadAssetAtPath<Material>(Ski + "Materials/snow.mat");
-        var tree = AssetDatabase.LoadAssetAtPath<GameObject>(Ski + "prefab/tree.prefab");
         if (snow == null) throw new System.Exception("snow.mat not found");
 
         var path = new LiftPath();   // defaults: up line x 0, down line x −3.2, wheel z −9, cable 3.2 m, climbs 18° from z 4
         BuildGround(root, snow);
-        BuildTrees(root, tree);
-        BuildPeaks(root);
+        BuildTrees(root);
         BuildLight(root);
 
         Vector3 kid = new Vector3(path.upX + LiftChairGeo.KidSeatX, 0, 0);
@@ -124,11 +122,12 @@ public static class LiftSceneBuilder
                               Quaternion.Euler(90f - HillDeg, 0, 0), false);
     }
 
-    static void BuildTrees(Transform root, GameObject tree)
+    static void BuildTrees(Transform root)
     {
-        if (tree == null) { Debug.LogWarning(Tag + "tree.prefab not found: no trees"); return; }
         var parent = LiftPropsBuilder.Group("Trees", root);
+        var pines = PineTrees.Load();
         var rng = new System.Random(3);
+        var pick = new System.Random(13);
         float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
         for (float z = -30f; z < 130f; z += R(2.2f, 3.8f))
             foreach (float side in new[] { -1f, 1f })
@@ -137,28 +136,9 @@ public static class LiftSceneBuilder
                     // keep the lift line (x −4.5 … 1.5) and the hut corner clear
                     float x = side < 0 ? -7f - k * 3.4f - R(0, 2f) : 6.5f + k * 3.4f + R(0, 2f);
                     float zz = z + R(-1f, 1f);
-                    var t = (GameObject)PrefabUtility.InstantiatePrefab(tree, parent);
-                    t.transform.SetPositionAndRotation(new Vector3(x, Ground(zz) - 0.05f, zz), Quaternion.Euler(0, R(0, 360), 0));
-                    t.transform.localScale = Vector3.one * R(1.5f, 2.7f) * (1 + k * 0.2f);
-                    foreach (var c in t.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+                    float yaw = R(0, 360), scale = R(1.5f, 2.7f) * (1 + k * 0.2f);
+                    PineTrees.Plant(pines, pick, parent, x, zz, (px, pz) => new Vector3(px, Ground(pz), pz), yaw, scale, 4.4f);
                 }
-    }
-
-    static void BuildPeaks(Transform root)
-    {
-        var rock = LiftPropsBuilder.Mat("Falling Peak", new Color(0.72f, 0.8f, 0.9f), 0.1f);
-        var cap = LiftPropsBuilder.Mat("Falling Peak Cap", new Color(0.97f, 0.98f, 1f), 0.1f);
-        var parent = LiftPropsBuilder.Group("Mountains", root);
-        var rng = new System.Random(7);
-        for (int i = 0; i < 9; i++)
-        {
-            float x = -260 + i * 65 + (float)rng.NextDouble() * 30f;
-            float h = 70f + (float)rng.NextDouble() * 70f;
-            float w = 110f + (float)rng.NextDouble() * 60f;
-            float z = 170f + (float)rng.NextDouble() * 40f;
-            var p = LiftPropsBuilder.Prim(PrimitiveType.Sphere, "Peak", parent, new Vector3(x, Ground(z) * 0.6f + h * 0.1f, z), new Vector3(w, h, w * 0.7f), rock, null, false);
-            LiftPropsBuilder.Prim(PrimitiveType.Sphere, "Cap", p.transform, new Vector3(0, 0.36f, 0), new Vector3(0.62f, 0.4f, 0.62f), cap, null, false);
-        }
     }
 
     static void BuildLight(Transform root)

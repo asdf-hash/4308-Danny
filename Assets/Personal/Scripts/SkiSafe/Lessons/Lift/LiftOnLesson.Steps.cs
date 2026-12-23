@@ -307,7 +307,7 @@ namespace SkiSafe
             }
             lift.SetBar(chair, 1f);
             if (seated && pose != null) pose.Set(LiftPoses.HoldBar(seatHips, seatTop, BarHandsPoint()));
-            Sfx(barClunkClip);
+            Sfx(barClunkClip, 0.5f);
         }
 
         IEnumerator WaitTalk(float max)

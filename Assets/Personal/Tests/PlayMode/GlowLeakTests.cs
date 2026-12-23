@@ -41,7 +41,8 @@ namespace SkiSafe.Tests
         /// <summary>The kid's main skinned mesh (most materials among toon-shaded skinned meshes that are not the instructor's).</summary>
         static SkinnedMeshRenderer Kid() => Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsInactive.Include)
             .Where(r => (Instructor.Current == null || !r.transform.IsChildOf(Instructor.Current.transform)) && r.sharedMaterials.Any(ToonMaterials.IsToon) && r.GetComponentInParent<PipRig>() == null)
-            .OrderByDescending(r => r.sharedMaterials.Length).FirstOrDefault();
+            .OrderByDescending(r => r.gameObject.activeInHierarchy)   // not the hidden copy the picture tiles are shot from: it never updates
+            .ThenByDescending(r => r.sharedMaterials.Length).FirstOrDefault();
 
         [UnityTest]
         public IEnumerator Kid_HasNoGlowAtRest_AndGlowOffRestoresEverything([ValueSource(nameof(Scenes))] string scene)

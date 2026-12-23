@@ -30,8 +30,8 @@ namespace SkiSafe
         public const float BarPivotY = SeatTopY + 0.6f * ModelScale;
         public const float BarPivotZ = -0.28f * ModelScale;
         public const float BarArm = 0.99f;
-        /// <summary>Bar side arms' x (just outside the side frames, native 0.78) and tube thickness.</summary>
-        public const float BarHalfWidth = 0.81f * ModelScale, BarTube = 0.05f;
+        /// <summary>Bar side arms' x (just outside the side frames, native 0.78); safety_bar.fbx is modelled to this and BarArm.</summary>
+        public const float BarHalfWidth = 0.81f * ModelScale;
         /// <summary>Safety bar pivot angle (about local X, + = arm tips down): up (open, behind the heads) and down (closed, over the laps).</summary>
         /// Up: crossbar in front of the hanger above the heads (seat +1.67, z 0.20); down: over the laps (seat +0.38, z 0.42).
         public const float BarUpDeg = -51f, BarDownDeg = 32f;

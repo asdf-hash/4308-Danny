@@ -96,12 +96,15 @@ Material:
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
     - _DstBlendAlpha: 0
+    - _EmitMap: 0
     - _EnvironmentReflections: 1
     - _GlossMapScale: 1
     - _Glossiness: 0.5
     - _GlossyReflections: 1
     - _Gradient: 0.5
     - _GradientHeight: 2.5
+    - _MapMode: 0
+    - _MapScale: 1
     - _Metallic: 0
     - _Mode: 0
     - _Noise: 0

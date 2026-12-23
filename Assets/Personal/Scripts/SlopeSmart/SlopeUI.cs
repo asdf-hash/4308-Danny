@@ -318,10 +318,9 @@ namespace SlopeSmart
 
             resultStars = new Image[3];
             float[] xs = { -230, 0, 230 };
-            float[] ys = { -30, 6, -30 };
             for (int i = 0; i < 3; i++)
             {
-                var rt = Anchored(card, "Star" + i, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(xs[i], ys[i]), new Vector2(200, 200));
+                var rt = Anchored(card, "Star" + i, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(xs[i], -30), new Vector2(200, 200));
                 resultStars[i] = Img(rt, UiSprites.StarIcon(true), Color.white);
                 resultStars[i].preserveAspect = true;
             }
@@ -351,6 +350,7 @@ namespace SlopeSmart
 
         void HideAll()
         {
+            CancelDrag();
             tipsRoot.SetActive(false);
             hudRoot.SetActive(false);
             resultsRoot.SetActive(false);

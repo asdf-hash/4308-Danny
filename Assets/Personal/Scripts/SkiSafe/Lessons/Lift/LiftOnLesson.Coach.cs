@@ -81,7 +81,7 @@ namespace SkiSafe
             if (Coach.CueTarget != null || (Coach.Gestures != null && Coach.Gestures.Current != InstructorGestures.Kind.None)) return;
             var arms = Coach.Arms;
             var body = Coach.transform;
-            Vector3 hand = KidBar.TransformPoint(new Vector3(LiftChairGeo.CoachSeatX + 0.3f * body.lossyScale.y, 0.04f, LiftChairGeo.BarArm));   // in front of his right side
+            Vector3 hand = KidBar.TransformPoint(new Vector3(LiftChairGeo.CoachSeatX + 0.3f * body.lossyScale.y, 0.1f, LiftChairGeo.BarArm));   // in front of his right side, the wrist high enough that the forearm lies on the pad, not in it
             Vector3 sh = arms.Shoulder(true);
             float L = arms.ArmLength(true);
             Vector3 elbow = sh + body.right * (0.3f * L) - Vector3.up * (0.55f * L);

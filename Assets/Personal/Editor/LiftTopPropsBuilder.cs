@@ -136,7 +136,7 @@ public static class LiftTopPropsBuilder
         Prim(PrimitiveType.Cube, "Hut Walls", hut, new Vector3(0, 1.1f, 0), new Vector3(2f, 2.2f, 1.8f), hutMat);
         Prim(PrimitiveType.Cube, "Hut Roof", hut, new Vector3(0, 2.32f, 0), new Vector3(2.4f, 0.24f, 2.2f), roof);
         Prim(PrimitiveType.Cube, "Hut Window", hut, new Vector3(0, 1.4f, 0.91f), new Vector3(1.3f, 0.7f, 0.02f), glass, null, false);
-        Prim(PrimitiveType.Cube, "Hut Door", hut, new Vector3(-0.98f, 0.9f, 0.3f), new Vector3(0.6f, 1.7f, 0.06f), roof, Quaternion.Euler(0, 90, 0), false);
+        Prim(PrimitiveType.Cube, "Hut Door", hut, new Vector3(-0.98f, 0.9f, 0.3f), new Vector3(0.6f, 1.7f, 0.06f), Mat("Lift Hut Door", Color.white, 0.2f), Quaternion.Euler(0, 90, 0), false);
         return (raise, unload);
     }
 

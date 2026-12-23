@@ -22,6 +22,8 @@ namespace SlopeSmart
         public Material baseMaterial;         // lit material copied for flat colours
         public Material sparkleMaterial;
         public GameObject helmetModel, neckWarmerModel;
+        public GameObject gogglesModel, skisModel;
+        public Texture2D gogglesPaint, skisPaint;
         public Texture2D helmetShading, neckWarmerShading;
 
         [Header("Gear icons (Assets/Imported/Icons)")]
@@ -132,6 +134,8 @@ namespace SlopeSmart
             if (skierSpot != null) dressSkier.SetPositionAndRotation(skierSpot.position, skierSpot.rotation);
             outfit = go.AddComponent<SkierOutfit>();
             outfit.SetNeckWarmerModel(neckWarmerModel, neckWarmerShading);
+            outfit.SetGoggles(gogglesModel, gogglesPaint);
+            outfit.SetSkis(skisModel, skisPaint);
             outfit.Setup(c => Inked(FlatMat(c, 0.35f)), sparkleMaterial, helmetModel, helmetShading);
             go.SetActive(false);
         }
@@ -191,11 +195,7 @@ namespace SlopeSmart
                 case LessonPhase.Play:
                     if (!Little) ui.SetDoneLabel(Loc.Get(doneArmed ? "gearup.finish_anyway" : "ui.done"));
                     // the line being spoken restarts in the new language
-                    if (Coach != null && Coach.IsTalking)
-                    {
-                        string line = Coach.CurrentLine;
-                        Coach.Say(line, line == "gearup.coach.intro.little" ? AskPair : (System.Action)null);
-                    }
+                    if (Coach != null && Coach.IsTalking) Coach.Restart();   // its callback is kept
                     break;
             }
         }
@@ -255,7 +255,7 @@ namespace SlopeSmart
             string remember = RememberText();
             ui.SetResultButtons(Loc.Get("ui.try_again"), () => Flow.Go(LessonPhase.Play), Loc.Get("ui.map"), ExitToMap);
             ui.ShowResults(stars, points, newBest, Loc.Get("gearup.result." + stars), tc, remember, !little);
-            if (little || !ActiveProfile.TextOn) Speech.Say(remember);
+            if (little || !ActiveProfile.TextOn) SayRemember(remember);
         }
 
         string RememberText()

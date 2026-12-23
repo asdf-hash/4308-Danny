@@ -13,6 +13,9 @@ Shader "SkiSafe/World Toon Outlined"
         _NoiseScale ("Patch scale (1/m)", Float) = 0.35
         _ShadowTintMul ("Shadow tint strength", Range(0, 1)) = 1
         [Toggle] _SmoothTangent ("Outline uses tangent as smooth normal", Float) = 0
+        [Enum(Mesh UV, 0, Box, 1, Box along longest side, 2, Box turned, 3, Picture per face, 4)] _MapMode ("Texture mapping", Float) = 0
+        _MapScale ("Box mapping: tiles per metre", Float) = 1
+        [Toggle] _EmitMap ("Texture colours the emission", Float) = 0
     }
 
     SubShader
@@ -32,6 +35,8 @@ Shader "SkiSafe/World Toon Outlined"
             #pragma fragment ToonFrag
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile _ LIGHTMAP_SHADOW_MIXING
+            #pragma multi_compile _ SHADOWS_SHADOWMASK
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS

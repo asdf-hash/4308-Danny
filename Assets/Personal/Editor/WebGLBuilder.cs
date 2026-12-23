@@ -90,13 +90,13 @@ public static class WebGLBuilder
         return true;
     }
 
-    /// <summary>The SkiSafe .jslib bridges (speech, storage, motion) must be enabled for WebGL.</summary>
+    /// <summary>The SkiSafe .jslib bridges (speech, storage, motion) and the audio guard .jspre must be enabled for WebGL.</summary>
     static void CheckPlugins()
     {
         foreach (var guid in AssetDatabase.FindAssets("SkiSafe", new[] { "Assets/Personal/Scripts/SkiSafe/Plugins/WebGL" }))
         {
             var path = AssetDatabase.GUIDToAssetPath(guid);
-            if (!path.EndsWith(".jslib")) continue;
+            if (!path.EndsWith(".jslib") && !path.EndsWith(".jspre")) continue;
             var imp = AssetImporter.GetAtPath(path) as PluginImporter;
             if (imp == null) { Debug.LogWarning(Tag + "no plugin importer for " + path); continue; }
             if (!imp.GetCompatibleWithPlatform(BuildTarget.WebGL))

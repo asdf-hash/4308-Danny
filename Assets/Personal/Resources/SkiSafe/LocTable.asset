@@ -19,12 +19,8 @@ MonoBehaviour:
     zh: "\u5B8C\u6210"
   - key: ui.try_again
     en: TRY AGAIN
-    fr: ENCORE UNE FOIS
+    fr: "R\xC9ESSAIE"
     zh: "\u518D\u8BD5\u4E00\u6B21"
-  - key: ui.next
-    en: NEXT
-    fr: SUIVANT
-    zh: "\u4E0B\u4E00\u4E2A"
   - key: ui.home
     en: HOME
     fr: ACCUEIL
@@ -63,12 +59,12 @@ MonoBehaviour:
     zh: "\u5F97\u5206\uFF1A{0}"
   - key: gearup.title
     en: Gear Up!
-    fr: On s'habille!
+    fr: "On s'\xE9quipe!"
     zh: "\u7A7F\u597D\u88C5\u5907\uFF01"
   - key: gearup.subtitle
-    en: Drag the right gear onto the skier!
-    fr: "Glisse le bon \xE9quipement sur le skieur!"
-    zh: "\u628A\u5BF9\u7684\u88C5\u5907\u62D6\u5230\u6ED1\u96EA\u8005\u8EAB\u4E0A\uFF01"
+    en: Drag the right gear onto your skier!
+    fr: "Glisse le bon \xE9quipement sur ton personnage!"
+    zh: "\u628A\u5BF9\u7684\u88C5\u5907\u62D6\u5230\u5C0F\u6ED1\u96EA\u8005\u8EAB\u4E0A\uFF01"
   - key: gearup.wardrobe
     en: WARDROBE
     fr: VESTIAIRE
@@ -80,27 +76,27 @@ MonoBehaviour:
   - key: gearup.finish_anyway
     en: FINISH ANYWAY
     fr: "TERMINER QUAND M\xCAME"
-    zh: "\u8FD8\u662F\u5B8C\u6210"
+    zh: "\u76F4\u63A5\u5B8C\u6210"
   - key: gearup.tip.1
     en: Dress warm and dry.
-    fr: Habille-toi chaudement et au sec.
-    zh: "\u7A7F\u5F97\u6696\u6696\u7684\u3001\u5E72\u5E72\u7684\u3002"
+    fr: Habille-toi chaudement et reste au sec.
+    zh: "\u7A7F\u5F97\u6696\u6696\u7684\uFF0C\u4FDD\u6301\u5E72\u723D\u3002"
   - key: gearup.tip.2
-    en: Protect head, eyes, hands.
+    en: Protect your head, eyes and hands.
     fr: "Prot\xE8ge ta t\xEAte, tes yeux, tes mains."
-    zh: "\u4FDD\u62A4\u5934\u3001\u773C\u775B\u548C\u624B\u3002"
+    zh: "\u4FDD\u62A4\u597D\u5934\u3001\u773C\u775B\u548C\u624B\u3002"
   - key: gearup.tip.3
-    en: Check you have it all!
+    en: Check you have everything!
     fr: "V\xE9rifie que tu as tout!"
-    zh: "\u68C0\u67E5\u4E1C\u897F\u5E26\u9F50\u4E86\u6CA1\u6709\uFF01"
+    zh: "\u68C0\u67E5\u4E00\u4E0B\u4E1C\u897F\u5E26\u9F50\u4E86\u6CA1\u6709\uFF01"
   - key: gearup.hint
-    en: 'Drag each item onto the skier.
+    en: 'Drag the right items onto your skier.
 
       Careful: not everything belongs on the slopes!'
-    fr: 'Glisse chaque objet sur le skieur.
+    fr: 'Glisse les bons objets sur ton personnage.
 
       Attention : tout ne va pas sur les pentes!'
-    zh: "\u628A\u6BCF\u6837\u4E1C\u897F\u62D6\u5230\u6ED1\u96EA\u8005\u8EAB\u4E0A\u3002\n\u5C0F\u5FC3\uFF1A\u4E0D\u662F\u6240\u6709\u4E1C\u897F\u90FD\u9002\u5408\u4E0A\u96EA\u9053\uFF01"
+    zh: "\u628A\u5BF9\u7684\u4E1C\u897F\u62D6\u5230\u5C0F\u6ED1\u96EA\u8005\u8EAB\u4E0A\u3002\n\u5C0F\u5FC3\uFF1A\u4E0D\u662F\u6BCF\u6837\u4E1C\u897F\u90FD\u80FD\u5E26\u4E0A\u96EA\u9053\uFF01"
   - key: gearup.hint.little
     en: 'Two things at a time: pick the right one!'
     fr: "Deux choses \xE0 la fois : choisis la bonne!"
@@ -110,29 +106,25 @@ MonoBehaviour:
     fr: '{0} (-{1})'
     zh: "{0}\uFF08-{1}\uFF09"
   - key: gearup.toast.missing_one
-    en: Wait, 1 important item is missing! Check again.
+    en: Wait, one important thing is missing! Look again.
     fr: Attends, il manque une chose importante! Regarde encore.
-    zh: "\u7B49\u4E00\u4E0B\uFF0C\u8FD8\u5C11\u4E00\u6837\u91CD\u8981\u7684\u4E1C\u897F\uFF01\u518D\u770B\u770B\u3002"
+    zh: "\u7B49\u4E00\u4E0B\uFF0C\u8FD8\u5C11\u4E00\u6837\u91CD\u8981\u7684\u4E1C\u897F\uFF01\u518D\u627E\u627E\u770B\u3002"
   - key: gearup.toast.missing_many
-    en: Wait, {0} important items are missing! Check again.
+    en: Wait, {0} important things are missing! Look again.
     fr: Attends, il manque {0} choses importantes! Regarde encore.
-    zh: "\u7B49\u4E00\u4E0B\uFF0C\u8FD8\u5C11{0}\u6837\u91CD\u8981\u7684\u4E1C\u897F\uFF01\u518D\u770B\u770B\u3002"
+    zh: "\u7B49\u4E00\u4E0B\uFF0C\u8FD8\u5C11{0}\u6837\u91CD\u8981\u7684\u4E1C\u897F\uFF01\u518D\u627E\u627E\u770B\u3002"
   - key: gearup.result.3
     en: FULLY GEARED!
-    fr: "TOUT \xC9QUIP\xC9!"
+    fr: "\xC9QUIPEMENT COMPLET!"
     zh: "\u88C5\u5907\u9F50\u5168\uFF01"
   - key: gearup.result.2
     en: ALMOST READY!
-    fr: "PRESQUE PR\xCAT!"
+    fr: PRESQUE!
     zh: "\u5FEB\u597D\u4E86\uFF01"
   - key: gearup.result.1
-    en: MISSING GEAR!
-    fr: "IL MANQUE DE L'\xC9QUIPEMENT!"
-    zh: "\u8FD8\u7F3A\u88C5\u5907\uFF01"
-  - key: gearup.result.0
-    en: NOT READY YET!
-    fr: "PAS ENCORE PR\xCAT!"
-    zh: "\u8FD8\u6CA1\u51C6\u5907\u597D\uFF01"
+    en: KEEP PRACTISING!
+    fr: CONTINUE DE PRATIQUER!
+    zh: "\u7EE7\u7EED\u7EC3\u4E60\uFF01"
   - key: gearup.remember.forgot_safety
     en: 'Never ski without safety gear! You forgot: {0}.'
     fr: "Ne skie jamais sans ton \xE9quipement de s\xE9curit\xE9! Tu as oubli\xE9 : {0}."
@@ -142,25 +134,25 @@ MonoBehaviour:
     fr: "Reste au chaud et au sec! Tu as oubli\xE9 : {0}."
     zh: "\u8981\u4FDD\u6696\u3001\u4FDD\u6301\u5E72\u723D\uFF01\u4F60\u5FD8\u4E86\uFF1A{0}\u3002"
   - key: gearup.remember.leave_out
-    en: 'All set! But leave out: {0}.'
-    fr: "C'est pr\xEAt! Mais laisse de c\xF4t\xE9 : {0}."
-    zh: "\u51C6\u5907\u597D\u4E86\uFF01\u4F46\u662F\u4E0D\u8981\u5E26\uFF1A{0}\u3002"
+    en: 'All set! But leave these at home: {0}.'
+    fr: "C'est pr\xEAt! Mais laisse \xE7a \xE0 la maison : {0}."
+    zh: "\u51C6\u5907\u597D\u4E86\uFF01\u4F46\u8FD9\u4E9B\u8981\u7559\u5728\u5BB6\u91CC\uFF1A{0}\u3002"
   - key: gearup.remember.all_good
     en: 'Safe and warm: helmet, goggles, gloves, boots, skis and warm layers!'
-    fr: "En s\xE9curit\xE9 et au chaud : casque, lunettes de ski, gants, bottes, skis et v\xEAtements chauds!"
-    zh: "\u53C8\u5B89\u5168\u53C8\u6696\u548C\uFF1A\u5934\u76D4\u3001\u6ED1\u96EA\u955C\u3001\u624B\u5957\u3001\u96EA\u9774\u3001\u96EA\u677F\u548C\u4FDD\u6696\u8863\u670D\uFF01"
+    fr: "En s\xE9curit\xE9 et au chaud : casque, lunettes de ski, gants, bottes de ski, skis et v\xEAtements chauds!"
+    zh: "\u53C8\u5B89\u5168\u53C8\u6696\u548C\uFF1A\u5934\u76D4\u3001\u6ED1\u96EA\u955C\u3001\u624B\u5957\u3001\u6ED1\u96EA\u9774\u3001\u6ED1\u96EA\u677F\u548C\u4FDD\u6696\u8863\u670D\uFF01"
   - key: gearup.remember.also_warm
-    en: ' Also warm: {0}.'
-    fr: ' Pour la chaleur aussi : {0}.'
-    zh: "\u4FDD\u6696\u7684\u4E5F\u5FD8\u4E86\uFF1A{0}\u3002"
+    en: ' And to stay warm: {0}.'
+    fr: ' Et pour rester au chaud : {0}.'
+    zh: "\u8FD8\u6709\u4FDD\u6696\u7684\uFF1A{0}\u3002"
   - key: gear.helmet.name
     en: Helmet
     fr: Casque
     zh: "\u5934\u76D4"
   - key: gear.helmet.why
-    en: Helmet! It protects your head.
-    fr: "Un casque! Il prot\xE8ge ta t\xEAte."
-    zh: "\u5934\u76D4\uFF01\u5B83\u4FDD\u62A4\u4F60\u7684\u5934\u3002"
+    en: Helmet on! It protects your head.
+    fr: "Mets ton casque! Il prot\xE8ge ta t\xEAte."
+    zh: "\u6234\u4E0A\u5934\u76D4\uFF01\u5B83\u80FD\u4FDD\u62A4\u4F60\u7684\u5934\u3002"
   - key: gear.goggles.name
     en: Goggles
     fr: Lunettes de ski
@@ -176,7 +168,7 @@ MonoBehaviour:
   - key: gear.ski_gloves.why
     en: Ski gloves keep your hands warm and dry.
     fr: Les gants de ski gardent tes mains au chaud et au sec.
-    zh: "\u6ED1\u96EA\u624B\u5957\u8BA9\u624B\u53C8\u6696\u53C8\u5E72\u3002"
+    zh: "\u6ED1\u96EA\u624B\u5957\u8BA9\u624B\u53C8\u6696\u548C\u53C8\u5E72\u723D\u3002"
   - key: gear.snow_pants.name
     en: Snow Pants
     fr: Pantalon de neige
@@ -184,7 +176,7 @@ MonoBehaviour:
   - key: gear.snow_pants.why
     en: Snow pants keep you dry and warm.
     fr: Le pantalon de neige te garde au sec et au chaud.
-    zh: "\u6ED1\u96EA\u88E4\u8BA9\u4F60\u53C8\u5E72\u53C8\u6696\u3002"
+    zh: "\u6ED1\u96EA\u88E4\u9632\u6C34\u53C8\u4FDD\u6696\u3002"
   - key: gear.ski_boots.name
     en: Ski Boots
     fr: Bottes de ski
@@ -192,7 +184,7 @@ MonoBehaviour:
   - key: gear.ski_boots.why
     en: Ski boots hold your feet to your skis.
     fr: Les bottes de ski tiennent tes pieds sur tes skis.
-    zh: "\u6ED1\u96EA\u9774\u628A\u811A\u56FA\u5B9A\u5728\u96EA\u677F\u4E0A\u3002"
+    zh: "\u6ED1\u96EA\u9774\u628A\u811A\u56FA\u5B9A\u5728\u6ED1\u96EA\u677F\u4E0A\u3002"
   - key: gear.jacket.name
     en: Jacket
     fr: Manteau
@@ -206,25 +198,25 @@ MonoBehaviour:
     fr: Chaufferettes
     zh: "\u6696\u624B\u5B9D"
   - key: gear.hand_warmers.why
-    en: Hand warmers beat frozen fingers.
-    fr: "Les chaufferettes, c'est fini les doigts gel\xE9s!"
-    zh: "\u6709\u4E86\u6696\u624B\u5B9D\uFF0C\u624B\u6307\u4E0D\u4F1A\u51BB\u50F5\uFF01"
+    en: Hand warmers keep your fingers toasty.
+    fr: Les chaufferettes gardent tes doigts bien au chaud.
+    zh: "\u6696\u624B\u5B9D\u8BA9\u624B\u6307\u6696\u4E4E\u4E4E\u7684\u3002"
   - key: gear.ski_socks.name
     en: Ski Socks
     fr: Bas de ski
     zh: "\u6ED1\u96EA\u889C"
   - key: gear.ski_socks.why
-    en: Ski socks stay warm and wick sweat.
-    fr: "Les bas de ski restent chauds et s\xE8chent la sueur."
-    zh: "\u6ED1\u96EA\u889C\u4FDD\u6696\u53C8\u5438\u6C57\u3002"
+    en: Ski socks keep your feet warm and dry.
+    fr: Les bas de ski gardent tes pieds au chaud et au sec.
+    zh: "\u6ED1\u96EA\u889C\u8BA9\u811A\u53C8\u6696\u548C\u53C8\u5E72\u723D\u3002"
   - key: gear.skis.name
     en: Skis
     fr: Skis
-    zh: "\u96EA\u677F"
+    zh: "\u6ED1\u96EA\u677F"
   - key: gear.skis.why
     en: Skis! You can't ski without them.
     fr: Des skis! Tu ne peux pas skier sans eux.
-    zh: "\u96EA\u677F\uFF01\u6CA1\u6709\u96EA\u677F\u53EF\u6CA1\u6CD5\u6ED1\u96EA\u3002"
+    zh: "\u6ED1\u96EA\u677F\uFF01\u6CA1\u6709\u6ED1\u96EA\u677F\u53EF\u6CA1\u6CD5\u6ED1\u96EA\u3002"
   - key: gear.poles.name
     en: Poles
     fr: "B\xE2tons"
@@ -238,49 +230,49 @@ MonoBehaviour:
     fr: Cache-cou
     zh: "\u56F4\u8116"
   - key: gear.neck_warmer.why
-    en: A neck warmer is warm and can't catch on lifts.
-    fr: "Un cache-cou est chaud et ne peut pas s'accrocher au t\xE9l\xE9si\xE8ge."
-    zh: "\u56F4\u8116\u5F88\u6696\u548C\uFF0C\u4E5F\u4E0D\u4F1A\u88AB\u7F06\u8F66\u6302\u4F4F\u3002"
+    en: A neck warmer keeps you cozy and won't flap around and get caught on the lift.
+    fr: "Un cache-cou te garde au chaud et ne risque pas de se prendre dans le t\xE9l\xE9si\xE8ge."
+    zh: "\u56F4\u8116\u5F88\u6696\u548C\uFF0C\u4E5F\u4E0D\u4F1A\u88AB\u7F06\u8F66\u5361\u4F4F\u3002"
   - key: gear.scarf.name
     en: Scarf
     fr: Foulard
     zh: "\u56F4\u5DFE"
   - key: gear.scarf.why
-    en: Scarves can tangle in lifts. Use a neck warmer.
-    fr: "Un foulard peut s'accrocher au t\xE9l\xE9si\xE8ge. Prends un cache-cou."
-    zh: "\u56F4\u5DFE\u4F1A\u88AB\u7F06\u8F66\u7F20\u4F4F\u3002\u7528\u56F4\u8116\u5427\u3002"
+    en: A scarf can get caught on the lift. Wear a neck warmer instead.
+    fr: "Un foulard peut se prendre dans le t\xE9l\xE9si\xE8ge. Mets plut\xF4t un cache-cou."
+    zh: "\u56F4\u5DFE\u53EF\u80FD\u4F1A\u88AB\u7F06\u8F66\u5361\u4F4F\u3002\u6362\u6210\u56F4\u8116\u5427\u3002"
   - key: gear.knit_mittens.name
     en: Knit Mittens
     fr: Mitaines en laine
     zh: "\u6BDB\u7EBF\u624B\u5957"
   - key: gear.knit_mittens.why
-    en: Knitted mittens soak up snow. Use ski gloves.
-    fr: Les mitaines en laine se mouillent dans la neige. Prends des gants de ski.
-    zh: "\u6BDB\u7EBF\u624B\u5957\u4F1A\u88AB\u96EA\u6D78\u6E7F\u3002\u7528\u6ED1\u96EA\u624B\u5957\u5427\u3002"
+    en: Knit mittens get soaked in the snow. Wear ski gloves.
+    fr: Les mitaines en laine prennent l'eau dans la neige. Mets des gants de ski.
+    zh: "\u6BDB\u7EBF\u624B\u5957\u4E0D\u9632\u6C34\uFF0C\u624B\u4F1A\u51B7\u51B0\u51B0\u7684\u3002\u6234\u6ED1\u96EA\u624B\u5957\u5427\u3002"
   - key: gear.wool_hat.name
     en: Wool Hat
     fr: Tuque
     zh: "\u6BDB\u7EBF\u5E3D"
   - key: gear.wool_hat.why
-    en: A wool hat can't protect your head like a helmet.
-    fr: "Une tuque ne prot\xE8ge pas ta t\xEAte comme un casque."
-    zh: "\u6BDB\u7EBF\u5E3D\u4E0D\u80FD\u50CF\u5934\u76D4\u4E00\u6837\u4FDD\u62A4\u4F60\u7684\u5934\u3002"
+    en: A wool hat is warm, but it can't protect your head like a helmet.
+    fr: "Une tuque est chaude, mais elle ne prot\xE8ge pas ta t\xEAte comme un casque."
+    zh: "\u6BDB\u7EBF\u5E3D\u5F88\u6696\u548C\uFF0C\u4F46\u4E0D\u80FD\u50CF\u5934\u76D4\u90A3\u6837\u4FDD\u62A4\u4F60\u7684\u5934\u3002"
   - key: gear.jeans.name
     en: Jeans
     fr: Jeans
     zh: "\u725B\u4ED4\u88E4"
   - key: gear.jeans.why
-    en: Jeans soak up water and freeze. Use snow pants.
-    fr: "Les jeans se mouillent et g\xE8lent. Prends un pantalon de neige."
-    zh: "\u725B\u4ED4\u88E4\u4F1A\u6E7F\u900F\u8FD8\u4F1A\u7ED3\u51B0\u3002\u7A7F\u6ED1\u96EA\u88E4\u5427\u3002"
+    en: Jeans get wet and freeze. Wear snow pants.
+    fr: "Les jeans prennent l'eau et g\xE8lent. Mets un pantalon de neige."
+    zh: "\u725B\u4ED4\u88E4\u4E0D\u9632\u6C34\uFF0C\u8FD8\u4F1A\u7ED3\u51B0\u3002\u7A7F\u6ED1\u96EA\u88E4\u5427\u3002"
   - key: gear.sunglasses.name
     en: Sunglasses
     fr: Lunettes de soleil
     zh: "\u592A\u9633\u955C"
   - key: gear.sunglasses.why
-    en: Sunglasses can fall off. Use goggles.
-    fr: Les lunettes de soleil peuvent tomber. Prends des lunettes de ski.
-    zh: "\u592A\u9633\u955C\u5BB9\u6613\u6389\u3002\u6234\u6ED1\u96EA\u955C\u5427\u3002"
+    en: Sunglasses can fall off when you ski. Wear goggles.
+    fr: Les lunettes de soleil peuvent tomber quand tu skies. Mets des lunettes de ski.
+    zh: "\u6ED1\u96EA\u65F6\u592A\u9633\u955C\u5BB9\u6613\u6389\u3002\u6234\u6ED1\u96EA\u955C\u5427\u3002"
   - key: ui.ok
     en: OK
     fr: OK
@@ -292,7 +284,7 @@ MonoBehaviour:
   - key: instructor.hello
     en: Hi! I'm your ski instructor. Stay close to me!
     fr: "Salut! Je suis ton moniteur de ski. Reste pr\xE8s de moi!"
-    zh: "\u4F60\u597D\uFF01\u6211\u662F\u4F60\u7684\u6ED1\u96EA\u6559\u7EC3\u3002\u5F85\u5728\u6211\u65C1\u8FB9\u54E6\uFF01"
+    zh: "\u4F60\u597D\uFF01\u6211\u662F\u4F60\u7684\u6ED1\u96EA\u6559\u7EC3\u3002\u8981\u8DDF\u7D27\u6211\u54E6\uFF01"
   - key: instructor.look
     en: Look over here!
     fr: Regarde ici!
@@ -303,16 +295,16 @@ MonoBehaviour:
     zh: "\u9009\u5F97\u597D\uFF01"
   - key: instructor.try_again
     en: Let's try that again.
-    fr: On essaie encore une fois.
+    fr: On essaie encore.
     zh: "\u6211\u4EEC\u518D\u8BD5\u4E00\u6B21\u3002"
   - key: freeze.demo.question
     en: What keeps your head safe?
     fr: "Qu'est-ce qui prot\xE8ge ta t\xEAte?"
     zh: "\u4EC0\u4E48\u80FD\u4FDD\u62A4\u4F60\u7684\u5934\uFF1F"
   - key: stars.unlocked
-    en: You unlocked a new prize!
-    fr: "Tu as d\xE9bloqu\xE9 un nouveau prix!"
-    zh: "\u4F60\u89E3\u9501\u4E86\u4E00\u4E2A\u65B0\u5956\u54C1\uFF01"
+    en: You won a new prize!
+    fr: "Tu as gagn\xE9 un nouveau prix!"
+    zh: "\u4F60\u8D62\u5F97\u4E86\u4E00\u4E2A\u65B0\u5956\u54C1\uFF01"
   - key: parent.gate.title
     en: Grown-ups only
     fr: Pour les adultes seulement
@@ -320,7 +312,7 @@ MonoBehaviour:
   - key: parent.gate.question
     en: "Forgot PIN? What is {0} \xD7 {1}?"
     fr: "NIP oubli\xE9? Combien font {0} \xD7 {1}?"
-    zh: "\u5FD8\u8BB0\u5BC6\u7801\uFF1F{0} \xD7 {1} \u7B49\u4E8E\u591A\u5C11\uFF1F"
+    zh: "\u5FD8\u8BB0\u6570\u5B57\u5BC6\u7801\uFF1F{0} \xD7 {1} \u7B49\u4E8E\u591A\u5C11\uFF1F"
   - key: parent.gate.question_pw
     en: "Forgot password? What is {0} \xD7 {1}?"
     fr: "Mot de passe oubli\xE9? Combien font {0} \xD7 {1}?"
@@ -331,20 +323,20 @@ MonoBehaviour:
     zh: "\u4E0D\u5BF9\u54E6\u3002\u6362\u4E00\u9898\u3002"
   - key: parent.pin.enter
     en: Enter the parent PIN
-    fr: Entrez le NIP parent
-    zh: "\u8F93\u5165\u5BB6\u957F\u5BC6\u7801"
+    fr: Entrez le NIP parental
+    zh: "\u8F93\u5165\u5BB6\u957F\u6570\u5B57\u5BC6\u7801"
   - key: parent.pin.create
     en: "Grown-up: choose a PIN ({0}\u2013{1} digits)"
     fr: "Adulte : choisissez un NIP ({0} \xE0 {1} chiffres)"
-    zh: "\u5BB6\u957F\uFF1A\u8BBE\u7F6E\u5BC6\u7801\uFF08{0}\u2013{1}\u4F4D\u6570\u5B57\uFF09"
+    zh: "\u5BB6\u957F\uFF1A\u8BBE\u7F6E\u6570\u5B57\u5BC6\u7801\uFF08{0}\u2013{1}\u4F4D\uFF09"
   - key: parent.pin.confirm
     en: Type the same PIN again
     fr: "Entrez le m\xEAme NIP encore une fois"
-    zh: "\u518D\u8F93\u5165\u4E00\u6B21\u76F8\u540C\u7684\u5BC6\u7801"
+    zh: "\u518D\u8F93\u5165\u4E00\u6B21\u76F8\u540C\u7684\u6570\u5B57\u5BC6\u7801"
   - key: parent.pin.wrong
     en: Wrong PIN.
     fr: Mauvais NIP.
-    zh: "\u5BC6\u7801\u9519\u8BEF\u3002"
+    zh: "\u6570\u5B57\u5BC6\u7801\u9519\u8BEF\u3002"
   - key: parent.pin.length
     en: Use {0} to {1} digits.
     fr: "Utilisez de {0} \xE0 {1} chiffres."
@@ -352,11 +344,11 @@ MonoBehaviour:
   - key: parent.pin.mismatch
     en: The PINs didn't match. Start again.
     fr: Les NIP ne sont pas pareils. Recommencez.
-    zh: "\u4E24\u6B21\u5BC6\u7801\u4E0D\u4E00\u6837\u3002\u8BF7\u91CD\u6765\u3002"
+    zh: "\u4E24\u6B21\u8F93\u5165\u7684\u6570\u5B57\u5BC6\u7801\u4E0D\u4E00\u6837\u3002\u8BF7\u91CD\u6765\u3002"
   - key: parent.pin.forgot
     en: Forgot PIN?
     fr: "NIP oubli\xE9?"
-    zh: "\u5FD8\u8BB0\u5BC6\u7801\uFF1F"
+    zh: "\u5FD8\u8BB0\u6570\u5B57\u5BC6\u7801\uFF1F"
   - key: settings.title
     en: Settings
     fr: "R\xE9glages"
@@ -389,6 +381,10 @@ MonoBehaviour:
     en: Text on screen
     fr: "Texte \xE0 l'\xE9cran"
     zh: "\u5C4F\u5E55\u6587\u5B57"
+  - key: settings.music
+    en: Music
+    fr: Musique
+    zh: "\u97F3\u4E50"
   - key: settings.read_aloud
     en: Read aloud
     fr: "Lecture \xE0 voix haute"
@@ -448,131 +444,227 @@ MonoBehaviour:
   - key: settings.change_pin
     en: Change PIN
     fr: Changer le NIP
-    zh: "\u4FEE\u6539\u5BC6\u7801"
+    zh: "\u4FEE\u6539\u6570\u5B57\u5BC6\u7801"
   - key: settings.cloud
     en: Cloud save
     fr: Sauvegarde en ligne
     zh: "\u4E91\u5B58\u6863"
   - key: cloud.help
     en: Back up all players to your account or restore them on this device.
-    fr: 
-    zh: 
+    fr: Sauvegardez tous les joueurs dans votre compte ou restaurez-les sur cet appareil.
+    zh: "\u628A\u6240\u6709\u73A9\u5BB6\u5907\u4EFD\u5230\u4F60\u7684\u8D26\u53F7\uFF0C\u6216\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u6062\u590D\u3002"
   - key: cloud.signin_help
     en: Sign in with a grown-up's email to back up progress online.
-    fr: 
-    zh: 
+    fr: Connectez-vous avec le courriel d'un adulte pour sauvegarder la progression en ligne.
+    zh: "\u7528\u5BB6\u957F\u7684\u90AE\u7BB1\u767B\u5F55\uFF0C\u5728\u7EBF\u5907\u4EFD\u8FDB\u5EA6\u3002"
   - key: cloud.signed_in
     en: Signed in as {0}
-    fr: 
-    zh: 
+    fr: "Connect\xE9 : {0}"
+    zh: "\u5DF2\u767B\u5F55\uFF1A{0}"
   - key: cloud.sign_in
     en: Sign in
-    fr: 
-    zh: 
+    fr: Se connecter
+    zh: "\u767B\u5F55"
   - key: cloud.create
     en: Create account
-    fr: 
-    zh: 
+    fr: "Cr\xE9er un compte"
+    zh: "\u521B\u5EFA\u8D26\u53F7"
   - key: cloud.sign_out
     en: Sign out
-    fr: 
-    zh: 
+    fr: "Se d\xE9connecter"
+    zh: "\u9000\u51FA\u767B\u5F55"
   - key: cloud.backup
     en: Back up now
-    fr: 
-    zh: 
+    fr: Sauvegarder maintenant
+    zh: "\u7ACB\u5373\u5907\u4EFD"
   - key: cloud.restore
     en: Restore
-    fr: 
-    zh: 
+    fr: Restaurer
+    zh: "\u6062\u590D"
   - key: cloud.restore_again
     en: Tap again
-    fr: 
-    zh: 
+    fr: Touchez encore
+    zh: "\u518D\u70B9\u4E00\u6B21"
   - key: cloud.restore_confirm
     en: This replaces every player on this device. Tap Restore again.
-    fr: 
-    zh: 
+    fr: Ceci remplace tous les joueurs sur cet appareil. Touchez Restaurer encore une fois.
+    zh: "\u8FD9\u4F1A\u66FF\u6362\u672C\u8BBE\u5907\u4E0A\u7684\u6240\u6709\u73A9\u5BB6\u3002\u8BF7\u518D\u70B9\u4E00\u6B21\u201C\u6062\u590D\u201D\u3002"
   - key: cloud.backed_up
     en: Backed up!
-    fr: 
-    zh: 
+    fr: "Sauvegard\xE9!"
+    zh: "\u5907\u4EFD\u5B8C\u6210\uFF01"
   - key: cloud.restored
     en: Progress restored!
-    fr: 
-    zh: 
+    fr: "Progression restaur\xE9e!"
+    zh: "\u8FDB\u5EA6\u5DF2\u6062\u590D\uFF01"
   - key: cloud.none
     en: No backup found.
-    fr: 
-    zh: 
+    fr: "Aucune sauvegarde trouv\xE9e."
+    zh: "\u6CA1\u6709\u627E\u5230\u5907\u4EFD\u3002"
   - key: cloud.fill_in
     en: Type an email and a password.
-    fr: 
-    zh: 
+    fr: Entrez un courriel et un mot de passe.
+    zh: "\u8BF7\u8F93\u5165\u90AE\u7BB1\u548C\u5BC6\u7801\u3002"
   - key: cloud.working
     en: One moment...
-    fr: 
-    zh: 
+    fr: Un instant...
+    zh: "\u8BF7\u7A0D\u7B49\u2026\u2026"
   - key: cloud.failed
     en: That didn't work.
-    fr: 
-    zh: 
+    fr: "\xC7a n'a pas fonctionn\xE9."
+    zh: "\u6CA1\u6709\u6210\u529F\u3002"
+  - key: menu.account
+    en: Account
+    fr: Compte
+    zh: "\u8D26\u53F7"
+  - key: cloud.title
+    en: Grown-ups' account
+    fr: Compte des adultes
+    zh: "\u5BB6\u957F\u8D26\u53F7"
+  - key: cloud.create_help
+    en: Use a grown-up's email. Your account keeps the players' progress safe online.
+    fr: "Utilisez le courriel d'un adulte. Votre compte garde la progression des joueurs en s\xE9curit\xE9 en ligne."
+    zh: "\u8BF7\u4F7F\u7528\u5BB6\u957F\u7684\u90AE\u7BB1\u3002\u8D26\u53F7\u4F1A\u5728\u7EBF\u4FDD\u5B58\u73A9\u5BB6\u7684\u8FDB\u5EA6\u3002"
+  - key: cloud.forgot_help
+    en: Type your account's email. We will send you a link to choose a new password.
+    fr: Entrez le courriel de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.
+    zh: "\u8BF7\u8F93\u5165\u8D26\u53F7\u7684\u90AE\u7BB1\uFF0C\u6211\u4EEC\u4F1A\u53D1\u9001\u94FE\u63A5\uFF0C\u8BA9\u4F60\u8BBE\u7F6E\u65B0\u5BC6\u7801\u3002"
+  - key: cloud.email
+    en: Email
+    fr: Courriel
+    zh: "\u90AE\u7BB1"
+  - key: cloud.password
+    en: Password
+    fr: Mot de passe
+    zh: "\u5BC6\u7801"
+  - key: cloud.password_again
+    en: Password again
+    fr: Encore une fois
+    zh: "\u518D\u8F93\u5165\u4E00\u6B21"
+  - key: cloud.show
+    en: Show
+    fr: Voir
+    zh: "\u663E\u793A"
+  - key: cloud.hide
+    en: Hide
+    fr: Cacher
+    zh: "\u9690\u85CF"
+  - key: cloud.new_here
+    en: New here? Create account
+    fr: "Nouveau? Cr\xE9er un compte"
+    zh: "\u6CA1\u6709\u8D26\u53F7\uFF1F\u521B\u5EFA\u4E00\u4E2A"
+  - key: cloud.have_account
+    en: I have an account
+    fr: "J'ai d\xE9j\xE0 un compte"
+    zh: "\u6211\u5DF2\u6709\u8D26\u53F7"
+  - key: cloud.back_to_sign_in
+    en: Back to sign in
+    fr: "Retour \xE0 la connexion"
+    zh: "\u8FD4\u56DE\u767B\u5F55"
+  - key: cloud.send_reset
+    en: Email me a link
+    fr: M'envoyer un lien
+    zh: "\u53D1\u9001\u94FE\u63A5"
+  - key: cloud.reset_sent
+    en: If that email has an account, a link is on its way. Check your inbox.
+    fr: "Si ce courriel a un compte, un lien est en route. V\xE9rifiez votre bo\xEEte de r\xE9ception."
+    zh: "\u5982\u679C\u8FD9\u4E2A\u90AE\u7BB1\u6709\u8D26\u53F7\uFF0C\u94FE\u63A5\u5DF2\u7ECF\u53D1\u51FA\uFF0C\u8BF7\u67E5\u6536\u90AE\u4EF6\u3002"
+  - key: cloud.welcome
+    en: You're signed in!
+    fr: "Vous \xEAtes connect\xE9!"
+    zh: "\u767B\u5F55\u6210\u529F\uFF01"
+  - key: cloud.err.exists
+    en: That email already has an account. Sign in instead.
+    fr: "Ce courriel a d\xE9j\xE0 un compte. Connectez-vous plut\xF4t."
+    zh: "\u8FD9\u4E2A\u90AE\u7BB1\u5DF2\u7ECF\u6709\u8D26\u53F7\u4E86\uFF0C\u8BF7\u76F4\u63A5\u767B\u5F55\u3002"
+  - key: cloud.err.wrong
+    en: Wrong email or password.
+    fr: Courriel ou mot de passe incorrect.
+    zh: "\u90AE\u7BB1\u6216\u5BC6\u7801\u4E0D\u5BF9\u3002"
+  - key: cloud.err.email
+    en: Please check the email address.
+    fr: "V\xE9rifiez l'adresse courriel."
+    zh: "\u8BF7\u68C0\u67E5\u90AE\u7BB1\u5730\u5740\u3002"
+  - key: cloud.err.weak
+    en: Please choose a stronger password.
+    fr: Choisissez un mot de passe plus fort.
+    zh: "\u8BF7\u6362\u4E00\u4E2A\u66F4\u5B89\u5168\u7684\u5BC6\u7801\u3002"
+  - key: cloud.err.mismatch
+    en: The two passwords are not the same.
+    fr: "Les deux mots de passe sont diff\xE9rents."
+    zh: "\u4E24\u6B21\u8F93\u5165\u7684\u5BC6\u7801\u4E0D\u4E00\u6837\u3002"
+  - key: cloud.err.too_many
+    en: Too many tries. Please wait a few minutes.
+    fr: Trop d'essais. Attendez quelques minutes.
+    zh: "\u5C1D\u8BD5\u6B21\u6570\u592A\u591A\uFF0C\u8BF7\u7B49\u51E0\u5206\u949F\u518D\u8BD5\u3002"
+  - key: cloud.err.disabled
+    en: This account is turned off.
+    fr: "Ce compte est d\xE9sactiv\xE9."
+    zh: "\u8FD9\u4E2A\u8D26\u53F7\u5DF2\u505C\u7528\u3002"
+  - key: cloud.err.network
+    en: No connection. Please check the internet.
+    fr: "Pas de connexion. V\xE9rifiez Internet."
+    zh: "\u6CA1\u6709\u7F51\u7EDC\u8FDE\u63A5\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u3002"
+  - key: cloud.err.expired
+    en: Please sign in again.
+    fr: Veuillez vous reconnecter.
+    zh: "\u8BF7\u91CD\u65B0\u767B\u5F55\u3002"
   - key: settings.parent_lock
     en: Grown-ups lock
-    fr: 
-    zh: 
+    fr: Verrou des adultes
+    zh: "\u5BB6\u957F\u9501"
   - key: settings.use_pin
     en: Use PIN instead (signs out)
-    fr: 
-    zh: 
+    fr: "Utiliser un NIP (d\xE9connexion)"
+    zh: "\u6539\u7528\u6570\u5B57\u5BC6\u7801\uFF08\u4F1A\u9000\u51FA\u767B\u5F55\uFF09"
   - key: settings.use_account
     en: Use account password
-    fr: 
-    zh: 
+    fr: Utiliser le mot de passe du compte
+    zh: "\u4F7F\u7528\u8D26\u53F7\u5BC6\u7801"
   - key: parent.choice.help
     en: How should the grown-ups lock work? An account lets you back up progress online. Without one nothing leaves this device.
-    fr: 
-    zh: 
+    fr: Comment le verrou des adultes doit-il fonctionner? Un compte permet de sauvegarder la progression en ligne. Sans compte, rien ne quitte cet appareil.
+    zh: "\u5BB6\u957F\u9501\u8981\u600E\u4E48\u7528\uFF1F\u6709\u8D26\u53F7\u53EF\u4EE5\u5728\u7EBF\u5907\u4EFD\u8FDB\u5EA6\u3002\u6CA1\u6709\u8D26\u53F7\u7684\u8BDD\uFF0C\u6570\u636E\u53EA\u4F1A\u7559\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u3002"
   - key: parent.choice.pin
     en: Use without account (PIN)
-    fr: 
-    zh: 
+    fr: Sans compte (NIP)
+    zh: "\u4E0D\u7528\u8D26\u53F7\uFF08\u6570\u5B57\u5BC6\u7801\uFF09"
   - key: parent.choice.account
     en: Sign in / create account
-    fr: 
-    zh: 
+    fr: "Se connecter / cr\xE9er un compte"
+    zh: "\u767B\u5F55 / \u521B\u5EFA\u8D26\u53F7"
   - key: parent.pw.enter
     en: Enter your account password.
-    fr: 
-    zh: 
+    fr: Entrez le mot de passe de votre compte.
+    zh: "\u8BF7\u8F93\u5165\u8D26\u53F7\u5BC6\u7801\u3002"
   - key: parent.pw.wrong
     en: That password is not right.
-    fr: 
-    zh: 
+    fr: Ce mot de passe n'est pas le bon.
+    zh: "\u5BC6\u7801\u4E0D\u5BF9\u3002"
   - key: parent.pw.forgot
     en: Forgot password?
-    fr: 
-    zh: 
+    fr: "Mot de passe oubli\xE9?"
+    zh: "\u5FD8\u8BB0\u5BC6\u7801\uFF1F"
   - key: parent.pw.reset
     en: Email me a reset link
-    fr: 
-    zh: 
+    fr: "M'envoyer un lien de r\xE9initialisation"
+    zh: "\u53D1\u9001\u91CD\u7F6E\u94FE\u63A5\u5230\u6211\u7684\u90AE\u7BB1"
   - key: parent.pw.reset_sent
     en: Reset email sent. Check your inbox.
-    fr: 
-    zh: 
+    fr: "Courriel envoy\xE9. V\xE9rifiez votre bo\xEEte de r\xE9ception."
+    zh: "\u91CD\u7F6E\u90AE\u4EF6\u5DF2\u53D1\u9001\uFF0C\u8BF7\u67E5\u6536\u3002"
   - key: parent.pw.reset_failed
     en: Could not send the email. Are you online?
-    fr: 
-    zh: 
+    fr: "Impossible d'envoyer le courriel. \xCAtes-vous en ligne?"
+    zh: "\u90AE\u4EF6\u53D1\u9001\u5931\u8D25\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u8FDE\u63A5\u3002"
   - key: parent.pw.checking
     en: Checking...
-    fr: 
-    zh: 
+    fr: "V\xE9rification..."
+    zh: "\u6B63\u5728\u68C0\u67E5\u2026\u2026"
   - key: cloud.password_short
     en: Password needs {0} or more characters.
-    fr: 
-    zh: 
+    fr: "Le mot de passe doit avoir au moins {0} caract\xE8res."
+    zh: "\u5BC6\u7801\u81F3\u5C11\u9700\u8981{0}\u4E2A\u5B57\u7B26\u3002"
   - key: settings.savecode.help
     en: 'Copy this code to keep progress safe or move it to another device. To load a code: paste it in the box and press Import.'
     fr: "Copiez ce code pour garder la progression en s\xE9curit\xE9 ou la transf\xE9rer sur un autre appareil. Pour charger un code : collez-le dans la case et appuyez sur Importer."
@@ -646,8 +738,8 @@ MonoBehaviour:
     fr: "Par d\xE9faut : sur une piste, attendre sur le c\xF4t\xE9; en bas, aller voir le pr\xE9pos\xE9 au remonte-pente"
     zh: "\u9ED8\u8BA4\uFF1A\u5728\u96EA\u9053\u4E0A\u5C31\u5728\u8DEF\u8FB9\u7B49\uFF1B\u5728\u5C71\u811A\u5C31\u544A\u8BC9\u7F06\u8F66\u5DE5\u4F5C\u4EBA\u5458"
   - key: lost.rule.default
-    en: Tell a grown-up in uniform. On a trail, stop at the side, stay put and wait for your grown-up. At the bottom or a lift, tell the lift operator you're lost.
-    fr: "Parle \xE0 un adulte en uniforme. Sur une piste, arr\xEAte-toi sur le c\xF4t\xE9, ne bouge pas et attends ton adulte. En bas ou \xE0 un remonte-pente, dis au pr\xE9pos\xE9 que tu es perdu."
+    en: Tell a grown-up in uniform. On a trail, stop at the side, stay where you are and wait for your grown-up. At the bottom or a lift, tell the lift operator you're lost.
+    fr: "Parle \xE0 un adulte en uniforme. Sur une piste, arr\xEAte-toi sur le c\xF4t\xE9, ne bouge pas et attends ton adulte. En bas de la montagne ou au t\xE9l\xE9si\xE8ge, dis \xE0 la personne qui s'occupe du t\xE9l\xE9si\xE8ge que tu ne trouves plus ton adulte."
     zh: "\u544A\u8BC9\u7A7F\u5236\u670D\u7684\u5927\u4EBA\u3002\u5728\u96EA\u9053\u4E0A\uFF0C\u505C\u5728\u8DEF\u8FB9\uFF0C\u5F85\u7740\u522B\u52A8\uFF0C\u7B49\u4F60\u7684\u5BB6\u4EBA\u3002\u5728\u5C71\u811A\u6216\u7F06\u8F66\u65C1\uFF0C\u544A\u8BC9\u7F06\u8F66\u5DE5\u4F5C\u4EBA\u5458\u4F60\u8D70\u4E22\u4E86\u3002"
   - key: lost.rule.meeting_spot.name
     en: Go to our family meeting spot
@@ -674,13 +766,13 @@ MonoBehaviour:
     fr: ', '
     zh: "\u3001"
   - key: gearup.coach.intro.big
-    en: 'Let''s get ready to ski! Drag the right gear onto the skier. Careful: not everything belongs on the slopes!'
-    fr: "On se pr\xE9pare pour skier! Glisse le bon \xE9quipement sur le skieur. Attention : tout ne va pas sur les pentes!"
-    zh: "\u6211\u4EEC\u51C6\u5907\u53BB\u6ED1\u96EA\u5427\uFF01\u628A\u5BF9\u7684\u88C5\u5907\u62D6\u5230\u6ED1\u96EA\u8005\u8EAB\u4E0A\u3002\u5C0F\u5FC3\uFF1A\u4E0D\u662F\u6240\u6709\u4E1C\u897F\u90FD\u9002\u5408\u4E0A\u96EA\u9053\uFF01"
+    en: 'Let''s get ready to ski! Drag the right gear onto your skier. Careful: not everything belongs on the slopes!'
+    fr: "On se pr\xE9pare pour skier! Glisse le bon \xE9quipement sur ton personnage. Attention : tout ne va pas sur les pentes!"
+    zh: "\u6211\u4EEC\u6765\u51C6\u5907\u6ED1\u96EA\u5427\uFF01\u628A\u5BF9\u7684\u88C5\u5907\u62D6\u5230\u5C0F\u6ED1\u96EA\u8005\u8EAB\u4E0A\u3002\u5C0F\u5FC3\uFF1A\u4E0D\u662F\u6BCF\u6837\u4E1C\u897F\u90FD\u80FD\u5E26\u4E0A\u96EA\u9053\uFF01"
   - key: gearup.coach.intro.little
-    en: Let's get dressed for skiing! Each time I show you two things. Pick the right one!
-    fr: On s'habille pour skier! Chaque fois, je te montre deux choses. Choisis la bonne!
-    zh: "\u6211\u4EEC\u7A7F\u597D\u8863\u670D\u53BB\u6ED1\u96EA\u5427\uFF01\u6BCF\u6B21\u6211\u7ED9\u4F60\u770B\u4E24\u6837\u4E1C\u897F\uFF0C\u9009\u5BF9\u7684\u90A3\u4E00\u4E2A\uFF01"
+    en: Let's get ready for skiing! Each time you'll see two things. Drag the right one onto your skier!
+    fr: "On s'\xE9quipe pour skier! Chaque fois, tu vas voir deux choses. Glisse la bonne sur ton personnage!"
+    zh: "\u6211\u4EEC\u51C6\u5907\u597D\u88C5\u5907\u53BB\u6ED1\u96EA\u5427\uFF01\u6BCF\u6B21\u4F1A\u51FA\u73B0\u4E24\u6837\u4E1C\u897F\uFF0C\u628A\u5BF9\u7684\u90A3\u4E00\u4E2A\u62D6\u5230\u5C0F\u6ED1\u96EA\u8005\u8EAB\u4E0A\uFF01"
   - key: gearup.coach.try_other
     en: Try the other one!
     fr: Essaie l'autre!
@@ -704,14 +796,14 @@ MonoBehaviour:
   - key: gearup.pair.ski_gloves
     en: Which ones keep your hands warm and dry?
     fr: Lesquels gardent tes mains au chaud et au sec?
-    zh: "\u54EA\u4E00\u526F\u80FD\u8BA9\u624B\u53C8\u6696\u53C8\u5E72\uFF1F"
+    zh: "\u54EA\u4E00\u526F\u80FD\u8BA9\u624B\u53C8\u6696\u548C\u53C8\u5E72\u723D\uFF1F"
   - key: gearup.pair.snow_pants
     en: Which pants keep you dry in the snow?
     fr: Quel pantalon te garde au sec dans la neige?
-    zh: "\u54EA\u6761\u88E4\u5B50\u5728\u96EA\u91CC\u80FD\u4FDD\u6301\u5E72\u723D\uFF1F"
+    zh: "\u54EA\u6761\u88E4\u5B50\u80FD\u6321\u96EA\u53C8\u9632\u6C34\uFF1F"
   - key: gearup.pair.neck_warmer
     en: Which one keeps your neck warm and safe on the lift?
-    fr: "Lequel garde ton cou au chaud, en s\xE9curit\xE9 au t\xE9l\xE9si\xE8ge?"
+    fr: "Lequel garde ton cou au chaud et sans danger dans le t\xE9l\xE9si\xE8ge?"
     zh: "\u54EA\u4E00\u4E2A\u80FD\u8BA9\u8116\u5B50\u6696\u548C\uFF0C\u5750\u7F06\u8F66\u4E5F\u5B89\u5168\uFF1F"
   - key: boot.title
     en: Ski Safety Adventure
@@ -726,9 +818,9 @@ MonoBehaviour:
     fr: ON Y VA!
     zh: "\u51FA\u53D1\uFF01"
   - key: boot.first_time
-    en: 'A grown-up adds the first player: tap +'
-    fr: 'Un adulte ajoute le premier joueur : touche +'
-    zh: "\u8BF7\u5BB6\u957F\u6DFB\u52A0\u7B2C\u4E00\u4E2A\u73A9\u5BB6\uFF1A\u70B9 +"
+    en: 'Grown-ups: tap + to add the first player'
+    fr: 'Les adultes : touchez + pour ajouter le premier joueur'
+    zh: "\u8BF7\u5BB6\u957F\u70B9 + \u6DFB\u52A0\u7B2C\u4E00\u4E2A\u73A9\u5BB6"
   - key: boot.new_player
     en: New player
     fr: Nouveau joueur
@@ -752,7 +844,7 @@ MonoBehaviour:
   - key: menu.about.body
     en: Learn to ski safely with Pip the penguin. No ads and no tracking.
     fr: "Apprends \xE0 skier prudemment avec Pip le pingouin. Sans publicit\xE9 ni pistage."
-    zh: "\u548C\u4F01\u9E45Pip\u4E00\u8D77\u5B66\u4E60\u5B89\u5168\u6ED1\u96EA\u3002\u6CA1\u6709\u5E7F\u544A\uFF0C\u4E5F\u4E0D\u8DDF\u8E2A\u4F60\u3002"
+    zh: "\u548C\u4F01\u9E45Pip\u4E00\u8D77\u5B66\u4E60\u5B89\u5168\u6ED1\u96EA\u3002\u6CA1\u6709\u5E7F\u544A\uFF0C\u4E5F\u6CA1\u6709\u8FFD\u8E2A\u3002"
   - key: menu.about.credits
     en: 'Icons and sounds: CC0. Fonts: Fredoka and Noto Sans SC (OFL).'
     fr: "Ic\xF4nes et sons : CC0. Polices : Fredoka et Noto Sans SC (OFL)."
@@ -771,18 +863,18 @@ MonoBehaviour:
     zh: "\u5207\u6362\u73A9\u5BB6"
   - key: lesson.gearup.name
     en: Gear Up
-    fr: On s'habille
+    fr: "On s'\xE9quipe"
     zh: "\u7A7F\u597D\u88C5\u5907"
   - key: lesson.falling.name
-    en: Falling
-    fr: Tomber
-    zh: "\u6454\u5012"
+    en: Fall & Get Up
+    fr: Tomber et se relever
+    zh: "\u6454\u5012\u4E86\u600E\u4E48\u529E"
   - key: lesson.lift_on.name
-    en: 'Lift: on'
+    en: On the Lift
     fr: "Monter au t\xE9l\xE9si\xE8ge"
-    zh: "\u4E0A\u7F06\u8F66"
+    zh: "\u5750\u4E0A\u7F06\u8F66"
   - key: lesson.lift_off.name
-    en: 'Lift: off'
+    en: Off the Lift
     fr: "Descendre du t\xE9l\xE9si\xE8ge"
     zh: "\u4E0B\u7F06\u8F66"
   - key: lesson.slope.name
@@ -796,27 +888,27 @@ MonoBehaviour:
   - key: falling.title
     en: Falling & getting up
     fr: Tomber et se relever
-    zh: "\u6454\u5012\u548C\u7AD9\u8D77\u6765"
+    zh: "\u6454\u5012\u518D\u7AD9\u8D77\u6765"
   - key: falling.tip.1
     en: Everyone falls. That's OK!
     fr: Tout le monde tombe. C'est correct!
     zh: "\u6BCF\u4E2A\u4EBA\u90FD\u4F1A\u6454\u5012\uFF0C\u6CA1\u5173\u7CFB\uFF01"
   - key: falling.tip.2
     en: Sit down to the side, skis across the hill below you.
-    fr: "Assieds-toi sur le c\xF4t\xE9, les skis en travers de la pente, sous toi."
-    zh: "\u5F80\u65C1\u8FB9\u5750\u4E0B\uFF0C\u96EA\u677F\u6A2A\u653E\u5728\u4F60\u4E0B\u9762\u7684\u5761\u4E0A\u3002"
+    fr: "Assieds-toi sur le c\xF4t\xE9, les skis en travers de la pente, plus bas que toi."
+    zh: "\u5F80\u65C1\u8FB9\u5750\u4E0B\uFF0C\u6ED1\u96EA\u677F\u6A2A\u653E\u5728\u4F60\u4E0B\u65B9\u7684\u5761\u4E0A\u3002"
   - key: falling.tip.3
     en: Push up, then move to the side of the trail.
     fr: "Pousse pour te relever, puis va sur le c\xF4t\xE9 de la piste."
     zh: "\u6491\u8D77\u6765\uFF0C\u7136\u540E\u79FB\u5230\u96EA\u9053\u8FB9\u4E0A\u3002"
   - key: falling.hint
-    en: Pick what you should do. Think first!
-    fr: "Choisis ce que tu dois faire. R\xE9fl\xE9chis d'abord!"
-    zh: "\u9009\u51FA\u4F60\u8BE5\u600E\u4E48\u505A\u3002\u5148\u60F3\u4E00\u60F3\uFF01"
+    en: Think first, then pick what to do!
+    fr: "R\xE9fl\xE9chis d'abord, puis choisis quoi faire!"
+    zh: "\u5148\u60F3\u4E00\u60F3\uFF0C\u518D\u9009\u8BE5\u600E\u4E48\u505A\uFF01"
   - key: falling.hint.little
-    en: Pick the right picture to help!
-    fr: Choisis la bonne image pour aider!
-    zh: "\u9009\u5BF9\u7684\u56FE\u7247\u6765\u5E2E\u5FD9\uFF01"
+    en: Tap the glowing things and pick the right pictures!
+    fr: Touche ce qui brille et choisis les bonnes images!
+    zh: "\u70B9\u4E00\u70B9\u53D1\u5149\u7684\u4E1C\u897F\uFF0C\u518D\u9009\u51FA\u5BF9\u7684\u56FE\u7247\uFF01"
   - key: falling.coach.intro
     en: Let's practise falling safely. Everyone falls sometimes!
     fr: On pratique comment tomber sans se faire mal. Tout le monde tombe des fois!
@@ -830,61 +922,49 @@ MonoBehaviour:
     fr: "Assieds-toi sur le c\xF4t\xE9. Touche la neige qui brille \xE0 c\xF4t\xE9 de toi."
     zh: "\u5F80\u65C1\u8FB9\u5750\u4E0B\u3002\u70B9\u4E00\u70B9\u4F60\u65C1\u8FB9\u53D1\u5149\u7684\u96EA\u3002"
   - key: falling.step.sit.big
-    en: You're falling! Where do you go down?
-    fr: "Tu tombes! O\xF9 est-ce que tu t'assois?"
-    zh: "\u4F60\u8981\u6454\u5012\u4E86\uFF01\u4F60\u5F80\u54EA\u91CC\u5750\uFF1F"
-  - key: falling.step.skis.little
-    en: Now put your skis across the hill, below you. Which skis are right?
-    fr: Maintenant, mets tes skis en travers de la pente, sous toi. Lesquels sont les bons?
-    zh: "\u73B0\u5728\u628A\u96EA\u677F\u6A2A\u653E\u5728\u4F60\u4E0B\u9762\u7684\u5761\u4E0A\u3002\u54EA\u4E00\u526F\u662F\u5BF9\u7684\uFF1F"
-  - key: falling.step.skis.big
-    en: Which way should your skis point?
-    fr: Dans quelle direction tes skis doivent-ils pointer?
-    zh: "\u4F60\u7684\u96EA\u677F\u5E94\u8BE5\u671D\u54EA\u4E2A\u65B9\u5411\uFF1F"
+    en: You're falling! Which way do you sit down?
+    fr: "Tu tombes! De quel c\xF4t\xE9 tu t'assois?"
+    zh: "\u4F60\u8981\u6454\u5012\u4E86\uFF01\u5F80\u54EA\u8FB9\u5750\u4E0B\uFF1F"
   - key: falling.step.push.little
-    en: Put your hands on the snow on the uphill side and push up. Tap your hands!
-    fr: "Mets tes mains dans la neige du c\xF4t\xE9 du haut de la pente et pousse. Touche tes mains!"
-    zh: "\u628A\u624B\u653E\u5728\u5761\u4E0A\u9762\u90A3\u4E00\u8FB9\u7684\u96EA\u4E0A\uFF0C\u7528\u529B\u6491\u8D77\u6765\u3002\u70B9\u4E00\u70B9\u4F60\u7684\u624B\uFF01"
+    en: Put your hands in the snow by your uphill hip and push up. Tap the glowing snow!
+    fr: "Mets tes mains dans la neige pr\xE8s de ta hanche, du c\xF4t\xE9 du haut, et pousse. Touche la neige qui brille!"
+    zh: "\u628A\u624B\u653E\u5728\u96EA\u4E0A\uFF0C\u5728\u8EAB\u4F53\u65C1\u8FB9\u3001\u5761\u4E0A\u65B9\u7684\u90A3\u4E00\u8FB9\u3002\u7528\u529B\u6491\u8D77\u6765\u3002\u70B9\u4E00\u70B9\u53D1\u5149\u7684\u96EA\uFF01"
   - key: falling.step.push.big
     en: Time to get up. Where do your hands go?
     fr: "C'est le temps de te relever. O\xF9 vont tes mains?"
     zh: "\u8BE5\u7AD9\u8D77\u6765\u4E86\u3002\u4F60\u7684\u624B\u653E\u5728\u54EA\u91CC\uFF1F"
   - key: falling.step.aside.little
-    en: You're up! Now move to the side of the trail, out of the way. Tap the glowing spot.
-    fr: "Tu es debout! Maintenant, va sur le c\xF4t\xE9 de la piste, hors du chemin. Touche l'endroit qui brille."
-    zh: "\u4F60\u7AD9\u8D77\u6765\u4E86\uFF01\u73B0\u5728\u79FB\u5230\u96EA\u9053\u8FB9\u4E0A\uFF0C\u522B\u6321\u8DEF\u3002\u70B9\u4E00\u70B9\u53D1\u5149\u7684\u5730\u65B9\u3002"
+    en: Now move to the side of the trail, out of the way. Tap the glowing spot.
+    fr: "Maintenant, va sur le c\xF4t\xE9 de la piste, \xE0 l'\xE9cart. Touche l'endroit qui brille."
+    zh: "\u73B0\u5728\u79FB\u5230\u96EA\u9053\u8FB9\u4E0A\uFF0C\u522B\u6321\u8DEF\u3002\u70B9\u4E00\u70B9\u53D1\u5149\u7684\u5730\u65B9\u3002"
   - key: falling.step.aside.big
-    en: You're up! Where do you go now?
-    fr: "Tu es debout! O\xF9 vas-tu maintenant?"
-    zh: "\u4F60\u7AD9\u8D77\u6765\u4E86\uFF01\u73B0\u5728\u53BB\u54EA\u91CC\uFF1F"
+    en: All set! Where do you go now?
+    fr: "Tout est pr\xEAt! O\xF9 vas-tu maintenant?"
+    zh: "\u51C6\u5907\u597D\u4E86\uFF01\u73B0\u5728\u53BB\u54EA\u91CC\uFF1F"
   - key: falling.ask.skis
     en: Which way should your skis point?
     fr: Dans quelle direction tes skis doivent-ils pointer?
-    zh: "\u4F60\u7684\u96EA\u677F\u5E94\u8BE5\u671D\u54EA\u4E2A\u65B9\u5411\uFF1F"
+    zh: "\u4F60\u7684\u6ED1\u96EA\u677F\u5E94\u8BE5\u671D\u54EA\u4E2A\u65B9\u5411\uFF1F"
   - key: falling.opt.across_below
     en: Skis across, below me
-    fr: Skis en travers, sous moi
-    zh: "\u96EA\u677F\u6A2A\u7740\uFF0C\u5728\u6211\u4E0B\u9762"
+    fr: Skis en travers, plus bas que moi
+    zh: "\u6ED1\u96EA\u677F\u6A2A\u7740\uFF0C\u5728\u6211\u4E0B\u65B9"
   - key: falling.opt.across_above
     en: Skis across, above me
     fr: Skis en travers, au-dessus de moi
-    zh: "\u96EA\u677F\u6A2A\u7740\uFF0C\u5728\u6211\u4E0A\u9762"
+    zh: "\u6ED1\u96EA\u677F\u6A2A\u7740\uFF0C\u5728\u6211\u4E0A\u65B9"
   - key: falling.opt.downhill
     en: Skis pointing downhill
     fr: Skis vers le bas de la pente
-    zh: "\u96EA\u677F\u671D\u5761\u4E0B"
-  - key: falling.opt.uphill
-    en: Pointing up the hill
-    fr: Vers le haut de la pente
-    zh: "\u671D\u5761\u4E0A"
+    zh: "\u6ED1\u96EA\u677F\u671D\u5761\u4E0B"
   - key: falling.good.sit
-    en: Nice and gentle, on your bottom.
-    fr: Tout doucement, sur les fesses.
-    zh: "\u8F7B\u8F7B\u5730\uFF0C\u5C41\u80A1\u5148\u7740\u5730\u3002"
+    en: Nice and gentle, sit down to the side.
+    fr: "Tout doucement, assieds-toi sur le c\xF4t\xE9."
+    zh: "\u8F7B\u8F7B\u5F80\u65C1\u8FB9\u5750\u5230\u96EA\u4E0A\uFF0C\u5750\u7A33\u4E86\u3002"
   - key: falling.good.skis
     en: Skis across the hill, so you won't slide.
     fr: "Les skis en travers, comme \xE7a tu ne glisses pas."
-    zh: "\u96EA\u677F\u6A2A\u7740\u653E\uFF0C\u8FD9\u6837\u5C31\u4E0D\u4F1A\u6ED1\u8D70\u3002"
+    zh: "\u6ED1\u96EA\u677F\u6A2A\u7740\u653E\uFF0C\u8FD9\u6837\u5C31\u4E0D\u4F1A\u6ED1\u8D70\u3002"
   - key: falling.good.push
     en: Push... and up you get!
     fr: Pousse... et hop! Debout!
@@ -898,33 +978,29 @@ MonoBehaviour:
     fr: "Pas vers l'avant! Assieds-toi sur le c\xF4t\xE9, c'est plus doux et plus s\xFBr."
     zh: "\u522B\u5F80\u524D\u6454\uFF01\u5F80\u65C1\u8FB9\u5750\uFF0C\u66F4\u8F6F\u4E5F\u66F4\u5B89\u5168\u3002"
   - key: falling.wrong.across_above
-    en: Skis above you make it hard to get up. Put them below you.
-    fr: Des skis au-dessus de toi, c'est dur pour te relever. Mets-les sous toi.
-    zh: "\u96EA\u677F\u5728\u4F60\u4E0A\u9762\uFF0C\u5F88\u96BE\u7AD9\u8D77\u6765\u3002\u628A\u5B83\u4EEC\u653E\u5230\u4F60\u4E0B\u9762\u3002"
+    en: With your skis above you, it's hard to get up. Put them below you.
+    fr: Avec tes skis au-dessus de toi, c'est dur de te relever. Mets-les plus bas que toi.
+    zh: "\u6ED1\u96EA\u677F\u5728\u4F60\u4E0A\u65B9\uFF0C\u5C31\u5F88\u96BE\u7AD9\u8D77\u6765\u3002\u628A\u5B83\u4EEC\u653E\u5230\u4F60\u4E0B\u65B9\u3002"
   - key: falling.wrong.downhill
     en: Skis pointing down the hill slide away. Turn them across the hill.
     fr: "Des skis qui pointent vers le bas, \xE7a glisse. Mets-les en travers."
-    zh: "\u96EA\u677F\u671D\u5761\u4E0B\u4F1A\u6ED1\u8D70\u3002\u628A\u5B83\u4EEC\u6A2A\u8FC7\u6765\u3002"
-  - key: falling.wrong.uphill
-    en: Skis pointing up the hill slide backwards. Turn them across the hill.
-    fr: "Des skis qui pointent vers le haut, \xE7a recule. Mets-les en travers."
-    zh: "\u96EA\u677F\u671D\u5761\u4E0A\u4F1A\u5F80\u540E\u6ED1\u3002\u628A\u5B83\u4EEC\u6A2A\u8FC7\u6765\u3002"
+    zh: "\u6ED1\u96EA\u677F\u671D\u5761\u4E0B\u4F1A\u6ED1\u8D70\u3002\u628A\u5B83\u4EEC\u6A2A\u8FC7\u6765\u3002"
   - key: falling.wrong.hands
-    en: Put your hands on the snow beside your uphill hip, then push.
+    en: Put your hands on the snow next to your uphill hip, then push.
     fr: "Mets tes mains dans la neige pr\xE8s de ta hanche, du c\xF4t\xE9 du haut, puis pousse."
-    zh: "\u628A\u624B\u653E\u5728\u9760\u5761\u4E0A\u90A3\u8FB9\u5C41\u80A1\u65C1\u7684\u96EA\u4E0A\uFF0C\u518D\u6491\u8D77\u6765\u3002"
+    zh: "\u628A\u624B\u653E\u5728\u96EA\u4E0A\uFF0C\u5728\u8EAB\u4F53\u65C1\u8FB9\u3001\u5761\u4E0A\u65B9\u7684\u90A3\u4E00\u8FB9\uFF0C\u518D\u6491\u8D77\u6765\u3002"
   - key: falling.wrong.trail_middle
     en: The middle of the trail is busy. Move to the side, where it's safe.
-    fr: "Le milieu de la piste, c'est occup\xE9. Va sur le c\xF4t\xE9, c'est plus s\xFBr."
-    zh: "\u96EA\u9053\u4E2D\u95F4\u4EBA\u5F88\u591A\u3002\u79FB\u5230\u8FB9\u4E0A\uFF0C\u90A3\u91CC\u5B89\u5168\u3002"
+    fr: "Au milieu de la piste, il y a du monde. Va sur le c\xF4t\xE9, c'est plus s\xFBr."
+    zh: "\u96EA\u9053\u4E2D\u95F4\u4EBA\u5F88\u591A\u3002\u79FB\u5230\u8DEF\u8FB9\uFF0C\u90A3\u91CC\u624D\u5B89\u5168\u3002"
   - key: falling.wrong.side
     en: Sit down to the side.
     fr: "Assieds-toi sur le c\xF4t\xE9."
     zh: "\u5F80\u65C1\u8FB9\u5750\u4E0B\u3002"
   - key: falling.wrong.across_below
     en: Put your skis across the hill below you.
-    fr: Mets tes skis en travers, sous toi.
-    zh: "\u628A\u96EA\u677F\u6A2A\u653E\u5728\u4F60\u4E0B\u9762\u3002"
+    fr: Mets tes skis en travers, plus bas que toi.
+    zh: "\u628A\u6ED1\u96EA\u677F\u6A2A\u653E\u5728\u4F60\u4E0B\u65B9\u3002"
   - key: falling.wrong.trail_side
     en: Move to the side of the trail.
     fr: "Va sur le c\xF4t\xE9 de la piste."
@@ -938,9 +1014,9 @@ MonoBehaviour:
     fr: Tomber vers l'avant
     zh: "\u5F80\u524D\u6454"
   - key: falling.opt.hands
-    en: Push with hands by my hip
-    fr: "Pousser avec les mains pr\xE8s de la hanche"
-    zh: "\u53CC\u624B\u6491\u5728\u5C41\u80A1\u65C1\u8FB9"
+    en: Hands by my uphill hip
+    fr: "Les mains pr\xE8s de ma hanche, c\xF4t\xE9 haut"
+    zh: "\u624B\u653E\u5728\u8EAB\u4F53\u65C1\uFF0C\u5761\u4E0A\u65B9\u90A3\u8FB9"
   - key: falling.opt.trail_side
     en: Move to the side
     fr: "Aller sur le c\xF4t\xE9"
@@ -951,11 +1027,19 @@ MonoBehaviour:
     zh: "\u5F85\u5728\u4E2D\u95F4"
   - key: falling.coach.finale
     en: Great job! Sit to the side, skis across below you, push up, put your skis back on, then move to the side.
-    fr: "Bravo! Assieds-toi sur le c\xF4t\xE9, skis en travers sous toi, pousse, remets tes skis, puis va sur le c\xF4t\xE9."
-    zh: "\u505A\u5F97\u597D\uFF01\u5F80\u65C1\u8FB9\u5750\uFF0C\u96EA\u677F\u6A2A\u5728\u4E0B\u9762\uFF0C\u6491\u8D77\u6765\uFF0C\u7A7F\u56DE\u96EA\u677F\uFF0C\u518D\u79FB\u5230\u8FB9\u4E0A\u3002"
+    fr: "Bravo! Assieds-toi sur le c\xF4t\xE9, les skis en travers plus bas que toi. Pousse pour te relever, remets tes skis, puis va sur le c\xF4t\xE9."
+    zh: "\u505A\u5F97\u597D\uFF01\u5F80\u65C1\u8FB9\u5750\uFF0C\u6ED1\u96EA\u677F\u6A2A\u5728\u4E0B\u65B9\uFF0C\u6491\u8D77\u6765\uFF0C\u7A7F\u56DE\u6ED1\u96EA\u677F\uFF0C\u518D\u79FB\u5230\u8FB9\u4E0A\u3002"
+  - key: falling.coach.finale.alt1
+    en: Well done! Sit to the side, skis across below you, push up, put your skis back on, then move to the side.
+    fr: "Super! Assieds-toi sur le c\xF4t\xE9, les skis en travers plus bas que toi. Pousse pour te relever, remets tes skis, puis va sur le c\xF4t\xE9."
+    zh: "\u771F\u68D2\uFF01\u5F80\u65C1\u8FB9\u5750\uFF0C\u6ED1\u96EA\u677F\u6A2A\u5728\u4E0B\u65B9\uFF0C\u6491\u8D77\u6765\uFF0C\u7A7F\u56DE\u6ED1\u96EA\u677F\uFF0C\u518D\u79FB\u5230\u8FB9\u4E0A\u3002"
+  - key: falling.coach.finale.alt2
+    en: You did it! Sit to the side, skis across below you, push up, put your skis back on, then move to the side.
+    fr: "Bien jou\xE9! Assieds-toi sur le c\xF4t\xE9, les skis en travers plus bas que toi. Pousse pour te relever, remets tes skis, puis va sur le c\xF4t\xE9."
+    zh: "\u4F60\u505A\u5230\u4E86\uFF01\u5F80\u65C1\u8FB9\u5750\uFF0C\u6ED1\u96EA\u677F\u6A2A\u5728\u4E0B\u65B9\uFF0C\u6491\u8D77\u6765\uFF0C\u7A7F\u56DE\u6ED1\u96EA\u677F\uFF0C\u518D\u79FB\u5230\u8FB9\u4E0A\u3002"
   - key: falling.result.3
     en: GREAT GETTING UP!
-    fr: "BIEN RELEV\xC9!"
+    fr: DEBOUT, BRAVO!
     zh: "\u7AD9\u8D77\u6765\u771F\u68D2\uFF01"
   - key: falling.result.2
     en: ALMOST THERE!
@@ -966,57 +1050,57 @@ MonoBehaviour:
     fr: CONTINUE DE PRATIQUER!
     zh: "\u7EE7\u7EED\u7EC3\u4E60\uFF01"
   - key: falling.remember.all_good
-    en: Sit to the side, skis across the hill below you, push up, put a loose ski on above you, and move to the side.
-    fr: "Assieds-toi sur le c\xF4t\xE9, skis en travers sous toi, pousse, remets le ski au-dessus de toi, puis va sur le c\xF4t\xE9."
-    zh: "\u5F80\u65C1\u8FB9\u5750\uFF0C\u96EA\u677F\u6A2A\u5728\u4E0B\u9762\uFF0C\u6491\u8D77\u6765\uFF0C\u6389\u7684\u96EA\u677F\u653E\u5728\u4E0A\u9762\u7A7F\u597D\uFF0C\u518D\u79FB\u5230\u8FB9\u4E0A\u3002"
+    en: Sit to the side, skis across the hill below you, push up, lay a lost ski above you and step in, then move to the side.
+    fr: "Assieds-toi sur le c\xF4t\xE9, les skis en travers plus bas que toi. Pousse pour te relever. Mets le ski perdu au-dessus de toi et chausse-le. Puis va sur le c\xF4t\xE9."
+    zh: "\u5F80\u65C1\u8FB9\u5750\uFF0C\u6ED1\u96EA\u677F\u6A2A\u5728\u4E0B\u65B9\uFF0C\u6491\u8D77\u6765\uFF0C\u6389\u4E86\u7684\u6ED1\u96EA\u677F\u653E\u5728\u4E0A\u65B9\u7A7F\u597D\uFF0C\u518D\u79FB\u5230\u8DEF\u8FB9\u3002"
   - key: falling.ask.sit
-    en: You're losing your balance! What should you do?
-    fr: "Tu perds l'\xE9quilibre! Qu'est-ce que tu dois faire?"
-    zh: "\u4F60\u5FEB\u7AD9\u4E0D\u7A33\u4E86\uFF01\u4F60\u5E94\u8BE5\u600E\u4E48\u505A\uFF1F"
+    en: Quick! What should you do?
+    fr: Vite! Qu'est-ce que tu dois faire?
+    zh: "\u5FEB\uFF01\u4F60\u5E94\u8BE5\u600E\u4E48\u505A\uFF1F"
   - key: falling.opt.stay_standing
     en: Try to stay standing
     fr: Essayer de rester debout
-    zh: "\u786C\u6491\u7740\u7AD9\u7740"
+    zh: "\u62FC\u547D\u7AD9\u7A33"
   - key: falling.opt.sit_back
     en: Sit back on the skis
     fr: "S'asseoir sur l'arri\xE8re des skis"
-    zh: "\u5F80\u540E\u5750\u5728\u96EA\u677F\u4E0A"
+    zh: "\u5F80\u540E\u5750\u5728\u6ED1\u96EA\u677F\u4E0A"
   - key: falling.opt.crossed
     en: Skis crossed
     fr: "Skis crois\xE9s"
-    zh: "\u96EA\u677F\u4EA4\u53C9"
+    zh: "\u6ED1\u96EA\u677F\u4EA4\u53C9"
   - key: falling.wrong.stay_standing
-    en: Fighting to stay up makes a bigger fall. Sit down to the side, gently.
+    en: Fighting to stay up makes you fall harder. Sit down gently to the side.
     fr: "Forcer pour rester debout, \xE7a fait tomber plus fort. Assieds-toi doucement sur le c\xF4t\xE9."
-    zh: "\u786C\u6491\u7740\u7AD9\u4F1A\u6454\u5F97\u66F4\u91CD\u3002\u8F7B\u8F7B\u5730\u5F80\u65C1\u8FB9\u5750\u4E0B\u3002"
+    zh: "\u62FC\u547D\u7AD9\u7A33\u53CD\u800C\u4F1A\u6454\u5F97\u66F4\u91CD\u3002\u8F7B\u8F7B\u5730\u5F80\u65C1\u8FB9\u5750\u4E0B\u3002"
   - key: falling.wrong.sit_back
     en: Sitting back on your skis makes them slide away. Sit down to the side.
-    fr: "T'asseoir sur l'arri\xE8re des skis les fait glisser. Assieds-toi sur le c\xF4t\xE9."
-    zh: "\u5F80\u540E\u5750\u5728\u96EA\u677F\u4E0A\uFF0C\u96EA\u677F\u4F1A\u6ED1\u8D70\u3002\u5F80\u65C1\u8FB9\u5750\u4E0B\u3002"
+    fr: "Si tu t'assois sur l'arri\xE8re des skis, ils glissent. Assieds-toi sur le c\xF4t\xE9."
+    zh: "\u5F80\u540E\u5750\u5728\u6ED1\u96EA\u677F\u4E0A\uFF0C\u6ED1\u96EA\u677F\u4F1A\u6ED1\u8D70\u3002\u5F80\u65C1\u8FB9\u5750\u4E0B\u3002"
   - key: falling.wrong.crossed
-    en: Crossed skis tangle up. Put them side by side, across the hill below you.
-    fr: "Des skis crois\xE9s s'emm\xEAlent. Mets-les c\xF4te \xE0 c\xF4te, en travers sous toi."
-    zh: "\u96EA\u677F\u4EA4\u53C9\u4F1A\u7ECA\u4F4F\u3002\u628A\u5B83\u4EEC\u5E76\u6392\u6A2A\u653E\u5728\u4F60\u4E0B\u9762\u3002"
+    en: Crossed skis get tangled. Put them side by side, across the hill below you.
+    fr: "Des skis crois\xE9s s'emm\xEAlent. Mets-les c\xF4te \xE0 c\xF4te, en travers, plus bas que toi."
+    zh: "\u6ED1\u96EA\u677F\u4EA4\u53C9\u4F1A\u7F20\u5728\u4E00\u8D77\u3002\u628A\u5B83\u4EEC\u5E76\u6392\u6A2A\u653E\u5728\u4F60\u4E0B\u65B9\u3002"
   - key: falling.coach.ski_off
     en: Oops, a ski came off! We'll put it back on once you're up.
-    fr: Oups, un ski est parti! On va le remettre quand tu seras debout.
-    zh: "\u54CE\u5440\uFF0C\u6389\u4E86\u4E00\u53EA\u96EA\u677F\uFF01\u7AD9\u8D77\u6765\u4EE5\u540E\u6211\u4EEC\u518D\u628A\u5B83\u7A7F\u4E0A\u3002"
+    fr: Oups, tu as perdu un ski! On va le remettre quand tu seras debout.
+    zh: "\u54CE\u5440\uFF0C\u6389\u4E86\u4E00\u53EA\u6ED1\u96EA\u677F\uFF01\u7AD9\u8D77\u6765\u4EE5\u540E\u6211\u4EEC\u518D\u628A\u5B83\u7A7F\u4E0A\u3002"
   - key: falling.coach.feet_below
     en: Both skis came off! First turn your feet across the hill, below you.
-    fr: Tes deux skis sont partis! D'abord, tourne tes pieds en travers de la pente, sous toi.
-    zh: "\u4E24\u53EA\u96EA\u677F\u90FD\u6389\u4E86\uFF01\u5148\u628A\u811A\u6A2A\u8FC7\u6765\uFF0C\u653E\u5728\u4F60\u4E0B\u9762\u7684\u5761\u4E0A\u3002"
+    fr: Tu as perdu tes deux skis! D'abord, tourne tes pieds en travers de la pente, plus bas que toi.
+    zh: "\u4E24\u53EA\u6ED1\u96EA\u677F\u90FD\u6389\u4E86\uFF01\u5148\u628A\u811A\u6A2A\u8FC7\u6765\uFF0C\u653E\u5728\u4F60\u4E0B\u65B9\u7684\u5761\u4E0A\u3002"
   - key: falling.ask.ski_one
     en: Where does your first ski go?
     fr: "O\xF9 va ton premier ski?"
-    zh: "\u7B2C\u4E00\u53EA\u96EA\u677F\u653E\u5728\u54EA\u91CC\uFF1F"
+    zh: "\u7B2C\u4E00\u53EA\u6ED1\u96EA\u677F\u653E\u5728\u54EA\u91CC\uFF1F"
   - key: falling.ask.ski_two
     en: Where do you put your loose ski?
-    fr: "O\xF9 mets-tu ton ski qui est parti?"
-    zh: "\u6389\u4E0B\u6765\u7684\u96EA\u677F\u653E\u5728\u54EA\u91CC\uFF1F"
+    fr: "O\xF9 mets-tu le ski qui s'est d\xE9tach\xE9?"
+    zh: "\u6389\u4E0B\u6765\u7684\u6ED1\u96EA\u677F\u8981\u653E\u5728\u54EA\u91CC\uFF1F"
   - key: falling.opt.first_across
     en: Across, under my downhill foot
     fr: En travers, sous mon pied du bas
-    zh: "\u6A2A\u7740\uFF0C\u653E\u5728\u4E0B\u9762\u90A3\u53EA\u811A\u4E0B"
+    zh: "\u6A2A\u7740\uFF0C\u653E\u5728\u4E0B\u65B9\u90A3\u53EA\u811A\u5E95\u4E0B"
   - key: falling.opt.first_downhill
     en: Pointing downhill
     fr: Vers le bas de la pente
@@ -1028,15 +1112,15 @@ MonoBehaviour:
   - key: falling.opt.first_above
     en: Across, on the uphill side
     fr: "En travers, du c\xF4t\xE9 du haut"
-    zh: "\u6A2A\u7740\uFF0C\u653E\u5728\u5761\u4E0A\u90A3\u8FB9"
+    zh: "\u6A2A\u7740\uFF0C\u653E\u5728\u4E0A\u65B9"
   - key: falling.opt.loose_above
     en: Above me, across the hill
     fr: Au-dessus de moi, en travers
-    zh: "\u5728\u6211\u4E0A\u9762\uFF0C\u6A2A\u7740\u653E"
+    zh: "\u5728\u6211\u4E0A\u65B9\uFF0C\u6A2A\u7740\u653E"
   - key: falling.opt.loose_below
     en: Below my other ski
-    fr: Sous mon autre ski
-    zh: "\u5728\u53E6\u4E00\u53EA\u96EA\u677F\u4E0B\u9762"
+    fr: Plus bas que mon autre ski
+    zh: "\u5728\u53E6\u4E00\u53EA\u6ED1\u96EA\u677F\u4E0B\u65B9"
   - key: falling.opt.loose_downhill
     en: Pointing downhill
     fr: Vers le bas de la pente
@@ -1044,95 +1128,103 @@ MonoBehaviour:
   - key: falling.opt.loose_crossed
     en: Across my other ski
     fr: Par-dessus mon autre ski
-    zh: "\u538B\u5728\u53E6\u4E00\u53EA\u96EA\u677F\u4E0A"
+    zh: "\u538B\u5728\u53E6\u4E00\u53EA\u6ED1\u96EA\u677F\u4E0A"
   - key: falling.opt.step_in_one
     en: Step into the ski
-    fr: Entrer dans le ski
-    zh: "\u8E29\u8FDB\u96EA\u677F"
+    fr: Chausser le ski
+    zh: "\u7A7F\u4E0A\u6ED1\u96EA\u677F"
   - key: falling.opt.step_in_two
     en: Step into the ski
-    fr: Entrer dans le ski
-    zh: "\u8E29\u8FDB\u96EA\u677F"
+    fr: Chausser le ski
+    zh: "\u7A7F\u4E0A\u6ED1\u96EA\u677F"
   - key: falling.wrong.first_downhill
     en: A ski pointing downhill slides away. Put it across the hill.
     fr: Un ski qui pointe vers le bas glisse tout seul. Mets-le en travers de la pente.
-    zh: "\u671D\u5761\u4E0B\u7684\u96EA\u677F\u4F1A\u81EA\u5DF1\u6ED1\u8D70\u3002\u628A\u5B83\u6A2A\u653E\u5728\u5761\u4E0A\u3002"
+    zh: "\u671D\u5761\u4E0B\u7684\u6ED1\u96EA\u677F\u4F1A\u81EA\u5DF1\u6ED1\u8D70\u3002\u628A\u5B83\u6A2A\u653E\u5728\u5761\u4E0A\u3002"
   - key: falling.wrong.first_uphill
     en: A ski pointing uphill slides backwards. Put it across the hill.
     fr: "Un ski qui pointe vers le haut glisse vers l'arri\xE8re. Mets-le en travers de la pente."
-    zh: "\u671D\u5761\u4E0A\u7684\u96EA\u677F\u4F1A\u5F80\u540E\u6ED1\u3002\u628A\u5B83\u6A2A\u653E\u5728\u5761\u4E0A\u3002"
+    zh: "\u671D\u5761\u4E0A\u7684\u6ED1\u96EA\u677F\u4F1A\u5F80\u540E\u6ED1\u3002\u628A\u5B83\u6A2A\u653E\u5728\u5761\u4E0A\u3002"
   - key: falling.wrong.first_above
     en: Start with your downhill foot. The first ski goes below, the second one above it.
-    fr: "Commence par ton pied du bas. Le premier ski va en dessous, le deuxi\xE8me au-dessus."
-    zh: "\u5148\u7A7F\u4E0B\u9762\u90A3\u53EA\u811A\u3002\u7B2C\u4E00\u53EA\u96EA\u677F\u653E\u4E0B\u9762\uFF0C\u7B2C\u4E8C\u53EA\u653E\u5728\u5B83\u4E0A\u9762\u3002"
+    fr: "Commence par ton pied du bas. Le premier ski va plus bas, le deuxi\xE8me au-dessus de lui."
+    zh: "\u5148\u4ECE\u5761\u4E0B\u90A3\u53EA\u811A\u5F00\u59CB\u3002\u7B2C\u4E00\u53EA\u6ED1\u96EA\u677F\u653E\u5728\u4E0B\u65B9\uFF0C\u7B2C\u4E8C\u53EA\u653E\u5728\u5B83\u7684\u4E0A\u65B9\u3002"
   - key: falling.wrong.loose_below
-    en: Below you, you'd have to step down onto it and you could slide. Put it above you, across the hill.
-    fr: En dessous, tu devrais descendre dessus et tu pourrais glisser. Mets-le au-dessus de toi, en travers.
-    zh: "\u653E\u5728\u4E0B\u9762\uFF0C\u4F60\u5F97\u5F80\u4E0B\u8E29\uFF0C\u53EF\u80FD\u4F1A\u6ED1\u3002\u628A\u5B83\u6A2A\u653E\u5728\u4F60\u4E0A\u9762\u3002"
+    en: If it's below you, you have to step down onto it, and you might slide. Put it above you, across the hill.
+    fr: S'il est plus bas que toi, tu dois descendre dessus et tu pourrais glisser. Mets-le au-dessus de toi, en travers.
+    zh: "\u653E\u5728\u4E0B\u65B9\u7684\u8BDD\uFF0C\u4F60\u5C31\u8981\u5F80\u4E0B\u8E29\uFF0C\u53EF\u80FD\u4F1A\u6ED1\u5012\u3002\u628A\u5B83\u6A2A\u653E\u5728\u4F60\u4E0A\u65B9\u3002"
   - key: falling.wrong.loose_downhill
     en: Pointing downhill, it slides away. Put it above you, across the hill.
     fr: Vers le bas, il glisse tout seul. Mets-le au-dessus de toi, en travers.
-    zh: "\u671D\u5761\u4E0B\u5B83\u4F1A\u6ED1\u8D70\u3002\u628A\u5B83\u6A2A\u653E\u5728\u4F60\u4E0A\u9762\u3002"
+    zh: "\u671D\u5761\u4E0B\u5B83\u4F1A\u6ED1\u8D70\u3002\u628A\u5B83\u6A2A\u653E\u5728\u4F60\u4E0A\u65B9\u3002"
   - key: falling.wrong.loose_crossed
-    en: Crossed skis tangle. Put it above you, side by side.
+    en: Crossed skis get tangled. Put it above you, side by side.
     fr: "Des skis crois\xE9s s'emm\xEAlent. Mets-le au-dessus de toi, c\xF4te \xE0 c\xF4te."
-    zh: "\u96EA\u677F\u4EA4\u53C9\u4F1A\u7ECA\u4F4F\u3002\u628A\u5B83\u5E76\u6392\u653E\u5728\u4F60\u4E0A\u9762\u3002"
+    zh: "\u6ED1\u96EA\u677F\u4EA4\u53C9\u4F1A\u7F20\u5728\u4E00\u8D77\u3002\u628A\u5B83\u6A2A\u653E\u5728\u4F60\u4E0A\u65B9\uFF0C\u548C\u53E6\u4E00\u53EA\u5E76\u6392\u3002"
   - key: falling.wrong.step_in_one
     en: 'Step into your ski: toe in, then heel down.'
-    fr: 'Entre dans ton ski : le bout d''abord, puis le talon.'
-    zh: "\u8E29\u8FDB\u96EA\u677F\uFF1A\u5148\u653E\u811A\u5C16\uFF0C\u518D\u8E29\u4E0B\u811A\u8DDF\u3002"
+    fr: 'Chausse ton ski : mets la pointe de ta botte, puis appuie avec le talon.'
+    zh: "\u8E29\u8FDB\u6ED1\u96EA\u677F\uFF1A\u5148\u653E\u811A\u5C16\uFF0C\u518D\u8E29\u4E0B\u811A\u8DDF\u3002"
   - key: falling.wrong.step_in_two
     en: 'Step into your ski: toe in, then heel down.'
-    fr: 'Entre dans ton ski : le bout d''abord, puis le talon.'
-    zh: "\u8E29\u8FDB\u96EA\u677F\uFF1A\u5148\u653E\u811A\u5C16\uFF0C\u518D\u8E29\u4E0B\u811A\u8DDF\u3002"
+    fr: 'Chausse ton ski : mets la pointe de ta botte, puis appuie avec le talon.'
+    zh: "\u8E29\u8FDB\u6ED1\u96EA\u677F\uFF1A\u5148\u653E\u811A\u5C16\uFF0C\u518D\u8E29\u4E0B\u811A\u8DDF\u3002"
   - key: falling.step.step_in_one.little
     en: 'Step into your ski: toe in, then heel down! Tap your ski.'
-    fr: 'Entre dans ton ski : le bout d''abord, puis le talon! Touche ton ski.'
-    zh: "\u8E29\u8FDB\u96EA\u677F\uFF1A\u5148\u653E\u811A\u5C16\uFF0C\u518D\u8E29\u4E0B\u811A\u8DDF\uFF01\u70B9\u4E00\u70B9\u4F60\u7684\u96EA\u677F\u3002"
+    fr: 'Chausse ton ski : mets la pointe de ta botte, puis appuie avec le talon! Touche ton ski.'
+    zh: "\u8E29\u8FDB\u6ED1\u96EA\u677F\uFF1A\u5148\u653E\u811A\u5C16\uFF0C\u518D\u8E29\u4E0B\u811A\u8DDF\uFF01\u70B9\u4E00\u70B9\u4F60\u7684\u6ED1\u96EA\u677F\u3002"
   - key: falling.step.step_in_one.big
     en: Now toe in, then press your heel down.
-    fr: Maintenant, entre le bout, puis appuie sur le talon.
+    fr: Maintenant, la pointe de la botte d'abord, puis appuie avec le talon.
     zh: "\u73B0\u5728\u5148\u653E\u811A\u5C16\uFF0C\u518D\u8E29\u4E0B\u811A\u8DDF\u3002"
   - key: falling.step.step_in_two.little
-    en: 'Stand on your downhill ski. Now step into the other one: toe in, then heel down! Tap your ski.'
-    fr: 'Tiens-toi sur ton ski du bas. Maintenant entre dans l''autre : le bout d''abord, puis le talon! Touche ton ski.'
-    zh: "\u7AD9\u5728\u4E0B\u9762\u90A3\u53EA\u96EA\u677F\u4E0A\u3002\u73B0\u5728\u8E29\u8FDB\u53E6\u4E00\u53EA\uFF1A\u5148\u653E\u811A\u5C16\uFF0C\u518D\u8E29\u4E0B\u811A\u8DDF\uFF01\u70B9\u4E00\u70B9\u4F60\u7684\u96EA\u677F\u3002"
+    en: 'Stand on the ski that''s still on. Now step into the other one: toe in, heel down! Tap your ski.'
+    fr: "Tiens-toi sur le ski qui est encore \xE0 ton pied. Maintenant, chausse l'autre : mets la pointe de ta botte, puis appuie avec le talon! Touche ton ski."
+    zh: "\u7AD9\u5728\u6CA1\u6389\u7684\u90A3\u53EA\u6ED1\u96EA\u677F\u4E0A\u3002\u73B0\u5728\u8E29\u8FDB\u53E6\u4E00\u53EA\uFF1A\u5148\u653E\u811A\u5C16\uFF0C\u518D\u8E29\u4E0B\u811A\u8DDF\uFF01\u70B9\u4E00\u70B9\u4F60\u7684\u6ED1\u96EA\u677F\u3002"
   - key: falling.step.step_in_two.big
     en: Stand on your downhill ski. Toe in, then heel down.
-    fr: Tiens-toi sur ton ski du bas. Le bout d'abord, puis le talon.
-    zh: "\u7AD9\u5728\u4E0B\u9762\u90A3\u53EA\u96EA\u677F\u4E0A\u3002\u5148\u653E\u811A\u5C16\uFF0C\u518D\u8E29\u811A\u8DDF\u3002"
+    fr: Tiens-toi sur ton ski du bas. Mets la pointe de ta botte, puis appuie avec le talon.
+    zh: "\u7AD9\u5728\u5761\u4E0B\u90A3\u53EA\u6ED1\u96EA\u677F\u4E0A\u3002\u5148\u653E\u811A\u5C16\uFF0C\u518D\u8E29\u4E0B\u811A\u8DDF\u3002"
   - key: falling.good.ski_one
     en: Across the hill, so it won't slide.
     fr: "En travers de la pente, comme \xE7a il ne glisse pas."
     zh: "\u6A2A\u7740\u653E\uFF0C\u8FD9\u6837\u5C31\u4E0D\u4F1A\u6ED1\u3002"
   - key: falling.good.step_in_one
     en: Click! One ski on.
-    fr: Clic! Un ski de mis.
+    fr: "Clic! Le premier ski est chauss\xE9."
     zh: "\u5494\u55D2\uFF01\u7A7F\u597D\u4E00\u53EA\u4E86\u3002"
   - key: falling.good.ski_two
     en: Above you and across the hill. Perfect.
     fr: Au-dessus de toi et en travers. Parfait.
-    zh: "\u5728\u4F60\u4E0A\u9762\uFF0C\u6A2A\u7740\u653E\u3002\u592A\u597D\u4E86\u3002"
+    zh: "\u5728\u4F60\u4E0A\u65B9\uFF0C\u6A2A\u7740\u653E\u3002\u653E\u5F97\u771F\u597D\u3002"
+  - key: falling.good.ski_two.alt1
+    en: Above you and across the hill. Great.
+    fr: Au-dessus de toi et en travers. Super.
+    zh: "\u5728\u4F60\u4E0A\u65B9\uFF0C\u6A2A\u7740\u653E\u3002\u592A\u597D\u4E86\u3002"
+  - key: falling.good.ski_two.alt2
+    en: Above you and across the hill. Well done.
+    fr: "Au-dessus de toi et en travers. Bien jou\xE9."
+    zh: "\u5728\u4F60\u4E0A\u65B9\uFF0C\u6A2A\u7740\u653E\u3002\u505A\u5F97\u597D\u3002"
   - key: falling.good.step_in_two
     en: Click! Your skis are back on.
-    fr: Clic! Tes skis sont remis.
-    zh: "\u5494\u55D2\uFF01\u96EA\u677F\u90FD\u7A7F\u597D\u4E86\u3002"
+    fr: "Clic! Tes skis sont chauss\xE9s."
+    zh: "\u5494\u55D2\uFF01\u6ED1\u96EA\u677F\u90FD\u7A7F\u597D\u4E86\u3002"
   - key: falling.step.clear_boot_one.little
     en: First knock the snow off your boot, so the ski clicks on. Tap your boot!
-    fr: D'abord, fais tomber la neige de ta botte pour que le ski s'attache. Touche ta botte!
-    zh: "\u5148\u628A\u978B\u4E0A\u7684\u96EA\u6572\u6389\uFF0C\u96EA\u677F\u624D\u80FD\u6263\u4E0A\u3002\u70B9\u4E00\u70B9\u4F60\u7684\u978B\uFF01"
+    fr: D'abord, fais tomber la neige de ta botte pour que le ski s'enclenche. Touche ta botte!
+    zh: "\u5148\u628A\u6ED1\u96EA\u9774\u4E0A\u7684\u96EA\u6572\u6389\uFF0C\u6ED1\u96EA\u677F\u624D\u80FD\u6263\u4E0A\u3002\u70B9\u4E00\u70B9\u4F60\u7684\u9774\u5B50\uFF01"
   - key: falling.step.clear_boot_one.big
     en: Knock the snow off your boot first, so the binding can click.
-    fr: Fais d'abord tomber la neige de ta botte, pour que la fixation s'attache.
-    zh: "\u5148\u628A\u978B\u4E0A\u7684\u96EA\u6572\u6389\uFF0C\u56FA\u5B9A\u5668\u624D\u80FD\u6263\u4E0A\u3002"
+    fr: Fais d'abord tomber la neige de ta botte, pour que la fixation s'enclenche.
+    zh: "\u5148\u628A\u6ED1\u96EA\u9774\u4E0A\u7684\u96EA\u6572\u6389\uFF0C\u56FA\u5B9A\u5668\u624D\u80FD\u6263\u4E0A\u3002"
   - key: falling.step.clear_boot_two.little
-    en: Now knock the snow off this boot. Tap your boot!
-    fr: Maintenant, fais tomber la neige de cette botte. Touche ta botte!
-    zh: "\u73B0\u5728\u628A\u8FD9\u53EA\u978B\u4E0A\u7684\u96EA\u6572\u6389\u3002\u70B9\u4E00\u70B9\u4F60\u7684\u978B\uFF01"
+    en: Knock the snow off your boot, so the ski clicks on. Tap your boot!
+    fr: Fais tomber la neige de ta botte pour que le ski s'enclenche. Touche ta botte!
+    zh: "\u628A\u9774\u5B50\u4E0A\u7684\u96EA\u6572\u6389\uFF0C\u6ED1\u96EA\u677F\u624D\u80FD\u6263\u4E0A\u3002\u70B9\u4E00\u70B9\u4F60\u7684\u9774\u5B50\uFF01"
   - key: falling.step.clear_boot_two.big
     en: Knock the snow off this boot too.
     fr: Fais tomber la neige de cette botte aussi.
-    zh: "\u8FD9\u53EA\u978B\u4E0A\u7684\u96EA\u4E5F\u6572\u6389\u3002"
+    zh: "\u8FD9\u53EA\u9774\u5B50\u4E0A\u7684\u96EA\u4E5F\u8981\u6572\u6389\u3002"
   - key: falling.good.clear_boot_one
     en: Snow's off!
     fr: Plus de neige!
@@ -1152,19 +1244,19 @@ MonoBehaviour:
   - key: falling.wrong.clear_boot_one
     en: Knock the snow off your boot first.
     fr: Fais d'abord tomber la neige de ta botte.
-    zh: "\u5148\u628A\u978B\u4E0A\u7684\u96EA\u6572\u6389\u3002"
+    zh: "\u5148\u628A\u9774\u5B50\u4E0A\u7684\u96EA\u6572\u6389\u3002"
   - key: falling.wrong.clear_boot_two
     en: Knock the snow off your boot first.
     fr: Fais d'abord tomber la neige de ta botte.
-    zh: "\u5148\u628A\u978B\u4E0A\u7684\u96EA\u6572\u6389\u3002"
+    zh: "\u5148\u628A\u9774\u5B50\u4E0A\u7684\u96EA\u6572\u6389\u3002"
   - key: falling.wrong.first_across
     en: Put your first ski across the hill, under your downhill foot.
     fr: Mets ton premier ski en travers de la pente, sous ton pied du bas.
-    zh: "\u628A\u7B2C\u4E00\u53EA\u96EA\u677F\u6A2A\u653E\u5728\u5761\u4E0A\uFF0C\u653E\u5728\u4E0B\u9762\u90A3\u53EA\u811A\u4E0B\u3002"
+    zh: "\u628A\u7B2C\u4E00\u53EA\u6ED1\u96EA\u677F\u6A2A\u8FC7\u6765\uFF0C\u653E\u5728\u4E0B\u65B9\u90A3\u53EA\u811A\u5E95\u4E0B\u3002"
   - key: falling.wrong.loose_above
     en: Put your loose ski above you, across the hill.
     fr: Mets ton ski au-dessus de toi, en travers de la pente.
-    zh: "\u628A\u6389\u7684\u96EA\u677F\u6A2A\u653E\u5728\u4F60\u4E0A\u9762\u3002"
+    zh: "\u628A\u6389\u7684\u6ED1\u96EA\u677F\u6A2A\u653E\u5728\u4F60\u4E0A\u65B9\u3002"
   - key: lift_on.title
     en: Getting on the lift
     fr: "Monter au t\xE9l\xE9si\xE8ge"
@@ -1180,15 +1272,15 @@ MonoBehaviour:
   - key: lift_on.tip.2
     en: Look back and watch the chair come.
     fr: "Regarde derri\xE8re toi et surveille la chaise qui arrive."
-    zh: "\u56DE\u5934\u770B\uFF0C\u770B\u7740\u7F06\u6905\u8FC7\u6765\u3002"
+    zh: "\u56DE\u5934\u770B\uFF0C\u770B\u7740\u540A\u6905\u8FC7\u6765\u3002"
   - key: lift_on.tip.3
     en: Sit when it touches your legs, then bar down.
     fr: Assieds-toi quand elle touche tes jambes, puis baisse la barre.
-    zh: "\u7F06\u6905\u78B0\u5230\u817F\u5C31\u5750\u4E0B\uFF0C\u7136\u540E\u653E\u4E0B\u5B89\u5168\u6746\u3002"
+    zh: "\u540A\u6905\u78B0\u5230\u817F\u5C31\u5750\u4E0B\uFF0C\u7136\u540E\u653E\u4E0B\u5B89\u5168\u6746\u3002"
   - key: lift_on.hint
-    en: Tap the right button or spot. Think first!
-    fr: "Touche le bon bouton ou le bon endroit. R\xE9fl\xE9chis d'abord!"
-    zh: "\u70B9\u5BF9\u7684\u6309\u94AE\u6216\u5730\u65B9\u3002\u5148\u60F3\u4E00\u60F3\uFF01"
+    en: Think first, then tap the right thing!
+    fr: "R\xE9fl\xE9chis d'abord, puis touche la bonne chose!"
+    zh: "\u5148\u60F3\u4E00\u60F3\uFF0C\u518D\u70B9\u5BF9\u7684\u4E1C\u897F\uFF01"
   - key: lift_on.hint.little
     en: Tap the glowing things to help!
     fr: Touche ce qui brille pour aider!
@@ -1196,38 +1288,54 @@ MonoBehaviour:
   - key: lift_on.coach.intro
     en: Let's ride the chairlift! We wait here beside the lane, behind the blue line.
     fr: "On prend le t\xE9l\xE9si\xE8ge! On attend ici, \xE0 c\xF4t\xE9 du couloir, derri\xE8re la ligne bleue."
-    zh: "\u6211\u4EEC\u53BB\u5750\u7F06\u8F66\uFF01\u5148\u5728\u8F66\u9053\u65C1\u8FB9\u7684\u84DD\u7EBF\u540E\u9762\u7B49\u3002"
+    zh: "\u6211\u4EEC\u53BB\u5750\u7F06\u8F66\uFF01\u5148\u5728\u901A\u9053\u65C1\u8FB9\u3001\u84DD\u7EBF\u540E\u9762\u7B49\u7740\u3002"
   - key: lift_on.coach.wait_pass
     en: Wait for this chair to go by. Watch it pass!
     fr: Attends que cette chaise passe. Regarde-la passer!
-    zh: "\u7B49\u8FD9\u628A\u7F06\u6905\u8FC7\u53BB\u3002\u770B\u7740\u5B83\u8D70\u8FC7\u53BB\uFF01"
+    zh: "\u7B49\u8FD9\u628A\u540A\u6905\u8FC7\u53BB\u3002\u770B\u7740\u5B83\u8D70\u8FC7\u53BB\uFF01"
   - key: lift_on.step.line.little
-    en: It went by! Now slide onto the red line. Tap the red line!
-    fr: "Elle est pass\xE9e! Maintenant, glisse jusqu'\xE0 la ligne rouge. Touche la ligne rouge!"
-    zh: "\u5B83\u8FC7\u53BB\u4E86\uFF01\u73B0\u5728\u6ED1\u5230\u7EA2\u7EBF\u4E0A\u3002\u70B9\u4E00\u70B9\u7EA2\u7EBF\uFF01"
+    en: The chair went by! Now slide onto the red line. Tap the red line!
+    fr: "La chaise est pass\xE9e! Maintenant, glisse jusqu'\xE0 la ligne rouge. Touche la ligne rouge!"
+    zh: "\u540A\u6905\u8FC7\u53BB\u4E86\uFF01\u73B0\u5728\u6ED1\u5230\u7EA2\u7EBF\u4E0A\u3002\u70B9\u4E00\u70B9\u7EA2\u7EBF\uFF01"
   - key: lift_on.step.line.big
     en: Wait for the chair to pass, then go to the red line!
     fr: "Attends que la chaise passe, puis va \xE0 la ligne rouge!"
-    zh: "\u7B49\u7F06\u6905\u8FC7\u53BB\uFF0C\u518D\u53BB\u7EA2\u7EBF\uFF01"
+    zh: "\u7B49\u540A\u6905\u8FC7\u53BB\uFF0C\u518D\u53BB\u7EA2\u7EBF\uFF01"
   - key: lift_on.wrong.line_early
     en: Wait! That chair hasn't gone by yet. Let it pass, then go to the red line.
     fr: "Attends! Cette chaise n'est pas encore pass\xE9e. Laisse-la passer, puis va \xE0 la ligne rouge."
-    zh: "\u7B49\u4E00\u4E0B\uFF01\u90A3\u628A\u7F06\u6905\u8FD8\u6CA1\u8FC7\u53BB\u3002\u8BA9\u5B83\u8FC7\u53BB\uFF0C\u518D\u53BB\u7EA2\u7EBF\u3002"
+    zh: "\u7B49\u4E00\u4E0B\uFF01\u90A3\u628A\u540A\u6905\u8FD8\u6CA1\u8FC7\u53BB\u3002\u8BA9\u5B83\u8FC7\u53BB\uFF0C\u518D\u53BB\u7EA2\u7EBF\u3002"
   - key: lift_on.good.line.little
-    en: Good! Slide onto the red line and turn around, your back to the next chair.
-    fr: "Bien! Glisse sur la ligne rouge et tourne-toi, dos \xE0 la prochaine chaise."
-    zh: "\u5F88\u597D\uFF01\u6ED1\u5230\u7EA2\u7EBF\u4E0A\uFF0C\u8F6C\u8FC7\u8EAB\uFF0C\u9762\u5411\u4E0A\u5C71\u7684\u65B9\u5411\u3002"
+    en: Nice work! Slide onto the red line and turn around, your back to the next chair.
+    fr: "Bien jou\xE9! Glisse sur la ligne rouge et tourne-toi, dos \xE0 la prochaine chaise."
+    zh: "\u771F\u4E0D\u9519\uFF01\u6ED1\u5230\u7EA2\u7EBF\u4E0A\uFF0C\u8F6C\u8FC7\u8EAB\uFF0C\u80CC\u5BF9\u4E0B\u4E00\u628A\u540A\u6905\u3002"
+  - key: lift_on.good.line.little.alt1
+    en: Great! Slide onto the red line and turn around, your back to the next chair.
+    fr: "Super! Glisse sur la ligne rouge et tourne-toi, dos \xE0 la prochaine chaise."
+    zh: "\u592A\u597D\u4E86\uFF01\u6ED1\u5230\u7EA2\u7EBF\u4E0A\uFF0C\u8F6C\u8FC7\u8EAB\uFF0C\u80CC\u5BF9\u4E0B\u4E00\u628A\u540A\u6905\u3002"
+  - key: lift_on.good.line.little.alt2
+    en: That's it! Slide onto the red line and turn around, your back to the next chair.
+    fr: "C'est \xE7a! Glisse sur la ligne rouge et tourne-toi, dos \xE0 la prochaine chaise."
+    zh: "\u5C31\u662F\u8FD9\u6837\uFF01\u6ED1\u5230\u7EA2\u7EBF\u4E0A\uFF0C\u8F6C\u8FC7\u8EAB\uFF0C\u80CC\u5BF9\u4E0B\u4E00\u628A\u540A\u6905\u3002"
   - key: lift_on.good.line.big
-    en: Right, it went by! Slide in and turn, your back to the next chair.
-    fr: "C'est \xE7a, elle est pass\xE9e! Glisse et tourne-toi, dos \xE0 la prochaine chaise."
-    zh: "\u5BF9\u4E86\uFF0C\u7F06\u6905\u8FC7\u53BB\u4E86\uFF01\u6ED1\u8FDB\u53BB\uFF0C\u8F6C\u8FC7\u8EAB\uFF0C\u9762\u5411\u4E0A\u5C71\u7684\u65B9\u5411\u3002"
+    en: Exactly, the chair went by! Slide in and turn, your back to the next chair.
+    fr: "Exactement, la chaise est pass\xE9e! Glisse et tourne-toi, dos \xE0 la prochaine chaise."
+    zh: "\u6CA1\u9519\uFF0C\u540A\u6905\u8FC7\u53BB\u4E86\uFF01\u6ED1\u5230\u7EA2\u7EBF\u4E0A\uFF0C\u8F6C\u8FC7\u8EAB\uFF0C\u80CC\u5BF9\u4E0B\u4E00\u628A\u540A\u6905\u3002"
+  - key: lift_on.good.line.big.alt1
+    en: Good timing, the chair went by! Slide in and turn, your back to the next chair.
+    fr: "Bien attendu, la chaise est pass\xE9e! Glisse et tourne-toi, dos \xE0 la prochaine chaise."
+    zh: "\u7B49\u5F97\u597D\uFF0C\u540A\u6905\u8FC7\u53BB\u4E86\uFF01\u6ED1\u5230\u7EA2\u7EBF\u4E0A\uFF0C\u8F6C\u8FC7\u8EAB\uFF0C\u80CC\u5BF9\u4E0B\u4E00\u628A\u540A\u6905\u3002"
+  - key: lift_on.good.line.big.alt2
+    en: Right, the chair went by! Slide in and turn, your back to the next chair.
+    fr: "C'est \xE7a, la chaise est pass\xE9e! Glisse et tourne-toi, dos \xE0 la prochaine chaise."
+    zh: "\u5BF9\u4E86\uFF0C\u540A\u6905\u8FC7\u53BB\u4E86\uFF01\u6ED1\u5230\u7EA2\u7EBF\u4E0A\uFF0C\u8F6C\u8FC7\u8EAB\uFF0C\u80CC\u5BF9\u4E0B\u4E00\u628A\u540A\u6905\u3002"
   - key: lift_on.step.poles.little
-    en: Give me your poles. Tap them!
-    fr: "Donne-moi tes b\xE2tons. Touche-les!"
-    zh: "\u628A\u96EA\u6756\u7ED9\u6211\u3002\u70B9\u4E00\u70B9\u5B83\u4EEC\uFF01"
+    en: Give me your poles. Tap the glowing poles!
+    fr: "Donne-moi tes b\xE2tons. Touche les b\xE2tons qui brillent!"
+    zh: "\u628A\u96EA\u6756\u7ED9\u6211\u3002\u70B9\u4E00\u70B9\u96EA\u6756\uFF01"
   - key: lift_on.step.poles.big
     en: How do you hold your poles to get on the lift?
-    fr: "Comment tiens-tu tes b\xE2tons pour monter?"
+    fr: "Comment tiens-tu tes b\xE2tons pour monter au t\xE9l\xE9si\xE8ge?"
     zh: "\u4E0A\u7F06\u8F66\u65F6\u96EA\u6756\u600E\u4E48\u62FF\uFF1F"
   - key: lift_on.ask.poles
     en: How should you hold your poles?
@@ -1238,7 +1346,7 @@ MonoBehaviour:
     fr: "Les deux b\xE2tons dans une main"
     zh: "\u4E24\u6839\u96EA\u6756\u62FF\u5728\u4E00\u53EA\u624B\u91CC"
   - key: lift_on.opt.straps_on
-    en: Straps around my wrists
+    en: Straps on my wrists
     fr: Les dragonnes aux poignets
     zh: "\u8155\u5E26\u5957\u5728\u624B\u8155\u4E0A"
   - key: lift_on.opt.drag_poles
@@ -1254,17 +1362,17 @@ MonoBehaviour:
     fr: La barre va descendre. Que fais-tu d'abord?
     zh: "\u5B89\u5168\u6746\u8981\u653E\u4E0B\u6765\u4E86\u3002\u4F60\u5148\u505A\u4EC0\u4E48\uFF1F"
   - key: lift_on.opt.warn
-    en: Say "bar coming down"
-    fr: "Dire \xAB la barre descend \xBB"
-    zh: "\u8BF4\u201C\u653E\u5B89\u5168\u6746\u5566\u201D"
+    en: 'Say: bar coming down!'
+    fr: 'Dire : la barre descend!'
+    zh: "\u8BF4\uFF1A\u5B89\u5168\u6746\u8981\u653E\u4E0B\u6765\u5566"
   - key: lift_on.opt.bar_early
     en: Pull the bar right away
-    fr: Tirer la barre tout de suite
+    fr: Baisser la barre tout de suite
     zh: "\u9A6C\u4E0A\u62C9\u4E0B\u5B89\u5168\u6746"
   - key: lift_on.opt.lean_reach
     en: Lean forward to grab it
     fr: Se pencher pour l'attraper
-    zh: "\u63A2\u8EAB\u53BB\u6293"
+    zh: "\u8EAB\u5B50\u5F80\u524D\u503E\u53BB\u6293"
   - key: lift_on.opt.stand_reach
     en: Stand up to reach it
     fr: Se lever pour l'atteindre
@@ -1272,7 +1380,7 @@ MonoBehaviour:
   - key: lift_on.wrong.straps_on
     en: Straps on your wrists can catch on the chair. Take them off and hold both poles in one hand.
     fr: "Les dragonnes aux poignets peuvent rester accroch\xE9es \xE0 la chaise. Enl\xE8ve-les et tiens les deux b\xE2tons dans une main."
-    zh: "\u8155\u5E26\u5957\u5728\u624B\u8155\u4E0A\u4F1A\u88AB\u7F06\u6905\u52FE\u4F4F\u3002\u53D6\u4E0B\u6765\uFF0C\u4E24\u6839\u96EA\u6756\u62FF\u5728\u4E00\u53EA\u624B\u91CC\u3002"
+    zh: "\u8155\u5E26\u5957\u5728\u624B\u8155\u4E0A\u4F1A\u88AB\u540A\u6905\u52FE\u4F4F\u3002\u53D6\u4E0B\u6765\uFF0C\u4E24\u6839\u96EA\u6756\u62FF\u5728\u4E00\u53EA\u624B\u91CC\u3002"
   - key: lift_on.wrong.drag_poles
     en: Poles dragging behind you can get caught. Hold both poles in one hand.
     fr: "Des b\xE2tons qui tra\xEEnent peuvent rester coinc\xE9s. Tiens les deux b\xE2tons dans une main."
@@ -1286,89 +1394,129 @@ MonoBehaviour:
     fr: Merci! Maintenant tes mains sont libres.
     zh: "\u8C22\u8C22\uFF01\u73B0\u5728\u4F60\u7684\u624B\u7A7A\u51FA\u6765\u4E86\u3002"
   - key: lift_on.good.poles.big
-    en: Good! Poles in one hand, the other hand is free.
-    fr: "Bien! Les b\xE2tons dans une main, l'autre main est libre."
-    zh: "\u5F88\u597D\uFF01\u96EA\u6756\u5728\u4E00\u53EA\u624B\u91CC\uFF0C\u53E6\u4E00\u53EA\u624B\u7A7A\u7740\u3002"
+    en: Smart! Poles in one hand, the other hand is free.
+    fr: "Bonne id\xE9e! Les b\xE2tons dans une main, l'autre main est libre."
+    zh: "\u771F\u806A\u660E\uFF01\u96EA\u6756\u5728\u4E00\u53EA\u624B\u91CC\uFF0C\u53E6\u4E00\u53EA\u624B\u7A7A\u7740\u3002"
+  - key: lift_on.good.poles.big.alt1
+    en: Good thinking! Poles in one hand, the other hand is free.
+    fr: "Bien pens\xE9! Les b\xE2tons dans une main, l'autre main est libre."
+    zh: "\u60F3\u5F97\u771F\u5468\u5230\uFF01\u96EA\u6756\u5728\u4E00\u53EA\u624B\u91CC\uFF0C\u53E6\u4E00\u53EA\u624B\u7A7A\u7740\u3002"
+  - key: lift_on.good.poles.big.alt2
+    en: Well done! Poles in one hand, the other hand is free.
+    fr: "Bravo! Les b\xE2tons dans une main, l'autre main est libre."
+    zh: "\u505A\u5F97\u597D\uFF01\u96EA\u6756\u5728\u4E00\u53EA\u624B\u91CC\uFF0C\u53E6\u4E00\u53EA\u624B\u7A7A\u7740\u3002"
   - key: lift_on.btn.warn
     en: BAR COMING DOWN!
     fr: LA BARRE DESCEND!
-    zh: "\u653E\u5B89\u5168\u6746\u5566\uFF01"
+    zh: "\u5B89\u5168\u6746\u8981\u653E\u4E0B\u6765\u5566\uFF01"
   - key: lift_on.step.look.little
     en: Here comes a chair! Look back over your shoulder. Tap the chair!
     fr: "Une chaise arrive! Regarde par-dessus ton \xE9paule. Touche la chaise!"
-    zh: "\u7F06\u6905\u6765\u4E86\uFF01\u8F6C\u5934\u5F80\u540E\u770B\u3002\u70B9\u4E00\u70B9\u7F06\u6905\uFF01"
+    zh: "\u540A\u6905\u6765\u4E86\uFF01\u8F6C\u5934\u5F80\u540E\u770B\u3002\u70B9\u4E00\u70B9\u540A\u6905\uFF01"
   - key: lift_on.step.look.big
-    en: The lift is starting. Look back for your chair and tap it!
-    fr: "Le t\xE9l\xE9si\xE8ge d\xE9marre. Regarde derri\xE8re toi et touche ta chaise!"
-    zh: "\u7F06\u8F66\u5F00\u52A8\u4E86\u3002\u8F6C\u5934\u5F80\u540E\u770B\uFF0C\u70B9\u4E00\u70B9\u4F60\u7684\u7F06\u6905\uFF01"
+    en: Your chair is next. Look back for it and tap it!
+    fr: "Ta chaise est la prochaine. Regarde derri\xE8re toi et touche-la!"
+    zh: "\u4E0B\u4E00\u628A\u5C31\u662F\u4F60\u7684\u540A\u6905\u3002\u56DE\u5934\u627E\u5230\u5B83\uFF0C\u70B9\u4E00\u70B9\uFF01"
   - key: lift_on.good.look.little
     en: That's it! Watch the chair come.
     fr: "C'est \xE7a! Regarde la chaise arriver."
-    zh: "\u5BF9\u4E86\uFF01\u770B\u7740\u7F06\u6905\u8FC7\u6765\u3002"
+    zh: "\u5BF9\u4E86\uFF01\u770B\u7740\u540A\u6905\u8FC7\u6765\u3002"
+  - key: lift_on.good.look.little.alt1
+    en: Good job! Watch the chair come.
+    fr: Bravo! Regarde la chaise arriver.
+    zh: "\u505A\u5F97\u597D\uFF01\u770B\u7740\u540A\u6905\u8FC7\u6765\u3002"
+  - key: lift_on.good.look.little.alt2
+    en: Yes! Watch the chair come.
+    fr: Oui! Regarde la chaise arriver.
+    zh: "\u5C31\u662F\u8FD9\u6837\uFF01\u770B\u7740\u540A\u6905\u8FC7\u6765\u3002"
   - key: lift_on.good.look.big
-    en: Good, keep watching the chair come.
-    fr: Bien, continue de surveiller la chaise.
-    zh: "\u5F88\u597D\uFF0C\u7EE7\u7EED\u770B\u7740\u7F06\u6905\u8FC7\u6765\u3002"
+    en: Good eye! Keep watching the chair come.
+    fr: Bien vu! Continue de surveiller la chaise.
+    zh: "\u597D\u773C\u529B\uFF01\u7EE7\u7EED\u770B\u7740\u540A\u6905\u8FC7\u6765\u3002"
+  - key: lift_on.good.look.big.alt1
+    en: Nice! Keep watching the chair come.
+    fr: Bien! Continue de surveiller la chaise.
+    zh: "\u4E0D\u9519\uFF01\u7EE7\u7EED\u770B\u7740\u540A\u6905\u8FC7\u6765\u3002"
+  - key: lift_on.good.look.big.alt2
+    en: Smart move! Keep watching the chair come.
+    fr: "Bonne id\xE9e! Continue de surveiller la chaise."
+    zh: "\u771F\u806A\u660E\uFF01\u7EE7\u7EED\u770B\u7740\u540A\u6905\u8FC7\u6765\u3002"
   - key: lift_on.step.sit.little
     en: Wait for it... when the chair touches the back of your legs, tap the chair to sit.
     fr: "Attends... quand la chaise touche l'arri\xE8re de tes jambes, touche la chaise pour t'asseoir."
-    zh: "\u7B49\u4E00\u7B49\u2026\u2026\u7F06\u6905\u78B0\u5230\u4F60\u7684\u817F\u540E\u9762\uFF0C\u518D\u70B9\u4E00\u70B9\u7F06\u6905\u5750\u4E0B\u3002"
+    zh: "\u7B49\u4E00\u7B49\u2026\u2026\u540A\u6905\u78B0\u5230\u4F60\u7684\u817F\u540E\u9762\uFF0C\u518D\u70B9\u4E00\u70B9\u540A\u6905\u5750\u4E0B\u3002"
   - key: lift_on.step.sit.big
     en: Tap the chair to sit at just the right moment!
     fr: Touche la chaise pour t'asseoir au bon moment!
-    zh: "\u5728\u5BF9\u7684\u65F6\u5019\u70B9\u4E00\u70B9\u7F06\u6905\u5750\u4E0B\uFF01"
+    zh: "\u770B\u51C6\u65F6\u673A\uFF0C\u70B9\u4E00\u70B9\u540A\u6905\u5750\u4E0B\uFF01"
   - key: lift_on.coach.sit_now
     en: The chair is touching your legs. Tap the chair and sit down!
     fr: La chaise touche tes jambes. Touche la chaise et assieds-toi!
-    zh: "\u7F06\u6905\u78B0\u5230\u4F60\u7684\u817F\u4E86\u3002\u70B9\u4E00\u70B9\u7F06\u6905\uFF0C\u5750\u4E0B\uFF01"
+    zh: "\u540A\u6905\u78B0\u5230\u4F60\u7684\u817F\u4E86\u3002\u70B9\u4E00\u70B9\u540A\u6905\uFF0C\u5750\u4E0B\uFF01"
   - key: lift_on.coach.sit_coming
     en: Here comes the chair! Tap the chair and sit down!
     fr: "Voil\xE0 la chaise! Touche la chaise et assieds-toi!"
-    zh: "\u7F06\u6905\u6765\u4E86\uFF01\u73B0\u5728\u70B9\u4E00\u70B9\u7F06\u6905\uFF0C\u5750\u4E0B\uFF01"
+    zh: "\u540A\u6905\u6765\u4E86\uFF01\u73B0\u5728\u70B9\u4E00\u70B9\u540A\u6905\uFF0C\u5750\u4E0B\uFF01"
   - key: lift_on.wrong.sit_late
-    en: Oops, the lift had to stop for you! Sit as the chair comes to the back of your legs.
-    fr: "Oups, le t\xE9l\xE9si\xE8ge a d\xFB s'arr\xEAter pour toi! Assieds-toi quand la chaise arrive derri\xE8re tes jambes."
-    zh: "\u7F06\u6905\u8981\u505C\u4E0B\u6765\u7B49\u4F60\u4E86\u3002\u4E0B\u6B21\u7F06\u6905\u78B0\u5230\u4F60\u7684\u817F\u5C31\u70B9\u4E00\u70B9\uFF0C\u5750\u4E0B\u3002"
+    en: Oops, the lift had to stop for you! Tap the chair while it comes up behind you. Then you sit just as it touches your legs.
+    fr: "Oups, le t\xE9l\xE9si\xE8ge a d\xFB s'arr\xEAter pour toi! Touche la chaise pendant qu'elle arrive derri\xE8re toi. Comme \xE7a, tu t'assois juste quand elle touche tes jambes."
+    zh: "\u54CE\u5440\uFF0C\u7F06\u8F66\u53EA\u597D\u505C\u4E0B\u6765\u7B49\u4F60\u4E86\uFF01\u540A\u6905\u4ECE\u540E\u9762\u8FC7\u6765\u65F6\u5C31\u70B9\u5B83\u3002\u8FD9\u6837\u5B83\u78B0\u5230\u4F60\u7684\u817F\u65F6\uFF0C\u4F60\u6B63\u597D\u5750\u4E0B\u3002"
   - key: lift_on.coach.bar_slow
-    en: We are slowing down! Tap the safety bar to pull it down.
-    fr: "On ralentit! Touche la barre de s\xE9curit\xE9 pour la baisser."
-    zh: "\u6211\u4EEC\u6162\u4E0B\u6765\u4E86\uFF01\u70B9\u4E00\u70B9\u5B89\u5168\u6746\uFF0C\u628A\u5B83\u653E\u4E0B\u6765\u3002"
+    en: The lift is slowing down! Tap the safety bar to pull it down.
+    fr: "Le t\xE9l\xE9si\xE8ge ralentit! Touche la barre de s\xE9curit\xE9 pour la baisser."
+    zh: "\u7F06\u8F66\u6162\u4E0B\u6765\u4E86\uFF01\u70B9\u4E00\u70B9\u5B89\u5168\u6746\uFF0C\u628A\u5B83\u653E\u4E0B\u6765\u3002"
   - key: lift_on.wrong.sit_early
-    en: Not yet! Wait until the chair touches the back of your legs.
-    fr: "Pas encore! Attends que la chaise touche l'arri\xE8re de tes jambes."
-    zh: "\u8FD8\u6CA1\u5230\uFF01\u7B49\u7F06\u6905\u78B0\u5230\u4F60\u7684\u817F\u540E\u9762\u3002"
+    en: Not yet! Wait until the chair is right behind your legs.
+    fr: "Pas encore! Attends que la chaise soit juste derri\xE8re tes jambes."
+    zh: "\u8FD8\u6CA1\u5230\uFF01\u7B49\u540A\u6905\u5230\u4E86\u4F60\u7684\u817F\u540E\u9762\u518D\u70B9\u3002"
   - key: lift_on.good.sit.little
+    en: Yay! Sit all the way back.
+    fr: Youpi! Assieds-toi bien au fond.
+    zh: "\u8036\uFF01\u5F80\u540E\u5750\u597D\u3002"
+  - key: lift_on.good.sit.little.alt1
+    en: Hooray! Sit all the way back.
+    fr: Hourra! Assieds-toi bien au fond.
+    zh: "\u597D\u8036\uFF01\u5F80\u540E\u5750\u597D\u3002"
+  - key: lift_on.good.sit.little.alt2
     en: You did it! Sit all the way back.
     fr: Bravo! Assieds-toi bien au fond.
     zh: "\u4F60\u505A\u5230\u4E86\uFF01\u5F80\u540E\u5750\u597D\u3002"
   - key: lift_on.good.sit.big
-    en: Perfect timing! Sit all the way back.
-    fr: Parfait! Assieds-toi bien au fond.
-    zh: "\u65F6\u673A\u521A\u597D\uFF01\u5F80\u540E\u5750\u597D\u3002"
+    en: Nice and smooth! Sit all the way back.
+    fr: Tout en douceur! Assieds-toi bien au fond.
+    zh: "\u5750\u5F97\u7A33\u7A33\u7684\uFF01\u5F80\u540E\u5750\u597D\u3002"
+  - key: lift_on.good.sit.big.alt1
+    en: Good! Sit all the way back.
+    fr: "C'est \xE7a! Assieds-toi bien au fond."
+    zh: "\u5F88\u597D\uFF01\u5F80\u540E\u5750\u597D\u3002"
+  - key: lift_on.good.sit.big.alt2
+    en: Nicely done! Sit all the way back.
+    fr: Bien fait! Assieds-toi bien au fond.
+    zh: "\u505A\u5F97\u597D\uFF01\u5F80\u540E\u5750\u597D\u3002"
   - key: lift_on.step.warn.big
     en: Time for the safety bar. What comes first?
-    fr: "C'est le temps de la barre de s\xE9curit\xE9. Qu'est-ce qu'on fait d'abord?"
+    fr: "C'est le temps de baisser la barre de s\xE9curit\xE9. Qu'est-ce qu'on fait d'abord?"
     zh: "\u8BE5\u653E\u5B89\u5168\u6746\u4E86\u3002\u5148\u505A\u4EC0\u4E48\uFF1F"
   - key: lift_on.good.warn.big
     en: Bar coming down! Now everyone knows, so heads and hands stay clear.
-    fr: "La barre descend! Maintenant tout le monde le sait, les t\xEAtes et les mains sont \xE0 l'abri."
-    zh: "\u653E\u5B89\u5168\u6746\u5566\uFF01\u5927\u5BB6\u90FD\u77E5\u9053\u4E86\uFF0C\u5934\u548C\u624B\u90FD\u4F1A\u907F\u5F00\u3002"
+    fr: "La barre descend! Comme \xE7a, tout le monde le sait et garde la t\xEAte et les mains \xE0 l'abri."
+    zh: "\u5B89\u5168\u6746\u8981\u653E\u4E0B\u6765\u5566\uFF01\u5927\u5BB6\u90FD\u77E5\u9053\u4E86\uFF0C\u5934\u548C\u624B\u90FD\u4F1A\u907F\u5F00\u3002"
   - key: lift_on.wrong.bar_early
-    en: Wait! Say 'bar coming down' first so nobody gets bumped.
-    fr: "Attends! Dis d'abord \xAB la barre descend \xBB pour que personne ne se fasse cogner."
-    zh: "\u7B49\u4E00\u4E0B\uFF01\u5148\u8BF4\u201C\u653E\u5B89\u5168\u6746\u5566\u201D\uFF0C\u8FD9\u6837\u8C01\u90FD\u4E0D\u4F1A\u88AB\u649E\u5230\u3002"
+    en: 'Wait! First say: bar coming down. Then nobody gets bumped.'
+    fr: "Attends! Dis d'abord : la barre descend! Comme \xE7a, personne ne se fait cogner."
+    zh: "\u7B49\u4E00\u4E0B\uFF01\u5148\u8BF4\uFF1A\u5B89\u5168\u6746\u8981\u653E\u4E0B\u6765\u5566\uFF01\u8FD9\u6837\u8C01\u90FD\u4E0D\u4F1A\u88AB\u649E\u5230\u3002"
   - key: lift_on.wrong.lean_reach
     en: Stay sitting back! Leaning forward on a chair can make you slip off.
-    fr: Reste bien assis au fond! Te pencher en avant peut te faire glisser.
-    zh: "\u5750\u597D\u9760\u540E\uFF01\u5728\u7F06\u6905\u4E0A\u5F80\u524D\u63A2\u8EAB\u53EF\u80FD\u4F1A\u6ED1\u4E0B\u53BB\u3002"
+    fr: "Reste bien au fond du si\xE8ge! Si tu te penches en avant, tu peux glisser du si\xE8ge."
+    zh: "\u5F80\u540E\u5750\u597D\uFF01\u5728\u540A\u6905\u4E0A\u8EAB\u5B50\u5F80\u524D\u503E\uFF0C\u53EF\u80FD\u4F1A\u6ED1\u4E0B\u53BB\u3002"
   - key: lift_on.wrong.stand_reach
-    en: Never stand up on the chair! Stay seated, then say 'bar coming down'.
-    fr: "Ne te l\xE8ve jamais sur le t\xE9l\xE9si\xE8ge! Reste assis, puis dis \xAB la barre descend \xBB."
-    zh: "\u5343\u4E07\u4E0D\u8981\u5728\u7F06\u6905\u4E0A\u7AD9\u8D77\u6765\uFF01\u5750\u597D\uFF0C\u7136\u540E\u8BF4\u201C\u653E\u5B89\u5168\u6746\u5566\u201D\u3002"
+    en: 'Never stand up on the chair! Stay seated, then say: bar coming down.'
+    fr: "Ne te l\xE8ve jamais sur la chaise! Reste bien au fond du si\xE8ge, puis dis : la barre descend!"
+    zh: "\u5343\u4E07\u4E0D\u8981\u5728\u540A\u6905\u4E0A\u7AD9\u8D77\u6765\uFF01\u5750\u597D\uFF0C\u7136\u540E\u8BF4\uFF1A\u5B89\u5168\u6746\u8981\u653E\u4E0B\u6765\u5566\uFF01"
   - key: lift_on.step.bar.little
     en: Time for the safety bar. Tap the glowing bar!
-    fr: "C'est le temps de la barre de s\xE9curit\xE9. Touche la barre qui brille!"
-    zh: "\u8BE5\u653E\u5B89\u5168\u6746\u4E86\u3002\u70B9\u4E00\u70B9\u53D1\u5149\u7684\u6746\u5B50\uFF01"
+    fr: "C'est le temps de baisser la barre de s\xE9curit\xE9. Touche la barre qui brille!"
+    zh: "\u8BE5\u653E\u5B89\u5168\u6746\u4E86\u3002\u70B9\u4E00\u70B9\u53D1\u5149\u7684\u5B89\u5168\u6746\uFF01"
   - key: lift_on.step.bar.big
     en: Now lower the bar. Tap it!
     fr: Maintenant baisse la barre. Touche-la!
@@ -1376,18 +1524,26 @@ MonoBehaviour:
   - key: lift_on.good.bar.little
     en: Bar coming down, everyone! There, sit back and hold on.
     fr: "La barre descend, tout le monde! Voil\xE0, assieds-toi au fond et tiens-toi."
-    zh: "\u5927\u5BB6\u6CE8\u610F\uFF0C\u653E\u5B89\u5168\u6746\u5566\uFF01\u597D\u4E86\uFF0C\u5F80\u540E\u5750\uFF0C\u6276\u597D\u3002"
+    zh: "\u5927\u5BB6\u6CE8\u610F\uFF0C\u5B89\u5168\u6746\u8981\u653E\u4E0B\u6765\u5566\uFF01\u597D\u4E86\uFF0C\u5F80\u540E\u5750\uFF0C\u6276\u597D\u3002"
   - key: lift_on.good.bar.big
     en: Bar down. Sit back and hold on.
     fr: "Barre baiss\xE9e. Assieds-toi au fond, et tiens-toi."
     zh: "\u5B89\u5168\u6746\u653E\u597D\u4E86\u3002\u5F80\u540E\u5750\uFF0C\u6276\u597D\u3002"
   - key: lift_on.coach.finale
-    en: Great riding! Look back, sit when the chair touches you, then bar down.
-    fr: "Bravo! Regarde derri\xE8re, assieds-toi quand la chaise te touche, puis baisse la barre."
-    zh: "\u5750\u5F97\u771F\u68D2\uFF01\u56DE\u5934\u770B\uFF0C\u7F06\u6905\u78B0\u5230\u4F60\u5C31\u5750\u4E0B\uFF0C\u7136\u540E\u653E\u4E0B\u5B89\u5168\u6746\u3002"
+    en: You did it! Look back, sit when the chair touches your legs, then lower the bar.
+    fr: "Bravo! Regarde derri\xE8re toi, assieds-toi quand la chaise touche tes jambes, puis baisse la barre."
+    zh: "\u4F60\u505A\u5230\u4E86\uFF01\u56DE\u5934\u770B\uFF0C\u540A\u6905\u78B0\u5230\u817F\u5C31\u5750\u4E0B\uFF0C\u7136\u540E\u653E\u4E0B\u5B89\u5168\u6746\u3002"
+  - key: lift_on.coach.finale.alt1
+    en: Great job! Look back, sit when the chair touches your legs, then lower the bar.
+    fr: "Super! Regarde derri\xE8re toi, assieds-toi quand la chaise touche tes jambes, puis baisse la barre."
+    zh: "\u505A\u5F97\u597D\uFF01\u56DE\u5934\u770B\uFF0C\u540A\u6905\u78B0\u5230\u817F\u5C31\u5750\u4E0B\uFF0C\u7136\u540E\u653E\u4E0B\u5B89\u5168\u6746\u3002"
+  - key: lift_on.coach.finale.alt2
+    en: Awesome! Look back, sit when the chair touches your legs, then lower the bar.
+    fr: "G\xE9nial! Regarde derri\xE8re toi, assieds-toi quand la chaise touche tes jambes, puis baisse la barre."
+    zh: "\u592A\u68D2\u4E86\uFF01\u56DE\u5934\u770B\uFF0C\u540A\u6905\u78B0\u5230\u817F\u5C31\u5750\u4E0B\uFF0C\u7136\u540E\u653E\u4E0B\u5B89\u5168\u6746\u3002"
   - key: lift_on.result.3
     en: READY TO RIDE!
-    fr: "PR\xCAT \xC0 MONTER!"
+    fr: TU SAIS MONTER!
     zh: "\u53EF\u4EE5\u5750\u7F06\u8F66\u5566\uFF01"
   - key: lift_on.result.2
     en: ALMOST THERE!
@@ -1398,13 +1554,13 @@ MonoBehaviour:
     fr: CONTINUE DE PRATIQUER!
     zh: "\u7EE7\u7EED\u7EC3\u4E60\uFF01"
   - key: lift_on.remember.all_good
-    en: Look back, sit when the chair touches your legs, say 'bar coming down', then lower the bar.
-    fr: "Regarde derri\xE8re, assieds-toi quand la chaise touche tes jambes, dis \xAB la barre descend \xBB, puis baisse-la."
-    zh: "\u56DE\u5934\u770B\uFF0C\u7F06\u6905\u78B0\u5230\u817F\u5C31\u5750\u4E0B\uFF0C\u8BF4\u201C\u653E\u5B89\u5168\u6746\u5566\u201D\uFF0C\u518D\u653E\u4E0B\u5B89\u5168\u6746\u3002"
+    en: Look back, sit when the chair touches your legs, warn everyone that the bar is coming down, then lower it.
+    fr: "Regarde derri\xE8re toi, assieds-toi quand la chaise touche tes jambes, avertis tout le monde que la barre descend, puis baisse-la."
+    zh: "\u56DE\u5934\u770B\uFF0C\u540A\u6905\u78B0\u5230\u817F\u5C31\u5750\u4E0B\uFF0C\u63D0\u9192\u5927\u5BB6\u5B89\u5168\u6746\u8981\u653E\u4E0B\u6765\u4E86\uFF0C\u518D\u653E\u4E0B\u5B89\u5168\u6746\u3002"
   - key: lift_on.sign.load
     en: LOAD HERE
     fr: EMBARQUEMENT
-    zh: "\u5728\u6B64\u4E0A\u8F66"
+    zh: "\u5728\u6B64\u4E0A\u7F06\u8F66"
   - key: lift_on.sign.wait
     en: WAIT HERE
     fr: ATTENDEZ ICI
@@ -1416,35 +1572,35 @@ MonoBehaviour:
   - key: lift_off.tip.1.little
     en: Bar up when your instructor says.
     fr: "L\xE8ve la barre quand ton moniteur le dit."
-    zh: "\u6559\u7EC3\u8BF4\u4E86\u518D\u62AC\u8D77\u5B89\u5168\u6746\u3002"
+    zh: "\u6559\u7EC3\u8BF4\u53EF\u4EE5\u4E86\uFF0C\u518D\u62AC\u8D77\u5B89\u5168\u6746\u3002"
   - key: lift_off.tip.1.big
-    en: Bar up when you see the sign.
-    fr: "L\xE8ve la barre quand tu vois le panneau."
-    zh: "\u770B\u5230\u724C\u5B50\u518D\u62AC\u8D77\u5B89\u5168\u6746\u3002"
+    en: Bar up when you reach the sign.
+    fr: "L\xE8ve la barre quand tu arrives au panneau."
+    zh: "\u5230\u4E86\u724C\u5B50\u518D\u62AC\u8D77\u5B89\u5168\u6746\u3002"
   - key: lift_off.tip.2
     en: Stand up when your skis touch the ramp.
     fr: "L\xE8ve-toi quand tes skis touchent la rampe."
-    zh: "\u96EA\u677F\u78B0\u5230\u5761\u9053\u518D\u7AD9\u8D77\u6765\u3002"
+    zh: "\u6ED1\u96EA\u677F\u78B0\u5230\u5761\u9053\u518D\u7AD9\u8D77\u6765\u3002"
   - key: lift_off.tip.3
     en: Glide down, then move to the side.
     fr: "Glisse, puis va sur le c\xF4t\xE9."
     zh: "\u6ED1\u4E0B\u53BB\uFF0C\u7136\u540E\u79FB\u5230\u65C1\u8FB9\u3002"
   - key: lift_off.hint
-    en: Tap the right button or spot. Think first!
-    fr: "Touche le bon bouton ou le bon endroit. R\xE9fl\xE9chis d'abord!"
-    zh: "\u70B9\u5BF9\u7684\u6309\u94AE\u6216\u5730\u65B9\u3002\u5148\u60F3\u4E00\u60F3\uFF01"
+    en: Think first, then tap the right thing!
+    fr: "R\xE9fl\xE9chis d'abord, puis touche la bonne chose!"
+    zh: "\u5148\u60F3\u4E00\u60F3\uFF0C\u518D\u70B9\u5BF9\u7684\u4E1C\u897F\uFF01"
   - key: lift_off.hint.little
     en: Tap the glowing things to help!
     fr: Touche ce qui brille pour aider!
     zh: "\u70B9\u4E00\u70B9\u53D1\u5149\u7684\u4E1C\u897F\u6765\u5E2E\u5FD9\uFF01"
   - key: lift_off.coach.intro
-    en: We're almost at the top! Keep the bar down and sit back.
-    fr: "On arrive presque en haut! Garde la barre baiss\xE9e et reste assis au fond."
-    zh: "\u5FEB\u5230\u5C71\u9876\u4E86\uFF01\u5B89\u5168\u6746\u5148\u522B\u52A8\uFF0C\u5F80\u540E\u5750\u597D\u3002"
+    en: We're almost at the top! Sit back and get ready.
+    fr: "On arrive presque en haut! Reste bien au fond du si\xE8ge et pr\xE9pare-toi."
+    zh: "\u5FEB\u5230\u5C71\u9876\u4E86\uFF01\u5F80\u540E\u5750\u597D\uFF0C\u51C6\u5907\u597D\u3002"
   - key: lift_off.step.bar.little
     en: Keep the bar down. I'll tell you when to lift it.
     fr: "Garde la barre baiss\xE9e. Je te dirai quand la lever."
-    zh: "\u5B89\u5168\u6746\u5148\u653E\u7740\u3002\u6211\u4F1A\u544A\u8BC9\u4F60\u4EC0\u4E48\u65F6\u5019\u62AC\u8D77\u6765\u3002"
+    zh: "\u5B89\u5168\u6746\u5148\u522B\u62AC\u8D77\u6765\u3002\u6211\u4F1A\u544A\u8BC9\u4F60\u4EC0\u4E48\u65F6\u5019\u62AC\u3002"
   - key: lift_off.step.bar.big
     en: Watch for the sign. When do you lift the bar?
     fr: "Surveille le panneau. Quand l\xE8ves-tu la barre?"
@@ -1455,48 +1611,64 @@ MonoBehaviour:
     zh: "\u724C\u5B50\u5230\u4E86\uFF01\u73B0\u5728\u62AC\u8D77\u5B89\u5168\u6746\u3002\u70B9\u4E00\u70B9\u5B83\uFF01"
   - key: lift_off.wrong.bar_early
     en: Not yet! Keep the bar down until you pass the sign.
-    fr: "Pas encore! Garde la barre baiss\xE9e jusqu'au panneau."
+    fr: "Pas encore! Garde la barre baiss\xE9e jusqu'\xE0 ce que tu passes le panneau."
     zh: "\u8FD8\u6CA1\u5230\uFF01\u8FC7\u4E86\u724C\u5B50\u518D\u62AC\u8D77\u5B89\u5168\u6746\u3002"
   - key: lift_off.good.bar.little
     en: Bar up! Now get ready to stand.
     fr: "Barre lev\xE9e! Maintenant pr\xE9pare-toi \xE0 te lever."
     zh: "\u5B89\u5168\u6746\u62AC\u8D77\u6765\u4E86\uFF01\u51C6\u5907\u7AD9\u8D77\u6765\u3002"
   - key: lift_off.good.bar.big
-    en: Good, bar up at the sign. Get ready.
-    fr: "Bien, la barre lev\xE9e au panneau. Pr\xE9pare-toi."
-    zh: "\u5F88\u597D\uFF0C\u5230\u724C\u5B50\u624D\u62AC\u6746\u3002\u51C6\u5907\u597D\u3002"
+    en: Well done, you waited for the sign. Get ready to stand.
+    fr: "Excellent, tu as attendu le panneau. Pr\xE9pare-toi \xE0 te lever."
+    zh: "\u597D\u6837\u7684\uFF0C\u4F60\u7B49\u5230\u724C\u5B50\u624D\u62AC\u6746\u3002\u51C6\u5907\u7AD9\u8D77\u6765\u3002"
+  - key: lift_off.good.bar.big.alt1
+    en: Good, you waited for the sign. Get ready to stand.
+    fr: "Bien, tu as attendu le panneau. Pr\xE9pare-toi \xE0 te lever."
+    zh: "\u5F88\u597D\uFF0C\u4F60\u7B49\u5230\u724C\u5B50\u624D\u62AC\u6746\u3002\u51C6\u5907\u7AD9\u8D77\u6765\u3002"
+  - key: lift_off.good.bar.big.alt2
+    en: Perfect, you waited for the sign. Get ready to stand.
+    fr: "Parfait, tu as attendu le panneau. Pr\xE9pare-toi \xE0 te lever."
+    zh: "\u505A\u5F97\u597D\uFF0C\u4F60\u7B49\u5230\u724C\u5B50\u624D\u62AC\u6746\u3002\u51C6\u5907\u7AD9\u8D77\u6765\u3002"
   - key: lift_off.btn.stand
     en: STAND!
     fr: DEBOUT!
     zh: "\u7AD9\u8D77\u6765\uFF01"
   - key: lift_off.step.stand.little
-    en: Wait for it... when your skis touch the ramp, tap yourself to stand up!
-    fr: Attends... quand tes skis touchent la rampe, touche-toi pour te lever!
-    zh: "\u7B49\u4E00\u7B49\u2026\u2026\u96EA\u677F\u78B0\u5230\u5761\u9053\u65F6\uFF0C\u70B9\u4E00\u70B9\u4F60\u6765\u7AD9\u8D77\u6765\uFF01"
+    en: Wait for it... when your skis touch the ramp, tap the glowing skier to stand up!
+    fr: Attends... quand tes skis touchent la rampe, touche ton personnage qui brille pour te lever!
+    zh: "\u7B49\u4E00\u7B49\u2026\u2026\u6ED1\u96EA\u677F\u78B0\u5230\u5761\u9053\u65F6\uFF0C\u70B9\u4E00\u70B9\u53D1\u5149\u7684\u5C0F\u6ED1\u96EA\u8005\uFF0C\u7AD9\u8D77\u6765\uFF01"
   - key: lift_off.step.stand.big
-    en: Stand up at just the right moment! Tap yourself!
-    fr: "L\xE8ve-toi au bon moment! Touche-toi!"
-    zh: "\u5728\u5BF9\u7684\u65F6\u5019\u7AD9\u8D77\u6765\uFF01\u70B9\u4E00\u70B9\u4F60\uFF01"
+    en: Stand up at just the right moment! Tap the skier.
+    fr: "L\xE8ve-toi au bon moment! Touche ton personnage."
+    zh: "\u770B\u51C6\u65F6\u673A\u7AD9\u8D77\u6765\uFF01\u70B9\u4E00\u70B9\u5C0F\u6ED1\u96EA\u8005\u3002"
   - key: lift_off.coach.stand_now
-    en: Your skis are on the ramp. Tap yourself to stand up!
-    fr: Tes skis sont sur la rampe. Touche-toi pour te lever!
-    zh: "\u96EA\u677F\u5230\u5761\u9053\u4E0A\u4E86\u3002\u70B9\u4E00\u70B9\u4F60\uFF0C\u7AD9\u8D77\u6765\uFF01"
+    en: Your skis are on the ramp. Tap the glowing skier to stand up!
+    fr: Tes skis sont sur la rampe. Touche ton personnage qui brille pour te lever!
+    zh: "\u6ED1\u96EA\u677F\u5230\u5761\u9053\u4E0A\u4E86\u3002\u70B9\u4E00\u70B9\u53D1\u5149\u7684\u5C0F\u6ED1\u96EA\u8005\uFF0C\u7AD9\u8D77\u6765\uFF01"
   - key: lift_off.wrong.stand_early
     en: Wait! Stand up when your skis touch the ramp.
     fr: "Attends! L\xE8ve-toi quand tes skis touchent la rampe."
-    zh: "\u7B49\u4E00\u4E0B\uFF01\u96EA\u677F\u78B0\u5230\u5761\u9053\u518D\u7AD9\u8D77\u6765\u3002"
+    zh: "\u7B49\u4E00\u4E0B\uFF01\u6ED1\u96EA\u677F\u78B0\u5230\u5761\u9053\u518D\u7AD9\u8D77\u6765\u3002"
   - key: lift_off.good.stand.little
     en: Up you go! Glide down the ramp.
     fr: Debout! Glisse le long de la rampe.
     zh: "\u7AD9\u8D77\u6765\u5566\uFF01\u987A\u7740\u5761\u9053\u6ED1\u4E0B\u53BB\u3002"
   - key: lift_off.good.stand.big
-    en: Nice! Push off and glide down, skis straight.
-    fr: Bien! Pousse et glisse, skis bien droits.
-    zh: "\u4E0D\u9519\uFF01\u63A8\u4E00\u4E0B\uFF0C\u96EA\u677F\u653E\u76F4\u6ED1\u4E0B\u53BB\u3002"
+    en: Nice! Push off and glide down with your skis straight.
+    fr: Joli! Pousse et glisse, les skis bien droits.
+    zh: "\u4E0D\u9519\uFF01\u8F7B\u8F7B\u4E00\u63A8\uFF0C\u6ED1\u96EA\u677F\u4FDD\u6301\u76F4\u76F4\u7684\uFF0C\u6ED1\u4E0B\u53BB\u3002"
+  - key: lift_off.good.stand.big.alt1
+    en: Great! Push off and glide down with your skis straight.
+    fr: Super! Pousse et glisse, les skis bien droits.
+    zh: "\u592A\u597D\u4E86\uFF01\u8F7B\u8F7B\u4E00\u63A8\uFF0C\u6ED1\u96EA\u677F\u4FDD\u6301\u76F4\u76F4\u7684\uFF0C\u6ED1\u4E0B\u53BB\u3002"
+  - key: lift_off.good.stand.big.alt2
+    en: Well done! Push off and glide down with your skis straight.
+    fr: Bravo! Pousse et glisse, les skis bien droits.
+    zh: "\u597D\u6837\u7684\uFF01\u8F7B\u8F7B\u4E00\u63A8\uFF0C\u6ED1\u96EA\u677F\u4FDD\u6301\u76F4\u76F4\u7684\uFF0C\u6ED1\u4E0B\u53BB\u3002"
   - key: lift_off.step.clear.little
     en: Now where do you go? Tap a spot!
     fr: "O\xF9 vas-tu maintenant? Touche un endroit!"
-    zh: "\u73B0\u5728\u53BB\u54EA\u91CC\uFF1F\u70B9\u4E00\u70B9\uFF01"
+    zh: "\u73B0\u5728\u53BB\u54EA\u91CC\uFF1F\u70B9\u4E00\u4E2A\u5730\u65B9\uFF01"
   - key: lift_off.step.clear.big
     en: You're at the bottom of the ramp. Where do you go now?
     fr: "Tu es en bas de la rampe. O\xF9 vas-tu maintenant?"
@@ -1507,24 +1679,24 @@ MonoBehaviour:
     zh: "\u73B0\u5728\u53BB\u54EA\u91CC\uFF1F"
   - key: lift_off.opt.move_clear
     en: Ski away to the side
-    fr: "Je m'\xE9loigne sur le c\xF4t\xE9"
+    fr: "\xC9loigne-toi sur le c\xF4t\xE9!"
     zh: "\u6ED1\u5230\u65C1\u8FB9\u53BB"
   - key: lift_off.opt.stop_bottom
     en: Stop right here
-    fr: "Je m'arr\xEAte ici"
+    fr: "S'arr\xEAter ici"
     zh: "\u5C31\u505C\u5728\u8FD9\u91CC"
   - key: lift_off.opt.wait_ramp
     en: Wait on the ramp for a friend
-    fr: J'attends un ami sur la rampe
+    fr: Attendre un ami sur la rampe
     zh: "\u5728\u5761\u9053\u4E0A\u7B49\u670B\u53CB"
   - key: lift_off.opt.follow_chair
     en: Follow the chair
-    fr: Je suis la chaise
-    zh: "\u8DDF\u7740\u7F06\u6905\u8D70"
+    fr: Suivre la chaise
+    zh: "\u8DDF\u7740\u540A\u6905\u8D70"
   - key: lift_off.wrong.stop_bottom
-    en: The next chair is coming! Move away to the side so it has room.
-    fr: "La prochaine chaise arrive! Va sur le c\xF4t\xE9 pour lui laisser de la place."
-    zh: "\u4E0B\u4E00\u628A\u7F06\u6905\u6765\u4E86\uFF01\u79FB\u5230\u65C1\u8FB9\uFF0C\u7ED9\u5B83\u8BA9\u8DEF\u3002"
+    en: The next chair is coming! Move away to the side so the next skiers have room.
+    fr: "La prochaine chaise arrive! Va sur le c\xF4t\xE9 pour laisser de la place aux prochains skieurs."
+    zh: "\u4E0B\u4E00\u628A\u540A\u6905\u6765\u4E86\uFF01\u79FB\u5230\u65C1\u8FB9\uFF0C\u7ED9\u540E\u9762\u7684\u4EBA\u8BA9\u51FA\u5730\u65B9\u3002"
   - key: lift_off.wrong.wait_ramp
     en: The ramp is for getting off. Meet your friend away from the ramp, at the side.
     fr: "La rampe sert \xE0 descendre. Retrouve ton ami loin de la rampe, sur le c\xF4t\xE9."
@@ -1532,22 +1704,46 @@ MonoBehaviour:
   - key: lift_off.wrong.follow_chair
     en: The chair swings around at the top. Stay away from it and move to the side.
     fr: "La chaise fait demi-tour en haut. Reste loin d'elle et va sur le c\xF4t\xE9."
-    zh: "\u7F06\u6905\u5728\u5C71\u9876\u4F1A\u8F6C\u5F2F\u3002\u79BB\u5B83\u8FDC\u4E00\u70B9\uFF0C\u79FB\u5230\u65C1\u8FB9\u3002"
+    zh: "\u540A\u6905\u5728\u5C71\u9876\u4F1A\u8F6C\u4E2A\u5927\u5F2F\u6389\u5934\u3002\u79BB\u5B83\u8FDC\u4E00\u70B9\uFF0C\u79FB\u5230\u65C1\u8FB9\u3002"
   - key: lift_off.good.clear.little
     en: Great! Now the next skiers have room.
     fr: Super! Maintenant les autres skieurs ont de la place.
     zh: "\u592A\u597D\u4E86\uFF01\u540E\u9762\u7684\u4EBA\u6709\u5730\u65B9\u4E0B\u6765\u4E86\u3002"
+  - key: lift_off.good.clear.little.alt1
+    en: Yay! Now the next skiers have room.
+    fr: Youpi! Maintenant les autres skieurs ont de la place.
+    zh: "\u8036\uFF01\u540E\u9762\u7684\u4EBA\u6709\u5730\u65B9\u4E0B\u6765\u4E86\u3002"
+  - key: lift_off.good.clear.little.alt2
+    en: Well done! Now the next skiers have room.
+    fr: "Bien jou\xE9! Maintenant les autres skieurs ont de la place."
+    zh: "\u505A\u5F97\u597D\uFF01\u540E\u9762\u7684\u4EBA\u6709\u5730\u65B9\u4E0B\u6765\u4E86\u3002"
   - key: lift_off.good.clear.big
-    en: Right! Move clear so the next chair can unload.
-    fr: "C'est \xE7a! D\xE9gage la place pour la prochaine chaise."
-    zh: "\u5BF9\uFF01\u8BA9\u5F00\uFF0C\u4E0B\u4E00\u628A\u7F06\u6905\u7684\u4EBA\u624D\u80FD\u4E0B\u6765\u3002"
+    en: Way to go! Move away so the next riders can get off.
+    fr: "G\xE9nial! Lib\xE8re la place pour les prochains skieurs."
+    zh: "\u771F\u5389\u5BB3\uFF01\u8D70\u5F00\u4E00\u70B9\uFF0C\u540E\u9762\u7684\u4EBA\u624D\u80FD\u4E0B\u6765\u3002"
+  - key: lift_off.good.clear.big.alt1
+    en: Exactly! Move away so the next riders can get off.
+    fr: "Exactement! Lib\xE8re la place pour les prochains skieurs."
+    zh: "\u6CA1\u9519\uFF01\u8D70\u5F00\u4E00\u70B9\uFF0C\u540E\u9762\u7684\u4EBA\u624D\u80FD\u4E0B\u6765\u3002"
+  - key: lift_off.good.clear.big.alt2
+    en: Nice! Move away so the next riders can get off.
+    fr: "Bien! Lib\xE8re la place pour les prochains skieurs."
+    zh: "\u4E0D\u9519\uFF01\u8D70\u5F00\u4E00\u70B9\uFF0C\u540E\u9762\u7684\u4EBA\u624D\u80FD\u4E0B\u6765\u3002"
   - key: lift_off.coach.finale
-    en: You did it! Bar up at the sign, stand when your skis touch, glide, then move to the side.
-    fr: "Bravo! La barre lev\xE9e au panneau, debout quand les skis touchent, tu glisses, puis tu vas sur le c\xF4t\xE9."
-    zh: "\u4F60\u505A\u5230\u4E86\uFF01\u5230\u724C\u5B50\u62AC\u6746\uFF0C\u96EA\u677F\u78B0\u5230\u5C31\u7AD9\u8D77\u6765\uFF0C\u6ED1\u4E0B\u53BB\uFF0C\u7136\u540E\u79FB\u5230\u65C1\u8FB9\u3002"
+    en: Awesome! Bar up at the sign, stand when your skis touch the ramp, glide, then move to the side.
+    fr: "Formidable! L\xE8ve la barre au panneau. L\xE8ve-toi quand tes skis touchent la rampe. Glisse, puis va sur le c\xF4t\xE9."
+    zh: "\u592A\u68D2\u4E86\uFF01\u5230\u4E86\u724C\u5B50\u5C31\u62AC\u6746\uFF0C\u6ED1\u96EA\u677F\u78B0\u5230\u5761\u9053\u5C31\u7AD9\u8D77\u6765\uFF0C\u6ED1\u4E0B\u53BB\uFF0C\u518D\u79FB\u5230\u65C1\u8FB9\u3002"
+  - key: lift_off.coach.finale.alt1
+    en: You did it! Bar up at the sign, stand when your skis touch the ramp, glide, then move to the side.
+    fr: "Bravo! L\xE8ve la barre au panneau. L\xE8ve-toi quand tes skis touchent la rampe. Glisse, puis va sur le c\xF4t\xE9."
+    zh: "\u4F60\u505A\u5230\u4E86\uFF01\u5230\u4E86\u724C\u5B50\u5C31\u62AC\u6746\uFF0C\u6ED1\u96EA\u677F\u78B0\u5230\u5761\u9053\u5C31\u7AD9\u8D77\u6765\uFF0C\u6ED1\u4E0B\u53BB\uFF0C\u518D\u79FB\u5230\u65C1\u8FB9\u3002"
+  - key: lift_off.coach.finale.alt2
+    en: Great job! Bar up at the sign, stand when your skis touch the ramp, glide, then move to the side.
+    fr: "Super! L\xE8ve la barre au panneau. L\xE8ve-toi quand tes skis touchent la rampe. Glisse, puis va sur le c\xF4t\xE9."
+    zh: "\u505A\u5F97\u597D\uFF01\u5230\u4E86\u724C\u5B50\u5C31\u62AC\u6746\uFF0C\u6ED1\u96EA\u677F\u78B0\u5230\u5761\u9053\u5C31\u7AD9\u8D77\u6765\uFF0C\u6ED1\u4E0B\u53BB\uFF0C\u518D\u79FB\u5230\u65C1\u8FB9\u3002"
   - key: lift_off.result.3
     en: SAFE AT THE TOP!
-    fr: "EN S\xC9CURIT\xC9 EN HAUT!"
+    fr: "EN HAUT, EN S\xC9CURIT\xC9!"
     zh: "\u5B89\u5168\u5230\u5C71\u9876\u5566\uFF01"
   - key: lift_off.result.2
     en: ALMOST THERE!
@@ -1559,8 +1755,8 @@ MonoBehaviour:
     zh: "\u7EE7\u7EED\u7EC3\u4E60\uFF01"
   - key: lift_off.remember.all_good
     en: Bar up at the sign, stand when your skis touch the ramp, glide, then move away to the side.
-    fr: "La barre lev\xE9e au panneau, debout quand tes skis touchent la rampe, tu glisses, puis tu vas sur le c\xF4t\xE9."
-    zh: "\u5230\u724C\u5B50\u62AC\u6746\uFF0C\u96EA\u677F\u78B0\u5230\u5761\u9053\u5C31\u7AD9\u8D77\u6765\uFF0C\u6ED1\u4E0B\u53BB\uFF0C\u518D\u79FB\u5230\u65C1\u8FB9\u3002"
+    fr: "L\xE8ve la barre au panneau, l\xE8ve-toi quand tes skis touchent la rampe, glisse, puis \xE9loigne-toi sur le c\xF4t\xE9."
+    zh: "\u5230\u4E86\u724C\u5B50\u518D\u62AC\u6746\uFF0C\u6ED1\u96EA\u677F\u78B0\u5230\u5761\u9053\u5C31\u7AD9\u8D77\u6765\uFF0C\u6ED1\u4E0B\u53BB\uFF0C\u518D\u79FB\u5230\u65C1\u8FB9\u3002"
   - key: lift_off.sign.raise_bar
     en: RAISE THE BAR
     fr: LEVEZ LA BARRE
@@ -1568,8 +1764,8 @@ MonoBehaviour:
   - key: lift_off.sign.unload
     en: UNLOAD HERE
     fr: "D\xC9BARQUEMENT"
-    zh: "\u5728\u6B64\u4E0B\u8F66"
+    zh: "\u5728\u6B64\u4E0B\u7F06\u8F66"
   - key: hint.strong
-    en: 'Here''s a big clue: it''s this one! Tap the one that''s glowing.'
-    fr: "Un gros indice : c'est celui-l\xE0! Touche celui qui brille."
-    zh: "\u7ED9\u4F60\u4E00\u4E2A\u5927\u63D0\u793A\uFF1A\u5C31\u662F\u8FD9\u4E2A\uFF01\u70B9\u4E00\u70B9\u53D1\u5149\u7684\u90A3\u4E2A\u3002"
+    en: 'Here''s a big clue: it''s this one, the glowing one!'
+    fr: "Un gros indice : c'est \xE7a, ce qui brille!"
+    zh: "\u7ED9\u4F60\u4E00\u4E2A\u5927\u63D0\u793A\uFF1A\u5C31\u662F\u8FD9\u4E2A\uFF0C\u53D1\u5149\u7684\u90A3\u4E2A\uFF01"

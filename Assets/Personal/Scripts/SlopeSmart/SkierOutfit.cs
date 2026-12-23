@@ -42,7 +42,7 @@ namespace SlopeSmart
         Vector3 neckPoint, neckAxis = Vector3.up;   // root-local: centre of the neck and its direction toward the head
         Color skin = new Color(0.95f, 0.72f, 0.58f);
 
-        GameObject helmet, goggles, neckWarmer, poles, warmers, carriedSkis;
+        GameObject helmet, goggles, neckWarmer, poles, carriedSkis;
         Transform glowQuad;
         Material glowMat;
         ParticleSystem sparkle, confetti;
@@ -62,6 +62,15 @@ namespace SlopeSmart
 
         GameObject helmetModel, neckModel;
         Texture helmetShading, neckShading;
+
+        GameObject gogglesModel, skisModel;
+        Texture2D gogglesPaint, skisPaint;
+        GearPaint goggleColour, skiColour;
+        GameObject strapHelmet, strapBare;
+
+        /// <summary>Tools/gear models: made to measure for skier_1 and the helmet model, coloured like their cards.</summary>
+        public void SetGoggles(GameObject model, Texture2D paint) { gogglesModel = model; gogglesPaint = paint; }
+        public void SetSkis(GameObject model, Texture2D paint) { skisModel = model; skisPaint = paint; }
 
         public void SetNeckWarmerModel(GameObject model, Texture shading) { neckModel = model; neckShading = shading; }
 
@@ -466,32 +475,7 @@ namespace SlopeSmart
                 model.transform.localPosition += new Vector3(hatB.center.x - mb.center.x, hatB.max.y + 0.015f - mb.max.y, hatB.center.z - mb.center.z);
                 helmet = hel.gameObject;
 
-                // goggles strapped around the helmet just above the visor: measure the helmet's real
-                // cross-section at that height so the strap hugs it and the lens rests on the front
-                var hb = LocalBounds(model.transform, transform);
-                float gy = hb.min.y + hb.size.y * 0.8f;
-                float band = hb.size.y * 0.05f;
-                bool any = false;
-                float x0 = 0, x1 = 0, z0 = 0, z1 = 0;
-                foreach (var mf in model.GetComponentsInChildren<MeshFilter>())
-                {
-                    if (mf.sharedMesh == null) continue;
-                    foreach (var v in mf.sharedMesh.vertices)
-                    {
-                        var q = transform.InverseTransformPoint(mf.transform.TransformPoint(v));
-                        if (Mathf.Abs(q.y - gy) > band) continue;
-                        if (!any) { x0 = x1 = q.x; z0 = z1 = q.z; any = true; }
-                        x0 = Mathf.Min(x0, q.x); x1 = Mathf.Max(x1, q.x); z0 = Mathf.Min(z0, q.z); z1 = Mathf.Max(z1, q.z);
-                    }
-                }
-                if (!any) { x0 = hb.min.x; x1 = hb.max.x; z0 = hb.min.z; z1 = hb.max.z; }
-                float grx = (x1 - x0) * 0.5f + 0.008f, grz = (z1 - z0) * 0.5f + 0.008f;
-                var g = Piece("Goggles");
-                g.localPosition = new Vector3((x0 + x1) * 0.5f, gy, (z0 + z1) * 0.5f);
-                MeshObj(g, "Strap", Band(14, new Vector3(grx, 0, grz), -0.02f, 0.02f), dark);
-                Prim(PrimitiveType.Cube, g, new Vector3(0, 0, grz + 0.006f), new Vector3(grx * 1.25f, 0.075f, 0.025f), dark);           // frame
-                Prim(PrimitiveType.Sphere, g, new Vector3(0, 0, grz + 0.018f), new Vector3(grx * 1.15f, 0.06f, 0.035f), lens);         // lens
-                goggles = g.gameObject;
+                goggles = BuildGoggles(dark, lens, hatB.center, rx, rz);
                 BuildNeckAndPoles(dark, metal);
                 return;
             }
@@ -549,15 +533,55 @@ namespace SlopeSmart
             Prim(PrimitiveType.Cube, hel, buckle, new Vector3(0.035f, 0.022f, 0.012f), dark);
             helmet = hel.gameObject;
 
-            // goggles: strap around the helmet + lens on the front
-            var gog = Piece("Goggles");
-            gog.localPosition = hel.localPosition + Vector3.up * (ry * 0.28f);
-            MeshObj(gog, "Strap", Band(10, new Vector3(rx * 1.08f, 0, rz * 1.08f), -0.025f, 0.025f), dark);
-            Prim(PrimitiveType.Sphere, gog, new Vector3(0, -0.005f, rz * 1.06f), new Vector3(rx * 1.35f, 0.085f, 0.07f), lens);
-            Prim(PrimitiveType.Cube, gog, new Vector3(0, -0.005f, rz * 1.02f), new Vector3(rx * 1.45f, 0.1f, 0.03f), dark);
-            goggles = gog.gameObject;
-
+            goggles = BuildGoggles(dark, lens, hel.localPosition + Vector3.up * (ry * 0.28f), rx, rz);
             BuildNeckAndPoles(dark, metal);
+        }
+
+        /// <summary>Where goggles.fbx sits in the skier's space (ORIGIN in Tools/gear/make_gear.py).</summary>
+        static readonly Vector3 GogglesOrigin = new Vector3(0f, 1.17f, 0.41f);
+
+        /// <summary>Over the eyes, with one strap for over the helmet and one for the bare head. No model = a plain band and lens.</summary>
+        GameObject BuildGoggles(Material dark, Material lens, Vector3 at, float rx, float rz)
+        {
+            var g = Piece("Goggles");
+            if (gogglesModel != null)
+            {
+                g.localPosition = GogglesOrigin;
+                goggleColour = new GearPaint(makeMat(Color.white), gogglesPaint);
+                var m = Dress(gogglesModel, g, "Goggles Model", goggleColour.Mat);
+                strapHelmet = m.Find("Strap Helmet")?.gameObject;
+                strapBare = m.Find("Strap Bare")?.gameObject;
+                return g.gameObject;
+            }
+            g.localPosition = at;
+            MeshObj(g, "Strap", Band(10, new Vector3(rx * 1.08f, 0, rz * 1.08f), -0.025f, 0.025f), dark);
+            Prim(PrimitiveType.Sphere, g, new Vector3(0, -0.005f, rz * 1.06f), new Vector3(rx * 1.35f, 0.085f, 0.07f), lens);
+            Prim(PrimitiveType.Cube, g, new Vector3(0, -0.005f, rz * 1.02f), new Vector3(rx * 1.45f, 0.1f, 0.03f), dark);
+            return g.gameObject;
+        }
+
+        /// <summary>The strap goes over the helmet when there is one, else straight round the head.</summary>
+        void FitStrap()
+        {
+            if (strapHelmet == null || strapBare == null) return;
+            strapHelmet.SetActive(helmet.activeSelf);
+            strapBare.SetActive(!helmet.activeSelf);
+        }
+
+        static Transform Dress(GameObject model, Transform parent, string name, Material mat)
+        {
+            var m = Instantiate(model, parent).transform;
+            m.name = name;
+            m.localPosition = Vector3.zero;
+            m.localRotation = Quaternion.identity;
+            foreach (var r in m.GetComponentsInChildren<Renderer>()) r.sharedMaterial = mat;
+            return m;
+        }
+
+        void OnDestroy()
+        {
+            goggleColour?.Dispose();
+            skiColour?.Dispose();
         }
 
         void BuildNeckAndPoles(Material dark, Material metal)
@@ -645,7 +669,7 @@ namespace SlopeSmart
         /// <summary>
         /// Indoors you don't wear skis: the pair (base to base, on edge) is tucked under the left arm in the armpit,
         /// between the upper arm and the body, nearly level, tips forward, most of the length behind.
-        /// Built from the skis model's own material; the feet skis (skis_1) stay hidden. Placement: carry* fields.
+        /// Tools/gear skis (plain planks without the model); the feet skis (skis_1) stay hidden. Placement: carry* fields.
         /// </summary>
         void BuildCarriedSkis(Material dark)
         {
@@ -657,20 +681,30 @@ namespace SlopeSmart
             const float w = 0.075f, th = 0.022f;
             carryLen = Mathf.Clamp((headTop - floorY) * 0.9f, 0.7f, 1.2f);
             float half = carryLen * 0.5f;
+            if (skisModel != null)
+            {
+                skiColour = new GearPaint(makeMat(Color.white), skisPaint);
+                Dress(skisModel, carryPlanks, "Skis Model", skiColour.Mat).localScale *= carryLen / 1.2f;   // modelled 1.2 m long
+            }
+            else BuildPlanks(half, w, th, dark);
+            PlaceCarriedSkis();
+            carriedSkis = carryRoot.gameObject;
+            carriedSkis.SetActive(false);
+            Debug.Log("SKIER_OUTFIT carried skis (armpit): len=" + carryLen.ToString("0.00") + " hand=" + anchor[Part.HandL] + " chest=" + anchor[Part.Chest]);
+        }
+
+        void BuildPlanks(float half, float w, float th, Material dark)
+        {
             var mat = skis != null && skis.sharedMaterial != null ? skis.sharedMaterial : makeMat(new Color(0.9f, 0.2f, 0.25f));
             for (int k = 0; k < 2; k++)
             {
                 float x = (k - 0.5f) * (th + 0.004f);
-                Prim(PrimitiveType.Cube, carryPlanks, new Vector3(x, 0, 0), new Vector3(th, w, carryLen), mat);
+                Prim(PrimitiveType.Cube, carryPlanks, new Vector3(x, 0, 0), new Vector3(th, w, half * 2f), mat);
                 float bend = k == 0 ? -25f : 25f;   // tip curls bend away from each other
                 Prim(PrimitiveType.Cube, carryPlanks, new Vector3(x + (k == 0 ? -0.012f : 0.012f), 0, half + 0.03f), new Vector3(th, w * 0.9f, 0.08f), mat, Quaternion.Euler(0, bend, 0));
             }
             Prim(PrimitiveType.Cube, carryPlanks, new Vector3(0, 0, -0.05f), new Vector3(th * 2f + 0.03f, w * 1.1f, 0.18f), dark);   // bindings
             Prim(PrimitiveType.Cube, carryPlanks, new Vector3(0, 0, half * 0.5f), new Vector3(th * 2f + 0.02f, w * 1.15f, 0.03f), dark); // strap
-            PlaceCarriedSkis();
-            carriedSkis = carryRoot.gameObject;
-            carriedSkis.SetActive(false);
-            Debug.Log("SKIER_OUTFIT carried skis (armpit): len=" + carryLen.ToString("0.00") + " hand=" + anchor[Part.HandL] + " chest=" + anchor[Part.Chest]);
         }
 
         /// <summary>Applies the carry* fields (called every frame while the skis are shown, so Inspector edits show live).</summary>
@@ -721,7 +755,7 @@ namespace SlopeSmart
             var main = confetti.main;
             main.startColor = new ParticleSystem.MinMaxGradient(g) { mode = ParticleSystemGradientMode.RandomColor };
 
-            // glow marker (highlight / hand warmers)
+            // glow marker (where to drop an item)
             glowMat = new Material(sparkleMat);
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Destroy(q.GetComponent<Collider>());
@@ -730,19 +764,6 @@ namespace SlopeSmart
             q.GetComponent<Renderer>().sharedMaterial = glowMat;
             glowQuad = q.transform;
             q.SetActive(false);
-
-            warmers = Piece("Hand Warmer Glow").gameObject;
-            foreach (var part in new[] { Part.HandL, Part.HandR })
-            {
-                var w = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                Destroy(w.GetComponent<Collider>());
-                w.transform.SetParent(warmers.transform, false);
-                w.transform.localPosition = anchor[part];
-                w.transform.localScale = Vector3.one * 0.22f;
-                var wm = new Material(sparkleMat);
-                SetColor(wm, new Color(1f, 0.5f, 0.15f, 0.8f));
-                w.GetComponent<Renderer>().sharedMaterial = wm;
-            }
         }
 
         ParticleSystem MakeBurst(string name, Color a, Color b, float life, float sp0, float sp1, float sz0, float sz1, float gravity)
@@ -815,7 +836,6 @@ namespace SlopeSmart
             goggles.SetActive(false);
             neckWarmer.SetActive(false);
             poles.SetActive(false);
-            if (warmers != null) warmers.SetActive(false);
             Highlight(null);
             transform.localScale = baseScale;
             YawOffset = Hop = PushAmount = 0;
@@ -834,12 +854,12 @@ namespace SlopeSmart
                 case "Ski Gloves": Tint(Region.Gloves, c); break;
                 case "Ski Boots": Tint(Region.Boots, c); break;
                 case "Ski Socks": Tint(Region.Shins, c); break;
-                case "Skis": if (carriedSkis != null) carriedSkis.SetActive(true); break;   // carried, not worn
-                case "Helmet": SetColor(helmetMat, c); helmet.SetActive(true); break;
-                case "Goggles": goggles.SetActive(true); break;
+                case "Skis": skiColour?.SetTint(c); if (carriedSkis != null) carriedSkis.SetActive(true); break;   // carried, not worn
+                case "Helmet": SetColor(helmetMat, c); helmet.SetActive(true); FitStrap(); break;
+                case "Goggles": goggleColour?.SetTint(c); goggles.SetActive(true); FitStrap(); break;
                 case "Neck Warmer": SetColor(neckMat, c); neckWarmer.SetActive(true); break;
                 case "Poles": SetColor(poleGripMat, c); poles.SetActive(true); break;
-                case "Hand Warmers": if (warmers != null) warmers.SetActive(true); break;
+                // "Hand Warmers" go inside the gloves: nothing to show
             }
         }
 
@@ -855,11 +875,10 @@ namespace SlopeSmart
                 case "Ski Boots": Tint(Region.Boots, Sock); break;
                 case "Ski Socks": Tint(Region.Shins, Leggings); break;
                 case "Skis": if (carriedSkis != null) carriedSkis.SetActive(false); break;
-                case "Helmet": helmet.SetActive(false); break;
+                case "Helmet": helmet.SetActive(false); FitStrap(); break;
                 case "Goggles": goggles.SetActive(false); break;
                 case "Neck Warmer": neckWarmer.SetActive(false); break;
                 case "Poles": poles.SetActive(false); break;
-                case "Hand Warmers": if (warmers != null) warmers.SetActive(false); break;
             }
             Burst(sparkle, WorldAnchor(PartOf(it)), 12);
         }
@@ -1065,16 +1084,6 @@ namespace SlopeSmart
                 redFlash -= Time.unscaledDeltaTime;
                 if (flashRegion.HasValue)
                     SetEmission(flashRegion.Value, redFlash > 0 ? new Color(1f, 0.1f, 0.1f) * (redFlash / 0.6f) : Color.black);
-            }
-
-            if (warmers != null && warmers.activeSelf)
-            {
-                var cam = Camera.main;
-                foreach (Transform w in warmers.transform)
-                {
-                    if (cam != null) w.rotation = cam.transform.rotation;
-                    w.localScale = Vector3.one * (0.18f + 0.05f * pulse);
-                }
             }
         }
     }

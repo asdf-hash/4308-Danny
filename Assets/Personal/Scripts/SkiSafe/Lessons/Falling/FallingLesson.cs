@@ -138,7 +138,7 @@ namespace SkiSafe
                 case LessonPhase.Results: RenderResults(false); break;
                 default:
                     // the line being spoken restarts in the new language (step routines poll IsTalking, no callback lost)
-                    if (Coach != null && Coach.IsTalking) Coach.Say(Coach.CurrentLine);
+                    if (Coach != null && Coach.IsTalking) Coach.Restart();
                     break;
             }
         }
@@ -165,7 +165,7 @@ namespace SkiSafe
             ClearStep();
             Say("falling.coach.finale");
             if (Coach != null && Coach.Gestures != null) Coach.Gestures.Wave();
-            yield return WaitTalk(10f);
+            yield return WaitTalk(FinaleTalkMax);   // never show results over a line still being spoken
             yield return new WaitForSecondsRealtime(0.4f);
             Flow.Go(LessonPhase.Results);
         }
@@ -187,7 +187,7 @@ namespace SkiSafe
         {
             resultRemember = run != null && run.WrongIds.Count > 0 ? Loc.Get(FallRules.WrongKey(run.WrongIds[0])) : Loc.Get("falling.remember.all_good");
             ui.ShowResults(resultStars, resultRemember, animate);
-            if (Tier == AgeTier.Little || !ActiveProfile.TextOn) Speech.Say(resultRemember);
+            if (Tier == AgeTier.Little || !ActiveProfile.TextOn) SayRemember(resultRemember);
         }
 
         // ───────────── update / camera ─────────────

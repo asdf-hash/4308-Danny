@@ -29,8 +29,11 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _EmitMap: 0
     - _Gradient: 0.5
     - _GradientHeight: 2.5
+    - _MapMode: 0
+    - _MapScale: 1
     - _Noise: 0
     - _NoiseScale: 0.35
     - _ShadowTintMul: 1
