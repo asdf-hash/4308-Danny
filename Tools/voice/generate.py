@@ -80,9 +80,10 @@ def spoken(text: str, lang: str = "") -> str:
 
 def to_ogg(wav: Path, ogg: Path):
     ogg.parent.mkdir(parents=True, exist_ok=True)
-    flt = ("silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
-           "silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
-           "loudnorm=I=-18:TP=-2:LRA=11,apad=pad_dur=0.08")
+    # Loudness first, then the trim, and the trim keeps what is around the speech: the model's takes are quiet, and cutting
+    # them at -50 dB before the loudness step took 20-375 ms off the end of nearly every line (soft last sounds: s, f, t).
+    trim = "silenceremove=start_periods=1:start_threshold=-60dB:start_silence="
+    flt = f"loudnorm=I=-18:TP=-2:LRA=11,{trim}0.03,areverse,{trim}0.2,areverse,apad=pad_dur=0.15"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-af", flt,
                     "-ac", "1", "-ar", "24000", "-c:a", "libvorbis", "-q:a", "4", str(ogg)], check=True)
 
@@ -178,13 +179,18 @@ class Batched:
         """make_batch, halving the batch on CUDA out-of-memory (other apps share the GPU). Returns the size that worked.
         The retry runs outside the except block: the caught error's traceback holds the failed batch's tensors."""
         import gc, torch
-        try:
-            self.make_batch(lang, texts, wavs)
-            return len(texts)
-        except torch.OutOfMemoryError:
-            if len(texts) == 1:
-                raise
-        gc.collect(); torch.cuda.empty_cache()
+        for wait in (10, 20, 40, 80, 0):
+            try:
+                self.make_batch(lang, texts, wavs)
+                return len(texts)
+            except (torch.OutOfMemoryError, RuntimeError) as e:   # a nearly full GPU also fails as a plain CUBLAS RuntimeError
+                if "CUDA" not in str(e) or (len(texts) == 1 and wait == 0):
+                    raise
+            gc.collect(); torch.cuda.empty_cache()
+            if len(texts) > 1:
+                break
+            print(f"  GPU full (other apps use it too), trying this line again in {wait} s", flush=True)
+            time.sleep(wait)
         h = len(texts) // 2
         print(f"  out of GPU memory at batch {len(texts)}, trying {h}", flush=True)
         return min(self.make_fit(lang, texts[:h], wavs[:h]), self.make_fit(lang, texts[h:], wavs[h:]))
@@ -202,17 +208,27 @@ def tail_voicing(wav) -> float:
     return float(voiced[tail][m].mean()) if m.any() else 1.0
 
 
+def ends_abruptly(w, sr) -> bool:
+    """The sound drops from loud to nothing within 30 ms: the take stops on (or inside) its last sound."""
+    import numpy as np
+    n = sr // 200   # 5 ms
+    w = np.asarray(w, dtype=float)
+    db = 10 * np.log10(np.array([np.mean(w[i:i + n] ** 2) for i in range(0, len(w) - n, n)]) + 1e-12)
+    db -= np.percentile(db, 95)
+    return (np.where(db > -45)[0][-1] - np.where(db > -15)[0][-1]) * 5 <= 30
+
+
 class QwenPreset(Batched):
     """The game's voices (user's picks, Dec 2026), Qwen3-TTS 1.7B Base on the local GPU, each cloned from one steady
     reference take so the voice can't drift within or between lines:
       en = full clone of ref/aiden_en.wav (Qwen CustomVoice preset 'aiden' reading AIDEN_TEXT, no style prompt);
-           TAKES takes per line, the one that stays voiced to the end is kept (presets faded into whispers);
+           up to TAKES takes per line, the first that stays voiced to the end is kept, else the best (presets faded into whispers);
       fr = aiden's timbre only (x-vector; no French preset exists), TAKES takes the same way;
       zh = full clone of zh_ref.wav (the voice designed earlier: standard Putonghua) at low temperature (calmer)."""
     AIDEN = REF_DIR / "aiden_en.wav"
     AIDEN_TEXT = ("Hi there! Today we're going skiing together. First we put on our gear, then we ride the lift up "
                   "the mountain. Stay close to me, and have fun!")
-    TAKES = {"en": 3, "fr": 3, "zh": 1}
+    TAKES = {"en": 3, "fr": 3, "zh": 3}
     SAMPLING = {"zh": dict(temperature=0.6, subtalker_temperature=0.6)}
 
     def __init__(self):
@@ -220,6 +236,10 @@ class QwenPreset(Batched):
         from qwen_tts import Qwen3TTSModel
         self.m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cuda:0",
                                                dtype=torch.bfloat16, attn_implementation="sdpa")
+        # the codec runs on the CPU: decoding long lines needed more GPU memory than the other apps leave
+        codec = self.m.model.speech_tokenizer
+        codec.model.to("cpu", torch.float32); codec.device = torch.device("cpu")
+        torch.cuda.empty_cache()
         self.prompts = {}
 
     def _prompt(self, lang):
@@ -230,23 +250,30 @@ class QwenPreset(Batched):
                                   "zh": lambda: c(ref_audio=str(ZH_REF), ref_text=ZH_REF_TEXT)}[lang]()
         return self.prompts[lang]
 
+    GOOD_TAIL = 0.75   # tail_voicing that needs no further take
+
     def make_batch(self, lang, texts, wavs):
+        """One take of every line, then again only for the lines whose ending is not good yet (one take at a time in GPU memory)."""
         import soundfile as sf
-        k = self.TAKES[lang]
-        out, sr = self.m.generate_voice_clone(text=[t for t in texts for _ in range(k)], language=QWEN_LANG[lang],
-                                              voice_clone_prompt=self._prompt(lang), **self.SAMPLING.get(lang, {}))
-        for i, path in enumerate(wavs):
-            takes = out[i * k:(i + 1) * k]
-            if k == 1:
-                sf.write(path, takes[0], sr); continue
-            best = -1.0
-            for j, w in enumerate(takes):
-                tmp = Path(str(path) + f".take{j}.wav"); sf.write(tmp, w, sr)
-                v = tail_voicing(tmp)
-                if v > best:
-                    best = v; tmp.replace(path)
+        import torch
+        best, todo = {}, list(range(len(texts)))
+        for take in range(self.TAKES[lang]):
+            with torch.inference_mode():
+                out, sr = self.m.generate_voice_clone(text=[texts[i] for i in todo], language=QWEN_LANG[lang],
+                                                      voice_clone_prompt=self._prompt(lang), **self.SAMPLING.get(lang, {}))
+            for i, w in zip(list(todo), out):
+                tmp = Path(str(wavs[i]) + ".take.wav"); sf.write(tmp, w, sr)
+                v = 1.0 if lang == "zh" else tail_voicing(tmp)   # noisy for Mandarin
+                if ends_abruptly(w, sr):
+                    v -= 0.5
+                if v > best.get(i, -1.0):
+                    best[i] = v; tmp.replace(wavs[i])
                 else:
                     tmp.unlink()
+                if v >= self.GOOD_TAIL:
+                    todo.remove(i)
+            if not todo:
+                break
 
     def make(self, lang, text, wav: Path):
         self.make_batch(lang, [text], [wav])

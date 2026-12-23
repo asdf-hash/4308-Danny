@@ -49,18 +49,22 @@ namespace SkiSafe
 
         void BeginLineStep()
         {
-            StartCoroutine(PassChair());
             if (Tier == AgeTier.Little)
             {
+                StartCoroutine(PassChair());
                 // taps wait until the chair has gone by (awaitingTap stays false); the instructor points at it
                 if (Coach != null && PrevChairT != null) Coach.Cue(PrevChairT, LiftRules.WaitPassKey);
                 else Say(LiftRules.WaitPassKey);
                 if (prevPassed) OnPrevChairPassed();
                 return;
             }
-            Highlight(loadLine, LineGlow);   // Big: glows from the start; tapping before the chair has passed is still line_early
             Say(LiftRules.PromptKey(LiftStep.Line, Tier));
-            awaitingTap = true;   // Big decides when: tapping too early is a wrong answer
+            AfterTalk(() =>
+            {
+                StartCoroutine(PassChair());     // the chair in front sets off once he has finished talking
+                Highlight(loadLine, LineGlow);   // Big: glows before the chair has passed; tapping then is still line_early
+                awaitingTap = true;              // Big decides when: tapping too early is a wrong answer
+            });
         }
 
         /// <summary>Runs the lift at cruise until the chair in front has passed, then eases the kid's chair to a stop <see cref="ApproachDistance"/> before the legs (it waits there).</summary>
@@ -98,10 +102,13 @@ namespace SkiSafe
             if (Tier == AgeTier.Little && !awaitingTap)
             {
                 Coach?.ClearCue();
-                Highlight(loadLine, LineGlow);
-                if (Coach != null && loadLine != null) Coach.Cue(loadLine, LiftRules.PromptKey(LiftStep.Line, Tier));
-                else Say(LiftRules.PromptKey(LiftStep.Line, Tier));
-                awaitingTap = true;
+                Say(LiftRules.PromptKey(LiftStep.Line, Tier));
+                AfterTalk(() =>
+                {
+                    Highlight(loadLine, LineGlow);
+                    if (Coach != null && loadLine != null) Coach.Cue(loadLine);
+                    awaitingTap = true;
+                });
             }
         }
 

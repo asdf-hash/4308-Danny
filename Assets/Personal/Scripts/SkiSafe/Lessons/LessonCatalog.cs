@@ -34,6 +34,13 @@ namespace SkiSafe
             return i == 0 || IsComplete(i - 1, profile);
         }
 
+        /// <summary>Scene of the lesson after <paramref name="lesson"/>, or null (last one, or the next is not built yet).</summary>
+        public static string NextScene(string lesson)
+        {
+            int i = System.Array.FindIndex(Spots, s => s.id == lesson);
+            return i >= 0 && i + 1 < Spots.Length && Spots[i + 1].Playable ? Spots[i + 1].scene : null;
+        }
+
         /// <summary>Unlock entry a grown-up's "skip this level" leaves (opens the next level, gives no stars).</summary>
         public static string SkippedKey(string lesson) => "skipped." + lesson;
 

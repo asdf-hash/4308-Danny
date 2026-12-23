@@ -135,6 +135,31 @@ namespace SkiSafe
             for (float t = 0; t < max && Coach != null && Coach.IsTalking; t += Time.unscaledDeltaTime) yield return null;
         }
 
+        Coroutine offer;
+
+        /// <summary>
+        /// Every action or choice is offered (highlight on, taps count) only once the instructor has said everything:
+        /// runs <paramref name="show"/> then, if the lesson is still being played. One offer at a time, a new one replaces it.
+        /// </summary>
+        protected void AfterTalk(Action show)
+        {
+            CancelOffer();
+            offer = StartCoroutine(Offer(show));
+        }
+
+        protected void CancelOffer()
+        {
+            if (offer != null) StopCoroutine(offer);
+            offer = null;
+        }
+
+        System.Collections.IEnumerator Offer(Action show)
+        {
+            yield return WaitForCoach(FinaleTalkMax);
+            offer = null;
+            if (Flow.Is(LessonPhase.Play)) show();
+        }
+
         /// <summary>Speaks the results "remember" text after whatever the instructor is saying (re-renders replace it).</summary>
         protected void SayRemember(string text)
         {
@@ -189,13 +214,21 @@ namespace SkiSafe
             return a;
         }
 
-        public void ExitToMap()
+        /// <summary>Scene of the lesson after this one, or null when it is not built yet (no Next Lesson button).</summary>
+        protected string NextScene => LessonCatalog.NextScene(LessonId);
+
+        public void ExitToMap() => Leave(SceneFlow.Map);
+
+        /// <summary>Results card: straight on to the next lesson (any finished run opens it).</summary>
+        public void GoToNextLesson() => Leave(NextScene ?? SceneFlow.Map);
+
+        void Leave(string scene)
         {
             if (Flow.Phase == LessonPhase.Exit) return;
             Coach?.StopTalking();
             if (Flow.Is(LessonPhase.Play) || Flow.Is(LessonPhase.Finale)) Log.Info("lesson." + LessonId, "left during " + Flow.Phase);
             Flow.Go(LessonPhase.Exit);
-            SceneFlow.ToMap();
+            SceneFlow.Go(scene);
         }
 
         protected void ShowCorner(bool on) { if (corner != null) corner.gameObject.SetActive(on); }

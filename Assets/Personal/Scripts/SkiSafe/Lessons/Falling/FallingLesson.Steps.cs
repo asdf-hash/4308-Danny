@@ -72,12 +72,15 @@ namespace SkiSafe
             worldHint.Reset();
             if (FallRules.UsesTiles(s, Tier)) { AskTiles(s); return; }
 
-            Spawn(run.Right);
-            foreach (var d in run.Decoys) Spawn(d);
-            awaitingTap = true;
-            var right = Find(run.Right);
-            if (FallRules.CueAtStart(s, Tier) && Coach != null && right != null) Coach.Cue(right.transform, FallRules.PromptKey(s, Tier));
-            else Say(FallRules.PromptKey(s, Tier));
+            Say(FallRules.PromptKey(s, Tier));
+            AfterTalk(() =>
+            {
+                Spawn(run.Right);
+                foreach (var d in run.Decoys) Spawn(d);
+                awaitingTap = true;
+                var right = Find(run.Right);
+                if (FallRules.CueAtStart(s, Tier) && Coach != null && right != null) Coach.Cue(right.transform);
+            });
         }
 
         /// <summary>A real choice: picture tiles of the kid in each pose.</summary>
@@ -256,6 +259,7 @@ namespace SkiSafe
 
         void ClearStep()
         {
+            CancelOffer();
             awaitingTap = false;
             foreach (var t in targets)
                 if (t != null) { Glow.Off(t.transform); if (!t.Keep) Destroy(t.gameObject); }   // loose skis stay

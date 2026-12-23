@@ -204,6 +204,8 @@ namespace SkiSafe.Tests
             Assert.AreEqual(LiftOffStep.Bar, Run(lesson).Step);
             yield return WaitFlag(lesson, "pastSign");
             yield return null;
+            yield return WaitAwait(lesson);   // "bar up now" is said first, then the bar is offered
+            Assert.IsFalse(Instructor.Current.IsTalking, "the bar is offered only after the line");
             Assert.IsNotNull(Instructor.Current.CueTarget, "Little: 'bar up now' with the bar cued");
             Assert.IsNotNull(lesson.lift.bars[0].GetComponent<Glow>(), "the bar glows once past the sign");
             Tap(lesson, LiftOffLesson.TapBar);
@@ -212,6 +214,7 @@ namespace SkiSafe.Tests
             Assert.AreEqual(LiftOffStep.Stand, Run(lesson).Step);
             yield return WaitFlag(lesson, "skisTouched");
             yield return null;
+            yield return WaitAwait(lesson);
             Assert.IsTrue(StandTargetShown(lesson), "Little: the kid glows with a ring under the skis when they touch");
             Assert.AreEqual((Transform)Field(lesson, "kid"), Instructor.Current.CueTarget, "Little: the instructor points at the kid");
             Assert.IsNull(GameObject.Find("Stand Button"), "no action button over the picture");

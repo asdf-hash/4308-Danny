@@ -195,6 +195,7 @@ namespace SkiSafe
             IsTalking = true;
             if (state == "idle") SetState("talk");
             if (afterAnother) yield return Wait(LineGap, null);
+            else if (Speech.IsSpeaking) yield return Wait(3f, () => Speech.IsSpeaking, 0f);   // a tapped gear name finishes first
             LineStarted?.Invoke(p.key);
 
             bool voiced = Speech.Say(text);

@@ -344,6 +344,10 @@ namespace SlopeSmart
             var br = Button(root, "Home", Loc.Get("ui.home"), Green, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
                 new Vector2(250, 50), new Vector2(430, 140), () => resRight?.Invoke(), UiIcons.Get(UiIcon.Home));
             resRightLabel = br.GetComponentInChildren<TMP_Text>();
+            var bn = Button(root, "Next Lesson", "", Green, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
+                new Vector2(350, 50), new Vector2(360, 140), () => resNext?.Invoke(), UiIcons.Get(UiIcon.Next));
+            resNextLabel = bn.GetComponentInChildren<TMP_Text>();
+            resRow = new[] { (RectTransform)bl.transform, (RectTransform)br.transform, (RectTransform)bn.transform };
         }
 
         // ───────────────────────────── public API ─────────────────────────────
@@ -357,8 +361,21 @@ namespace SlopeSmart
             dressRoot.SetActive(false);
         }
 
-        public void SetResultButtons(string leftLabel, Action left, string rightLabel, Action right)
+        Action resNext;
+        TMP_Text resNextLabel;
+        RectTransform[] resRow;
+
+        /// <summary>Results buttons; <paramref name="next"/> (the next lesson) null = two wide buttons.</summary>
+        public void SetResultButtons(string leftLabel, Action left, string rightLabel, Action right, string nextLabel = "", Action next = null)
         {
+            resNextLabel.text = nextLabel; resNext = next;
+            bool three = next != null;
+            resRow[2].gameObject.SetActive(three);
+            resRow[0].anchoredPosition = new Vector2(three ? -350 : -250, 50);
+            resRow[1].anchoredPosition = new Vector2(three ? -15 : 250, 50);
+            resRow[0].sizeDelta = new Vector2(three ? 340 : 430, 140);
+            resRow[1].sizeDelta = new Vector2(three ? 290 : 430, 140);
+            resRow[1].GetComponentInChildren<UiGloss>(true).Set(three ? Blue : Green);
             resLeftLabel.text = leftLabel; resLeft = left;
             resRightLabel.text = rightLabel; resRight = right;
         }

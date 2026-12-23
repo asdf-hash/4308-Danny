@@ -33,6 +33,8 @@ namespace SkiSafe
             public float side;             // tilt out: -1 left, +1 right
             public float spread;           // sideways offset in the hand (two poles in one hand)
             public Vector3 fromPos; public Quaternion fromRot;
+            public Transform fromBody;     // who is handing it over (null = same holder)
+            public float fromSide;         // side of the old holder it started on
             public Vector3 tip = DefaultTip;   // eased TipDir (changes of TipDir never snap the pole)
         }
 
@@ -99,6 +101,8 @@ namespace SkiSafe
             {
                 var p = poles[i];
                 p.fromPos = p.t.position; p.fromRot = p.t.rotation;
+                p.fromBody = p.body != body ? p.body : null;
+                if (p.fromBody != null) p.fromSide = Mathf.Sign(Vector3.Dot(p.fromPos - p.fromBody.position, p.fromBody.right));
                 p.hand = i == 0 ? handL : handR;
                 p.body = body;
                 p.spread = same ? (i == 0 ? -0.025f : 0.025f) : 0f;
@@ -128,9 +132,15 @@ namespace SkiSafe
                 Vector3 pos = p.hand.position + p.body.right * p.spread;
                 // clear of the legs from where the grip is NOW (it slides from the old holder to the new one), not from the destination
                 Vector3 gripNow = Vector3.Lerp(p.fromPos, pos, e);
-                down = ClearOfLegs(p, gripNow, down);
-                Quaternion rot = Quaternion.FromToRotation(Vector3.down, down);
-                p.t.SetPositionAndRotation(gripNow, Quaternion.Slerp(p.fromRot, rot, e));
+                float side = Mathf.Sign(Vector3.Dot(gripNow - p.body.position, p.body.right));
+                down = ClearOfLegs(p.body, side, gripNow, down);
+                Quaternion rot = Quaternion.Slerp(p.fromRot, Quaternion.FromToRotation(Vector3.down, down), e);
+                if (blend < 1f && p.fromBody != null)   // on its way: clear of the old holder's legs too
+                {
+                    Vector3 now = rot * Vector3.down;
+                    rot = Quaternion.FromToRotation(now, ClearOfLegs(p.fromBody, p.fromSide, gripNow, now)) * rot;
+                }
+                p.t.SetPositionAndRotation(gripNow, rot);
                 sum += p.t.position + p.t.rotation * Vector3.down * (Length * 0.4f);
             }
             Centre.position = sum * 0.5f;
@@ -141,14 +151,12 @@ namespace SkiSafe
         /// smallest angle that keeps the shaft <see cref="LegClearance"/> off the holder's thigh and shin bone lines.
         /// Continuous: the angle is searched (bisection), not stepped.
         /// </summary>
-        Vector3 ClearOfLegs(Pole p, Vector3 grip, Vector3 dir)
+        Vector3 ClearOfLegs(Transform body, float side, Vector3 grip, Vector3 dir)
         {
-            var bones = LegsOf(p.body);
+            var bones = LegsOf(body);
             if (bones == null) return dir;
-            float r = LegClearance * p.body.lossyScale.y;
-            float sideSign = Mathf.Sign(Vector3.Dot(grip - p.body.position, p.body.right));
-            if (sideSign == 0f) sideSign = p.side;
-            Vector3 outward = p.body.right * sideSign;
+            float r = LegClearance * body.lossyScale.y;
+            Vector3 outward = body.right * side;
             float Gap(Vector3 d)
             {
                 Vector3 a = grip + d * (0.12f * Length), b = grip + d * Length;   // the shaft below the hand

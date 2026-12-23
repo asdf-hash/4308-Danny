@@ -58,6 +58,7 @@ namespace SkiSafe
                 OnStart = () => Flow.Go(LessonPhase.Play),
                 OnRetry = () => Flow.Go(LessonPhase.Play),
                 OnMap = ExitToMap,
+                OnNext = NextScene != null ? GoToNextLesson : (System.Action)null,
             };
             BuildAudio();
             BuildDevPanel();

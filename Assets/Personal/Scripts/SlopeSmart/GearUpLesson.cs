@@ -253,7 +253,8 @@ namespace SlopeSmart
             bool little = resultLittle, newBest = resultNewBest;
             Color tc = stars == 3 ? new Color32(0x2f, 0xb8, 0x4f, 255) : stars == 2 ? new Color32(0x2f, 0x8f, 0xf0, 255) : new Color32(0xf0, 0x7a, 0x2a, 255);
             string remember = RememberText();
-            ui.SetResultButtons(Loc.Get("ui.try_again"), () => Flow.Go(LessonPhase.Play), Loc.Get("ui.map"), ExitToMap);
+            ui.SetResultButtons(Loc.Get("ui.try_again"), () => Flow.Go(LessonPhase.Play), Loc.Get("ui.map"), ExitToMap,
+                Loc.Get("ui.next_lesson"), NextScene != null ? GoToNextLesson : (System.Action)null);
             ui.ShowResults(stars, points, newBest, Loc.Get("gearup.result." + stars), tc, remember, !little);
             if (little || !ActiveProfile.TextOn) SayRemember(remember);
         }

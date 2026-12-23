@@ -88,13 +88,6 @@ namespace SkiSafe
             if (Coach != null) Coach.Cue(KidChair, LiftRules.SitNowKey);
         }
 
-        /// <summary>Big's sit prompt once the look-back line has been said (the chair is already coming).</summary>
-        IEnumerator SitPrompt()
-        {
-            yield return WaitTalk(4f);
-            if (awaitingTap && run != null && run.Step == LiftStep.Sit && !sitGo) Say(LiftRules.PromptKey(LiftStep.Sit, Tier));
-        }
-
         /// <summary>
         /// After a right SIT tap: moving chair = wait until it is <see cref="BoardSeconds"/>·v/2 from the legs, then
         /// carry both riders along with it, from 0 to its speed (smoothstep), which closes exactly that gap; then

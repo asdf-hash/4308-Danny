@@ -74,11 +74,12 @@ namespace SkiSafe
 
         /// <summary>
         /// Reads out something the kid tapped (an item name, ...) only when Read aloud is Everything. No subtitle:
-        /// the text is already on screen. Interrupts whatever was being read before.
+        /// the text is already on screen. Replaces the last tapped name, but never cuts the instructor off.
         /// </summary>
         public static bool ReadTapped(string text)
         {
             if (string.IsNullOrEmpty(text) || ActiveProfile.ReadAloud != ReadAloudMode.Everything) return false;
+            if (Instructor.Current != null && Instructor.Current.IsTalking) return false;
             Backend.Stop();
             bool voiced = Backend.Speak(text, Loc.Current, KidRate);
             Log.Info(Area, "read tapped " + LangInfo.Code(Loc.Current) + ": " + text + (voiced ? "" : " (no voice)"));

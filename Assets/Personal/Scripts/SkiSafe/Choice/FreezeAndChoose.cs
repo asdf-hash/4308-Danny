@@ -51,7 +51,6 @@ namespace SkiSafe
             highlights = hl;
             prevTimeScale = Time.timeScale;
             Time.timeScale = AgeTierRules.FreezeTimeScale(ActiveProfile.Tier);
-            if (highlights != null) foreach (var h in highlights) Glow.On(h);
             Build(questionKey);
             Log.State(Area, "off", "open " + round.Options.Count + " options, right=" + round.Right.id);
             DebugInfo.Set(Area + ".choices", string.Join(",", round.Options.ConvertAll(o => o.id)));
@@ -61,7 +60,29 @@ namespace SkiSafe
                 if (Instructor.Current != null) Instructor.Current.Say(questionKey);
                 else Speech.SayKey(questionKey);
             }
+            StartCoroutine(OfferAfterTalk());
         }
+
+        /// <summary>The options appear (and take picks) only once the instructor has finished talking.</summary>
+        IEnumerator OfferAfterTalk()
+        {
+            busy = true;
+            options.alpha = 0f;
+            options.blocksRaycasts = false;
+            for (float t = 0; t < MaxTalkWait && (Instructor.Current != null ? Instructor.Current.IsTalking : Speech.IsSpeaking); t += Time.unscaledDeltaTime) yield return null;
+            if (highlights != null) foreach (var h in highlights) Glow.On(h);
+            options.blocksRaycasts = true;
+            busy = false;
+            Log.Info(Area, "options shown");
+            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / 0.2f) { options.alpha = t; yield return null; }
+            options.alpha = 1f;
+        }
+
+        const float MaxTalkWait = 30f;
+        CanvasGroup options;
+
+        /// <summary>The options are on screen and can be picked (not waiting for the instructor).</summary>
+        public bool Ready => !busy;
 
         void Build(string questionKey)
         {
@@ -78,6 +99,7 @@ namespace SkiSafe
 
             // big square options between the subtitle bar and the question; UiTiles picks one row or 2×2 by space
             var area = UiKit.Rect(safe, "Options", new Vector2(0.03f, 0.15f), new Vector2(0.97f, 0.8f));
+            options = area.gameObject.AddComponent<CanvasGroup>();
             var tiles = area.gameObject.AddComponent<UiTiles>();
             tiles.MaxSize = n <= 2 ? 420 : 380;
             for (int i = 0; i < n; i++)

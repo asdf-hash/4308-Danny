@@ -196,6 +196,7 @@ lost.rule.meeting_spot.name,Go to our family meeting spot,Aller à notre point d
 lost.rule.meeting_spot,"Tell a grown-up in uniform, then go to your family's meeting spot and wait there.","Parle à un adulte en uniforme, puis va au point de rencontre de ta famille et attends là.",告诉穿制服的大人，然后去你们家的集合点等着。,needs ski-instructor review
 # ── shared UI (1c) ──
 ui.map,MAP,CARTE,地图,
+ui.next_lesson,NEXT LESSON,LEÇON SUIVANTE,下一课,results card button
 ui.grownups,Grown-ups,Adultes,家长,opens the parent gate
 ui.cancel,CANCEL,ANNULER,取消,
 ui.list_sep,", ",", ",、,separator between listed items

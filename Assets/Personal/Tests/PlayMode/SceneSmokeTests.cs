@@ -68,6 +68,8 @@ namespace SkiSafe.Tests
             var watch = PolishWatch.Begin("gear_up", "big");
             Flow(lesson).Go(LessonPhase.Play);
             yield return null;
+            Assert.IsFalse((bool)Field(lesson, "gearReady"), "no cards while the instructor is still talking");
+            yield return WaitGear(lesson);
             var items = GearItems();
             for (int i = 0; i < items.Length; i++)
                 if (Good(items[i]) || i == FirstBad(items))
@@ -91,14 +93,17 @@ namespace SkiSafe.Tests
             var watch = PolishWatch.Begin("gear_up", "little");
             Flow(lesson).Go(LessonPhase.Play);
             yield return null;
+            Assert.IsFalse((bool)Field(lesson, "gearReady"), "no cards while the instructor is still talking");
+            yield return WaitGear(lesson);
             var items = GearItems();
             for (int k = 0; k < GearUpRules.Pairs.Length; k++)
             {
                 var pair = GearUpRules.Pairs[k];
+                yield return WaitGear(lesson);
                 if (k == 0) Call(lesson, "HandleGearDrop", Index(items, pair.bad));   // one wrong pick
                 Call(lesson, "HandleGearDrop", Index(items, pair.good));
                 float t = 0;
-                while (t < 3f && (int)Field(lesson, "pairIndex") == k && Flow(lesson).Is(LessonPhase.Play)) { t += Time.unscaledDeltaTime; yield return null; }
+                while (t < 40f && (int)Field(lesson, "pairIndex") == k && Flow(lesson).Is(LessonPhase.Play)) { t += Time.unscaledDeltaTime; yield return null; }
             }
             yield return WaitFor(lesson, LessonPhase.Results, 15f);
             yield return AssertKidInResults(lesson, "dressSkier");
@@ -204,6 +209,14 @@ namespace SkiSafe.Tests
         {
             for (float t = 0; t < 1f; t += Time.unscaledDeltaTime) yield return null;
             w.Finish();
+        }
+
+        /// <summary>Until the gear cards are out (after the instructor's line).</summary>
+        static IEnumerator WaitGear(MonoBehaviour l)
+        {
+            for (float t = 0; t < 40f && !(bool)Field(l, "gearReady"); t += Time.unscaledDeltaTime) yield return null;
+            Assert.IsTrue((bool)Field(l, "gearReady"), "the gear cards never came out");
+            Assert.IsFalse(Instructor.Current.IsTalking, "cards only after the instructor's last line");
         }
 
         static bool SkisOn(MonoBehaviour l, bool right)

@@ -12,12 +12,13 @@ namespace SkiSafe
     /// </summary>
     public class LiftOffUi
     {
-        public System.Action OnStart, OnRetry, OnMap;
+        public System.Action OnStart, OnRetry, OnMap, OnNext;   // OnNext null = no next lesson yet
 
         readonly RectTransform titleCard, resultCard;
-        readonly TMP_Text title, hint, resultHead, remember, startLabel, retryLabel, mapLabel, rememberHead;
+        readonly TMP_Text title, hint, resultHead, remember, startLabel, rememberHead;
         readonly TMP_Text[] tips = new TMP_Text[3];
         readonly StarsDisplay stars;
+        readonly ResultButtons buttons;
 
         public LiftOffUi()
         {
@@ -43,12 +44,7 @@ namespace SkiSafe
             stars = StarsDisplay.Create(starRow);
             rememberHead = Label(resultCard, new Vector2(0.07f, 0.50f), new Vector2(0.93f, 0.59f), 36, UiTheme.InkSoft);
             remember = Label(resultCard, new Vector2(0.07f, 0.24f), new Vector2(0.93f, 0.50f), 42, UiKit.Ink);
-            var retry = UiKit.Rect(resultCard, "Retry", new Vector2(0.06f, 0.04f), new Vector2(0.48f, 0.20f));
-            UiKit.Button(retry, UiKit.Blue, "", 48, () => OnRetry?.Invoke(), UiIcon.Retry);
-            retryLabel = retry.GetComponentInChildren<TMP_Text>();
-            var map = UiKit.Rect(resultCard, "Map", new Vector2(0.52f, 0.04f), new Vector2(0.94f, 0.20f));
-            UiKit.Button(map, UiKit.Green, "", 48, () => OnMap?.Invoke(), UiIcon.Home);
-            mapLabel = map.GetComponentInChildren<TMP_Text>();
+            buttons = new ResultButtons(resultCard, () => OnRetry?.Invoke(), () => OnMap?.Invoke(), () => OnNext?.Invoke());
 
             HideAll();
         }
@@ -97,8 +93,7 @@ namespace SkiSafe
             resultHead.transform.parent.GetComponent<UiGloss>().Set(starCount == 3 ? UiKit.Green : starCount == 2 ? UiKit.Blue : UiKit.Orange);
             rememberHead.text = Loc.Get("ui.remember");
             remember.text = rememberText;
-            retryLabel.text = Loc.Get("ui.try_again");
-            mapLabel.text = Loc.Get("ui.map");
+            buttons.Show(OnNext != null);
             resultCard.gameObject.SetActive(true);
             stars.Show(starCount, animate);
         }

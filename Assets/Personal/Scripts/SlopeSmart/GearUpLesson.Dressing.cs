@@ -10,6 +10,8 @@ namespace SlopeSmart
         bool[] worn, tried;
         int wrongTries;
         bool doneArmed, finishing;
+        bool gearReady;   // the cards are out (only once the instructor has finished talking)
+        static readonly int[] NoCards = new int[0];
         // Little tier
         int pairIndex, pairsRightFirstTry;
         bool pairWrong;
@@ -48,9 +50,10 @@ namespace SlopeSmart
             var rack = GearUpRules.RackAtStart(Tier);
             var order = Shuffled(rack);
             world?.Activate();
-            world?.Show(order);
+            gearReady = false;
+            world?.Show(NoCards);
             ui.ShowDress(order, world != null);
-            ui.SetDoneVisible(!Little);
+            ui.SetDoneVisible(false);
 
             if (Little)
             {
@@ -65,7 +68,11 @@ namespace SlopeSmart
                 ui.SetWornCount(WornGoodCount());
                 Say("gearup.coach.intro.little", AskPair);
             }
-            else Say("gearup.coach.intro.big");
+            else
+            {
+                Say("gearup.coach.intro.big");
+                AfterTalk(() => { world?.Show(order); ui.SetDoneVisible(true); gearReady = true; });
+            }
         }
 
         static int[] Shuffled(System.Collections.Generic.List<string> ids)
@@ -86,7 +93,13 @@ namespace SlopeSmart
         {
             if (!Flow.Is(LessonPhase.Play) || pairIndex >= GearUpRules.Pairs.Length) return;
             Log.State("lesson.gearup.pair", pairIndex == 0 ? "-" : GearUpRules.Pairs[pairIndex - 1].good, GearUpRules.Pairs[pairIndex].good);
-            Say(GearUpRules.PairKey(GearUpRules.Pairs[pairIndex].good));
+            var p = GearUpRules.Pairs[pairIndex];
+            Say(GearUpRules.PairKey(p.good));
+            AfterTalk(() =>
+            {
+                world?.Show(Shuffled(new System.Collections.Generic.List<string> { p.good, p.bad }));
+                gearReady = true;
+            });
         }
 
         void ShowNextPair()
@@ -97,8 +110,8 @@ namespace SlopeSmart
             ui.CancelDrag();   // the old pair's cards go away, maybe under a finger
             Coach?.ClearCue();
             if (pairIndex >= GearUpRules.Pairs.Length) { EndDressing(); return; }
-            var p = GearUpRules.Pairs[pairIndex];
-            world?.Show(Shuffled(new System.Collections.Generic.List<string> { p.good, p.bad }));
+            gearReady = false;
+            world?.Show(NoCards);
             AskPair();
         }
 
@@ -133,7 +146,7 @@ namespace SlopeSmart
 
         void HandleGearDrop(int idx)
         {
-            if (!Flow.Is(LessonPhase.Play) || finishing || worn[idx] || tried[idx]) return;
+            if (!Flow.Is(LessonPhase.Play) || finishing || !gearReady || worn[idx] || tried[idx]) return;
             var item = GearItems.All[idx];
             var clip = item.good ? popClip : wrongClip;   // pop for gear that belongs, buzzer for red herrings
             if (clip != null) sfx.PlayOneShot(clip);
@@ -217,7 +230,7 @@ namespace SlopeSmart
 
         void TickPairs()
         {
-            if (nextPairAt > 0 && Time.unscaledTime >= nextPairAt && Flow.Is(LessonPhase.Play))
+            if (nextPairAt > 0 && Time.unscaledTime >= nextPairAt && !(Coach != null && Coach.IsTalking) && Flow.Is(LessonPhase.Play))
             {
                 nextPairAt = -1f;
                 ShowNextPair();

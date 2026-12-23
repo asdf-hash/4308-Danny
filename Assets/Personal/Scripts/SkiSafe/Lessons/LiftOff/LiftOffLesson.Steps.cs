@@ -59,22 +59,15 @@ namespace SkiSafe
             strongPending = false;
             Log.State("lesson." + LessonId + ".step", run.Index == 0 ? "intro" : LiftOffRules.Id(LiftOffRules.Steps(Tier)[run.Index - 1]), LiftOffRules.Id(s));
             DebugInfo.Set("lift_off.step", LiftOffRules.Id(s) + " (" + (run.Index + 1) + "/" + run.Count + ")");
-            switch (s)
+            bool now = s == LiftOffStep.Bar ? pastSign : s == LiftOffStep.Stand && skisTouched;   // its moment is already here: "now" is the whole line
+            if (!now || Tier == AgeTier.Big) Say(LiftOffRules.PromptKey(s, Tier));
+            AfterTalk(() =>
             {
-                case LiftOffStep.Bar:
-                    if (pastSign) OnSign();
-                    else Say(LiftOffRules.PromptKey(s, Tier));
-                    break;
-                case LiftOffStep.Stand:
-                    if (skisTouched) OnSkisTouch();
-                    else Say(LiftOffRules.PromptKey(s, Tier));
-                    break;
-                case LiftOffStep.Clear:
-                    SpawnClearSpots();
-                    Say(LiftOffRules.PromptKey(s, Tier));
-                    break;
-            }
-            awaitingTap = true;
+                awaitingTap = true;
+                if (s == LiftOffStep.Clear) SpawnClearSpots();
+                else if (s == LiftOffStep.Bar && pastSign) OnSign();
+                else if (s == LiftOffStep.Stand && skisTouched) OnSkisTouch();
+            });
         }
 
         Transform KidChair => lift != null && chair < lift.chairs.Length ? lift.chairs[chair] : null;
@@ -84,11 +77,16 @@ namespace SkiSafe
         void OnSign()
         {
             idle = 0;
-            Glow.On(KidBar);
             if (strongPending) { GiveStrongHint(LiftOffStep.Bar); return; }
-            if (Tier != AgeTier.Little) return;
-            if (Coach != null) Coach.Cue(KidBar, LiftOffRules.BarNowKey);
-            else Say(LiftOffRules.BarNowKey);
+            if (Tier != AgeTier.Little) { Glow.On(KidBar); return; }
+            awaitingTap = false;   // "bar up now" is said first, then the bar lights up and takes the tap
+            Say(LiftOffRules.BarNowKey);
+            AfterTalk(() =>
+            {
+                Glow.On(KidBar);
+                Coach?.Cue(KidBar);
+                awaitingTap = true;
+            });
         }
 
         /// <summary>
@@ -98,11 +96,16 @@ namespace SkiSafe
         void OnSkisTouch()
         {
             idle = 0;
-            ShowStandTarget();
             if (strongPending) { GiveStrongHint(LiftOffStep.Stand); return; }
-            if (Tier != AgeTier.Little) return;
-            if (Coach != null) Coach.Cue(kid, LiftOffRules.StandNowKey);
-            else Say(LiftOffRules.StandNowKey);
+            if (Tier != AgeTier.Little) { ShowStandTarget(); return; }
+            awaitingTap = false;
+            Say(LiftOffRules.StandNowKey);
+            AfterTalk(() =>
+            {
+                ShowStandTarget();
+                Coach?.Cue(kid);
+                awaitingTap = true;
+            });
         }
 
         FallTarget standRing;
@@ -210,6 +213,7 @@ namespace SkiSafe
 
         void ClearStep()
         {
+            CancelOffer();
             awaitingTap = false;
             Coach?.ClearCue();
             if (kid != null) HideStandTarget();

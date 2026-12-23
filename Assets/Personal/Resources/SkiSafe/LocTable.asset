@@ -753,6 +753,10 @@ MonoBehaviour:
     en: MAP
     fr: CARTE
     zh: "\u5730\u56FE"
+  - key: ui.next_lesson
+    en: NEXT LESSON
+    fr: "LE\xC7ON SUIVANTE"
+    zh: "\u4E0B\u4E00\u8BFE"
   - key: ui.grownups
     en: Grown-ups
     fr: Adultes

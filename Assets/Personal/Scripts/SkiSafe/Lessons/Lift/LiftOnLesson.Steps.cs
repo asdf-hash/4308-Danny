@@ -68,28 +68,30 @@ namespace SkiSafe
                 case LiftStep.Poles:
                     // Little: the instructor holds out both hands for the poles; the poles glow (a cue would stop the reach)
                     if (Coach != null && Coach.Gestures != null) Coach.Gestures.ReachOut(true);
-                    Highlight(poles.transform);
-                    Say(LiftRules.PromptKey(s, Tier));
-                    break;
-                case LiftStep.LookBack:
-                    // answered by tapping the kid's waiting chair in the world (it glows; Little: the instructor points at it)
-                    Highlight(KidChair);
-                    if (cue && Coach != null) Coach.Cue(KidChair, LiftRules.PromptKey(s, Tier));
-                    else Say(LiftRules.PromptKey(s, Tier));
-                    break;
-                case LiftStep.Sit:   // sit = tap the chair (no button: it covered the subtitles); it glows, the timing is the kid's
-                    Highlight(KidChair);
-                    if (chairAtLegs && Tier == AgeTier.Little) OnChairAtLegs();   // already stopped at the legs: straight to "sit now"
-                    else if (sitWindow && Tier == AgeTier.Little) OnSitWindow();
-                    else StartCoroutine(SitPrompt());
-                    break;
-                case LiftStep.Bar:
-                    Highlight(KidBar, BarGlow);
-                    if (cue && Coach != null) Coach.Cue(KidBar, LiftRules.PromptKey(s, Tier));
-                    else Say(LiftRules.PromptKey(s, Tier));
                     break;
             }
-            awaitingTap = true;
+            Say(LiftRules.PromptKey(s, Tier));
+            AfterTalk(() =>
+            {
+                switch (s)
+                {
+                    case LiftStep.Poles: Highlight(poles.transform); break;
+                    case LiftStep.LookBack:
+                        // answered by tapping the kid's waiting chair in the world (it glows; Little: the instructor points at it)
+                        Highlight(KidChair);
+                        if (cue && Coach != null) Coach.Cue(KidChair);
+                        break;
+                    case LiftStep.Sit:   // sit = tap the chair (no button: it covered the subtitles); it glows, the timing is the kid's
+                        Highlight(KidChair);
+                        StartCoroutine(Approach());   // the chair starts only now, so the timing is never talked over
+                        break;
+                    case LiftStep.Bar:
+                        Highlight(KidBar, BarGlow);
+                        if (cue && Coach != null) Coach.Cue(KidBar);
+                        break;
+                }
+                awaitingTap = true;
+            });
         }
 
         Transform KidChair => lift != null && chair < lift.chairs.Length ? lift.chairs[chair] : null;
@@ -252,11 +254,8 @@ namespace SkiSafe
                     camMode = CamMode.LookBack;
                     pose?.Play(new[] { new SkierPose.Key(LiftPoses.LookBack, 0.7f) });
                     Sfx(sheaveClip, 0.6f);   // the chair rattles round the bull wheel
-                    StartCoroutine(Approach());
                     yield return new WaitForSecondsRealtime(1.2f);
-                    run.Advance();   // the chair is coming: no waiting for the line to end
-                    BeginStep();
-                    yield break;
+                    break;
                 case LiftStep.Sit:
                     sitGo = true;
                     Say(LiftRules.GoodKey(s, Tier));
@@ -317,6 +316,7 @@ namespace SkiSafe
 
         void ClearStep()
         {
+            CancelOffer();
             awaitingTap = false;
             Coach?.ClearCue();
             Highlight(null);

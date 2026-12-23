@@ -60,6 +60,9 @@ namespace SkiSafe.Tests
             Assert.IsNotNull(FreezeAndChoose.Active, "Big poles step is a freeze-and-choose");
             Assert.AreEqual(LiftStep.Poles, Run(lesson).Step);
             Assert.AreEqual(4, FreezeAndChoose.Active.Round.Options.Count);
+            Assert.IsTrue(!Instructor.Current.IsTalking || !FreezeAndChoose.Active.Ready, "no options while the instructor talks");
+            yield return WaitPanelFree();
+            Assert.IsFalse(Instructor.Current.IsTalking, "options only after the instructor's last line");
             Pick(FreezeAndChoose.Active.Round.Right);
 
             // line step: the red line is tappable at once; tapping before the chair in front has passed is wrong
@@ -119,6 +122,7 @@ namespace SkiSafe.Tests
             yield return new WaitForSecondsRealtime(0.4f);
             Assert.AreEqual(0f, lift.Speed, 1e-4f, "the lift pauses while the choice is up");
             Assert.AreEqual(4, FreezeAndChoose.Active.Round.Options.Count);
+            yield return WaitPanelFree();
             foreach (var o in FreezeAndChoose.Active.Round.Options)
                 if (o.id == LiftRules.BarEarly) { Pick(o); break; }                  // wrong pick: bar before the warning
             t = 0;
