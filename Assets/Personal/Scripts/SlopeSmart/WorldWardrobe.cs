@@ -80,11 +80,11 @@ namespace SlopeSmart
             col.size = new Vector3(1f, 1f, 0.15f);
 
             // small name tag under the item
-            // TextMesh Pro (Chinese via the CJK fallback); same size as the old TextMesh (64 × 0.018 → 0.115 line)
-            var tm = SkiSafe.UiText.World(go.transform, item.Name, 0.08f, new Color(1f, 0.96f, 0.88f), new Vector2(0.5f, 1f));
+            // TextMesh Pro (Chinese via the CJK fallback); large enough to read on a phone
+            var tm = SkiSafe.UiText.World(go.transform, item.Name, 0.125f, new Color(1f, 0.96f, 0.88f), new Vector2(0.5f, 1f));
             tm.gameObject.name = "Tag";
             // on the front edge of the shelf board: TMP respects depth (the old TextMesh drew through the board)
-            tm.transform.localPosition = new Vector3(0, -0.52f, -0.75f);
+            tm.transform.localPosition = new Vector3(0, -0.52f, -1.3f);
 
             var tile = go.AddComponent<GearTile>();
             tile.index = idx;
@@ -101,6 +101,7 @@ namespace SlopeSmart
         {
             foreach (var c in cards) c.go.SetActive(false);   // items not in 'order' stay off the racks (Little tier pairs)
             var used = new int[4];
+            var at = new Slot[cards.Length];
             foreach (int idx in order)
             {
                 var c = cards[idx];
@@ -109,9 +110,17 @@ namespace SlopeSmart
                 var list = rows[row];
                 c.go.SetActive(list.Count > 0);
                 if (list.Count == 0) continue;
-                var slot = list[Mathf.Min(used[row]++, list.Count - 1)];
+                at[idx] = list[Mathf.Min(used[row]++, list.Count - 1)];
+                c.go.transform.localScale = Vector3.one * (at[idx].hang ? HangHeight : StandHeight);
+            }
+            PutBeside(at, "Neck Warmer", "Scarf");
+            foreach (int idx in order)
+            {
+                var c = cards[idx];
+                var it = GearItems.All[idx];
+                var slot = at[idx];
+                if (slot == null) continue;
                 float h = slot.hang ? HangHeight : StandHeight;
-                c.go.transform.localScale = Vector3.one * h;
                 // stand on the shelf / hang below the hook
                 c.home = slot.t.position + Vector3.up * (slot.hang ? -h * 0.5f : h * 0.5f + 0.01f);
                 c.go.transform.position = c.home;
@@ -124,6 +133,20 @@ namespace SlopeSmart
                 c.tile.locked = false;
                 SetVisible(c, true);
             }
+        }
+
+        /// <summary>Moves <paramref name="item"/> to the slot next to <paramref name="other"/> on the same shelf; whatever stood there takes the old slot.</summary>
+        void PutBeside(Slot[] at, string item, string other)
+        {
+            int a = System.Array.FindIndex(GearItems.All, g => g.label == item), b = System.Array.FindIndex(GearItems.All, g => g.label == other);
+            if (a < 0 || b < 0 || at[a] == null || at[b] == null) return;
+            var row = rows[GearItems.RowOf(GearItems.All[b])];
+            int k = row.IndexOf(at[b]) ^ 1;   // slots come in pairs per shelf: 0|1, 2|3
+            if (k >= row.Count) return;
+            var target = row[k];
+            int there = System.Array.IndexOf(at, target);
+            if (there >= 0) at[there] = at[a];
+            at[a] = target;
         }
 
         static void SetVisible(Card c, bool on)

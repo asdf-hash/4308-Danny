@@ -175,7 +175,7 @@ namespace SkiSafe.Tests
             Assert.AreEqual(0f, FallSkiPlace.For(FallRules.FirstAcross).yaw, "across the hill, like the kid's skis");
             Assert.AreEqual(90f, Mathf.Abs(FallSkiPlace.For(FallRules.LooseDownhill).yaw));
             // the boot waits out of the way of its ski, and a step-in ends with that foot back in place
-            Assert.Greater(FallSkiPoses.BootAside.magnitude, 0.2f);
+            Assert.Greater(FallSkiPoses.BootAside.magnitude, 0.15f);
             var keys = FallSkiPoses.StepIn(false, FallSkiPoses.StandOneSki);
             Assert.Greater(keys[0].pose.footL.y, 0.1f, "the boot lifts");
             Assert.AreEqual(Vector3.zero, keys[keys.Length - 1].pose.footL, "heel down = in place");

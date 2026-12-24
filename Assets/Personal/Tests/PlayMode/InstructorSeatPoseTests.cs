@@ -7,7 +7,7 @@ using UnityEngine.TestTools;
 namespace SkiSafe.Tests
 {
     /// <summary>
-    /// The instructor (skier_2 × 1.45) seated on a dummy chair with the real <see cref="LiftChairGeo"/> numbers: lesson 3's
+    /// The instructor (× 1.45) seated on a dummy chair with the real <see cref="LiftChairGeo"/> numbers: lesson 3's
     /// root (on the snow at the load line) and lesson 4's riding root (<see cref="LiftChairGeo.InstructorRootLocal"/>),
     /// then standing up onto a root pitched 20° nose-down (lesson 4's unload ramp). Measures bones after the rig solved
     /// (late LateUpdate probe) and checks: knees in front of the hips and bent forward (not back or inward), ankles
@@ -41,13 +41,10 @@ namespace SkiSafe.Tests
 
         Instructor Spawn(out Transform chair)
         {
-// editor only (play-mode tests run in the editor): AssetDatabase by reflection, so the assembly needs no UnityEditor reference
-            var adb = System.Type.GetType("UnityEditor.AssetDatabase, UnityEditor.CoreModule") ?? System.Type.GetType("UnityEditor.AssetDatabase, UnityEditor");
-            var load = adb?.GetMethod("LoadAssetAtPath", new[] { typeof(string), typeof(System.Type) });
-            var prefab = load?.Invoke(null, new object[] { "Assets/Imported/Ski - Props for Winter Runner/models/prefab/skier_2.prefab", typeof(GameObject) }) as GameObject;
-            Assert.IsNotNull(prefab, "skier_2 prefab");
+            var prefab = Resources.Load<GameObject>(KidModels.Coach);
+            Assert.IsNotNull(prefab, "instructor prefab");
             chair = new GameObject("Dummy Chair").transform;
-            chair.position = new Vector3(0, 3.2f, 0);   // grip 3.2 m above the snow: root −3.2 chair-local = on the snow
+            chair.position = new Vector3(0, LiftTopGeo.CableY, 0);   // grip above the snow: root −CableY chair-local = on the snow
             trash.Add(chair.gameObject);
             var spot = new GameObject("Spot").transform;
             spot.position = new Vector3(-1.01f, 0, 0.37f);
@@ -213,7 +210,7 @@ namespace SkiSafe.Tests
             Vector3 standHipsOverAnkles = root.InverseTransformPoint(s.hips) - root.InverseTransformPoint((s.ankleL + s.ankleR) * 0.5f);
 
             // lesson 3: root on the snow at the load line, slid in to the seat x
-            yield return Seat(c, chair, new Vector3(LiftChairGeo.CoachSeatX, -3.2f, LiftChairGeo.InstructorRootLocal(Scale).z));
+            yield return Seat(c, chair, new Vector3(LiftChairGeo.CoachSeatX, -LiftTopGeo.CableY, LiftChairGeo.InstructorRootLocal(Scale).z));
             yield return Settle(probe, x => s = x, root);
             LogSnap("lesson3", root, chair, s);
             LogFootrest(root, chair, s);
@@ -241,8 +238,8 @@ namespace SkiSafe.Tests
                 float f = Mathf.Min(KneeOff(root, x.legL, x.kneeL, x.ankleL, -1).z, KneeOff(root, x.legR, x.kneeR, x.ankleR, 1).z);
                 if (f < worstFwd) { worstFwd = f; worst = x; worstRot = root.rotation; }
             };
-            float t0 = Time.unscaledTime;
-            while (Time.unscaledTime - t0 < 1.2f) yield return null;
+            float t0 = GameClock.Time;
+            while (GameClock.Time - t0 < 1.2f) yield return null;
             probe.Sample = null;
             // measure the worst frame in the root frame it was taken in (the root pitches during the blend)
             Quaternion endRot = root.rotation;

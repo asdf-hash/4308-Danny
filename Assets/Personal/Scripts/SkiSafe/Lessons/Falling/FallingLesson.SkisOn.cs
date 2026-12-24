@@ -5,7 +5,7 @@ namespace SkiSafe
 {
     /// <summary>
     /// Lesson 2's "a ski came off" part: in the fall the uphill (left) ski pops off (Big: both), hidden on the kid
-    /// (<see cref="SkiSet"/>) and replaced by a placeholder loose ski that slides down the hill a little. After the
+    /// (<see cref="SkiSet"/>) and replaced by a loose copy of it that slides down the hill a little. After the
     /// push-up the kid stands on the downhill ski (Big: in boots); a right tile answer moves the loose ski to its
     /// place (across the hill, under the downhill foot first / above you); the step-in step glows that ski, and the
     /// tap plays lift, toe in, heel down, the binding click, and the ski is back on the foot.
@@ -43,7 +43,7 @@ namespace SkiSafe
 
         FallTarget MakeLoose(bool right)
         {
-            var t = FallTarget.Ski(right ? "R" : "L", c => FlatMat(c, 0.3f));
+            var t = FallTarget.Ski(right ? "R" : "L", skiSet, right);
             FallSkiPlace.OnFoot(right).World(kid, out var p, out var r);
             t.transform.SetPositionAndRotation(p, r);
             return t;
@@ -55,7 +55,7 @@ namespace SkiSafe
             if (ski == null) yield break;
             Vector3 a = ski.transform.position;
             Quaternion ra = ski.transform.rotation;
-            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / seconds)
+            for (float t = 0; t < 1f; t += GameClock.DeltaTime / seconds)
             {
                 place.World(kid, out var b, out var rb);   // the kid may move meanwhile (the swing)
                 float e = Mathf.SmoothStep(0, 1, t);
@@ -99,9 +99,9 @@ namespace SkiSafe
             var before = right ? FallSkiPoses.StandBoots : FallSkiPoses.StandOneSki;
             bool done = false;
             pose?.Play(FallSkiPoses.KnockBoot(right, before), () => done = true);
-            yield return new WaitForSecondsRealtime(0.25f);
+            yield return GameClock.Wait(0.25f);
             Sfx(snowStepClip, 0.3f, 1.3f);
-            yield return new WaitForSecondsRealtime(0.37f);
+            yield return GameClock.Wait(0.37f);
             Sfx(snowStepClip, 0.3f, 1.4f);
             while (pose != null && !done) yield return null;
         }

@@ -366,7 +366,7 @@ public static class LiftModels
         m.subMeshCount = 2;
         for (int k = 0; k < 2; k++) m.SetTriangles(src.GetTriangles(k), k);
         m.RecalculateBounds();
-        Check("bar half width", m.GetSubMesh(0).bounds.extents.x, LiftChairGeo.BarHalfWidth + 0.078f);   // + the hinge bolts
+        Check("bar half width", m.GetSubMesh(0).bounds.extents.x, LiftChairGeo.BarHalfWidth + 0.15f + 0.033f);   // + FLARE in make_safety_bar.py, half a beam
         return SaveMesh(m, OutDir + "/Safety Bar.asset");
     }
 

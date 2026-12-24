@@ -30,7 +30,7 @@ namespace SkiSafe
 
         void Awake()
         {
-            Application.targetFrameRate = 60;
+            GameClock.CapFrameRate(60);
             cam = Camera.main;
             var store = ProfileStore.Default;
             if (store.Active != null) Loc.Current = store.Active.Lang;
@@ -169,15 +169,15 @@ namespace SkiSafe
 
         IEnumerator Leave()
         {
-            yield return new WaitForSecondsRealtime(0.6f);   // let Pip cheer
+            yield return GameClock.Wait(0.6f);   // let Pip cheer
             SceneFlow.Go(SceneFlow.Map);
         }
 
         void Update()
         {
-            if (Time.unscaledTime >= pollAt)
+            if (GameClock.Time >= pollAt)
             {
-                pollAt = Time.unscaledTime + 0.5f;
+                pollAt = GameClock.Time + 0.5f;
                 MotionPermission.Poll();
                 if (account != null) account.gameObject.SetActive(ParentLock.CloudAvailable);   // the backend may turn out to be missing
             }

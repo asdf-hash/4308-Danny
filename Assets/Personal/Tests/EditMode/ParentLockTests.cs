@@ -13,6 +13,7 @@ namespace SkiSafe.Tests
             public void CreateAccount(string e, string p, System.Action<bool, string> d) { }
             public void SendPasswordReset(string e, System.Action<bool, string> d) { }
             public void SignOut() { }
+            public void DeleteAccount(string p, System.Action<bool, string> d) { }
             public void Upload(string c, System.Action<bool, string> d) { }
             public void Download(System.Action<bool, string> d) { }
         }

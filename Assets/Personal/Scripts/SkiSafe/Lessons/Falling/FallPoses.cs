@@ -22,11 +22,11 @@ namespace SkiSafe
         /// <summary>Halfway down: leaning left, left hand reaching for the snow.</summary>
         public static readonly SkierPose Tip = new SkierPose
         {
-            hips = new Vector3(-0.10f, -0.22f, -0.18f),
+            hips = new Vector3(-0.08f, -0.19f, -0.12f),
             hipsTilt = new Vector3(-6f, 0, 10f),
             spineTilt = new Vector3(-4f, 0, 0),
-            handL = new Vector3(-0.45f, 0.25f, -0.25f), handLWeight = 0.6f,
-            handR = new Vector3(0.32f, 0.40f, -0.05f), handRWeight = 0.6f,   // out of the knees' way
+            handL = new Vector3(-0.50f, 0.28f, -0.18f), handLWeight = 0.8f,
+            handR = new Vector3(0.52f, 0.56f, -0.04f), handRWeight = 0.8f,   // out of the knees' way
             kneeUp = 0.4f,
         };
 
@@ -37,13 +37,13 @@ namespace SkiSafe
         /// </summary>
         public static readonly SkierPose Sit = new SkierPose
         {
-            hips = new Vector3(-0.20f, -0.47f, -0.40f),
+            hips = new Vector3(-0.15f, -0.42f, -0.28f),
             hipsTilt = new Vector3(-15f, 0, 6f),
             spineTilt = new Vector3(-12f, 0, -2f),
-            handL = new Vector3(-0.45f, 0.08f, -0.45f), handLWeight = 1f,
+            handL = new Vector3(-0.56f, 0.10f, -0.34f), handLWeight = 1f,
             // right hand rests on the snow by the right hip: the bind pole grip reached forward through the knees,
             // and reaching back from there for the push swung the arm through the body
-            handR = new Vector3(0.22f, 0.08f, -0.50f), handRWeight = 1f,
+            handR = new Vector3(0.32f, 0.12f, -0.32f), handRWeight = 1f,
             kneeUp = 0.85f,
         };
 
@@ -56,20 +56,20 @@ namespace SkiSafe
         {
             hips = Sit.hips,
             hipsTilt = new Vector3(-5f, 0, 8f),
-            spineTilt = new Vector3(8f, 0, 6f),
-            handL = new Vector3(-0.48f, 0.06f, -0.55f), handLWeight = 1f,
-            handR = new Vector3(0.12f, 0.06f, -0.62f), handRWeight = 1f,
+            spineTilt = new Vector3(8f, 0, 0f),
+            handL = new Vector3(-0.58f, 0.08f, -0.40f), handLWeight = 1f,
+            handR = new Vector3(0.52f, 0.08f, -0.48f), handRWeight = 1f,
             kneeUp = 0.85f,
         };
 
         /// <summary>Halfway up: hips lifting over the skis, hands still pushing.</summary>
         public static readonly SkierPose PushMid = new SkierPose
         {
-            hips = new Vector3(-0.10f, -0.26f, -0.15f),
-            hipsTilt = new Vector3(10f, 0, 10f),
-            spineTilt = new Vector3(10f, 0, 8f),
+            hips = new Vector3(-0.08f, -0.23f, -0.10f),
+            hipsTilt = new Vector3(10f, 0, 8f),
+            spineTilt = new Vector3(10f, 0, 2f),
             handL = PushHands.handL, handLWeight = 1f,
-            handR = PushHands.handR, handRWeight = 1f,
+            handR = new Vector3(0.65f, 0.52f, -0.16f), handRWeight = 1f,
             kneeUp = 0.4f,
         };
 
@@ -79,15 +79,16 @@ namespace SkiSafe
         /// </summary>
         public static readonly SkierPose Stand = new SkierPose
         {
-            hips = new Vector3(0, 0.07f, -0.03f),
-            hipsTilt = new Vector3(-8f, 0, 0),
-            spineTilt = new Vector3(-14f, 0, 0),
-            // relaxed arms hanging at the sides (the bind arms grip poles the kid doesn't have here)
-            // relaxed bent arms: hands in front of the hips, elbows back (SkierPoseRig aims hanging elbows backward).
-            // The shoulder sits at about (±0.13, 1.07, 0.06) here; these targets are ~85% of the arm's reach away, so
-            // the elbow visibly bends (a target out of reach gives a straight arm and the elbow aim does nothing)
-            handL = new Vector3(-0.22f, 0.64f, 0.24f), handLWeight = 1f,
-            handR = new Vector3(0.22f, 0.64f, 0.24f), handRWeight = 1f,
+            // hips back over the boots, knees soft, chest a touch forward: with hips forward the kid looked
+            // like it was leaning back, belly out
+            hips = new Vector3(0, -0.05f, -0.09f),
+            hipsTilt = new Vector3(2f, 0, 0),
+            spineTilt = new Vector3(4f, 0, 0),
+            head = new Vector3(3f, 0, 0),
+            // relaxed bent arms: hands beside the hips, clear of the puffy jacket, elbows soft (the shoulder sits at about
+            // (±0.13, 0.97, 0) and the arm is short, so these targets are ~85% of its reach away)
+            handL = new Vector3(-0.31f, 0.70f, 0.16f), handLWeight = 1f,
+            handR = new Vector3(0.31f, 0.70f, 0.16f), handRWeight = 1f,
         };
 
         public static readonly SkierPose.Key[] TipAndSit =

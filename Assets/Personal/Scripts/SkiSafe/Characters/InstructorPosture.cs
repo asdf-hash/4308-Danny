@@ -30,6 +30,9 @@ namespace SkiSafe
         Transform hips, spine, body;
         Vector3 hipsRestPos;
         Quaternion hipsRestRot, spineRestRot;
+        Transform head;
+        Quaternion spineFrame, headFrame;   // rest rotations in the character's space (body thickness is measured there)
+        BodyShape shape;                    // our own model; null = unknown body, hands go where they are told
         float raise;
         Leg legL, legR;
 
@@ -55,6 +58,10 @@ namespace SkiSafe
             p.hips = hips; p.spine = spine;
             p.hipsRestPos = hips.localPosition; p.hipsRestRot = hips.localRotation;
             p.spineRestRot = spine.localRotation;
+            p.head = InstructorArmIK.FindDeep(root, "head");
+            p.spineFrame = Quaternion.Inverse(character.rotation) * spine.rotation;
+            if (p.head != null) p.headFrame = Quaternion.Inverse(character.rotation) * p.head.rotation;
+            if (character.GetComponent<KidLife>() != null) p.shape = BodyShape.Coach;
 
             var rigGo = new GameObject("Posture Rig");
             rigGo.transform.SetParent(root, false);
@@ -140,5 +147,23 @@ namespace SkiSafe
             lg.target.position = ankle;
             lg.hint.position = KneeHint(lg, ankle);
         }
+
+        /// <summary>A wrist goal (world) moved out of the own thighs, torso and head; the mitt reaches on from it along <paramref name="fingers"/>.</summary>
+        public Vector3 ClearOfBody(Vector3 wrist, Vector3 fingers)
+        {
+            if (shape == null) return wrist;
+            float s = body.lossyScale.y;
+            foreach (bool right in Sides)
+            {
+                var lg = right ? legR : legL;
+                if (lg == null) continue;
+                Vector3 hip = lg.root.position / s, knee = Knee(lg) / s;
+                Vector3 w = shape.OffThigh(wrist / s, hip, knee), middle = w + fingers.normalized * 0.09f;
+                wrist = (w + shape.OffThigh(middle, hip, knee) - middle) * s;
+            }
+            wrist = BodyShape.Out(wrist, spine, spineFrame, s, shape.OutOfTorso);
+            return head != null ? BodyShape.Out(wrist, head, headFrame, s, shape.OutOfHead) : wrist;
+        }
+        static readonly bool[] Sides = { true, false };
     }
 }

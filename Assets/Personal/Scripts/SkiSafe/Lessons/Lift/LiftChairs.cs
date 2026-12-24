@@ -70,7 +70,7 @@ namespace SkiSafe
 
         void Update()
         {
-            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            float dt = Mathf.Min(GameClock.DeltaTime, 0.05f);
             if (Speed != 0f) Phase = Path.Wrap(Phase + Speed * dt);
             Pose();
         }

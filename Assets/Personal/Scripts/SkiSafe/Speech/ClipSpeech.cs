@@ -10,6 +10,7 @@ namespace SkiSafe
     {
         readonly ISpeech inner;
         AudioSource source;
+        MouthTrack mouth;
 
         public ClipSpeech(ISpeech inner) { this.inner = inner; }
 
@@ -18,10 +19,14 @@ namespace SkiSafe
         public bool IsReady => true;
         public bool IsSpeaking => (source != null && source.isPlaying) || inner.IsSpeaking;
         public bool HasVoice(Lang lang) => true;
+        /// <summary>The mouth shape for the clip's sound right now; null when no clip with a mouth track is playing.</summary>
+        public InstructorMouth.Shape? Mouth => mouth != null && source != null && source.isPlaying ? mouth.At(source.time) : (InstructorMouth.Shape?)null;
 
         public bool Speak(string text, Lang lang, float rate)
         {
-            var clip = Application.isPlaying ? VoiceClips.Find(text, lang) : null;
+            var from = lang;
+            var clip = Application.isPlaying ? VoiceClips.Find(text, lang, out from) : null;
+            mouth = clip != null ? MouthTrack.Find(clip.name, from) : null;
             if (clip != null && Source() != null)
             {
                 inner.Stop();

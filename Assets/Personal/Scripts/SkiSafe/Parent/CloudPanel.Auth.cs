@@ -75,8 +75,8 @@ namespace SkiSafe
             }
         }
 
-        /// <summary>Label on the left, white text box on the right (stopping short of the right edge by <paramref name="spare"/>).</summary>
-        InputField Field(RectTransform row, string label, InputField.ContentType type, float spare)
+        /// <summary>Label on the left, white text box on the right (stopping short of the right edge by <paramref name="spare"/>). Enter submits the form unless told not to.</summary>
+        InputField Field(RectTransform row, string label, InputField.ContentType type, float spare, bool enterSubmits = true)
         {
             UiKit.Text(UiKit.Rect(row, "Label", Vector2.zero, new Vector2(0.27f, 1)), label, 34, UiKit.Ink, TextAnchor.MiddleLeft);
             var rt = UiKit.Rect(row, "Box", new Vector2(0.29f, 0), new Vector2(1 - spare, 1));
@@ -91,7 +91,7 @@ namespace SkiSafe
             f.textComponent = txt;
             f.contentType = type;
             f.lineType = InputField.LineType.SingleLine;
-            f.onSubmit.AddListener(_ => Submit());   // Enter key
+            if (enterSubmits) f.onSubmit.AddListener(_ => Submit());   // Enter key
             return f;
         }
 

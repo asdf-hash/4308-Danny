@@ -38,8 +38,8 @@ namespace SkiSafe
                 spineTilt = new Vector3(16f, 0, 0),
                 // hands push off the knees, in front of the shoulders (a target behind them flipped the arm's
                 // push-out and swung the hands round the side and back, then forward again for the glide)
-                handL = new Vector3(-0.17f, thigh + 0.04f, 0.3f), handLWeight = 1f,
-                handR = new Vector3(0.17f, thigh + 0.04f, 0.3f), handRWeight = 1f,
+                handL = new Vector3(-0.31f, thigh + 0.06f, 0.26f), handLWeight = 1f,
+                handR = new Vector3(0.31f, thigh + 0.06f, 0.26f), handRWeight = 1f,
                 kneeUp = 0.1f,
             };
         }
@@ -47,22 +47,23 @@ namespace SkiSafe
         /// <summary>Gliding down the ramp: knees soft, skis flat, hands forward and a little out for balance.</summary>
         public static readonly SkierPose Glide = new SkierPose
         {
-            hips = new Vector3(0, 0.02f, -0.03f),
-            hipsTilt = new Vector3(-4f, 0, 0),
-            spineTilt = new Vector3(-8f, 0, 0),
-            handL = new Vector3(-0.26f, 0.66f, 0.26f), handLWeight = 1f,
-            handR = new Vector3(0.26f, 0.66f, 0.26f), handRWeight = 1f,
+            hips = new Vector3(0, -0.03f, -0.09f),
+            hipsTilt = new Vector3(2f, 0, 0),
+            spineTilt = new Vector3(4f, 0, 0),
+            head = new Vector3(3f, 0, 0),
+            handL = new Vector3(-0.37f, 0.72f, 0.20f), handLWeight = 1f,
+            handR = new Vector3(0.37f, 0.72f, 0.20f), handRWeight = 1f,
         };
 
         /// <summary>Turning right, away from the ramp: leaning into the turn, looking where they go.</summary>
         public static readonly SkierPose TurnRight = new SkierPose
         {
-            hips = new Vector3(0, 0.01f, -0.03f),
-            hipsTilt = new Vector3(-4f, 4f, -6f),
-            spineTilt = new Vector3(-8f, 6f, -3f),
-            head = new Vector3(0, 18f, 0),
-            handL = new Vector3(-0.24f, 0.70f, 0.28f), handLWeight = 1f,
-            handR = new Vector3(0.30f, 0.62f, 0.18f), handRWeight = 1f,
+            hips = new Vector3(0, -0.04f, -0.09f),
+            hipsTilt = new Vector3(2f, 4f, -6f),
+            spineTilt = new Vector3(3f, 6f, -3f),
+            head = new Vector3(3f, 18f, 0),
+            handL = new Vector3(-0.35f, 0.76f, 0.22f), handLWeight = 1f,
+            handR = new Vector3(0.39f, 0.70f, 0.12f), handRWeight = 1f,
         };
 
         /// <summary>Standing clear at the side, resting (Falling's relaxed stand).</summary>

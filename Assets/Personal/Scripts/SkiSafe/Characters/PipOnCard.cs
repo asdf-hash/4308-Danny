@@ -49,6 +49,7 @@ namespace SkiSafe
 
         public Camera cam;                       // the lesson camera
         public float reach = TopReach;           // headroom above his feet, in Pip heights (TitleReach on title screens)
+        public bool beside;                      // stand to the right of the card instead of on it
         RectTransform card;
         Camera overlay;
         int[] layers;                            // Pip's renderers' layers before the stage
@@ -57,12 +58,13 @@ namespace SkiSafe
         Vector3 worldPos; float worldYaw, worldScale;   // where Pip stood in the world before the stage
         readonly Vector3[] corners = new Vector3[4];
 
-        public static PipOnCard Attach(Transform pip, Camera cam, float reach = TopReach)
+        public static PipOnCard Attach(Transform pip, Camera cam, float reach = TopReach, bool beside = false)
         {
             var c = pip.GetComponent<PipOnCard>();
             if (c == null) c = pip.gameObject.AddComponent<PipOnCard>();
             c.cam = cam;
             c.reach = reach;
+            c.beside = beside;
             c.card = null;
             c.enabled = true;
             return c;
@@ -167,6 +169,16 @@ namespace SkiSafe
             LessonBase.PipPlacedFrame = Time.frameCount;
         }
 
+        /// <summary><paramref name="c"/>'s perspective lens, shifted (no turn, no skew) so that <paramref name="world"/> appears at <paramref name="viewport"/> (0..1).</summary>
+        public static Matrix4x4 ShiftedLens(Camera c, Vector3 world, Vector2 viewport)
+        {
+            var m = Matrix4x4.Perspective(c.fieldOfView, (float)Screen.width / Screen.height, c.nearClipPlane, c.farClipPlane);
+            Vector3 v = Quaternion.Inverse(c.transform.rotation) * (world - c.transform.position);
+            m.m02 = m.m00 * v.x / v.z - (viewport.x * 2f - 1f);
+            m.m12 = m.m11 * v.y / v.z - (viewport.y * 2f - 1f);
+            return m;
+        }
+
         void OnDestroy()
         {
             if (overlay != null) Destroy(overlay.gameObject);
@@ -193,11 +205,32 @@ namespace SkiSafe
             var title = card.parent != null ? card.parent.Find("Title") as RectTransform : null;   // Gear Up: the heading sits above its card
             if (title != null && title.gameObject.activeInHierarchy) { title.GetWorldCorners(corners); top = Mathf.Max(top, corners[1].y, corners[2].y); }
             Fit(Screen.width, Screen.height, Screen.safeArea.yMax, cx, top, out float px, out float feetY, reach);
+            if (beside)
+            {
+                card.GetWorldCorners(corners);
+                float right = corners[2].x, room = Screen.width - right;
+                px = Mathf.Max(8f, Mathf.Min(0.3f * Screen.height, room * 0.45f / SideReach));   // a little air on both sides
+                cx = right + room * 0.5f;
+                feetY = (corners[0].y + corners[1].y - px) * 0.5f;   // level with the middle of the card
+            }
             float wpp = overlay.orthographic ? 2f * overlay.orthographicSize / Screen.height
                                              : 2f * Distance * Mathf.Tan(overlay.fieldOfView * 0.5f * Mathf.Deg2Rad) / Screen.height;
-            var feet = overlay.ScreenToWorldPoint(new Vector3(cx, feetY, Distance));
+            float height = px * wpp;
+            Vector3 feet;
+            if (overlay.orthographic)
+            {
+                overlay.ResetProjectionMatrix();
+                feet = overlay.ScreenToWorldPoint(new Vector3(cx, feetY, Distance));
+            }
+            else
+            {
+                // Pip stands in the middle of the lens and the picture is shifted to the card: placed off centre, the wide
+                // lens skews him and he looks turned away whatever his yaw (user: "facing straight at the camera")
+                feet = Stage + overlay.transform.forward * Distance + Vector3.down * (height * 0.5f);
+                overlay.projectionMatrix = ShiftedLens(overlay, feet, new Vector2(cx / Screen.width, feetY / Screen.height));
+            }
             transform.SetPositionAndRotation(feet, PipFaceCamera.Facing(feet, overlay, transform.rotation));
-            transform.localScale = Vector3.one * (px * wpp / PipBuilder.ModelHeight);
+            transform.localScale = Vector3.one * (height / PipBuilder.ModelHeight);
             var idle = GetComponent<PipIdle>();
             if (idle != null) idle.Rebase();
         }

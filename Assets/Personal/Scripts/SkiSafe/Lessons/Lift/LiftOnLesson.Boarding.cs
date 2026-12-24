@@ -104,7 +104,7 @@ namespace SkiSafe
                 for (float k = 0; k < 1f; )
                 {
                     yield return null;
-                    k = Mathf.Min(1f, k + Time.unscaledDeltaTime / BoardSeconds);
+                    k = Mathf.Min(1f, k + GameClock.DeltaTime / BoardSeconds);
                     Vector3 step = c.position - last;
                     last = c.position;
                     step.y = 0f;   // skis stay on the flat load area
@@ -135,7 +135,7 @@ namespace SkiSafe
             bool stopped = false;
             while (lift != null)
             {
-                float dt = Time.unscaledDeltaTime;
+                float dt = GameClock.DeltaTime;
                 float target = RideSpeed;
                 if (!barDown && seated)
                 {

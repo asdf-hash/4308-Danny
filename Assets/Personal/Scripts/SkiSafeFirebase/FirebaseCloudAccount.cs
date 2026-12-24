@@ -93,6 +93,29 @@ namespace SkiSafe.Cloud
             Log.State(Area, "signed in", "signed out");
         }
 
+        /// <summary>Password check (fresh sign-in), then the backup, then the account. A failure on the way leaves the account usable, so it can be tried again.</summary>
+        public void DeleteAccount(string password, Action<bool, string> done)
+        {
+            var user = User;
+            if (user == null) { done?.Invoke(false, "not signed in"); return; }
+            var doc = Doc();
+            void Then(System.Threading.Tasks.Task task, string what, Action next) => task.ContinueWithOnMainThread(t =>
+            {
+                if (!t.IsFaulted && !t.IsCanceled) { next(); return; }
+                string msg = Describe(t.Exception);
+                Log.Warn(Area, what + " failed: " + msg);
+                done?.Invoke(false, msg);
+            });
+            Then(user.ReauthenticateAsync(EmailAuthProvider.GetCredential(user.Email, password)), "delete account (password)", () =>
+                Then(doc.DeleteAsync(), "delete backup", () =>
+                    Then(user.DeleteAsync(), "delete account", () =>
+                    {
+                        Log.Info(Area, "account deleted");
+                        SignOut();
+                        done?.Invoke(true, "");
+                    })));
+        }
+
         DocumentReference Doc() => FirebaseFirestore.DefaultInstance.Collection("users").Document(User.UserId);
 
         public void Upload(string saveCode, Action<bool, string> done)

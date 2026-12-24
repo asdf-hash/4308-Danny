@@ -404,6 +404,8 @@ def main():
             for cid, (key, text) in sorted(ids.items(), key=lambda kv: kv[1][0]):
                 if (d / f"{cid}.ogg").exists():
                     w.writerow([cid, key, text.replace("\n", "\\n")])
+    # the instructor's mouth follows the clips: their mouth tracks
+    subprocess.run([sys.executable, str(HERE / "mouth_tracks.py")], check=True)
     print("done:", made or "nothing new")
 
 

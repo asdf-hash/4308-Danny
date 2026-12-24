@@ -10,6 +10,27 @@ namespace SkiSafe
         public static ReadAloudMode ReadAloud => AgeTierRules.ReadAloud(Get);
         public static string LostRule => Get != null ? Get.lostRule : LostRules.Default;
 
+        /// <summary>The kid shown in lessons: 1 = girl, 2 = boy.</summary>
+        public static int Character => CharacterOf(Get);
+
+        /// <summary>A profile that never chose keeps one fixed by its avatar.</summary>
+        public static int CharacterOf(ProfileData p)
+        {
+            if (p == null) return 2;
+            if (p.character == 1 || p.character == 2) return p.character;
+            return ((int)p.avatar.animal * 7 + p.avatar.color) % 2 == 0 ? 1 : 2;
+        }
+
+        /// <summary>Music on/off for the active player (no player yet: nothing to save it on, stays on).</summary>
+        public static void SetMusic(bool on)
+        {
+            var p = Get;
+            if (p == null || p.musicOff == !on) return;
+            p.musicOff = !on;
+            Log.Info("settings", "music " + (on ? "on" : "off") + " for " + p.id);
+            ProfileStore.Default.Save();
+        }
+
         /// <summary>Sets the profile's language and switches <see cref="Loc.Current"/>.</summary>
         public static void SetLanguage(Lang lang)
         {

@@ -171,7 +171,7 @@ namespace SkiSafe
             while (true)
             {
                 // the chair already carried the rider this frame (LiftChairs runs first): don't advance twice
-                float dt = firstFrame ? 0f : Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                float dt = firstFrame ? 0f : Mathf.Min(GameClock.DeltaTime, 0.05f);
                 firstFrame = false;
                 float d = z - endZ;
                 if (d <= 0.002f) break;
@@ -186,9 +186,9 @@ namespace SkiSafe
                 Coach.SetHome();
                 yield return null;
             }
-            for (float k = 0; Mathf.Abs(pitch) > 0.05f && k < 1f; k += Time.unscaledDeltaTime)
+            for (float k = 0; Mathf.Abs(pitch) > 0.05f && k < 1f; k += GameClock.DeltaTime)
             {
-                pitch = Mathf.SmoothDamp(pitch, 0f, ref pitchVel, PitchSmooth, Mathf.Infinity, Time.unscaledDeltaTime);
+                pitch = Mathf.SmoothDamp(pitch, 0f, ref pitchVel, PitchSmooth, Mathf.Infinity, GameClock.DeltaTime);
                 t.rotation = Quaternion.Euler(pitch, yaw, 0);
                 Coach.SetHome();
                 yield return null;
@@ -198,14 +198,14 @@ namespace SkiSafe
             Vector3 p1 = new Vector3(p0.x, LiftTopGeo.YardY, p2.z);   // on down the lane first, then across at his spot's depth: ≥ 1 m below the clear disc
             // side-step round to face the way out before moving off (no snap turn)
             Quaternion fromRot = t.rotation, acrossRot = Quaternion.LookRotation(p1 - p0);
-            for (float k = 0; k < 1f; k += Time.unscaledDeltaTime / 1.1f)
+            for (float k = 0; k < 1f; k += GameClock.DeltaTime / 1.1f)
             {
                 t.rotation = Quaternion.Slerp(fromRot, acrossRot, Mathf.SmoothStep(0, 1, k));
                 Coach.SetHome();
                 yield return null;
             }
             t.rotation = acrossRot;
-            for (float k = 0; k < 1f; k += Time.unscaledDeltaTime / 2.4f)
+            for (float k = 0; k < 1f; k += GameClock.DeltaTime / 2.4f)
             {
                 float u = Mathf.SmoothStep(0, 1, k);
                 Vector3 tan = 2 * (1 - u) * (p1 - p0) + 2 * u * (p2 - p1);
@@ -217,7 +217,7 @@ namespace SkiSafe
             }
             t.position = p2;
             Quaternion from = t.rotation, to = instructorSpot != null ? instructorSpot.rotation : from;
-            for (float k = 0; k < 1f; k += Time.unscaledDeltaTime / 0.7f)
+            for (float k = 0; k < 1f; k += GameClock.DeltaTime / 0.7f)
             {
                 t.rotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0, 1, k));
                 Coach.SetHome();
@@ -244,13 +244,13 @@ namespace SkiSafe
             Coach.Gestures?.Stop();
             Vector3 p0 = t.position, p1 = LiftTopGeo.CoachOutBend, p2 = LiftTopGeo.CoachOutSpot;   // away from the pines, then on across the open yard
             Quaternion fromRot = t.rotation, firstRot = Quaternion.LookRotation(p1 - p0);
-            for (float k = 0; k < 1f; k += Time.unscaledDeltaTime / 0.8f)   // he stays ≥ 4 m ahead of the camera swinging round behind him
+            for (float k = 0; k < 1f; k += GameClock.DeltaTime / 0.8f)   // he stays ≥ 4 m ahead of the camera swinging round behind him
             {
                 t.rotation = Quaternion.Slerp(fromRot, firstRot, Mathf.SmoothStep(0, 1, k));
                 Coach.SetHome();
                 yield return null;
             }
-            for (float k = 0; k < 1f; k += Time.unscaledDeltaTime / 3.2f)
+            for (float k = 0; k < 1f; k += GameClock.DeltaTime / 3.2f)
             {
                 float u = Mathf.SmoothStep(0, 1, k);
                 Vector3 tan = 2 * (1 - u) * (p1 - p0) + 2 * u * (p2 - p1); tan.y = 0;
@@ -308,7 +308,7 @@ namespace SkiSafe
             // settle to the rest pose while the bar swings on up by itself. Following it to the top put the hands
             // ~0.75 m above the shoulders: arms folded overhead, upper arms twisted 158°, wrists 175° (joint probe).
             var from = pose != null ? pose.Current : default;
-            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / BarSeconds)
+            for (float t = 0; t < 1f; t += GameClock.DeltaTime / BarSeconds)
             {
                 float down = 1f - Mathf.SmoothStep(0, 1, t);
                 lift.SetBar(chair, down);
@@ -333,6 +333,7 @@ namespace SkiSafe
             float yaw = c != null ? c.eulerAngles.y : 180f;
             kid.SetParent(null, true);
             seated = false;
+            CoachBarHands.Tick(Coach, KidBar, LiftTopGeo.CoachSeatX, false);
             if (Coach != null) coachOff = Coach.StartCoroutine(CoachOff(lift != null ? lift.Speed : 0f));
             Vector3 p = kid.position;
             float x = p.x, z = p.z, v = lift != null ? lift.Speed : 0f, pitch = 0f, pitchVel = 0f, t = 0f;
@@ -349,7 +350,7 @@ namespace SkiSafe
             while (true)
             {
                 // the chair already carried the rider this frame (LiftChairs runs first): don't advance twice
-                float dt = firstFrame ? 0f : Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                float dt = firstFrame ? 0f : Mathf.Min(GameClock.DeltaTime, 0.05f);
                 firstFrame = false;
                 t += dt;
                 if (!liftOn && t > 0.5f) { Cruise(SlowSpeed); liftOn = true; }   // the empty chair moves on behind the kid
@@ -365,9 +366,9 @@ namespace SkiSafe
                 yield return null;
             }
             kid.SetPositionAndRotation(new Vector3(x, LiftTopGeo.YardY, LiftTopGeo.GlideEndZ), Quaternion.Euler(pitch, yaw, 0));
-            for (float k = 0; Mathf.Abs(pitch) > 0.05f && k < 1f; k += Time.unscaledDeltaTime)
+            for (float k = 0; Mathf.Abs(pitch) > 0.05f && k < 1f; k += GameClock.DeltaTime)
             {
-                pitch = Mathf.SmoothDamp(pitch, 0f, ref pitchVel, PitchSmooth, Mathf.Infinity, Time.unscaledDeltaTime);
+                pitch = Mathf.SmoothDamp(pitch, 0f, ref pitchVel, PitchSmooth, Mathf.Infinity, GameClock.DeltaTime);
                 kid.rotation = Quaternion.Euler(pitch, yaw, 0);
                 yield return null;
             }
@@ -385,7 +386,7 @@ namespace SkiSafe
             pose?.Play(new[] { new SkierPose.Key(LiftOffPoses.TurnRight, 0.6f) });
             GlideSound(true, 0.14f);
             int steps = 0;
-            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / ClearSeconds)
+            for (float t = 0; t < 1f; t += GameClock.DeltaTime / ClearSeconds)
             {
                 float u = Mathf.SmoothStep(0, 1, t);
                 Vector3 pos = (1 - u) * (1 - u) * p0 + 2 * (1 - u) * u * p1 + u * u * p2;
@@ -402,7 +403,7 @@ namespace SkiSafe
             Vector3 look = Cam != null ? Cam.transform.position - p2 : cameraSpot != null ? cameraSpot.position - p2 : Vector3.back;
             look.y = 0;
             Quaternion from = kid.rotation, to = Quaternion.LookRotation(look.sqrMagnitude > 1e-4f ? look : Vector3.back);
-            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / 0.9f)
+            for (float t = 0; t < 1f; t += GameClock.DeltaTime / 0.9f)
             {
                 kid.rotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0, 1, t));
                 if (t > steps / 3f) { Sfx(stepClip, 0.25f); steps++; }

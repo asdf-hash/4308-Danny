@@ -140,6 +140,44 @@ namespace SkiSafe.Tests
         }
 
         [Test]
+        public void Delete_ChecksPassword_ThenBackup_ThenAccount()
+        {
+            SignIn();
+            web.Answers.Enqueue((400, "{\"error\":{\"message\":\"INVALID_LOGIN_CREDENTIALS\"}}"));
+            acct.DeleteAccount("wrong12", Done);
+            Assert.IsFalse(ok);
+            Assert.AreEqual("cloud.err.wrong", CloudErrors.Key(msg));
+            Assert.AreEqual(2, web.Calls.Count, "a wrong password deletes nothing");
+            Assert.IsTrue(acct.IsSignedIn);
+
+            web.Answers.Enqueue((200, SignedIn.Replace("T1", "T9")));
+            web.Answers.Enqueue((200, "{}"));
+            web.Answers.Enqueue((200, "{}"));
+            acct.DeleteAccount("secret1", Done);
+            Assert.IsTrue(ok, msg);
+            StringAssert.Contains("accounts:signInWithPassword", web.Calls[2]);
+            Assert.AreEqual("DELETE https://firestore.googleapis.com/v1/projects/demo/databases/(default)/documents/users/u1", web.Calls[3]);
+            Assert.AreEqual("T9", web.Bearers[3]);
+            StringAssert.Contains("accounts:delete?key=K", web.Calls[4]);
+            StringAssert.Contains("\"idToken\":\"T9\"", web.Bodies[4]);
+            Assert.IsFalse(acct.IsSignedIn);
+            Assert.IsFalse(PlayerPrefs.HasKey(WebCloudAccount.SessionKey));
+        }
+
+        [Test]
+        public void Delete_BackupFails_KeepsTheAccount()
+        {
+            SignIn();
+            web.Answers.Enqueue((200, SignedIn));
+            web.Answers.Enqueue((0, ""));
+            acct.DeleteAccount("secret1", Done);
+            Assert.IsFalse(ok);
+            Assert.AreEqual("cloud.err.network", CloudErrors.Key(msg));
+            Assert.AreEqual(3, web.Calls.Count, "the account itself is not touched");
+            Assert.IsTrue(acct.IsSignedIn);
+        }
+
+        [Test]
         public void Errors_WebCodesAndSdkNames_HaveALine()
         {
             foreach (var (m, key) in new[] { ("INVALID_LOGIN_CREDENTIALS", "wrong"), ("WrongPassword", "wrong"), ("EmailAlreadyInUse", "exists"), ("NetworkRequestFailed", "network"),

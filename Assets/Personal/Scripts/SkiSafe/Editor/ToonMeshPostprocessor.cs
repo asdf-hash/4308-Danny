@@ -15,13 +15,14 @@ namespace SkiSafe.EditorTools
         public static bool Wants(string path)
         {
             string p = path.Replace('\\', '/');
+            if (p.StartsWith(KidModelImport.Folder) && !p.Contains("@")) return true;
             return p.Contains("Ski - Props for Winter Runner/models/") && (p.EndsWith("/skier_1.fbx") || p.EndsWith("/skier_2.fbx") || p.EndsWith("/ski.fbx"));
         }
 
         public override uint GetVersion() => 2;
 
         const string StampPath = "Library/SkiSafeToonImport.txt";
-        const string Stamp = "import-3";
+        const string Stamp = "import-4";
         /// <summary>Re-imports the models this postprocessor handles once per <see cref="Stamp"/> (a postprocessor change alone may not).</summary>
         public static void ReimportOnce()
         {

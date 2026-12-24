@@ -18,7 +18,7 @@ namespace SkiSafe
         public float downX = -4.2f;   // 4.2 m apart: the ×1.5 chairs clear the tower poles and the bull wheel support
         public float wheelZ = -9f;
         public float flatEndZ = 4f;
-        public float cableY = 3.2f;
+        public float cableY = 3.06f;
         public float climbDeg = 18f;
         public float climbLength = 140f;
 

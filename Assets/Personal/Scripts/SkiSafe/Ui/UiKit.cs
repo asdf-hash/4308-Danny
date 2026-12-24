@@ -39,6 +39,7 @@ namespace SkiSafe
             c.renderMode = RenderMode.ScreenSpaceOverlay;
             c.sortingOrder = sortOrder;
             UiScreenScaler.Attach(go.GetComponent<CanvasScaler>());
+            if (sortOrder == 12 || (sortOrder >= 50 && sortOrder < 1000)) MenuUp.Mark(c);   // main menu card, grown-up panels
             return c;
         }
 

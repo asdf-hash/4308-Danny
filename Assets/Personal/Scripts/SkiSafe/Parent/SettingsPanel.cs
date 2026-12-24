@@ -80,7 +80,8 @@ namespace SkiSafe
             if (p == null) Label(Loc.Get("settings.no_profile"));
             else
             {
-                Label(Loc.Format("settings.profile", Loc.Get("avatar." + p.avatar.animal.ToString().ToLowerInvariant()),
+                Label(Loc.Format("settings.profile",
+                    !string.IsNullOrEmpty(p.name) ? p.name : Loc.Get("avatar." + p.avatar.animal.ToString().ToLowerInvariant()),
                     p.TotalStars(), store.Profiles.Count), AvatarPalette.Get(p.avatar.color));
                 if (store.Profiles.Count > 1) Buttons(new[] { Loc.Get("settings.switch_profile") }, -1, _ => SwitchProfile(), null, UiIcon.Players);
 
@@ -96,10 +97,6 @@ namespace SkiSafe
                 Buttons(new[] { Loc.Get("settings.read_aloud.off"), Loc.Get("settings.read_aloud.instructor"), Loc.Get("settings.read_aloud.everything") },
                     (int)AgeTierRules.ReadAloud(p) - 1,
                     i => Change("readAloud", () => p.readAloud = (ReadAloudMode)(i + 1)));
-
-                Header("settings.music");
-                Buttons(new[] { Loc.Get("settings.on"), Loc.Get("settings.off") }, p.musicOff ? 1 : 0,
-                    i => Change("musicOff", () => p.musicOff = i == 1));
 
                 Header("settings.language");
                 var names = new string[LangInfo.All.Length];

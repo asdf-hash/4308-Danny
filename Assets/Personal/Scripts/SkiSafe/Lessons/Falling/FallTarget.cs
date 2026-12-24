@@ -31,17 +31,21 @@ namespace SkiSafe
         /// origin = the binding point on the snow, the ski along its forward (z), red like the kid's skis, a dark
         /// binding block. No ball, no pulse: the instructor's cue glows it when it's the thing to step into.
         /// </summary>
-        public static FallTarget Ski(string name, Func<Color, Material> mat)
+        /// <summary>A loose ski: the same model the kid wears (<see cref="SkiSet.Loose"/>), scaled like the kid.</summary>
+        public static FallTarget Ski(string name, SkiSet skis, bool right)
         {
             var t = Make("", Vector3.zero, Quaternion.identity, 0.35f);
-            t.gameObject.name = "Loose Ski " + name + " (placeholder)";
+            t.gameObject.name = "Loose Ski " + name;
             t.Keep = true;
             t.still = true;
-            var red = mat(new Color(0.86f, 0.12f, 0.12f));
-            float len = SkiAhead + SkiBehind, mid = (SkiAhead - SkiBehind) * 0.5f;
-            Part(PrimitiveType.Cube, "Ski", t.transform, new Vector3(0, 0.0125f, mid - 0.06f), Quaternion.identity, new Vector3(0.09f, 0.025f, len - 0.12f), red);
-            Part(PrimitiveType.Cube, "Tip", t.transform, new Vector3(0, 0.035f, SkiAhead - 0.06f), Quaternion.Euler(-25f, 0, 0), new Vector3(0.09f, 0.022f, 0.14f), red);
-            Part(PrimitiveType.Cube, "Binding", t.transform, new Vector3(0, 0.05f, 0.02f), Quaternion.identity, new Vector3(0.085f, 0.05f, 0.3f), mat(new Color(0.18f, 0.18f, 0.2f)));
+            Material[] materials = null;
+            var mesh = skis != null ? skis.Loose(right, out materials) : null;
+            if (mesh == null) { Log.Warn("falling", "no ski mesh for the loose ski"); return t; }
+            var go = new GameObject("Ski");
+            go.transform.SetParent(t.transform, false);
+            go.transform.localScale = skis.transform.lossyScale;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterials = materials;
             return t;
         }
 
@@ -114,7 +118,7 @@ namespace SkiSafe
         void Update()
         {
             if (still) return;
-            float t = Time.unscaledTime + phase;
+            float t = GameClock.Time + phase;
             if (ball != null) ball.localPosition = new Vector3(0, 0.7f + Mathf.Sin(t * 3f) * 0.08f, 0);
             float s = 1f + Mathf.Sin(t * 2.2f) * 0.04f;
             transform.localScale = new Vector3(s, 1, s);

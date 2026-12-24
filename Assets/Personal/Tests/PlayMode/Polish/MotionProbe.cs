@@ -57,20 +57,21 @@ namespace SkiSafe.Tests
         void LateUpdate()
         {
             if (!recording) return;
-            worstDtError = Mathf.Max(worstDtError, Mathf.Abs(Time.unscaledDeltaTime - PolishTolerances.Dt));
+            worstDtError = Mathf.Max(worstDtError, Mathf.Abs(GameClock.DeltaTime - PolishTolerances.Dt));
             string label = phase != null ? phase.Now() : "";
             bool title = phase != null && phase.Phase() == "Title";
             labels.Add(label);
             bool ok = frames >= skipUntil && !title;
             valid.Add(ok);
-            dts.Add(Time.unscaledDeltaTime);
+            dts.Add(GameClock.DeltaTime);
             camValid.Add(ok && LessonBase.CameraCutFrame != Time.frameCount);   // a deliberate cut is not a jump
             bool pipOn = pip != null && pip.gameObject.activeInHierarchy;
             pipValid.Add(ok && pipOn && pipWasOn && LessonBase.PipPlacedFrame != Time.frameCount);   // appearing / placed is not motion
             pipWasOn = pipOn;
             foreach (var b in bodies)
             {
-                if (b.root == null) continue;
+                // a hidden character (Gear Up's kid at the results) can't jitter: nobody sees it
+                if (b.root == null || !b.root.gameObject.activeInHierarchy) continue;
                 P(b.who + " root", b.root.position, rootTracks);
                 R(b.who + " root", b.root.rotation, rootTracks);
                 foreach (var (n, t) in b.bones)

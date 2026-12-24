@@ -157,6 +157,17 @@ cloud.err.too_many,Too many tries. Please wait a few minutes.,Trop d'essais. Att
 cloud.err.disabled,This account is turned off.,Ce compte est désactivé.,这个账号已停用。,
 cloud.err.network,No connection. Please check the internet.,Pas de connexion. Vérifiez Internet.,没有网络连接，请检查网络。,
 cloud.err.expired,Please sign in again.,Veuillez vous reconnecter.,请重新登录。,
+cloud.delete,Delete account,Supprimer le compte,删除账号,
+cloud.delete_ask,Delete your account?,Supprimer votre compte?,要删除账号吗？,first confirmation
+cloud.delete_help,This erases your account and its online backup. It cannot be undone. Players on this device stay.,Ceci efface votre compte et sa sauvegarde en ligne. C'est irréversible. Les joueurs sur cet appareil restent.,这会删除你的账号和在线备份，而且无法恢复。本设备上的玩家会保留。,
+cloud.delete_continue,Continue,Continuer,继续,
+cloud.delete_keep,Keep account,Garder le compte,保留账号,
+cloud.delete_sure,Are you really sure?,Êtes-vous vraiment sûr?,真的确定吗？,second confirmation
+cloud.delete_password,Type the password for {0} to delete the account forever.,Entrez le mot de passe de {0} pour supprimer le compte pour toujours.,请输入 {0} 的密码，永久删除账号。,{0} = email
+cloud.delete_forever,Delete forever,Supprimer pour toujours,永久删除,
+cloud.delete_need_password,Type your password first.,Entrez d'abord votre mot de passe.,请先输入密码。,
+cloud.delete_wrong,Wrong password.,Mot de passe incorrect.,密码不对。,
+cloud.deleted,Your account was deleted.,Votre compte a été supprimé.,账号已删除。,
 settings.parent_lock,Grown-ups lock,Verrou des adultes,家长锁,
 settings.use_pin,Use PIN instead (signs out),Utiliser un NIP (déconnexion),改用数字密码（会退出登录）,
 settings.use_account,Use account password,Utiliser le mot de passe du compte,使用账号密码,
@@ -218,6 +229,7 @@ boot.start,LET'S GO!,ON Y VA!,出发！,start tap also unlocks voice and tilt
 boot.first_time,Grown-ups: tap + to add the first player,Les adultes : touchez + pour ajouter le premier joueur,请家长点 + 添加第一个玩家,
 boot.new_player,New player,Nouveau joueur,新玩家,
 boot.create,ADD PLAYER,AJOUTER,添加玩家,
+boot.name_hint,Name (optional),Prénom (facultatif),名字（可不填）,placeholder of the player name box
 menu.play,Play,Jouer,开始游戏,main menu
 menu.settings,Settings,Réglages,设置,main menu: language and player
 menu.about,About,À propos,关于,main menu

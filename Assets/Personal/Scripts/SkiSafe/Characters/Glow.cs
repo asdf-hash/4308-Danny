@@ -66,7 +66,7 @@ namespace SkiSafe
 
         void Update()
         {
-            float k = 0.35f + 0.35f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f));
+            float k = 0.35f + 0.35f * (0.5f + 0.5f * Mathf.Sin(GameClock.Time * 6f));
             var c = color * k;
             Color tint = color.maxColorComponent > 1f ? color / color.maxColorComponent : color;
             tint.a = 1f;

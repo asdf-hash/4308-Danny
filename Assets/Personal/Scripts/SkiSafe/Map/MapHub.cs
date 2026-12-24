@@ -21,7 +21,7 @@ namespace SkiSafe
 
         void Awake()
         {
-            Application.targetFrameRate = 60;
+            GameClock.CapFrameRate(60);
             cam = Camera.main;
             var p = ActiveProfile.Get;
             if (p != null) Loc.Current = p.Lang;
@@ -51,7 +51,7 @@ namespace SkiSafe
         {
             var size = new Vector2Int(Screen.width, Screen.height);
             if (size != builtFor) { builtFor = size; Rebuild(); }
-            if (Time.unscaledTime >= pollAt) { pollAt = Time.unscaledTime + 0.5f; MotionPermission.Poll(); }
+            if (GameClock.Time >= pollAt) { pollAt = GameClock.Time + 0.5f; MotionPermission.Poll(); }
         }
 
         const float SpotSize = 150f;
@@ -203,7 +203,7 @@ namespace SkiSafe
                 pip.GetComponent<PipIdle>().Rebase();
                 // the spring rises along his own (tilted) up axis, starting hidden behind the disc
                 pip.GetComponent<PipMascot>().PopUp(0.4f, true);                         // arms out: surprise
-                for (float t = 0; t < total; t += Time.unscaledDeltaTime) yield return null;
+                for (float t = 0; t < total; t += GameClock.DeltaTime) yield return null;
             }
             SceneFlow.Go(scene);
         }

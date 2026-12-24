@@ -132,7 +132,7 @@ namespace SkiSafe
         /// <summary>Waits until the instructor has said everything (including waiting lines), at most <paramref name="max"/> seconds.</summary>
         protected System.Collections.IEnumerator WaitForCoach(float max)
         {
-            for (float t = 0; t < max && Coach != null && Coach.IsTalking; t += Time.unscaledDeltaTime) yield return null;
+            for (float t = 0; t < max && Coach != null && Coach.IsTalking; t += GameClock.DeltaTime) yield return null;
         }
 
         Coroutine offer;
@@ -186,11 +186,11 @@ namespace SkiSafe
             pipIdle.Rebase();
         }
 
-        /// <summary>Title screen: Pip stands on the title card, sized to the room above it (any screen shape); the camera frames his world spot.</summary>
-        protected void PipOnTitle()
+        /// <summary>Title screen: Pip stands on the title card (or <paramref name="beside"/> it, on the right), sized to the room above it (any screen shape); the camera frames his world spot.</summary>
+        protected void PipOnTitle(bool beside = false)
         {
             if (Pip == null) return;
-            PipOnCard.Attach(Pip, Cam, PipOnCard.TitleReach);
+            PipOnCard.Attach(Pip, Cam, PipOnCard.TitleReach, beside);
         }
 
         protected void ShowPip(bool on) { if (Pip != null) Pip.gameObject.SetActive(on); }
@@ -202,6 +202,7 @@ namespace SkiSafe
         protected StarAward AwardStars(int stars)
         {
             var a = Stars.Award(LessonId, stars);
+            if (stars >= 2) foreach (var k in FindObjectsByType<KidLife>()) k.Express(KidLife.Face.Happy, 5f);   // the kid and coach grin
             if (PipFace != null)
             {
                 // Pip stands on the results card whatever the stars (his own overlay camera sizes him to fit the screen):
@@ -242,7 +243,7 @@ namespace SkiSafe
         /// <summary>Sets the camera for this frame; called by <see cref="LessonCamera"/> in LateUpdate, after every character has moved and solved.</summary>
         protected virtual void UpdateCamera(float dt) { }
 
-        internal void TickCamera() { if (Cam != null) UpdateCamera(Mathf.Min(Time.unscaledDeltaTime, 0.05f)); }
+        internal void TickCamera() { if (Cam != null) UpdateCamera(Mathf.Min(GameClock.DeltaTime, 0.05f)); }
 
         /// <summary>The next <see cref="MoveCamera"/> jumps straight to its pose (a cut, e.g. behind a title card).</summary>
         protected void CutCamera() => cutNext = true;

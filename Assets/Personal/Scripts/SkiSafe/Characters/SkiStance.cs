@@ -79,7 +79,9 @@ namespace SkiSafe
                 if (!used.Contains(i)) continue;
                 int b = w[i].boneIndex0;
                 if (b < 0 || b >= bones.Length || b >= bp.Length) continue;
-                int k = bones[b] == feet[0] ? 0 : bones[b] == feet[1] ? 1 : -1;
+                // the ski hangs on the foot or on its parent ik bone
+                int k = feet[0] != null && (bones[b] == feet[0] || bones[b] == feet[0].parent) ? 0 :
+                        feet[1] != null && (bones[b] == feet[1] || bones[b] == feet[1].parent) ? 1 : -1;
                 if (k < 0) continue;
                 Vector3 world = bones[b].localToWorldMatrix.MultiplyPoint3x4(bp[b].MultiplyPoint3x4(v[i]));
                 Vector3 c = toChar.MultiplyPoint3x4(world);   // already divided by the character's scale

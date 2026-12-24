@@ -17,9 +17,9 @@ namespace SkiSafe.Tests
 
         public string Name => "quick (tests)";
         public bool IsReady => true;
-        public bool IsSpeaking => Time.realtimeSinceStartup < until;
+        public bool IsSpeaking => GameClock.Time < until;
         public bool HasVoice(Lang lang) => true;
-        public bool Speak(string text, Lang lang, float rate) { until = Time.realtimeSinceStartup + Seconds; return true; }
+        public bool Speak(string text, Lang lang, float rate) { until = GameClock.Time + Seconds; return true; }
         public void Stop() => until = 0f;
     }
 }

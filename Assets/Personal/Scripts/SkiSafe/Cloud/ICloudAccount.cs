@@ -15,6 +15,8 @@ namespace SkiSafe
         void CreateAccount(string email, string password, Action<bool, string> done);
         void SendPasswordReset(string email, Action<bool, string> done);
         void SignOut();
+        /// <summary>Deletes the online backup, then the account itself, and signs out. Needs the password: Firebase refuses to delete on an old sign-in.</summary>
+        void DeleteAccount(string password, Action<bool, string> done);
         void Upload(string saveCode, Action<bool, string> done);
         void Download(Action<bool, string> done);
     }

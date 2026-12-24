@@ -3,6 +3,7 @@
     "rootNamespace": "SkiSafe.Tests",
     "references": [
         "SkiSafe",
+        "SkiSafe.Editor",
         "Unity.RenderPipelines.Universal.Runtime",
         "UnityEngine.UI",
         "UnityEngine.TestRunner",

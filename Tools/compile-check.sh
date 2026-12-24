@@ -49,7 +49,7 @@ run acs "UNITY_EDITOR" "$S/acs.src"
   for a in Unity.RenderPipelines.Universal.Runtime Unity.RenderPipelines.Core.Runtime Unity.TextMeshPro.Editor; do echo "-r:\"$SA/$a.dll\""; done
   find Assets -name "*.cs" -path "*/Editor/*" -not -path "Assets/Personal/Scripts/SkiSafe/*" | sed 's/.*/"&"/'; } > "$S/acse.src"
 run acs_editor "UNITY_EDITOR" "$S/acse.src"
-{ echo "-r:\"$U/NetStandard/compat/2.1.0/shims/netfx/mscorlib.dll\""; echo "-r:\"$S/rt_editor.dll\""; echo "-r:\"$SA/UnityEngine.TestRunner.dll\""
+{ echo "-r:\"$U/NetStandard/compat/2.1.0/shims/netfx/mscorlib.dll\""; echo "-r:\"$S/rt_editor.dll\" -r:\"$S/ed.dll\""; echo "-r:\"$SA/UnityEngine.TestRunner.dll\""
   echo "-r:\"$PWD/Library/PackageCache/com.unity.ext.nunit@508b95ff9afe/net472/unity-custom/nunit.framework.dll\""
   echo "-r:\"$SA/Unity.RenderPipelines.Universal.Runtime.dll\" -r:\"$SA/Unity.RenderPipelines.Core.Runtime.dll\""
   find Assets/Personal/Tests/PlayMode -name "*.cs" | sed 's/.*/"&"/'; } > "$S/pm.src"

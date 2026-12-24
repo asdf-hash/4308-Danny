@@ -25,7 +25,9 @@ namespace SkiSafe.EditorTools
         const string Area = "font";
         const int SamplingSize = 72, Padding = 9, AtlasW = 1024, AtlasH = 1024;
         /// <summary>Latin text shown outside the table (glyph buttons, save-code alphabet) plus French typography.</summary>
-        public const string Extra = "•×…’‘“”«»–—€°·";
+        public const string Extra = "•×…’‘“”«»–—€°·"
+            // accented letters a typed player name may use (ProfileName)
+            + "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿŒœŸ";
 
         static LatinFontBaker()
         {

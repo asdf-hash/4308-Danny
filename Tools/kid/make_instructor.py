@@ -2,7 +2,7 @@
 
     blender -b --factory-startup -P Tools/kid/make_instructor.py -- <out dir>
 
-Writes instructor.fbx, and instructor.blend beside this script. Same method, helpers and bone names as make_kid.py; the
+Writes instructor.fbx + instructor_mouth.png (the talking mouth: mouth.py), and instructor.blend beside this script. Same method, helpers and bone names as make_kid.py; the
 shapes here are in the instructor sheet's own pixels (x from the centre line, z up from the ground, facing -y).
 Clothes, helmet and boots are greyscale; the goggle lens keeps its blue. The chest lettering is its own object
 ("Instructor Text"), so a translated game can hide or replace it.
@@ -16,6 +16,7 @@ import numpy as np
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mouth as talk                                                                       # noqa: E402
 import make_kid as mk                                                                       # noqa: E402
 from make_kid import (V, Piece, along, arc, box, cast, cone, disc, ellipsoid, field_piece, grad, lerp, mirror,   # noqa: E402
                       only, patch, ramp, sided, smax, smin, stroke, taper, tube)
@@ -28,6 +29,7 @@ mk.COLOURS.update({
     "Helmet": (0.62,) * 3, "Helmet Stripe": (0.94,) * 3, "Helmet Strap": (0.33,) * 3, "Helmet Pads": (0.27,) * 3,
     "Goggle Frame": (0.24,) * 3, "Lens": (0.13, 0.58, 0.98), "Lens Shine": (0.50, 0.92, 1.0),
     "Jacket Band": (0.74,) * 3, "Badge": (0.96,) * 3, "Badge Shade": (0.80,) * 3,
+    "Mouth": (1, 1, 1),
 })
 
 
@@ -456,8 +458,11 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     os.makedirs(mk.OUT, exist_ok=True)
     img = mk.face_texture(os.path.join(mk.OUT, "kid_face.png"))             # the kids' eyes and swatches
-    skip = {"Hair Tie", "Jacket Cuff"}
+    skip = {"Hair Tie", "Jacket Cuff", "Mouth"}
     mats = {n: mk.material(n, img) for n in mk.COLOURS if n not in skip}
+    mouths = talk.texture(os.path.join(mk.OUT, "instructor_mouth.png"), mk)
+    mats["Mouth"] = mk.material("Face", mouths)
+    mats["Mouth"].name = "Mouth"
     mk.bones = bones
     rig = mk.armature()
     F, head = field_piece, only("head")
@@ -483,13 +488,14 @@ def main():
         ("Instructor Text", [lettering()], w_jacket),
     ]
     total = 0
-    for n, pieces, w in parts + [(n, q, head) for n, q in faces().items()]:
+    for n, pieces, w in parts + [(n, q, head) for n, q in faces().items()] + [("Face Talk", [talk.patch(mk)], head)]:
         ob = mk.build(n, pieces, w, mats, rig)
         ob.data.calc_loop_triangles()
         k = len(ob.data.loop_triangles)
         print("KID", n, k)
         total += k * (not n.startswith("Face "))
     print("KID tris without faces", total)
+    mouths.pack()
     mk.finish("instructor", img)
 
 

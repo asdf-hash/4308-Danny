@@ -55,15 +55,15 @@ namespace SkiSafe
             if (kind != k) Log.State(Area, kind.ToString(), k.ToString());
             if (kind != Kind.None && kind != k) { arms.Relax(true); arms.Relax(false); }
             kind = k;
-            started = Time.unscaledTime;
-            until = Time.unscaledTime + seconds;
+            started = GameClock.Time;
+            until = GameClock.Time + seconds;
             DebugInfo.Set(Area, k.ToString());
         }
 
         void Update()
         {
             if (kind == Kind.None || arms == null) return;
-            float t = Time.unscaledTime;
+            float t = GameClock.Time;
             if (t > until) { Stop(); DebugInfo.Set(Area, "None"); return; }
 
             Vector3 fwd = transform.forward; fwd.y = 0; fwd.Normalize();
@@ -98,8 +98,8 @@ namespace SkiSafe
                         Vector3 sh = arms.Shoulder(rightArm);
                         float L = arms.ArmLength(rightArm);
                         Vector3 o = Out(sh, fwd);
-                        Vector3 hand = sh + fwd * (0.78f * L) - up * (0.3f * L) - o * (0.06f * L);
-                        Vector3 elbow = sh + fwd * (0.2f * L) - up * (0.75f * L) + o * (0.05f * L);
+                        Vector3 hand = sh + fwd * (0.78f * L) - up * (0.3f * L) + o * (0.06f * L);
+                        Vector3 elbow = sh + fwd * (0.2f * L) - up * (0.75f * L) + o * (0.35f * L);
                         // fingers forward; the side that faced forward at rest turns up (the natural roll of
                         // lifting a hanging arm forward)
                         arms.Drive(rightArm, hand, elbow, fwd, up);

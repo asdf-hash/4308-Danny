@@ -45,9 +45,11 @@ namespace SkiSafe
         protected override void Awake()
         {
             base.Awake();
-            Application.targetFrameRate = 60;
+            GameClock.CapFrameRate(60);
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Cam.nearClipPlane = 0.1f;
+            skierPrefab = KidModels.Player(skierPrefab);          // the own characters, over what the scene was built with
+            instructorPrefab = KidModels.Instructor(instructorPrefab);
             BuildPip(c => FlatMat(c, 0.3f));
             BuildKid();
             snapshots = FallSnapshots.Create(skierPrefab, skierScale, c => FlatMat(c, 0.3f));   // tile pictures, once
@@ -152,7 +154,7 @@ namespace SkiSafe
             ShowCorner(true);
             PlacePipAtSpot();
             ui.ShowTitle();
-            PipOnTitle();
+            PipOnTitle(true);   // beside the card: the slope behind it stays in view
         }
 
         void PlacePipAtSpot()
@@ -167,7 +169,7 @@ namespace SkiSafe
             Say("falling.coach.finale");
             if (Coach != null && Coach.Gestures != null) Coach.Gestures.Wave();
             yield return WaitTalk(FinaleTalkMax);   // never show results over a line still being spoken
-            yield return new WaitForSecondsRealtime(0.4f);
+            yield return GameClock.Wait(0.4f);
             Flow.Go(LessonPhase.Results);
         }
 
@@ -178,6 +180,7 @@ namespace SkiSafe
             PlacePipAtSpot();
             resultStars = run != null ? run.Stars : StarRules.Max;
             AwardStars(resultStars);
+            if (resultStars >= 2 && pose != null) pose.Play(KidPoses.Cheer(pose.Current));
             RenderResults(true);
             Log.Info("lesson." + LessonId, "results: " + resultStars + " stars, first-try steps " + (run != null ? run.FirstTryRight : 0) +
                                            "/" + FallRules.Steps.Length + (run != null && run.WrongIds.Count > 0 ? ", wrong " + string.Join(",", run.WrongIds) : ""));
@@ -193,9 +196,20 @@ namespace SkiSafe
 
         // ───────────── update / camera ─────────────
 
+        const float TitleTilt = 10f;   // degrees above the lesson view
+        bool kidHidden;
+
+        /// <summary>Stops drawing the kid without deactivating him (renderer on/off states stay as they are).</summary>
+        void HideKid(bool hide)
+        {
+            if (hide == kidHidden || kid == null) return;
+            kidHidden = hide;
+            foreach (var r in kid.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = hide;
+        }
+
         void Update()
         {
-            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            float dt = Mathf.Min(GameClock.DeltaTime, 0.05f);
             if (ui == null) return;
             TickAudio(dt);
             if (Flow.Is(LessonPhase.Play)) TickPlay(dt);
@@ -204,6 +218,15 @@ namespace SkiSafe
         protected override void UpdateCamera(float dt)
         {
             if (ui == null) return;
+            // title screen: no kid, the slope view tilted up to show what the level looks like
+            bool title = Flow.Is(LessonPhase.Title) && devIndex < 0;
+            HideKid(title);
+            if (title && cameraSpot != null)
+            {
+                MoveCamera(cameraSpot.position, cameraSpot.rotation * Quaternion.Euler(-TitleTilt, 0f, 0f), 3f, dt);
+                EaseFov(Mathf.Clamp(VerticalFov(lessonHFov, Cam.aspect), 35f, 100f), dt);
+                return;
+            }
             bool lesson = Flow.Is(LessonPhase.Play) || Flow.Is(LessonPhase.Finale) || devIndex >= 0;
             if (lesson && cameraSpot != null)
             {

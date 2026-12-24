@@ -74,7 +74,7 @@ namespace SkiSafe.Tests
 
             Glow.On(kid.transform);
             float peak = 0;
-            for (float t = 0; t < 0.6f; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < 0.6f; t += GameClock.DeltaTime)
             {
                 yield return null;
                 foreach (var m in kid.sharedMaterials) peak = Mathf.Max(peak, m.GetColor("_EmissionColor").maxColorComponent);

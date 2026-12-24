@@ -2,7 +2,7 @@ namespace SkiSafe.Tests
 {
     /// <summary>
     /// Limits for the polish checks (<see cref="PolishWatch"/>), measured at a fixed 1/60 s frame
-    /// (<c>Time.captureDeltaTime</c>). One line per limit: what, unit, why. While <see cref="Enforce"/> is false the
+    /// (<c>GameClock.Fix</c>). One line per limit: what, unit, why. While <see cref="Enforce"/> is false the
     /// checks only report (ranked list in the log and in <c>$TMPDIR/skisafe-tests/polish/</c>).
     /// </summary>
     public static class PolishTolerances
@@ -96,5 +96,7 @@ namespace SkiSafe.Tests
 
         /// <summary>Share of a bone's measured mesh radius used as its "core" (skin and clothes may touch things, the core must not).</summary>
         public const float CoreShare = 0.6f;
+        /// <summary>The same for the head: the helmet is hard, so nearly all of it counts.</summary>
+        public const float HeadShare = 0.85f;
     }
 }

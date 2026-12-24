@@ -14,7 +14,7 @@ namespace SkiSafe
     /// </summary>
     public static class LiftTopGeo
     {
-        public const float UpX = 0f, DownX = -4.2f, WheelZ = -10f, CableY = 3.2f;
+        public const float UpX = 0f, DownX = -4.2f, WheelZ = -10f, CableY = 3.06f;
         /// <summary>Hill edge: the deck runs from here to the ramp top, the lip drops off in front of it.</summary>
         public const float DeckEndZ = 6f;
         /// <summary>Seated riders' ski tips reach this far ahead of the grip (instructor ×1.45: seat offset 0.47 + the ski
@@ -42,7 +42,7 @@ namespace SkiSafe
         /// <summary>Seated kid's feet (character root) in chair space: under the seat front, skis on the deck under a level cable.</summary>
         public static Vector3 KidRootLocal => new Vector3(KidSeatX, LiftChairGeo.SeatTopY - SkiDrop, LiftChairGeo.SeatFrontZ - LiftChairGeo.KidLegBackZ);
         /// <summary>Seat surface to the kid's root (skis), scale 1: the same as on the load line in lesson 3 (cable 3.2, seat 0.45).</summary>
-        public const float SkiDrop = 0.45f;
+        public const float SkiDrop = 0.31f;
 
         /// <summary>The kid's x on the arriving line (inner left seat, riding −Z).</summary>
         public static float KidX => DownX - KidSeatX;

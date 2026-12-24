@@ -1,6 +1,7 @@
 #!/bin/bash
 # Runs the SkiSafe edit-mode tests in batchmode. Unity must be CLOSED (batchmode can't open a project the editor has open).
 # Usage: Tools/run-editmode-tests.sh [PlayMode [filter]]   (filter = part of a test name, e.g. LiftOff)   -> prints a summary; full log + XML in ${TMPDIR:-/tmp}/skisafe-tests
+# PlayMode runs on a fixed 1/60 s GameClock as fast as the CPU allows (SKISAFE_TEST_SPEED=1 = real time, 2 = 2x; unset = flat out).
 # PlayMode = scene smoke tests (Boot, Map, Gear Up both tiers) with a temporary profile store.
 set -u
 cd "$(dirname "$0")/.."
@@ -25,4 +26,5 @@ for t in r.iter('test-case'):
         if m is None: m = t.find('reason/message')
         print(t.attrib['result'], t.attrib['fullname'], (m.text or '').strip()[:300] if m is not None else '')
 PY
+[ "$PLATFORM" = PlayMode ] && grep -h "^\[SkiSafe\] speed" "$OUT/test.log"
 grep -h "^\[SkiSafe\]" "$OUT/test.log" | grep -i "missing\|warn" | cut -c1-200

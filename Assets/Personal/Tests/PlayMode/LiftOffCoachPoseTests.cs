@@ -93,13 +93,13 @@ namespace SkiSafe.Tests
             {
                 probe.Set(t < 0.7f ? "standing up" : "glide", t < 0.7f);
                 WatchCoach();
-                t += Time.unscaledDeltaTime;
+                t += GameClock.DeltaTime;
                 yield return null;
             }
             Assert.IsTrue((bool)Field(lesson, "awaitingTap"), "'where now?'");
             probe.Set(null, false);
             for (int i = 0; i < 180; i++) { WatchCoach(); yield return null; }   // camera widens over the places
-            for (t = 0; t < 8f && Vector3.Distance(coachT.position, LiftTopGeo.CoachSpot) > 0.05f; t += Time.unscaledDeltaTime) { WatchCoach(); yield return null; }   // he reaches his spot
+            for (t = 0; t < 8f && Vector3.Distance(coachT.position, LiftTopGeo.CoachSpot) > 0.05f; t += GameClock.DeltaTime) { WatchCoach(); yield return null; }   // he reaches his spot
             for (int i = 0; i < 45; i++) yield return null;   // and turns to face the kid
             Debug.Log("[SkiSafe] test.coach: at " + coachT.position.ToString("F2") + ", nearest the clear spot " + nearClear.ToString("F2") + " m, skis closest " + closest.ToString("F2") + " m, nearest the camera line " + nearestLine.ToString("F2") + " m");
             Vector3 toCam = Camera.main.transform.position - coachT.position; toCam.y = 0;
@@ -117,7 +117,7 @@ namespace SkiSafe.Tests
             }
             Tap(lesson, LiftOffRules.MoveClear);
             probe.Set("turn", false);
-            for (t = 0; t < 4f; t += Time.unscaledDeltaTime) { WatchCoach(); yield return null; }
+            for (t = 0; t < 4f; t += GameClock.DeltaTime) { WatchCoach(); yield return null; }
             Assert.AreEqual(0, tooClose, "kid's and instructor's skis within a ski width during the Clear step (closest " + closest.ToString("F2") + " m)");
             Assert.AreEqual(0, blocking, "instructor between the camera and the kid during the Clear step (" + nearestLine.ToString("F2") + " m off the line)");
             probe.Set(null, false);
@@ -141,8 +141,8 @@ namespace SkiSafe.Tests
                 Vector3 p = transform.position;
                 if (has)
                 {
-                    maxMove = Mathf.Max(maxMove, Vector3.Distance(p, last) / Mathf.Max(1e-3f, Time.unscaledDeltaTime));
-                    maxTurn = Mathf.Max(maxTurn, Quaternion.Angle(transform.rotation, lastRot) / Mathf.Max(1e-3f, Time.unscaledDeltaTime));
+                    maxMove = Mathf.Max(maxMove, Vector3.Distance(p, last) / Mathf.Max(1e-3f, GameClock.DeltaTime));
+                    maxTurn = Mathf.Max(maxTurn, Quaternion.Angle(transform.rotation, lastRot) / Mathf.Max(1e-3f, GameClock.DeltaTime));
                 }
                 last = p; lastRot = transform.rotation; has = true;
                 if (kid != null && coachHead != null)
@@ -218,7 +218,7 @@ namespace SkiSafe.Tests
             for (int i = 0; i < 7; i++)
             {
                 step.Invoke(lesson, new object[] { 1 });
-                for (float t = 0; t < 1.2f; t += Time.unscaledDeltaTime) yield return null;
+                for (float t = 0; t < 1.2f; t += GameClock.DeltaTime) yield return null;
                 probe.Set("dev " + i, i <= 3);
                 for (int k = 0; k < 10; k++) yield return null;
                 probe.Set(null, false);
@@ -388,7 +388,7 @@ namespace SkiSafe.Tests
         static IEnumerator WaitFlag(MonoBehaviour l, string field, float seconds = 30f)
         {
             float t = 0;
-            while (t < seconds && !(bool)Field(l, field)) { t += Time.unscaledDeltaTime; yield return null; }
+            while (t < seconds && !(bool)Field(l, field)) { t += GameClock.DeltaTime; yield return null; }
             Assert.IsTrue((bool)Field(l, field), "never became true: " + field);
         }
     }

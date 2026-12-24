@@ -4,8 +4,8 @@ using UnityEngine;
 namespace SkiSafe.Tests
 {
     /// <summary>
-    /// A skier_1 / skier_2 character as the polish checks see it: the tracked bones, "core" capsules per limb (radius
-    /// measured once from the bind-pose mesh × <see cref="PolishTolerances.CoreShare"/>) and points on the ski
+    /// A character (Kid Boy / Kid Girl / Instructor) as the polish checks see it: the tracked bones, "core" capsules for
+    /// the torso, limbs, head with helmet, mitts and boots (measured once from its own meshes; see <see cref="Measure"/>) and points on the ski
     /// bottoms (tip / middle / tail per ski, fixed in their foot bone's frame).
     /// </summary>
     public class BodyModel
@@ -18,7 +18,16 @@ namespace SkiSafe.Tests
         public Capsule torso;
         public readonly Transform[] forearmL = new Transform[2], forearmR = new Transform[2];
 
-        public class Capsule { public string name; public Transform a, b; public float r; }
+        /// <summary>Ends = points fixed in a bone's frame (limbs: the two joints themselves).</summary>
+        public class Capsule
+        {
+            public string name; public Transform a, b; public Vector3 la, lb; public float r;
+            public Vector3 A => a.TransformPoint(la);
+            public Vector3 B => b.TransformPoint(lb);
+        }
+        /// <summary>Bones that move skin but belong to no capsule, with their vertex count (hair aside: must stay empty, see BodyModelTests).</summary>
+        public readonly Dictionary<string, int> uncovered = new Dictionary<string, int>();
+        readonly Dictionary<string, Capsule> owner = new Dictionary<string, Capsule>();
         /// <summary>A vertex of the skis mesh, re-baked every frame (the skis are skinned to more than one bone).</summary>
         public class SkiPoint { public string name; public SkinnedMeshRenderer smr; public int index; public Vector3 World; }
         Mesh bake;
@@ -69,8 +78,16 @@ namespace SkiSafe.Tests
             this.root = root;
             foreach (var n in Tracked) { var t = InstructorArmIK.FindDeep(root, n); if (t != null) bones.Add((n, t)); }
             Transform F(string n) => InstructorArmIK.FindDeep(root, n);
-            void Cap(string n, string a, string b) { var ta = F(a); var tb = F(b); if (ta != null && tb != null) capsules.Add(new Capsule { name = n, a = ta, b = tb }); }
-            Cap("torso", "Bone.002", "head");
+            void Cap(string n, string a, string b, params string[] also)
+            {
+                var ta = F(a); var tb = F(b);
+                if (ta == null || tb == null) return;
+                var c = new Capsule { name = n, a = ta, b = tb };
+                capsules.Add(c);
+                owner[a] = c;
+                foreach (var o in also) owner[o] = c;
+            }
+            Cap("torso", "Bone.002", "head", "Body", "Body_2", "H.L", "H.R");
             Cap("thigh.L", "leg.L", "shin.L"); Cap("thigh.R", "leg.R", "shin.R");
             Cap("shin.L", "shin.L", "shin.L_end"); Cap("shin.R", "shin.R", "shin.R_end");
             Cap("upperarm.L", "hand.L", "hand_2.L"); Cap("upperarm.R", "hand.R", "hand_2.R");
@@ -83,11 +100,17 @@ namespace SkiSafe.Tests
 
         static bool ArmBone(string n) => n.StartsWith("hand") || n.StartsWith("fingers") || n.StartsWith("H.");
 
-        /// <summary>Capsule radii from the skin (median vertex distance of each capsule's own vertices) and the ski bottom points.</summary>
+        /// <summary>
+        /// Limb and torso radii from the skin (median vertex distance of each capsule's own vertices ×
+        /// <see cref="PolishTolerances.CoreShare"/>), whole capsules for the parts past the last joint (head, mitts,
+        /// boots: <see cref="Fit"/>) and the ski bottom points.
+        /// </summary>
         void Measure()
         {
             var dists = new Dictionary<Capsule, List<float>>();
             foreach (var c in capsules) dists[c] = new List<float>();
+            var parts = new Dictionary<string, List<Vector3>>();
+            foreach (var n in new[] { "head", "fingers.L", "fingers.R", "foot.L", "foot.R" }) parts[n] = new List<Vector3>();
             var mesh = new Mesh();
             foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
@@ -112,15 +135,67 @@ namespace SkiSafe.Tests
                         list.Add((p, i));
                         continue;
                     }
-                    foreach (var c in capsules)
-                        if (c.a == bone || (c == torso && bone.name == "Body")) dists[c].Add(Seg(p, c.a.position, c.b.position));
+                    if (owner.TryGetValue(bone.name, out var own)) dists[own].Add(Seg(p, own.A, own.B));
+                    else if (parts.TryGetValue(bone.name, out var part)) part.Add(p);
+                    else uncovered[bone.name] = uncovered.TryGetValue(bone.name, out int had) ? had + 1 : 1;
                 }
                 foreach (var kv in skiVerts) AddSki(smr, kv.Key, kv.Value);
             }
             Object.Destroy(mesh);
+            var head = InstructorArmIK.FindDeep(root, "head");
+            // the kids' helmet and goggles are plain meshes hung on the head bone
+            if (head != null)
+                foreach (var mf in head.GetComponentsInChildren<MeshFilter>())
+                    if (mf.sharedMesh != null && mf.sharedMesh.isReadable && mf.TryGetComponent(out MeshRenderer mr) && mr.enabled)
+                        foreach (var v in mf.sharedMesh.vertices) parts["head"].Add(mf.transform.TransformPoint(v));
             float scale = root.lossyScale.y;
             foreach (var c in capsules)
                 c.r = (dists[c].Count > 8 ? JitterDetector.Median(dists[c]) : 0.04f * scale) * PolishTolerances.CoreShare;
+            if (head != null) Fit("head", head, parts["head"], head.position - InstructorArmIK.FindDeep(root, "Bone.002").position, 0.8f, PolishTolerances.HeadShare);
+            foreach (var s in new[] { "L", "R" })
+            {
+                var wrist = InstructorArmIK.FindDeep(root, "fingers." + s);
+                var elbow = InstructorArmIK.FindDeep(root, "hand_2." + s);
+                var foot = InstructorArmIK.FindDeep(root, "foot." + s);
+                if (wrist != null && elbow != null) Fit("mitt." + s, wrist, parts["fingers." + s], Centre(parts["fingers." + s], wrist.position) - wrist.position, 0.5f, PolishTolerances.CoreShare);
+                if (foot != null) Fit("boot." + s, foot, parts["foot." + s], root.forward, 0.5f, PolishTolerances.CoreShare);
+            }
+        }
+
+        static Vector3 Centre(List<Vector3> pts, Vector3 none)
+        {
+            if (pts.Count == 0) return none;
+            Vector3 sum = Vector3.zero;
+            foreach (var p in pts) sum += p;
+            return sum / pts.Count;
+        }
+
+        /// <summary>
+        /// A capsule round one rigid part, along <paramref name="axis"/> through its middle: radius = the given
+        /// percentile of the vertices' distance from the axis × share, ends the same share of the part's length.
+        /// </summary>
+        void Fit(string name, Transform bone, List<Vector3> pts, Vector3 axis, float percentile, float share)
+        {
+            if (pts.Count < 8 || axis.sqrMagnitude < 1e-8f) return;
+            axis.Normalize();
+            Vector3 mid = Centre(pts, bone.position);
+            var d = new List<float>();
+            float lo = float.MaxValue, hi = float.MinValue;
+            foreach (var p in pts)
+            {
+                float along = Vector3.Dot(p - mid, axis);
+                lo = Mathf.Min(lo, along); hi = Mathf.Max(hi, along);
+                d.Add((p - mid - axis * along).magnitude);
+            }
+            d.Sort();
+            float r = d[Mathf.Clamp((int)(d.Count * percentile), 0, d.Count - 1)] * share;
+            Vector3 centre = mid + axis * ((lo + hi) * 0.5f);
+            float half = Mathf.Max(0f, (hi - lo) * 0.5f * share - r);
+            capsules.Add(new Capsule
+            {
+                name = name, a = bone, b = bone, r = r,
+                la = bone.InverseTransformPoint(centre - axis * half), lb = bone.InverseTransformPoint(centre + axis * half),
+            });
         }
 
         /// <summary>Tip, middle and tail of one ski: the lowest vertices at the front, middle and back along the character's forward.</summary>
@@ -182,8 +257,8 @@ namespace SkiSafe.Tests
         public Bounds WorldBounds()
         {
             var b = new Bounds(root.position, Vector3.zero);
-            foreach (var c in capsules) { b.Encapsulate(c.a.position); b.Encapsulate(c.b.position); }
-            b.Expand(0.3f * root.lossyScale.y);
+            foreach (var c in capsules) { b.Encapsulate(new Bounds(c.A, Vector3.one * (2f * c.r))); b.Encapsulate(new Bounds(c.B, Vector3.one * (2f * c.r))); }
+            b.Expand(0.1f * root.lossyScale.y);
             return b;
         }
     }

@@ -15,7 +15,7 @@ namespace SkiSafe.EditorTools
     [InitializeOnLoad]
     public static class ToonConvert
     {
-        public const string Version = "convert-2";
+        public const string Version = "convert-3";
         const string VersionKey = "SkiSafe.ToonConvert.Version";
         const string Lit = "Universal Render Pipeline/Lit";
         const string Ski = "Assets/Imported/Ski - Props for Winter Runner/models/";
@@ -62,7 +62,8 @@ namespace SkiSafe.EditorTools
                 bool toon = ToonMaterials.IsToon(m);
                 if (!toon && (sn != Lit || !m.HasProperty("_BaseColor") || m.GetFloat("_Surface") > 0.5f || m.GetFloat("_AlphaClip") > 0.5f)) continue;
                 var role = RoleOf(path, m.name, chars, trees);
-                var sh = role == Role.Character ? outlined : plain;
+                bool ink = Outlined(role);
+                var sh = ink ? outlined : plain;
                 if (m.shader != sh)
                 {
                     bool emissive = m.IsKeywordEnabled("_EMISSION");
@@ -71,6 +72,8 @@ namespace SkiSafe.EditorTools
                     if (!emissive && m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", Color.black);   // Lit ignored it without the keyword
                     changed++;
                 }
+                // each outline group has its own stencil value: a character's outline never draws over a prop, nor a prop's over a character
+                if (ink && m.HasProperty("_StencilRef")) m.SetFloat("_StencilRef", role == Role.Character ? 6 : 7);
                 Extras(m, role);
                 WorldTextures.Apply(m);
                 EditorUtility.SetDirty(m);
@@ -166,6 +169,9 @@ namespace SkiSafe.EditorTools
             if (path.Contains("VNB - Home Set") || path.Contains("LowPolyInteriors")) return Role.Lodge;
             return Role.Prop;
         }
+
+        /// <summary>Ink outline on characters, trees, props and the lodge; not on snow or the peaks.</summary>
+        static bool Outlined(Role r) => r == Role.Character || r == Role.Tree || r == Role.Prop || r == Role.Lodge;
 
         static void Extras(Material m, Role r)
         {

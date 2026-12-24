@@ -10,18 +10,14 @@ namespace SkiSafe.Tests
     /// </summary>
     public class JointChecksTests
     {
-        const string SkierPrefab = "Assets/Imported/Ski - Props for Winter Runner/models/prefab/skier_{0}.prefab";
         readonly List<GameObject> made = new List<GameObject>();
 
         [TearDown] public void TearDown() { foreach (var g in made) if (g != null) Object.DestroyImmediate(g); made.Clear(); }
 
         Transform Skier(int n)
         {
-            // editor only (play-mode tests run in the editor): AssetDatabase by reflection, so the assembly needs no UnityEditor reference
-            var adb = System.Type.GetType("UnityEditor.AssetDatabase, UnityEditor.CoreModule") ?? System.Type.GetType("UnityEditor.AssetDatabase, UnityEditor");
-            var load = adb?.GetMethod("LoadAssetAtPath", new[] { typeof(string), typeof(System.Type) });
-            var prefab = load?.Invoke(null, new object[] { string.Format(SkierPrefab, n), typeof(GameObject) }) as GameObject;
-            Assert.IsNotNull(prefab, "skier_" + n + ".fbx");
+            var prefab = Resources.Load<GameObject>(n == 1 ? KidModels.Boy : KidModels.Coach);
+            Assert.IsNotNull(prefab, "character " + n);
             var go = Object.Instantiate(prefab);
             made.Add(go);
             return go.transform;
@@ -48,7 +44,7 @@ namespace SkiSafe.Tests
         public void Skier_BindPose_ReadsZero(int n)
         {
             var root = Skier(n);
-            var c = new JointChecks("t", root, BindPose.Skier(), JointLimits.Skier, JointLimits.SkierSides);
+            var c = new JointChecks("t", root, BindPose.Skier(n == 2), JointLimits.Skier, JointLimits.SkierSides);
             Assert.AreEqual(0, c.Skipped.Count, "skipped: " + string.Join(", ", c.Skipped));
             Assert.AreEqual(14, c.JointCount);
             Assert.Less(c.StartOffset, 0.5f, "mesh bind pose vs the bones' rest pose: " + string.Join(", ", c.Offsets));
@@ -70,7 +66,7 @@ namespace SkiSafe.Tests
         public void Skier_KnownRotations_ReadBackAsTheirAngle()
         {
             var root = Skier(2);
-            var c = new JointChecks("t", root, BindPose.Skier(), JointLimits.Skier, JointLimits.SkierSides);
+            var c = new JointChecks("t", root, BindPose.Skier(true), JointLimits.Skier, JointLimits.SkierSides);
             // head turned 30° right about its anatomical up axis
             var head = InstructorArmIK.FindDeep(root, "head");
             var h0 = head.rotation;

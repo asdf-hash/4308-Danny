@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace SkiSafe
 {
@@ -6,14 +7,15 @@ namespace SkiSafe
     /// Background music (client: jolly, kid-friendly, winter). One looping track for the whole game, auto-created and
     /// kept across scenes so it never restarts on a scene change. Quiet under everything else, and ducked further
     /// while a line is spoken so the voice stays clear. Track: <c>Resources/SkiSafe/Music/winter_synths.ogg</c>
-    /// (CC0, see LICENSE.txt next to it). Grown-ups settings Music on/off (<see cref="ActiveProfile.MusicOn"/>, per player)
+    /// (CC0, see LICENSE.txt next to it). Main menu > Settings, Music on/off (<see cref="ActiveProfile.MusicOn"/>, per player)
     /// fades it out; <see cref="Enabled"/> turns it off (tests).
     /// </summary>
     public class BackgroundMusic : MonoBehaviour
     {
         public const string TrackPath = "SkiSafe/Music/winter_synths";
-        public const float Volume = 0.22f;       // under the wind loops (0.25) and the voice (1)
+        public const float Volume = 0.09f;       // under the wind loops (0.25) and the voice (1)
         public const float DuckedShare = 0.45f;  // share of Volume while someone talks
+        public const float LessonShare = 0.5f;   // share of Volume in a lesson (any scene but Boot and Map)
         const float FadeSpeed = 1.5f;            // volume units per second toward the target share
 
         public static BackgroundMusic Instance { get; private set; }
@@ -50,7 +52,9 @@ namespace SkiSafe
         void Update()
         {
             float want = !Enabled || !ActiveProfile.MusicOn ? 0f : Speech.IsSpeaking ? DuckedShare : 1f;
-            share = Mathf.MoveTowards(share, want, FadeSpeed * Time.unscaledDeltaTime);
+            var scene = SceneManager.GetActiveScene().name;
+            if (scene != SceneFlow.Boot && scene != SceneFlow.Map) want *= LessonShare;
+            share = Mathf.MoveTowards(share, want, FadeSpeed * GameClock.DeltaTime);
             source.volume = Volume * share;
         }
 

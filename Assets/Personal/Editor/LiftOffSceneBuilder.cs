@@ -15,7 +15,7 @@ using UnityEngine.Rendering.Universal;
 public static class LiftOffSceneBuilder
 {
     const string Tag = "LIFT_OFF_BUILDER ";
-    const string Version = "4-29";
+    const string Version = "4-30";
     const string VersionKey = "SkiSafe.LiftOffScene.Version";
     const string Ski = "Assets/Imported/Ski - Props for Winter Runner/models/";
     static readonly Color Sky = new Color(0.62f, 0.8f, 0.96f);

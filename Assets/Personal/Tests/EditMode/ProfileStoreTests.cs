@@ -27,6 +27,15 @@ namespace SkiSafe.Tests
         }
 
         [Test]
+        public void Name_IsCleaned()
+        {
+            Assert.AreEqual("", ProfileName.Clean(null));
+            Assert.AreEqual("Zoé-Anne", ProfileName.Clean("  Zoé-Anne  "));
+            Assert.AreEqual("bMia", ProfileName.Clean("<b>Mia"));
+            Assert.AreEqual(ProfileName.MaxLength, ProfileName.Clean(new string('a', 40)).Length);
+        }
+
+        [Test]
         public void EmptyFolder_LoadsEmptySave()
         {
             var s = Fresh();

@@ -15,7 +15,7 @@ public class GearModelImporter : AssetPostprocessor
         m.importAnimation = m.importCameras = m.importLights = m.importBlendShapes = false;
         m.importNormals = ModelImporterNormals.Import;
         m.importTangents = ModelImporterTangents.None;
-        m.isReadable = false;
+        m.isReadable = assetPath.EndsWith("worn_ski.fbx");   // baked into each character's ski mesh
     }
 
     void OnPreprocessTexture()

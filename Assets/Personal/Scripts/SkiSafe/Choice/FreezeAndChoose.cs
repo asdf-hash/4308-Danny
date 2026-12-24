@@ -69,12 +69,12 @@ namespace SkiSafe
             busy = true;
             options.alpha = 0f;
             options.blocksRaycasts = false;
-            for (float t = 0; t < MaxTalkWait && (Instructor.Current != null ? Instructor.Current.IsTalking : Speech.IsSpeaking); t += Time.unscaledDeltaTime) yield return null;
+            for (float t = 0; t < MaxTalkWait && (Instructor.Current != null ? Instructor.Current.IsTalking : Speech.IsSpeaking); t += GameClock.DeltaTime) yield return null;
             if (highlights != null) foreach (var h in highlights) Glow.On(h);
             options.blocksRaycasts = true;
             busy = false;
             Log.Info(Area, "options shown");
-            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / 0.2f) { options.alpha = t; yield return null; }
+            for (float t = 0; t < 1f; t += GameClock.DeltaTime / 0.2f) { options.alpha = t; yield return null; }
             options.alpha = 1f;
         }
 
@@ -143,7 +143,7 @@ namespace SkiSafe
 
         IEnumerator Pulse(Button b)
         {
-            for (float t = 0; cued == b && b != null; t += Time.unscaledDeltaTime)
+            for (float t = 0; cued == b && b != null; t += GameClock.DeltaTime)
             {
                 if (!busy) b.transform.localScale = Vector3.one * (1 + Mathf.Sin(t * 5f) * 0.05f);
                 yield return null;
@@ -166,7 +166,7 @@ namespace SkiSafe
         {
             busy = true;
             UiKit.Recolor(b, UiKit.Green);
-            for (float t = 0; t < 0.9f; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < 0.9f; t += GameClock.DeltaTime)
             {
                 b.transform.localScale = Vector3.one * (1 + Mathf.Sin(t / 0.9f * Mathf.PI) * 0.15f);
                 yield return null;
@@ -179,7 +179,7 @@ namespace SkiSafe
             busy = true;
             UiKit.Recolor(b, UiKit.Red);
             Vector3 home = b.transform.localPosition;
-            for (float t = 0; t < 0.45f; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < 0.45f; t += GameClock.DeltaTime)
             {
                 b.transform.localPosition = home + Vector3.right * Mathf.Sin(t * 50f) * 18f * (1 - t / 0.45f);
                 yield return null;
@@ -194,7 +194,7 @@ namespace SkiSafe
             else
             {
                 if (o.explainKey != null) Speech.SayKey(o.explainKey);
-                yield return new WaitForSecondsRealtime(0.6f);
+                yield return GameClock.Wait(0.6f);
                 waiting = false;
             }
             while (waiting) yield return null;

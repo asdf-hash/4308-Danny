@@ -45,10 +45,10 @@ namespace SkiSafe
 
         [Header("Outline (characters and tappable things)")]
         [Tooltip("Largest width as a share of the screen height. 0 = no outline.")]
-        public float outlineScreen = 0.0075f;
+        public float outlineScreen = 0.00375f;
         [Tooltip("Width when far away (world units on screen at 1 m).")]
-        public float outlineWorld = 0.034f;
-        public Color outlineColor = new Color(0.18f, 0.18f, 0.36f);
+        public float outlineWorld = 0.017f;
+        public Color outlineColor = new Color(0f, 0f, 0f);
 
         public ToonPreset Clone() => (ToonPreset)MemberwiseClone();
     }
@@ -57,7 +57,7 @@ namespace SkiSafe
     public static class ToonPresets
     {
         /// <summary>Bump when the numbers below change: the editor re-seeds the settings asset.</summary>
-        public const string Version = "toon-3";
+        public const string Version = "toon-5";
 
         public static ToonPreset[] Defaults() => new[]
         {
@@ -71,7 +71,7 @@ namespace SkiSafe
                 ambientSky = new Color(0.55f, 0.65f, 0.9f), ambientEquator = new Color(0.5f, 0.56f, 0.75f), ambientGround = new Color(0.4f, 0.4f, 0.55f),
                 skyHorizon = new Color(0.75f, 0.9f, 1f), skyZenith = new Color(0.2f, 0.5f, 0.95f), skyGround = new Color(0.8f, 0.88f, 0.96f),
                 sunGlow = new Color(1f, 0.9f, 0.6f), sunGlowStrength = 0.8f, fogStart = 70f, fogEnd = 280f,
-                outlineScreen = 0.011f, outlineWorld = 0.05f, outlineColor = new Color(0.1f, 0.12f, 0.3f),
+                outlineScreen = 0.0055f, outlineWorld = 0.025f, outlineColor = new Color(0f, 0f, 0f),
             },
             new ToonPreset
             {
@@ -82,7 +82,7 @@ namespace SkiSafe
                 ambientSky = new Color(0.72f, 0.72f, 0.78f), ambientEquator = new Color(0.7f, 0.64f, 0.62f), ambientGround = new Color(0.55f, 0.5f, 0.48f),
                 skyHorizon = new Color(0.98f, 0.88f, 0.78f), skyZenith = new Color(0.55f, 0.72f, 0.9f), skyGround = new Color(0.92f, 0.86f, 0.8f),
                 sunGlow = new Color(1f, 0.8f, 0.55f), sunGlowStrength = 0.7f, fogStart = 40f, fogEnd = 200f,
-                outlineScreen = 0.0055f, outlineWorld = 0.026f, outlineColor = new Color(0.3f, 0.2f, 0.2f),
+                outlineScreen = 0.00275f, outlineWorld = 0.013f, outlineColor = new Color(0.3f, 0.2f, 0.2f),
             },
         };
     }

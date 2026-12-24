@@ -54,7 +54,7 @@ namespace SkiSafe
         {
             if (!ShouldShow(ActiveProfile.TextOn, voiced)) return;
             text.text = line;
-            hideAt = Time.unscaledTime + Mathf.Max(MinSeconds, line.Length * SecondsPerChar);
+            hideAt = GameClock.Time + Mathf.Max(MinSeconds, line.Length * SecondsPerChar);
         }
 
         /// <summary>The subtitle contract from 1a: text on, or no voice was used.</summary>
@@ -64,8 +64,9 @@ namespace SkiSafe
 
         void Update()
         {
-            bool show = Time.unscaledTime < hideAt || (group.alpha > 0 && Speech.IsSpeaking && hideAt > 0);
-            group.alpha = Mathf.MoveTowards(group.alpha, show ? 1 : 0, Time.unscaledDeltaTime * 5f);
+            bool show = GameClock.Time < hideAt || (group.alpha > 0 && Speech.IsSpeaking && hideAt > 0);
+            // no captions over a menu (they come back if the line is still going when it closes)
+            group.alpha = MenuUp.Any ? 0 : Mathf.MoveTowards(group.alpha, show ? 1 : 0, GameClock.DeltaTime * 5f);
         }
     }
 }

@@ -27,6 +27,8 @@ namespace SkiSafe
         public float feetCross;
         /// <summary>Moves a foot (boot + its ski) from where it stands, character space (m): lift / step a boot.</summary>
         public Vector3 footL, footR;
+        /// <summary>Degrees both boots (and skis) tip toes up around the ankle: legs hanging off a chair.</summary>
+        public float toesUp;
 
         public static SkierPose Lerp(SkierPose a, SkierPose b, float t)
         {
@@ -47,6 +49,7 @@ namespace SkiSafe
                 feetCross = Mathf.Lerp(a.feetCross, b.feetCross, t),
                 footL = Vector3.Lerp(a.footL, b.footL, t),
                 footR = Vector3.Lerp(a.footR, b.footR, t),
+                toesUp = Mathf.Lerp(a.toesUp, b.toesUp, t),
             };
         }
 

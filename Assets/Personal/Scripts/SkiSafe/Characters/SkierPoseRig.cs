@@ -31,6 +31,11 @@ namespace SkiSafe
 
         Transform body;
         Bone hips, spine, head;
+        // the poses were authored on a model whose mesh is hunched into a ski crouch; our characters stand upright, so
+        // that hunch is added back (and taken off the head, which stays level)
+        Vector3 hipsLean, spineLean, headLean;
+        BodyShape shape;                          // null = the old skier: hands go where they are told
+        Quaternion spineRest, headRest;           // spine / head rotation at rest, character space
         Bone footL, footR;   // ik.X: carry the feet and skis (under the root, not the legs)
         Limb legL, legR, armL, armR;
         readonly List<Bone> all = new List<Bone>();
@@ -56,11 +61,19 @@ namespace SkiSafe
             if (hips == null || spine == null) { Log.Warn(Area, "no hips/spine bones under " + character.name + ": poses off"); return null; }
             var r = character.gameObject.AddComponent<SkierPoseRig>();
             r.body = character;
+            if (character.GetComponent<KidLife>() != null)
+            {
+                r.hipsLean = new Vector3(6f, 0, 0);
+                r.spineLean = new Vector3(11f, 0, 0);
+                r.headLean = new Vector3(-12f, 0, 0);
+                r.shape = BodyShape.Kid;
+            }
+            r.spineRest = Quaternion.Inverse(character.rotation) * spine.rotation;
             r.hips = r.Keep(hips);
             r.spine = r.Keep(spine);
             r.HipsBind = character.InverseTransformPoint(hips.position);
             var head = InstructorArmIK.FindDeep(character, "head");
-            if (head != null) r.head = r.Keep(head);
+            if (head != null) { r.head = r.Keep(head); r.headRest = Quaternion.Inverse(character.rotation) * head.rotation; }
             var ikL = InstructorArmIK.FindDeep(character, "ik.L");
             var ikR = InstructorArmIK.FindDeep(character, "ik.R");
             if (ikL != null) r.footL = r.Keep(ikL);
@@ -163,7 +176,7 @@ namespace SkiSafe
             if (hips == null || body == null) { enabled = false; return; }
             if (tweening)
             {
-                timeT += Time.unscaledDeltaTime / total;
+                timeT += GameClock.DeltaTime / total;
                 float u = Mathf.Clamp01(timeT);
                 current = Sample(poses, ends, Mathf.SmoothStep(0, 1, u));
                 if (timeT >= 1f) { current = poses[poses.Count - 1]; Finish(); }
@@ -177,9 +190,11 @@ namespace SkiSafe
         {
             foreach (var b in all) b.Reset();
             hips.t.position += body.TransformVector(p.hips);
-            hips.t.rotation = World(p.hipsTilt) * hips.t.rotation;
-            spine.t.rotation = World(p.spineTilt) * spine.t.rotation;
-            if (head != null) head.t.rotation = World(p.head) * head.t.rotation;
+            hips.t.rotation = World(p.hipsTilt + hipsLean) * hips.t.rotation;
+            // our kids breathe while they stand or sit: a degree or so at the spine
+            float breath = headLean != Vector3.zero ? Mathf.Sin(GameClock.Time * 2.1f) * 0.9f : 0f;
+            spine.t.rotation = World(p.spineTilt + spineLean + new Vector3(breath, 0, 0)) * spine.t.rotation;
+            if (head != null) head.t.rotation = World(p.head + headLean) * head.t.rotation;
             // a foot stepping (ankle moves; the leg IK below follows it)
             if (footL != null && p.footL != Vector3.zero) footL.t.position += body.TransformVector(p.footL);
             if (footR != null && p.footR != Vector3.zero) footR.t.position += body.TransformVector(p.footR);
@@ -188,6 +203,12 @@ namespace SkiSafe
                 // toes inward around each ankle (the ankle stays put, so the leg IK is unaffected)
                 if (footL != null) footL.t.rotation = World(new Vector3(0, p.feetCross, 0)) * footL.t.rotation;
                 if (footR != null) footR.t.rotation = World(new Vector3(0, -p.feetCross, 0)) * footR.t.rotation;
+            }
+            if (p.toesUp != 0f)
+            {
+                var tip = World(new Vector3(-p.toesUp, 0, 0));
+                if (footL != null) footL.t.rotation = tip * footL.t.rotation;
+                if (footR != null) footR.t.rotation = tip * footR.t.rotation;
             }
             Leg(legL, p.kneeUp);
             Leg(legR, p.kneeUp);
@@ -236,7 +257,8 @@ namespace SkiSafe
         }
 
         /// <summary>Degrees a gripping hand's fingers tip down from the forearm line: the mitt hooks over the bar and hangs down in front of it (20° lay flat on top, 75° went stubby).</summary>
-        public float GripPitch = 48f;
+        public float GripPitch = 28f;
+        const float MaxWristTwist = 85f, MaxUpperArmTwist = 90f;
 
         /// <summary>Share of the arm length a planted hand sits from the shoulder (1 = locked straight).</summary>
         public float PropReach = 0.92f;
@@ -253,11 +275,38 @@ namespace SkiSafe
             return Vector3.Angle(fore, l.tip.t.TransformDirection(l.alongLocal));
         }
 
+        /// <summary>A wrist goal (world) moved out of the own thighs, torso and head, wherever the spine and head are turned now.</summary>
+        Vector3 Clear(Vector3 goal, Vector3 fingers)
+        {
+            if (shape == null) return goal;
+            float s = body.lossyScale.y;
+            for (int i = 0; i < 2; i++)
+            {
+                var leg = i == 0 ? legL : legR;
+                if (leg == null) continue;
+                Vector3 hip = body.InverseTransformPoint(leg.root.t.position), knee = body.InverseTransformPoint(leg.mid.t.position);
+                Vector3 wrist = shape.OffThigh(body.InverseTransformPoint(goal), hip, knee), middle = wrist + fingers * MittMiddle;
+                goal = body.TransformPoint(wrist + shape.OffThigh(middle, hip, knee) - middle);
+            }
+            goal = BodyShape.Out(goal, spine.t, spineRest, s, shape.OutOfTorso);
+            return head != null ? BodyShape.Out(goal, head.t, headRest, s, shape.OutOfHead) : goal;
+        }
+
+        /// <summary>Where a free hand's fingers point (character space): flat on the snow when low, hanging when high.</summary>
+        static Vector3 HandAlong(Limb l, float y) =>
+            Vector3.Slerp(new Vector3(0.8f * l.side, 0, 0.45f).normalized, new Vector3(0, -1f, 0.15f).normalized, Mathf.InverseLerp(0.15f, 0.35f, y));
+
+        /// <summary>Wrist to the middle of the mitt (character space).</summary>
+        const float MittMiddle = 0.09f;
+
         void Arm(Limb l, Vector3 target, float w, float grip = 0f)
         {
             if (l == null || w <= 0.001f) return;
             Vector3 shoulder = l.root.t.position;
             Vector3 goal = body.TransformPoint(PropTarget(l, target));
+            // where the short arm really ends up on its way there, then out of the body: a far target (the snow under a
+            // half-raised kid) is outside, the hand stretched toward it need not be
+            if (shape != null) goal = Clear(shoulder + Vector3.ClampMagnitude(goal - shoulder, l.length * 0.98f * body.lossyScale.y), HandAlong(l, target.y));
             // planted arm = a nearly straight prop, soft elbow out to the side and a bit back. The hint is made
             // perpendicular to the shoulder→hand line: a hint pointing back lay almost ON that line for hands behind
             // the hips, so the elbow flipped from frame to frame (snapping, broken-looking elbow).
@@ -266,7 +315,7 @@ namespace SkiSafe
             // elbow direction: hanging arms point the elbow BACK (natural soft bend, forearm a little forward); hands
             // down on the snow point it out to the side (back would lie along the arm for hands behind the hips)
             float hangArm = Mathf.InverseLerp(0.15f, 0.35f, target.y);
-            Vector3 wantLocal = Vector3.Slerp(new Vector3(l.side, 0f, -0.4f).normalized, new Vector3(0.2f * l.side, 0f, -1f).normalized, hangArm);
+            Vector3 wantLocal = Vector3.Slerp(new Vector3(l.side, 0f, -0.4f).normalized, new Vector3((shape != null ? 0.8f : 0.2f) * l.side, 0f, -1f).normalized, hangArm);
             // hands up by or above the shoulder (holding the raised bar): elbows out to the side and down; "back" lies
             // along the arm line there and the elbow flipped up/down in a frame or two
             float sy = body.InverseTransformPoint(shoulder).y;
@@ -282,12 +331,16 @@ namespace SkiSafe
             dir.Normalize();
             float len = Vector3.Distance(shoulder, goal);
             TwoBoneIK.Solve(l.root.t, l.mid.t, l.tip.t, goal, Vector3.Lerp(shoulder, goal, 0.5f) + dir * Mathf.Max(0.2f, len), w);
+            // roll the upper arm back about its own length where the solver wrung it (elbow and hand stay put)
+            var restArm = l.root.t.parent.rotation * l.root.rot;
+            var fore0 = l.mid.t.rotation;
+            l.root.t.rotation = TwistLimit.Clamp(l.root.t.rotation, restArm, restArm * l.mid.pos, MaxUpperArmTwist);
+            l.mid.t.rotation = fore0;
             // the IK only places the wrist; orient the hand too instead of keeping the bind-pose pole grip (which bent
             // the wrist backwards): low targets = flat on the snow (palm down, fingers out and a little forward),
             // high targets = hanging (fingers down, palm toward the thigh), blended by the target height
             float hang = Mathf.InverseLerp(0.15f, 0.35f, target.y);
-            Vector3 fingersLocal = Vector3.Slerp(new Vector3(0.8f * l.side, 0, 0.45f).normalized, new Vector3(0, -1f, 0.15f).normalized, hang);
-            Vector3 fingers = body.TransformDirection(fingersLocal);
+            Vector3 fingers = body.TransformDirection(HandAlong(l, target.y));
             Vector3 palmWorld = body.TransformDirection(Vector3.Slerp(Vector3.down, new Vector3(-l.side, 0, 0), hang));
             if (grip > 0.001f)
             {
@@ -303,6 +356,11 @@ namespace SkiSafe
             Vector3 palm = Vector3.ProjectOnPlane(palmWorld, fingers).normalized;
             Quaternion flat = Quaternion.LookRotation(fingers, palm) * Quaternion.Inverse(Quaternion.LookRotation(l.alongLocal, l.palmLocal));
             l.tip.t.rotation = Quaternion.Slerp(l.tip.t.rotation, flat, w);
+            // the wrist's roll from the forearm (measured with the hand laid straight along it) stays inside what skin can do
+            Vector3 along = l.tip.t.position - l.mid.t.position;
+            var rest = l.mid.t.rotation * l.tip.rot;
+            var straight = Quaternion.FromToRotation(rest * l.alongLocal, along) * rest;
+            l.tip.t.rotation = TwistLimit.Clamp(l.tip.t.rotation, straight, along, MaxWristTwist);
         }
     }
 }

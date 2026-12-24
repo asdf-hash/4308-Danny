@@ -52,7 +52,7 @@ namespace SkiSafe
             if (!want) return;
             label.text = Loc.Get("ui.rotate");
             // the phone turns onto its side, waits, and stands up again
-            float t = Mathf.Repeat(Time.unscaledTime, 2.4f);
+            float t = Mathf.Repeat(GameClock.Time, 2.4f);
             float k = t < 0.9f ? Mathf.SmoothStep(0, 1, t / 0.9f) : t < 1.8f ? 1f : 1f - Mathf.SmoothStep(0, 1, (t - 1.8f) / 0.6f);
             phone.localEulerAngles = new Vector3(0, 0, -90f * k);
         }

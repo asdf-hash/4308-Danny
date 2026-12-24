@@ -43,7 +43,7 @@ namespace SkiSafe
             if (Coach != null && Coach.Gestures != null) Coach.Gestures.Wave();
             StartGlideSound();   // swoosh + glide loop, through the wobble until the tip-over
             Vector3 a = kidPos, b = kidStopSpot != null ? kidStopSpot.position : new Vector3(-1f, 0, 3.5f);
-            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / GlideSeconds)
+            for (float t = 0; t < 1f; t += GameClock.DeltaTime / GlideSeconds)
             {
                 float e = Mathf.SmoothStep(0f, 1f, t);   // pushes off gently, slows to a stop
                 PlaceKid(Vector3.Lerp(a, b, e), SlopeGeo.DownhillYaw);
@@ -197,7 +197,7 @@ namespace SkiSafe
         {
             Vector3 pivot = kidPos + SlopeGeo.Stand(kidYaw) * (FallPoses.SitPivot * skierScale);
             float from = kidYaw, to = SlopeGeo.AcrossYaw;
-            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / SwingSeconds)
+            for (float t = 0; t < 1f; t += GameClock.DeltaTime / SwingSeconds)
             {
                 float yaw = Mathf.LerpAngle(from, to, Mathf.SmoothStep(0, 1, t));
                 PlaceKid(pivot - SlopeGeo.Stand(yaw) * (FallPoses.SitPivot * skierScale), yaw);
@@ -213,7 +213,7 @@ namespace SkiSafe
             Vector3 b = new Vector3(x, 0, a.z);
             pose?.Play(new[] { new SkierPose.Key(FallPoses.Stand, 0.4f) });
             int steps = 0;
-            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / AsideSeconds)
+            for (float t = 0; t < 1f; t += GameClock.DeltaTime / AsideSeconds)
             {
                 if (steps < 3 && t >= 0.12f + steps * 0.3f) { StepSound(); steps++; }   // 3 snow steps along the move
                 PlaceKid(Vector3.Lerp(a, b, Mathf.SmoothStep(0, 1, t)), kidYaw);
@@ -224,7 +224,7 @@ namespace SkiSafe
 
         IEnumerator WaitTalk(float max)
         {
-            for (float t = 0; t < max && Coach != null && Coach.IsTalking; t += Time.unscaledDeltaTime) yield return null;
+            for (float t = 0; t < max && Coach != null && Coach.IsTalking; t += GameClock.DeltaTime) yield return null;
         }
 
         // ───────────── world targets ─────────────

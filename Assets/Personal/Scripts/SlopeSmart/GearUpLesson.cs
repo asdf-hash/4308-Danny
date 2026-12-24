@@ -58,7 +58,7 @@ namespace SlopeSmart
         protected override void Awake()
         {
             base.Awake();
-            Application.targetFrameRate = 60;
+            GameClock.CapFrameRate(60);
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
 #if !UNITY_EDITOR && !UNITY_WEBGL
             // wide shot (skier + racks): landscape on phones and tablets
@@ -76,6 +76,8 @@ namespace SlopeSmart
             sfx.playOnAwake = false;
             sfx.spatialBlend = 0f;
 
+            skierPrefab = KidModels.Player(skierPrefab);          // the own characters, over what the scene was built with
+            instructorPrefab = KidModels.Instructor(instructorPrefab);
             BuildPip(c => FlatMat(c, 0.3f));
             BuildDressSkier();
             SpawnInstructor(instructorPrefab, instructorSpot, skierScale);
@@ -268,7 +270,9 @@ namespace SlopeSmart
             {
                 var it = GearItems.All[i];
                 string n = Loc.Current == Lang.ZhHans ? it.Name : it.Name.ToLowerInvariant();
-                if (it.good && !worn[i]) (it.safety ? forgotSafety : forgotWarm).Add(n);
+                // Little kids are never offered skis and poles, so they cannot have forgotten them
+                bool offered = !resultLittle || System.Array.IndexOf(GearUpRules.LittleLeftOut, it.id) < 0;
+                if (offered && it.good && !worn[i]) (it.safety ? forgotSafety : forgotWarm).Add(n);
                 if (!it.good && tried[i]) wrong.Add(n);
             }
             string sep = Loc.Get("ui.list_sep");
@@ -285,7 +289,7 @@ namespace SlopeSmart
 
         void Update()
         {
-            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            float dt = Mathf.Min(GameClock.DeltaTime, 0.05f);
             if (ui == null) return;
             if (Flow.Is(LessonPhase.Play) || Flow.Is(LessonPhase.Finale)) TickPairs();
             ui.Tick(dt);

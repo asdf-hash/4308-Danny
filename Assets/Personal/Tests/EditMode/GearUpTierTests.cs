@@ -36,7 +36,9 @@ namespace SkiSafe.Tests
             var rack = GearUpRules.RackAtStart(AgeTier.Little);
             CollectionAssert.AreEquivalent(new[] { GearUpRules.Pairs[0].good, GearUpRules.Pairs[0].bad }, rack);
             var unpaired = GearUpRules.Unpaired();
-            Assert.AreEqual(GearUpRules.GoodCount - GearUpRules.Pairs.Length, unpaired.Count);
+            Assert.AreEqual(GearUpRules.GoodCount - GearUpRules.Pairs.Length - GearUpRules.LittleLeftOut.Length, unpaired.Count);
+            CollectionAssert.DoesNotContain(unpaired, "skis");
+            CollectionAssert.DoesNotContain(unpaired, "poles");
             foreach (var id in unpaired) Assert.IsTrue(GearUpRules.IsGood(id));
             Assert.AreEqual(GearUpRules.Pairs.Length, GearUpRules.RoundCount(AgeTier.Little));
         }

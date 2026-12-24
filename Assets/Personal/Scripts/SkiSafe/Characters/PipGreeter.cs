@@ -12,15 +12,15 @@ namespace SkiSafe
         void Start()
         {
             mascot = GetComponent<PipMascot>();
-            next = Time.unscaledTime + firstDelay;
+            next = GameClock.Time + firstDelay;
         }
 
         void Update()
         {
-            if (mascot == null || Time.unscaledTime < next) return;
-            if (mascot.Current != PipMascot.Mood.Idle) { next = Time.unscaledTime + 1f; return; }
+            if (mascot == null || GameClock.Time < next) return;
+            if (mascot.Current != PipMascot.Mood.Idle) { next = GameClock.Time + 1f; return; }
             mascot.Wave();
-            next = Time.unscaledTime + Random.Range(12f, 18f);
+            next = GameClock.Time + Random.Range(12f, 18f);
         }
     }
 }

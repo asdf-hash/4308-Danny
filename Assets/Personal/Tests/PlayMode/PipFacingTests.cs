@@ -94,7 +94,7 @@ namespace SkiSafe.Tests
                 Vector2 badgeC = (corners[0] + corners[2]) * 0.5f;
                 float badgeW = corners[2].x - corners[0].x;
                 spot.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
-                yield return new WaitForSecondsRealtime(0.8f);           // popped (the spring is nearly settled), well before the scene loads at 1.2 s
+                yield return GameClock.Wait(0.8f);           // popped (the spring is nearly settled), well before the scene loads at 1.2 s
                 var pip = Object.FindAnyObjectByType<PipMascot>();
                 var cam = Camera.main;
                 Assert.IsNotNull(pip, name);

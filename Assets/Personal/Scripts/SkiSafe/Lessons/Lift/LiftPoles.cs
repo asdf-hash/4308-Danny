@@ -25,6 +25,10 @@ namespace SkiSafe
         public const float DefaultOut = 0.12f;
         /// <summary>Gap kept between a shaft and the holder's thighs / shins (m at scale 1, from the bone line: leg radius + shaft).</summary>
         public const float LegClearance = 0.1f;
+        /// <summary>How far forward a pole bulges while it is handed over (m at scale 1).</summary>
+        const float HandOverArc = 0.22f;
+        /// <summary>A pole changing hands goes out in front (m at scale 1, tip swung forward too), across, then back: round the legs and boots.</summary>
+        const float ChangeHandOut = 0.28f, ChangeHandTip = 0.7f;
 
         class Pole
         {
@@ -34,11 +38,12 @@ namespace SkiSafe
             public float spread;           // sideways offset in the hand (two poles in one hand)
             public Vector3 fromPos; public Quaternion fromRot;
             public Transform fromBody;     // who is handing it over (null = same holder)
+            public bool changesHand;       // same holder, other hand
             public float fromSide;         // side of the old holder it started on
             public Vector3 tip = DefaultTip;   // eased TipDir (changes of TipDir never snap the pole)
         }
 
-        // legs of each holder: (hip, knee) and (knee, ankle) bone pairs, found once per body
+        // legs of each holder: (hip, knee) and (knee, ankle) bone pairs, then both feet, found once per body
         readonly System.Collections.Generic.Dictionary<Transform, Transform[]> legs = new System.Collections.Generic.Dictionary<Transform, Transform[]>();
 
         readonly Pole[] poles = new Pole[2];
@@ -103,7 +108,9 @@ namespace SkiSafe
                 p.fromPos = p.t.position; p.fromRot = p.t.rotation;
                 p.fromBody = p.body != body ? p.body : null;
                 if (p.fromBody != null) p.fromSide = Mathf.Sign(Vector3.Dot(p.fromPos - p.fromBody.position, p.fromBody.right));
-                p.hand = i == 0 ? handL : handR;
+                var hand = i == 0 ? handL : handR;
+                p.changesHand = p.body == body && p.hand != null && p.hand != hand;
+                p.hand = hand;
                 p.body = body;
                 p.spread = same ? (i == 0 ? -0.025f : 0.025f) : 0f;
             }
@@ -118,23 +125,29 @@ namespace SkiSafe
 
         void LateUpdate()
         {
-            if (blend < 1f) blend = Mathf.Min(1f, blend + Time.unscaledDeltaTime / blendSeconds);
+            if (blend < 1f) blend = Mathf.Min(1f, blend + GameClock.DeltaTime / blendSeconds);
             float e = Mathf.SmoothStep(0, 1, blend);
             Vector3 sum = Vector3.zero;
-            float k = 1f - Mathf.Exp(-6f * Time.unscaledDeltaTime);
+            float k = 1f - Mathf.Exp(-6f * GameClock.DeltaTime);
             foreach (var p in poles)
             {
                 if (p.hand == null || p.body == null) continue;
                 // grip in the hand, shaft along TipDir (default: hanging, tips a little back and out, so they don't poke
                 // the snow), then swung out just enough to pass outside the holder's legs
                 p.tip = Vector3.Lerp(p.tip, TipDir, k);
-                Vector3 down = (p.body.right * (p.tip.x + p.side * TipOut) + p.body.up * p.tip.y + p.body.forward * p.tip.z).normalized;
+                bool crossing = blend < 1f && p.changesHand;
+                float ahead = crossing ? Mathf.SmoothStep(0, 1, blend / 0.35f) * Mathf.SmoothStep(0, 1, (1f - blend) / 0.35f) : 0f;
+                float across = crossing ? Mathf.SmoothStep(0, 1, (blend - 0.2f) / 0.6f) : e;
+                Vector3 down = (p.body.right * (p.tip.x + p.side * TipOut) + p.body.up * p.tip.y + p.body.forward * (p.tip.z + ChangeHandTip * ahead)).normalized;
                 Vector3 pos = p.hand.position + p.body.right * p.spread;
                 // clear of the legs from where the grip is NOW (it slides from the old holder to the new one), not from the destination
-                Vector3 gripNow = Vector3.Lerp(p.fromPos, pos, e);
+                Vector3 gripNow = Vector3.Lerp(p.fromPos, pos, across) + p.body.forward * (ChangeHandOut * p.body.lossyScale.y * ahead);
+                // handed to someone else: carried round in front of the old holder, not through their middle
+                if (p.fromBody != null) gripNow += p.fromBody.forward * (HandOverArc * p.fromBody.lossyScale.y * Mathf.Sin(Mathf.PI * e));
                 float side = Mathf.Sign(Vector3.Dot(gripNow - p.body.position, p.body.right));
                 down = ClearOfLegs(p.body, side, gripNow, down);
-                Quaternion rot = Quaternion.Slerp(p.fromRot, Quaternion.FromToRotation(Vector3.down, down), e);
+                var hang = Quaternion.FromToRotation(Vector3.down, down);
+                Quaternion rot = crossing ? hang : Quaternion.Slerp(p.fromRot, hang, e);   // same holder: it already hangs this way
                 if (blend < 1f && p.fromBody != null)   // on its way: clear of the old holder's legs too
                 {
                     Vector3 now = rot * Vector3.down;
@@ -148,21 +161,27 @@ namespace SkiSafe
 
         /// <summary>
         /// Swings <paramref name="dir"/> outward (away from the body's centre line, about the body's forward axis) by the
-        /// smallest angle that keeps the shaft <see cref="LegClearance"/> off the holder's thigh and shin bone lines.
+        /// smallest angle that keeps the shaft <see cref="LegClearance"/> off the holder's thigh and shin bone lines and the boots.
         /// Continuous: the angle is searched (bisection), not stepped.
         /// </summary>
         Vector3 ClearOfLegs(Transform body, float side, Vector3 grip, Vector3 dir)
         {
             var bones = LegsOf(body);
             if (bones == null) return dir;
-            float r = LegClearance * body.lossyScale.y;
+            float scale = body.lossyScale.y, r = LegClearance * scale;
             Vector3 outward = body.right * side;
             float Gap(Vector3 d)
             {
                 Vector3 a = grip + d * (0.12f * Length), b = grip + d * Length;   // the shaft below the hand
                 float g = float.PositiveInfinity;
-                for (int i = 0; i + 1 < bones.Length; i += 2)
+                for (int i = 0; i < 8; i += 2)
                     if (bones[i] != null && bones[i + 1] != null) g = Mathf.Min(g, SegSeg(a, b, bones[i].position, bones[i + 1].position));
+                for (int i = 8; i < 10; i++)   // the boots: on the skis, which the shin's end can leave for a moment while sitting down
+                    if (bones[i] != null)
+                    {
+                        Vector3 ankle = bones[i].position - body.up * (0.05f * scale);
+                        g = Mathf.Min(g, SegSeg(a, b, ankle - body.forward * (0.07f * scale), ankle + body.forward * (0.17f * scale)));
+                    }
                 return g;
             }
             if (Gap(dir) >= r) return dir;
@@ -177,7 +196,7 @@ namespace SkiSafe
         {
             if (legs.TryGetValue(body, out var b)) return b;
             Transform F(string n) => InstructorArmIK.FindDeep(body, n);
-            b = new[] { F("leg.L"), F("shin.L"), F("shin.L"), F("shin.L_end"), F("leg.R"), F("shin.R"), F("shin.R"), F("shin.R_end") };
+            b = new[] { F("leg.L"), F("shin.L"), F("shin.L"), F("shin.L_end"), F("leg.R"), F("shin.R"), F("shin.R"), F("shin.R_end"), F("foot.L"), F("foot.R") };
             if (b[0] == null && b[4] == null) b = null;
             legs[body] = b;
             return b;

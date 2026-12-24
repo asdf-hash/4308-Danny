@@ -99,7 +99,7 @@ namespace SkiSafe
             Vector3 from = kidPos;
             float fromYaw = kidYaw;
             bool swing = Mathf.Abs(Mathf.DeltaAngle(fromYaw, toYaw)) > 1f && k.spot != DevSpot.Aside;
-            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / DevSeconds)
+            for (float t = 0; t < 1f; t += GameClock.DeltaTime / DevSeconds)
             {
                 float e = Mathf.SmoothStep(0, 1, t);
                 float yaw = Mathf.LerpAngle(fromYaw, toYaw, e);

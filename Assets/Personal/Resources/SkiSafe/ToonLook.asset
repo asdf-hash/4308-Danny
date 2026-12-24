@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a11305237ef5bbc99e6148e8cd80665, type: 3}
   m_Name: ToonLook
   m_EditorClassIdentifier: SkiSafe::SkiSafe.ToonLookSettings
-  presetsVersion: toon-3
+  presetsVersion: toon-5
   defaultPreset: 0
   presets:
   - name: Soft Candy
@@ -35,9 +35,9 @@ MonoBehaviour:
     sunGlowStrength: 0.6
     fogStart: 60
     fogEnd: 260
-    outlineScreen: 0.0075
-    outlineWorld: 0.034
-    outlineColor: {r: 0.18, g: 0.18, b: 0.36, a: 1}
+    outlineScreen: 0.00375
+    outlineWorld: 0.017
+    outlineColor: {r: 0, g: 0, b: 0, a: 1}
   - name: Bold Cartoon
     shadowStep: 0.05
     midStep: 0.5
@@ -58,9 +58,9 @@ MonoBehaviour:
     sunGlowStrength: 0.8
     fogStart: 70
     fogEnd: 280
-    outlineScreen: 0.011
-    outlineWorld: 0.05
-    outlineColor: {r: 0.1, g: 0.12, b: 0.3, a: 1}
+    outlineScreen: 0.0055
+    outlineWorld: 0.025
+    outlineColor: {r: 0, g: 0, b: 0, a: 1}
   - name: Storybook
     shadowStep: 0
     midStep: 0.4
@@ -81,8 +81,8 @@ MonoBehaviour:
     sunGlowStrength: 0.7
     fogStart: 40
     fogEnd: 200
-    outlineScreen: 0.0055
-    outlineWorld: 0.026
+    outlineScreen: 0.00275
+    outlineWorld: 0.013
     outlineColor: {r: 0.3, g: 0.2, b: 0.2, a: 1}
   worldToon: {fileID: 4800000, guid: 2a7018ab9e24f018f8fae6560963a8a6, type: 3}
   worldToonOutlined: {fileID: 4800000, guid: 4709488d789976323b8556339f6d0680, type: 3}

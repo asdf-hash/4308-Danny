@@ -173,4 +173,5 @@ def main():
     render(kid, fr, views, size, faces=face, samples=12)
 
 
-main()
+if __name__ == "__main__":
+    main()

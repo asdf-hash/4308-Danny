@@ -12,10 +12,10 @@ namespace SkiSafe
         public static readonly SkierPose FallForward = new SkierPose
         {
             hips = new Vector3(0f, -0.22f, 0.10f),
-            hipsTilt = new Vector3(30f, 0, 0),
-            spineTilt = new Vector3(30f, 0, 0),
-            handL = new Vector3(-0.22f, 0.06f, 0.70f), handLWeight = 1f,
-            handR = new Vector3(0.22f, 0.06f, 0.70f), handRWeight = 1f,
+            hipsTilt = new Vector3(20f, 0, 0),
+            spineTilt = new Vector3(20f, 0, 0),
+            handL = new Vector3(-0.32f, 0.06f, 0.66f), handLWeight = 1f,
+            handR = new Vector3(0.32f, 0.06f, 0.66f), handRWeight = 1f,
             kneeUp = 0.2f,
         };
 

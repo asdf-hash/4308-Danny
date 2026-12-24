@@ -168,7 +168,7 @@ namespace SkiSafe
 
         IEnumerator Shake()
         {
-            for (float t = 0; t < 0.4f; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < 0.4f; t += GameClock.DeltaTime)
             {
                 displayBox.anchoredPosition = Vector2.right * Mathf.Sin(t * 50f) * 16f * (1 - t / 0.4f);
                 yield return null;

@@ -264,6 +264,7 @@ namespace SlopeSmart
         void BuildTips()
         {
             tipsRoot = Stretch(safe, "Tips", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
+            SkiSafe.MenuUp.Mark(tipsRoot.transform);
             var root = Stack(tipsRoot.transform, 1110);
 
             var title = Anchored(root, "Title", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 950), new Vector2(820, 160));
@@ -306,6 +307,7 @@ namespace SlopeSmart
         void BuildResults()
         {
             resultsRoot = Stretch(safe, "Results", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
+            SkiSafe.MenuUp.Mark(resultsRoot.transform);
             var root = Stack(resultsRoot.transform, 1160);
 
             var title = Anchored(root, "Title", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 1000), new Vector2(980, 150));
@@ -459,7 +461,7 @@ namespace SlopeSmart
             }
             if (bannerOn)
             {
-                float k = 0.85f + 0.15f * Mathf.Sin(Time.unscaledTime * 10f);
+                float k = 0.85f + 0.15f * Mathf.Sin(GameClock.Time * 10f);
                 bannerBg.color = Orange * k + new Color(0, 0, 0, 1 - k);
             }
             if (hudRoot.activeSelf)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SkiSafe;
 using UnityEngine;
 
 namespace SlopeSmart
@@ -129,7 +130,7 @@ namespace SlopeSmart
                 return;
             }
 
-            Application.targetFrameRate = 60;
+            GameClock.CapFrameRate(60);
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             SetupOrientation();
 

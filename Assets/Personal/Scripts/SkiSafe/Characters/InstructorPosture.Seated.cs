@@ -58,7 +58,7 @@ namespace SkiSafe
         void TickSeat()
         {
             if (seatT >= 1f) return;
-            seatT = Mathf.Clamp01(seatT + Time.unscaledDeltaTime / seatSeconds);
+            seatT = Mathf.Clamp01(seatT + GameClock.DeltaTime / seatSeconds);
             seat01 = Mathf.Lerp(seatFrom, seatTo, Mathf.SmoothStep(0, 1, seatT));
         }
 
@@ -96,7 +96,7 @@ namespace SkiSafe
         }
 
         /// <summary>
-        /// Resting hand on the thigh (world): 60% from the hip joint toward the knee, on top of the thigh. Elbow
+        /// Resting hand on the thigh (world): near the knee, on top and a little outside, in front of the belly. Elbow
         /// out and back; fingers along the thigh, back of the hand up. False when that leg is missing.
         /// </summary>
         public bool SeatedHandGoal(bool rightArm, Vector3 shoulder, float armLength, out Vector3 hand, out Vector3 elbow, out Vector3 along, out Vector3 face)
@@ -109,11 +109,11 @@ namespace SkiSafe
             Vector3 up = body.up, fwd = body.forward;
             Vector3 o = Vector3.ProjectOnPlane(shoulder - body.position, up);
             o = (o - Vector3.Project(o, fwd)).normalized;
-            hand = Vector3.Lerp(hip, knee, 0.6f) + up * (0.07f * sc) + o * (0.02f * sc);
+            hand = Vector3.Lerp(hip, knee, 0.8f) + up * (0.15f * sc) + o * (0.09f * sc);
             // elbow out from the (twisted) chest, not the hips: turned toward a cue with the hand kept on the thigh, a
             // hips-frame elbow ended up in front of the belly
             Vector3 cf = Quaternion.AngleAxis(Twist, up) * fwd, co = Quaternion.AngleAxis(Twist, up) * o;
-            elbow = shoulder + co * (0.3f * armLength) - up * (0.5f * armLength) - cf * (0.1f * armLength);
+            elbow = shoulder + co * (0.55f * armLength) - up * (0.5f * armLength) - cf * (0.1f * armLength);
             along = (knee - hip).sqrMagnitude > 1e-6f ? (knee - hip).normalized : fwd;
             face = Vector3.ProjectOnPlane(up, along).normalized;
             return true;

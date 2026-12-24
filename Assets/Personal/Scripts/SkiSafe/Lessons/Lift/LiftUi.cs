@@ -81,6 +81,7 @@ namespace SkiSafe
             rt.pivot = new Vector2(0.5f, 0f);
             rt.anchoredPosition = new Vector2(0, 24);
             UiKit.Fit(rt, 16f, 0.62f);
+            MenuUp.Mark(rt);
             return rt;
         }
 
@@ -128,7 +129,7 @@ namespace SkiSafe
         public void Tick()
         {
             if (!pulse || shown == Action.None) return;
-            float s = 1f + Mathf.Sin(Time.unscaledTime * 6f) * 0.06f;
+            float s = 1f + Mathf.Sin(GameClock.Time * 6f) * 0.06f;
             actionButton.localScale = new Vector3(s, s, 1f);
         }
 

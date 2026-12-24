@@ -45,13 +45,16 @@ namespace SkiSafe
             get { int n = 0; foreach (var i in Items) if (i.good) n++; return n; }
         }
 
-        /// <summary>Good items that are not in any pair (Little tier: the skier already wears them).</summary>
+        /// <summary>Little kids are not handed these at all: a pair of skis and poles to carry is too much for them.</summary>
+        public static readonly string[] LittleLeftOut = { "skis", "poles" };
+
+        /// <summary>Good items that are not in any pair (Little tier: the skier already wears them), less the ones left out.</summary>
         public static List<string> Unpaired()
         {
             var list = new List<string>();
             foreach (var i in Items)
             {
-                if (!i.good) continue;
+                if (!i.good || Array.IndexOf(LittleLeftOut, i.id) >= 0) continue;
                 bool paired = false;
                 foreach (var p in Pairs) if (p.good == i.id) paired = true;
                 if (!paired) list.Add(i.id);

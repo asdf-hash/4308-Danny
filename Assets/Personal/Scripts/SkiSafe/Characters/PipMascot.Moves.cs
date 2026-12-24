@@ -21,7 +21,7 @@ namespace SkiSafe
         IEnumerator CheerRoutine()
         {
             const float dur = 1.6f;
-            for (float t = 0; t < dur; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < dur; t += GameClock.DeltaTime)
             {
                 float k = t / dur;
                 float hop = Mathf.Abs(Mathf.Sin(k * Mathf.PI * 2f));
@@ -45,7 +45,7 @@ namespace SkiSafe
         IEnumerator SadRoutine()
         {
             const float dur = 2f;
-            for (float t = 0; t < dur; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < dur; t += GameClock.DeltaTime)
             {
                 float env = Mathf.Sin(Mathf.Clamp01(t / dur) * Mathf.PI);       // in and out
                 pivot.localRotation = Quaternion.Euler(6f * env, Mathf.Sin(t * 4f) * 10f * env, 0);
@@ -65,7 +65,7 @@ namespace SkiSafe
         IEnumerator WaveRoutine()
         {
             const float dur = 2.4f, rise = 0.3f;
-            for (float t = 0; t < dur; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < dur; t += GameClock.DeltaTime)
             {
                 float up = Ease(Mathf.Clamp01(t / rise)) * Ease(Mathf.Clamp01((dur - t) / rise));
                 float wag = Mathf.Sin((t - rise) * 11f);
@@ -90,7 +90,7 @@ namespace SkiSafe
         IEnumerator PopUpRoutine(float depth, bool arms)
         {
             const float rise = 0.45f, dur = 1.3f;
-            for (float t = 0; t < dur; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < dur; t += GameClock.DeltaTime)
             {
                 float y, s;
                 if (t < rise)
@@ -133,7 +133,7 @@ namespace SkiSafe
             {
                 float from = x, to = i % 2 == 0 ? side : -side;
                 if (i == 3) to = 0;
-                for (float t = 0; t < hopTime; t += Time.unscaledDeltaTime)
+                for (float t = 0; t < hopTime; t += GameClock.DeltaTime)
                 {
                     float k = t / hopTime, h = Hop(k);
                     x = Mathf.Lerp(from, to, Ease(k));
@@ -154,7 +154,7 @@ namespace SkiSafe
                 x = to;
             }
             // spin jump
-            for (float t = 0; t < spinTime; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < spinTime; t += GameClock.DeltaTime)
             {
                 float k = t / spinTime, h = Hop(k);
                 pivot.localPosition = new Vector3(0, h * 0.9f, 0);
@@ -168,7 +168,7 @@ namespace SkiSafe
                 yield return null;
             }
             // star jump: crouch, launch with flippers up and head back, land, settle
-            for (float t = 0; t < starTime; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < starTime; t += GameClock.DeltaTime)
             {
                 float k = t / starTime;
                 float crouch = Mathf.Clamp01(1 - Mathf.Abs(k - 0.1f) / 0.1f);

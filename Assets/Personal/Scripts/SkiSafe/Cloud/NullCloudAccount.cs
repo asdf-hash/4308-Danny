@@ -13,6 +13,7 @@ namespace SkiSafe
         public void CreateAccount(string email, string password, Action<bool, string> done) => done?.Invoke(false, Unavailable);
         public void SendPasswordReset(string email, Action<bool, string> done) => done?.Invoke(false, Unavailable);
         public void SignOut() { }
+        public void DeleteAccount(string password, Action<bool, string> done) => done?.Invoke(false, Unavailable);
         public void Upload(string saveCode, Action<bool, string> done) => done?.Invoke(false, Unavailable);
         public void Download(Action<bool, string> done) => done?.Invoke(false, Unavailable);
     }

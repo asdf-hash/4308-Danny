@@ -38,6 +38,9 @@ namespace SkiSafe
 
         public static bool IsSpeaking => backend != null && backend.IsSpeaking;
 
+        /// <summary>The mouth shape that fits what is heard right now; null when unknown (device TTS).</summary>
+        public static InstructorMouth.Shape? Mouth => (backend as ClipSpeech)?.Mouth;
+
         static ISpeech CreateDefault()
         {
 #if UNITY_EDITOR

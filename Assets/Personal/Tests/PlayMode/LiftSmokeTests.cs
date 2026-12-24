@@ -56,7 +56,7 @@ namespace SkiSafe.Tests
             Flow(lesson).Go(LessonPhase.Play);
 
             float t = 0;
-            while (t < 25f && FreezeAndChoose.Active == null) { t += Time.unscaledDeltaTime; yield return null; }
+            while (t < 25f && FreezeAndChoose.Active == null) { t += GameClock.DeltaTime; yield return null; }
             Assert.IsNotNull(FreezeAndChoose.Active, "Big poles step is a freeze-and-choose");
             Assert.AreEqual(LiftStep.Poles, Run(lesson).Step);
             Assert.AreEqual(4, FreezeAndChoose.Active.Round.Options.Count);
@@ -102,24 +102,24 @@ namespace SkiSafe.Tests
             // the chair keeps coming; tap once it is inside the window: the riders sit on the MOVING chair
             var lift = Object.FindAnyObjectByType<LiftChairs>();
             t = 0;
-            while (t < 15f && !((bool)Field(lesson, "sitWindow") && (bool)Field(lesson, "awaitingTap"))) { t += Time.unscaledDeltaTime; yield return null; }
+            while (t < 15f && !((bool)Field(lesson, "sitWindow") && (bool)Field(lesson, "awaitingTap"))) { t += GameClock.DeltaTime; yield return null; }
             Assert.IsTrue((bool)Field(lesson, "sitWindow"), "the sit window never opened");
             Tap(lesson, LiftOnLesson.TapChair);
             float minSpeed = float.MaxValue;
             t = 0;
-            while (t < 10f && !(bool)Field(lesson, "seated")) { minSpeed = Mathf.Min(minSpeed, lift.Speed); t += Time.unscaledDeltaTime; yield return null; }
+            while (t < 10f && !(bool)Field(lesson, "seated")) { minSpeed = Mathf.Min(minSpeed, lift.Speed); t += GameClock.DeltaTime; yield return null; }
             Assert.IsTrue((bool)Field(lesson, "seated"), "kid sat");
             Assert.IsFalse((bool)Field(lesson, "operatorStop"), "tapped in time: no operator stop");
             Assert.Greater(minSpeed, 1f, "the chair kept moving while the riders sat down");
             t = 0;
-            while (t < 25f && Run(lesson).Step != LiftStep.Warn) { t += Time.unscaledDeltaTime; yield return null; }
+            while (t < 25f && Run(lesson).Step != LiftStep.Warn) { t += GameClock.DeltaTime; yield return null; }
             Assert.AreEqual(LiftStep.Warn, Run(lesson).Step);
             t = 0;
-            while (t < 25f && FreezeAndChoose.Active == null) { t += Time.unscaledDeltaTime; yield return null; }
+            while (t < 25f && FreezeAndChoose.Active == null) { t += GameClock.DeltaTime; yield return null; }
             Assert.IsNotNull(FreezeAndChoose.Active, "Big warn step is a freeze-and-choose");
             if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)   // -nographics: the tiles are text, no bubble is rendered
                 Assert.Greater(LiftWarnBubble.LastTailGain, 0.1f, "the speech bubble's tail points at the kid's head in the warn tile");
-            yield return new WaitForSecondsRealtime(0.4f);
+            yield return GameClock.Wait(0.4f);
             Assert.AreEqual(0f, lift.Speed, 1e-4f, "the lift pauses while the choice is up");
             Assert.AreEqual(4, FreezeAndChoose.Active.Round.Options.Count);
             yield return WaitPanelFree();
@@ -130,12 +130,12 @@ namespace SkiSafe.Tests
             foreach (var o in FreezeAndChoose.Active.Round.Options)
                 if (o.id == LiftRules.LeanReach) { Pick(o); break; }                 // 2nd wrong pick on the tiles: strong hint at the right tile
             t = 0;
-            while (t < 20f && Instructor.Current != null && Instructor.Current.IsTalking) { t += Time.unscaledDeltaTime; yield return null; }
+            while (t < 20f && Instructor.Current != null && Instructor.Current.IsTalking) { t += GameClock.DeltaTime; yield return null; }
             yield return null;
             yield return WaitPanelFree();
             CollectionAssert.Contains(hints, LiftRules.Warn, "2nd wrong tile: the right tile gets the strong hint");
             Pick(FreezeAndChoose.Active.Round.Right);
-            yield return new WaitForSecondsRealtime(0.35f);
+            yield return GameClock.Wait(0.35f);
             Assert.Greater(lift.Speed, 1.0f, "right pick: the lift carries on at once at (about) its riding speed (it may already ease toward the first-tower stop)");
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftStep.Bar, Run(lesson).Step);
@@ -217,13 +217,13 @@ namespace SkiSafe.Tests
 
             // line step: the instructor points at the chair in front going by; red-line taps are ignored until it has passed
             float t = 0;
-            while (t < 30f && Run(lesson).Step != LiftStep.Line) { t += Time.unscaledDeltaTime; yield return null; }
+            while (t < 30f && Run(lesson).Step != LiftStep.Line) { t += GameClock.DeltaTime; yield return null; }
             Assert.AreEqual(LiftStep.Line, Run(lesson).Step);
             var lift = Object.FindAnyObjectByType<LiftChairs>();
             int prev = ((int)Field(lesson, "chair") + 1) % lift.Count;
             Assert.AreSame(lift.chairs[prev], Instructor.Current.CueTarget, "Little: the instructor points at the passing chair");
             int ignored = 0;
-            for (t = 0; t < 30f && !(bool)Field(lesson, "prevPassed"); t += Time.unscaledDeltaTime)
+            for (t = 0; t < 30f && !(bool)Field(lesson, "prevPassed"); t += GameClock.DeltaTime)
             {
                 Tap(lesson, LiftOnLesson.TapLine);
                 Assert.IsFalse(Run(lesson).Solved, "tap before the chair passed must be ignored");
@@ -242,7 +242,7 @@ namespace SkiSafe.Tests
             Tap(lesson, LiftOnLesson.TapChair);
             yield return WaitAwait(lesson);
             Assert.AreEqual(LiftStep.Sit, Run(lesson).Step);
-            for (t = 0; t < 30f && !(bool)Field(lesson, "operatorStop"); t += Time.unscaledDeltaTime) yield return null;
+            for (t = 0; t < 30f && !(bool)Field(lesson, "operatorStop"); t += GameClock.DeltaTime) yield return null;
             Assert.IsTrue((bool)Field(lesson, "operatorStop"), "no tap in time: the operator brakes");
             Assert.IsFalse((bool)Field(lesson, "chairAtLegs"), "tapped while the chair is still coming");
             Tap(lesson, LiftOnLesson.TapChair);
@@ -255,11 +255,11 @@ namespace SkiSafe.Tests
             var chair = lift.chairs[(int)Field(lesson, "chair")];
             float peak = 0f, last = lift.Speed, maxDecel = 0f;
             bool told = false;
-            for (t = 0; t < 60f; t += Time.unscaledDeltaTime)
+            for (t = 0; t < 60f; t += GameClock.DeltaTime)
             {
                 yield return null;
                 peak = Mathf.Max(peak, lift.Speed);
-                maxDecel = Mathf.Max(maxDecel, (last - lift.Speed) / Mathf.Max(1e-3f, Time.unscaledDeltaTime));
+                maxDecel = Mathf.Max(maxDecel, (last - lift.Speed) / Mathf.Max(1e-3f, GameClock.DeltaTime));
                 last = lift.Speed;
                 told |= (bool)Field(lesson, "slowTold");
                 if (lift.Speed == 0f && peak > 1f) break;
@@ -274,7 +274,7 @@ namespace SkiSafe.Tests
             Assert.IsTrue((bool)Field(lesson, "awaitingTap"), "and still takes the answer");
             Assert.IsFalse(Run(lesson).Solved);
             Assert.AreEqual(0, Run(lesson).WrongThisStep, "no penalty for waiting");
-            yield return new WaitForSecondsRealtime(1.5f);
+            yield return GameClock.Wait(1.5f);
             Assert.AreEqual(0f, lift.Speed, "it waits (no timer)");
             Assert.AreEqual(stopZ, chair.position.z, 0.03f);
             Assert.AreSame(Object.FindAnyObjectByType<LiftOnLesson>().GetType().GetProperty("KidBar", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(lesson), Instructor.Current.CueTarget, "Little: the coach points at the bar");
@@ -282,7 +282,7 @@ namespace SkiSafe.Tests
             // the bar goes down: the lift eases back up to cruise
             Tap(lesson, LiftOnLesson.TapBar);
             float after = 0f;
-            for (t = 0; t < 8f; t += Time.unscaledDeltaTime) { yield return null; after = Mathf.Max(after, lift.Speed); if (after > 1.05f) break; }
+            for (t = 0; t < 8f; t += GameClock.DeltaTime) { yield return null; after = Mathf.Max(after, lift.Speed); if (after > 1.05f) break; }
             Assert.Greater(after, 1.05f, "back to cruise speed after the bar went down");
             yield return WaitFor(lesson, LessonPhase.Results, 40f);
             yield return SceneSmokeTests.AssertKidInResults(lesson, "kid");
@@ -309,7 +309,7 @@ namespace SkiSafe.Tests
         static IEnumerator WaitPanelFree(float seconds = 25f)
         {
             var busy = typeof(FreezeAndChoose).GetField("busy", BindingFlags.NonPublic | BindingFlags.Instance);
-            for (float t = 0; t < seconds && FreezeAndChoose.Active != null && (bool)busy.GetValue(FreezeAndChoose.Active); t += Time.unscaledDeltaTime) yield return null;
+            for (float t = 0; t < seconds && FreezeAndChoose.Active != null && (bool)busy.GetValue(FreezeAndChoose.Active); t += GameClock.DeltaTime) yield return null;
         }
 
         static void Pick(ChoiceOption id) =>
@@ -335,7 +335,7 @@ namespace SkiSafe.Tests
             var bar = (Transform)l.GetType().GetProperty("KidBar", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(l);
             Assert.IsNotNull(bar, "kid's bar");
             float peak = 0, tint = 0;
-            for (float t = 0; t < 1.2f; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < 1.2f; t += GameClock.DeltaTime)
             {
                 yield return null;
                 foreach (var r in bar.GetComponentsInChildren<Renderer>())
@@ -355,28 +355,28 @@ namespace SkiSafe.Tests
         static IEnumerator WaitAwait(MonoBehaviour l, float seconds = 30f)
         {
             float t = 0;
-            while (t < seconds && !(bool)Field(l, "awaitingTap")) { t += Time.unscaledDeltaTime; yield return null; }
+            while (t < seconds && !(bool)Field(l, "awaitingTap")) { t += GameClock.DeltaTime; yield return null; }
             Assert.IsTrue((bool)Field(l, "awaitingTap"), "lesson never waited for an answer");
         }
 
         static IEnumerator WaitPassed(MonoBehaviour l, float seconds = 30f)
         {
             float t = 0;
-            while (t < seconds && !(bool)Field(l, "prevPassed")) { t += Time.unscaledDeltaTime; yield return null; }
+            while (t < seconds && !(bool)Field(l, "prevPassed")) { t += GameClock.DeltaTime; yield return null; }
             Assert.IsTrue((bool)Field(l, "prevPassed"), "the chair in front never passed the load point");
         }
 
         static IEnumerator WaitChair(MonoBehaviour l, float seconds = 30f)
         {
             float t = 0;
-            while (t < seconds && !(bool)Field(l, "chairAtLegs")) { t += Time.unscaledDeltaTime; yield return null; }
+            while (t < seconds && !(bool)Field(l, "chairAtLegs")) { t += GameClock.DeltaTime; yield return null; }
             Assert.IsTrue((bool)Field(l, "chairAtLegs"), "the chair never reached the legs");
         }
 
         static IEnumerator WaitFor(MonoBehaviour l, LessonPhase phase, float seconds)
         {
             float t = 0;
-            while (t < seconds && !Flow(l).Is(phase)) { t += Time.unscaledDeltaTime; yield return null; }
+            while (t < seconds && !Flow(l).Is(phase)) { t += GameClock.DeltaTime; yield return null; }
             Assert.AreEqual(phase, Flow(l).Phase);
         }
     }

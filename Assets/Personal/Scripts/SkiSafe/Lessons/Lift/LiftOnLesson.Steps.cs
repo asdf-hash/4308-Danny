@@ -244,9 +244,9 @@ namespace SkiSafe
                 case LiftStep.Poles:
                     Glow.Off(poles.transform);
                     if (Tier == AgeTier.Little && coachHand != null) { poles.MoveTo(coachHand, coachHand, Coach.transform, 0.7f); Coach.leftHandBusy = true; }
-                    else if (kidHandR != null) poles.MoveTo(kidHandR, kidHandR, kid, 0.5f);   // both poles in the right hand (on the camera side; the left reaches for the chair)
+                    else if (kidHandR != null) poles.MoveTo(kidHandR, kidHandR, kid, 0.7f);   // both poles in the right hand (on the camera side; the left reaches for the chair)
                     Say(LiftRules.GoodKey(s, Tier));
-                    yield return new WaitForSecondsRealtime(0.8f);
+                    yield return GameClock.Wait(0.8f);
                     if (Coach != null && Coach.Gestures != null) Coach.Gestures.ReachOut(false);
                     break;
                 case LiftStep.LookBack:
@@ -254,7 +254,7 @@ namespace SkiSafe
                     camMode = CamMode.LookBack;
                     pose?.Play(new[] { new SkierPose.Key(LiftPoses.LookBack, 0.7f) });
                     Sfx(sheaveClip, 0.6f);   // the chair rattles round the bull wheel
-                    yield return new WaitForSecondsRealtime(1.2f);
+                    yield return GameClock.Wait(1.2f);
                     break;
                 case LiftStep.Sit:
                     sitGo = true;
@@ -281,8 +281,8 @@ namespace SkiSafe
             return kid.InverseTransformPoint(c.TransformPoint(new Vector3(LiftChairGeo.KidSeatX, end.y, end.z)));
         }
 
-        /// <summary>How far down the bar is (0..1) where the hands take it: about level, in front of the shoulders.</summary>
-        const float GrabDown = 0.55f;
+        /// <summary>How far down the bar is (0..1) where the hands take it: just under level, in front of the chest (higher, the pole grips brush the helmet).</summary>
+        const float GrabDown = 0.62f;
 
         IEnumerator LowerBar()
         {
@@ -292,7 +292,7 @@ namespace SkiSafe
             // Little's are already in the instructor's hand.
             if (Tier == AgeTier.Big && poles != null) poles.TipDir = LiftPoles.BarTip;
             var from = pose != null ? pose.Current : default;
-            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / BarSeconds)
+            for (float t = 0; t < 1f; t += GameClock.DeltaTime / BarSeconds)
             {
                 float down = Mathf.SmoothStep(0, 1, t);
                 lift.SetBar(chair, down);
@@ -301,7 +301,7 @@ namespace SkiSafe
                 // about shoulder height (GrabDown): high up the arms folded overhead and twisted (joint probe).
                 if (seated && pose != null)
                     pose.Set(SkierPose.Lerp(from, LiftPoses.HoldBar(seatHips, seatTop, BarHandsPoint(Mathf.Max(down, GrabDown))), Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.3f, 0.75f, t))));
-                if (t > 0.6f) coachOnBar = true;   // his near hand joins the kid's on the bar (and stays there riding away)
+                if (t > 0.1f) coachOnBar = true;   // his hands are up before the bar comes down past them, then join the kid's on the bar (and stays there riding away)
                 yield return null;
             }
             lift.SetBar(chair, 1f);
@@ -311,7 +311,7 @@ namespace SkiSafe
 
         IEnumerator WaitTalk(float max)
         {
-            for (float t = 0; t < max && Coach != null && Coach.IsTalking; t += Time.unscaledDeltaTime) yield return null;
+            for (float t = 0; t < max && Coach != null && Coach.IsTalking; t += GameClock.DeltaTime) yield return null;
         }
 
         void ClearStep()

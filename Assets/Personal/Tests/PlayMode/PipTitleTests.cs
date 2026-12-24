@@ -62,6 +62,10 @@ namespace SkiSafe.Tests
                 var sp = overlay.WorldToScreenPoint(bb.center + Vector3.Scale(bb.extents, new Vector3((c & 1) * 2 - 1, ((c >> 1) & 1) * 2 - 1, ((c >> 2) & 1) * 2 - 1)));
                 minY = Mathf.Min(minY, sp.y); maxY = Mathf.Max(maxY, sp.y); minX = Mathf.Min(minX, sp.x); maxX = Mathf.Max(maxX, sp.x);
             }
+            // facing the lens head-on: he stands on its axis, and his front points back at it
+            var toPip = overlay.transform.InverseTransformPoint(pip.transform.position);
+            Assert.Less(Mathf.Abs(Mathf.Atan2(toPip.x, toPip.z) * Mathf.Rad2Deg), 0.5f, scene + ": Pip in the middle of his lens");
+            Assert.Less(Mathf.Abs(Mathf.DeltaAngle(pip.transform.eulerAngles.y, overlay.transform.eulerAngles.y + 180f)), 0.5f, scene + ": Pip faces the camera");
             string at = scene + " (" + Screen.width + "x" + Screen.height + ")";
             Assert.LessOrEqual(maxY, Screen.height + 1f, at + ": Pip's head is on screen (top " + maxY.ToString("F0") + ")");
             Assert.GreaterOrEqual(minX, -1f, at + ": left edge"); Assert.LessOrEqual(maxX, Screen.width + 1f, at + ": right edge");

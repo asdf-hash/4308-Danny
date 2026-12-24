@@ -10,7 +10,7 @@ namespace SkiSafe.Tests
 {
     /// <summary>
     /// Jitter + clipping watch over a whole lesson run (see CLAUDE.md "Polish checks"). Call <see cref="Begin"/> right
-    /// after the scene loads and <see cref="Finish"/> at the end of the run. Fixes the frame time to 1/60 s so every
+    /// after the scene loads and <see cref="Finish"/> at the end of the run. Every frame is 1/60 s (<see cref="FastClock"/>), so every
     /// threshold is a per-frame number, records every frame (<see cref="MotionProbe"/>), then writes a ranked report to
     /// <c>$TMPDIR/skisafe-tests/polish/&lt;name&gt;.md</c> + <c>[SkiSafe] polish</c> log lines and, when
     /// <see cref="PolishTolerances.Enforce"/>, fails on any event above <see cref="PolishTolerances.Allowed"/>.
@@ -27,7 +27,6 @@ namespace SkiSafe.Tests
         {
             Cleanup();
             RigWatchdog.ResetRebuilds();
-            Time.captureDeltaTime = PolishTolerances.Dt;
             var l = Object.FindAnyObjectByType<LessonBase>();
             var go = new GameObject("Polish Probe");
             var p = go.AddComponent<MotionProbe>();
@@ -38,8 +37,7 @@ namespace SkiSafe.Tests
             var roots = new List<Transform>();
             if (kid != null) { p.bodies.Add(new BodyModel("kid", kid)); roots.Add(kid); }
             if (coach != null) { p.bodies.Add(new BodyModel("coach", coach)); roots.Add(coach); }
-            var skierBind = BindPose.Skier();
-            foreach (var b in p.bodies) p.joints.Add(new JointChecks(b.who, b.root, skierBind, JointLimits.Skier, JointLimits.SkierSides));
+            foreach (var b in p.bodies) p.joints.Add(new JointChecks(b.who, b.root, BindPose.Skier(b.who == "coach"), JointLimits.Skier, JointLimits.SkierSides));
             p.cam = Camera.main;
             p.lift = Object.FindAnyObjectByType<LiftChairs>();
             var pip = Object.FindAnyObjectByType<PipMascot>();
@@ -52,6 +50,7 @@ namespace SkiSafe.Tests
             foreach (var jc in p.joints)
                 Debug.Log("[SkiSafe] polish: " + lesson + "/" + tier + " " + jc.who + " joints " + jc.JointCount + (jc.Skipped.Count > 0 ? ", skipped " + string.Join(", ", jc.Skipped) : "") + ", start " + jc.StartOffset.ToString("F0") + "° from bind");
             Debug.Log("[SkiSafe] polish: ground " + string.Join(", ", p.clip.groundNames.Distinct()) + "; props " + p.clip.props.Count);
+            PoseFilm.Attach(go, lesson + "-" + tier, kid, coach, p.phase);
             current = new PolishWatch(lesson + "-" + tier, p);
             return current;
         }
@@ -113,10 +112,9 @@ namespace SkiSafe.Tests
             foreach (var e in events.Take(30)) Debug.Log("[SkiSafe] polish: " + name + " " + e);
         }
 
-        /// <summary>Stops any watch and gives the frame time back (call from TearDown too, in case a run failed half-way).</summary>
+        /// <summary>Stops any watch (call from TearDown too, in case a run failed half-way).</summary>
         public static void Cleanup()
         {
-            Time.captureDeltaTime = 0f;
             if (current == null) return;
             if (current.probe != null)
             {

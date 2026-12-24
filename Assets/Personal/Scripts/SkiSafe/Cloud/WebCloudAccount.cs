@@ -109,6 +109,29 @@ namespace SkiSafe
             Log.State(Area, "signed in", "signed out");
         }
 
+        /// <summary>Fresh sign-in (checks the password), then the backup, then the account. A failure on the way leaves the account usable, so it can be tried again.</summary>
+        public void DeleteAccount(string password, Action<bool, string> done) => WhenReady(done, () =>
+        {
+            if (session == null) { done?.Invoke(false, "not signed in"); return; }
+            string body = JsonUtility.ToJson(new Credentials { email = session.email, password = password, returnSecureToken = true });
+            web.Send("POST", config.AccountUrl("signInWithPassword"), body, Json, null, (code, text) =>
+            {
+                var r = Ok(code) ? Parse<SignedIn>(text) : null;
+                if (r == null || string.IsNullOrEmpty(r.idToken) || string.IsNullOrEmpty(r.localId)) { Fail("delete account (password)", code, text, done); return; }
+                web.Send("DELETE", config.UserDocUrl(r.localId), null, null, r.idToken, (code2, text2) =>
+                {
+                    if (!Ok(code2) && code2 != 404) { Fail("delete backup", code2, text2, done); return; }
+                    web.Send("POST", config.AccountUrl("delete"), JsonUtility.ToJson(new DeleteRequest { idToken = r.idToken }), Json, null, (code3, text3) =>
+                    {
+                        if (!Ok(code3)) { Fail("delete account", code3, text3, done); return; }
+                        Log.Info(Area, "account deleted");
+                        SignOut();
+                        done?.Invoke(true, "");
+                    });
+                });
+            });
+        });
+
         void Keep(string token, string seconds, Session s)
         {
             idToken = token;
@@ -185,6 +208,7 @@ namespace SkiSafe
         [Serializable] class Session { public string refreshToken, uid, email; }
         [Serializable] class Credentials { public string email, password; public bool returnSecureToken; }
         [Serializable] class ResetRequest { public string requestType, email; }
+        [Serializable] class DeleteRequest { public string idToken; }
         [Serializable] class SignedIn { public string idToken, refreshToken, expiresIn, localId, email; }
         [Serializable] class Refreshed { public string id_token, refresh_token, expires_in; }
         [Serializable] class ErrorReply { public ErrorBody error; }

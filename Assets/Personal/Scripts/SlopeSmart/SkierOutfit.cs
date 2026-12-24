@@ -1,21 +1,18 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using SkiSafe;
 using UnityEngine;
 
 namespace SlopeSmart
 {
     /// <summary>
-    /// Makes gearing up visible on the fixed skier_1 model. The skier starts in a plain base layer and each
-    /// correct item changes it: clothing recolours a body region, gear (helmet, goggles, neck warmer, poles,
-    /// skis) appears as low-poly pieces. Also drives the drag highlight, fly-in + sparkle, head-shake and finale.
-    ///
-    /// skier_1 has one skinned mesh with material regions red (jacket), green (hat + pants), gray
-    /// (gloves + boots), body (face), white (trim), blue_l (shins). The shared green/gray regions are split at
-    /// runtime by the nearest bone (head / hands / feet) so each part can be coloured on its own.
-    /// The model has no animation, so its rest pose is measured once and pieces are parented to the root.
+    /// Makes gearing up visible on the kid (Resources/SkiSafe/Kids). The kid starts in a plain base layer and each
+    /// correct item changes it: clothing recolours that garment's materials, gear (helmet, goggles, neck warmer,
+    /// poles, carried skis) appears on the bone it belongs to. Also drives the drag highlight, fly-in + sparkle,
+    /// head-shake and finale. The kid stands in its idle clip (<see cref="KidLife"/>); measuring is in SkierOutfit.Kid.cs.
     /// </summary>
-    public class SkierOutfit : MonoBehaviour
+    public partial class SkierOutfit : MonoBehaviour
     {
         enum Region { Jacket, Trim, Face, Shins, Hat, Pants, Gloves, Boots, Other }
         enum Part { Head, Neck, Chest, Hips, HandL, HandR, Feet, Carry }
@@ -24,20 +21,14 @@ namespace SlopeSmart
         static readonly Color Thermal = new Color(0.84f, 0.86f, 0.9f);
         static readonly Color Leggings = new Color(0.6f, 0.63f, 0.7f);
         static readonly Color Sock = new Color(0.72f, 0.72f, 0.74f);
-        static readonly Color Hair = new Color(0.36f, 0.24f, 0.15f);
         static readonly Color Glow = new Color(1f, 0.85f, 0.35f);
 
         Func<Color, Material> makeMat;
         Material sparkleMat;
         bool ready;
 
-        SkinnedMeshRenderer body;
         Renderer skis;
-        Mesh mesh;
-        Material[] mats;
-        readonly Dictionary<Region, int> sub = new Dictionary<Region, int>();
-        readonly Dictionary<Region, Color> baseColor = new Dictionary<Region, Color>();
-        readonly Dictionary<Part, Vector3> anchor = new Dictionary<Part, Vector3>(); // root-local
+        readonly Dictionary<Part, Vector3> anchor = new Dictionary<Part, Vector3>(); // local to anchorBone[part]
         Bounds hatB, faceB, neckB;   // root-local
         Vector3 neckPoint, neckAxis = Vector3.up;   // root-local: centre of the neck and its direction toward the head
         Color skin = new Color(0.95f, 0.72f, 0.58f);
@@ -88,191 +79,21 @@ namespace SlopeSmart
         bool EnsureReady()
         {
             if (ready) return true;
-            if (!gameObject.activeInHierarchy) return false;
-            foreach (var s in GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                if (body == null || s.sharedMaterials.Length > body.sharedMaterials.Length) body = s;
-            foreach (var r in GetComponentsInChildren<Renderer>(true))
-                if (r.name.ToLower().Contains("ski") && r != body) skis = r;
-            if (body == null || body.sharedMesh == null) return false;
-
-            SplitRegions();
-            MeasureAnchors();
+            if (!gameObject.activeInHierarchy || !Measure()) return false;
             BuildPieces();
+            AttachPieces();
             BuildFx();
             ready = true;
             return true;
         }
 
-        static Region RegionOf(string matName)
+        /// <summary>Each piece rides on its bone, so it follows the idle.</summary>
+        void AttachPieces()
         {
-            string n = matName.ToLower();
-            if (n.StartsWith("red")) return Region.Jacket;
-            if (n.StartsWith("white")) return Region.Trim;
-            if (n.StartsWith("body")) return Region.Face;
-            if (n.StartsWith("blue")) return Region.Shins;
-            if (n.StartsWith("green")) return Region.Pants;   // split into Hat / Pants
-            if (n.StartsWith("gray")) return Region.Boots;    // split into Gloves / Boots
-            return Region.Other;
-        }
-
-        void SplitRegions()
-        {
-            mesh = Instantiate(body.sharedMesh);
-            mesh.name = body.sharedMesh.name + " (outfit)";
-            var verts = mesh.vertices;
-            var src = body.sharedMaterials;
-
-            // bone positions in mesh space from the bind poses
-            Vector3 BonePos(string name)
-            {
-                var bones = body.bones;
-                for (int i = 0; i < bones.Length; i++)
-                    if (bones[i] != null && bones[i].name == name && i < mesh.bindposes.Length)
-                        return mesh.bindposes[i].inverse.MultiplyPoint3x4(Vector3.zero);
-                return new Vector3(float.NaN, 0, 0);
-            }
-            Vector3 head = BonePos("head"), handL = BonePos("hand.L"), handR = BonePos("hand.R");
-            Vector3 footL = BonePos("foot.L"), footR = BonePos("foot.R");
-
-            int Nearest(int[] tris, int t, params Vector3[] pts)
-            {
-                Vector3 c = (verts[tris[t]] + verts[tris[t + 1]] + verts[tris[t + 2]]) / 3f;
-                int best = 0; float bd = float.MaxValue;
-                for (int i = 0; i < pts.Length; i++)
-                {
-                    if (float.IsNaN(pts[i].x)) continue;
-                    float d = (c - pts[i]).sqrMagnitude;
-                    if (d < bd) { bd = d; best = i; }
-                }
-                return best;
-            }
-
-            // Height of every vertex in the skier's own space (measured rest pose, y up). Green is split by
-            // height: above the bottom of the face = hat, the rest = pants.
-            var baked = new Mesh();
-            body.BakeMesh(baked, true);
-            var bv = baked.vertices;
-            var bt = body.transform;
-            var h = new float[bv.Length];
-            for (int i = 0; i < bv.Length; i++) h[i] = transform.InverseTransformPoint(bt.TransformPoint(bv[i])).y;
-            Destroy(baked);
-            float neck = float.MaxValue;
-            for (int s = 0; s < mesh.subMeshCount && s < src.Length; s++)
-                if (src[s].name.ToLower().StartsWith("body"))
-                    foreach (int i in mesh.GetTriangles(s)) neck = Mathf.Min(neck, h[i]);
-            if (neck == float.MaxValue) { neck = float.MinValue; foreach (var y in h) neck = Mathf.Max(neck, y); neck -= 0.3f; }
-            bool AboveNeck(int[] tris, int t) => (h[tris[t]] + h[tris[t + 1]] + h[tris[t + 2]]) / 3f > neck;
-
-            var tri = new List<int[]>();
-            var reg = new List<Region>();
-            var mat = new List<Material>();
-            void Add(Region r, List<int> t, Material m) { if (t.Count == 0) return; tri.Add(t.ToArray()); reg.Add(r); mat.Add(m); }
-
-            for (int s = 0; s < mesh.subMeshCount && s < src.Length; s++)
-            {
-                var t = mesh.GetTriangles(s);
-                var r = RegionOf(src[s].name);
-                if (src[s].name.ToLower().StartsWith("green"))
-                {
-                    var hat = new List<int>(); var pants = new List<int>();
-                    for (int i = 0; i < t.Length; i += 3)
-                        (AboveNeck(t, i) ? hat : pants).AddRange(new[] { t[i], t[i + 1], t[i + 2] });
-                    Add(Region.Hat, hat, src[s]); Add(Region.Pants, pants, src[s]);
-                }
-                else if (src[s].name.ToLower().StartsWith("gray"))
-                {
-                    var gloves = new List<int>(); var boots = new List<int>();
-                    for (int i = 0; i < t.Length; i += 3)
-                        (Nearest(t, i, handL, handR, footL, footR) < 2 ? gloves : boots).AddRange(new[] { t[i], t[i + 1], t[i + 2] });
-                    Add(Region.Gloves, gloves, src[s]); Add(Region.Boots, boots, src[s]);
-                }
-                else Add(r, new List<int>(t), src[s]);
-            }
-
-            mesh.subMeshCount = tri.Count;
-            mats = new Material[tri.Count];
-            for (int i = 0; i < tri.Count; i++)
-            {
-                mesh.SetTriangles(tri[i], i);
-                mats[i] = new Material(mat[i]) { name = reg[i] + " (outfit)" };
-                if (!sub.ContainsKey(reg[i])) sub[reg[i]] = i;
-                baseColor[reg[i]] = mats[i].HasProperty("_BaseColor") ? mats[i].GetColor("_BaseColor") : mats[i].color;
-            }
-            body.sharedMesh = mesh;
-            body.sharedMaterials = mats;
-            if (baseColor.TryGetValue(Region.Face, out var fc)) skin = fc;
-        }
-
-        void MeasureAnchors()
-        {
-            var baked = new Mesh();
-            body.BakeMesh(baked, true);
-            var v = baked.vertices;
-            var bt = body.transform;
-
-            Bounds RegionBounds(Region r, out bool ok)
-            {
-                ok = false;
-                var b = new Bounds();
-                if (!sub.TryGetValue(r, out int s)) return b;
-                foreach (int i in mesh.GetTriangles(s))
-                {
-                    var p = transform.InverseTransformPoint(bt.TransformPoint(v[i]));
-                    if (!ok) { b = new Bounds(p, Vector3.zero); ok = true; } else b.Encapsulate(p);
-                }
-                return b;
-            }
-
-            var all = new Bounds(transform.InverseTransformPoint(bt.TransformPoint(v[0])), Vector3.zero);
-            foreach (var p in v) all.Encapsulate(transform.InverseTransformPoint(bt.TransformPoint(p)));
-            float h = all.size.y;
-
-            faceB = RegionBounds(Region.Face, out bool okFace);
-            if (!okFace) faceB = new Bounds(new Vector3(0, all.max.y - h * 0.12f, 0), Vector3.one * h * 0.15f);
-            hatB = RegionBounds(Region.Hat, out bool okHat);
-            if (!okHat) hatB = new Bounds(new Vector3(faceB.center.x, faceB.max.y, faceB.center.z), new Vector3(faceB.size.x, faceB.size.y * 0.5f, faceB.size.z));
-
-            // neck cross-section: every vertex in a thin slice just under the face
-            bool okN = false;
-            foreach (var p in v)
-            {
-                var q = transform.InverseTransformPoint(bt.TransformPoint(p));
-                if (q.y < faceB.min.y - 0.06f || q.y > faceB.min.y + 0.02f || Mathf.Abs(q.x) > faceB.extents.x * 1.6f) continue;
-                if (!okN) { neckB = new Bounds(q, Vector3.zero); okN = true; } else neckB.Encapsulate(q);
-            }
-            // neck centre (average of a slice just under the chin) and the neck's lean toward the head
-            Vector3 sum = Vector3.zero; int cnt = 0;
-            foreach (var p in v)
-            {
-                var q = transform.InverseTransformPoint(bt.TransformPoint(p));
-                if (q.y < faceB.min.y - 0.1f || q.y > faceB.min.y - 0.02f || Mathf.Abs(q.x) > faceB.extents.x * 1.2f) continue;
-                sum += q; cnt++;
-            }
-            neckPoint = cnt > 0 ? sum / cnt : new Vector3(faceB.center.x, faceB.min.y - 0.05f, faceB.center.z - faceB.extents.z * 0.3f);
-            Vector3 headC = okHat ? hatB.center : faceB.center;
-            neckAxis = (headC - neckPoint).sqrMagnitude > 1e-4f ? (headC - neckPoint).normalized : Vector3.up;
-            if (Vector3.Angle(Vector3.up, neckAxis) > 60f) neckAxis = Vector3.Slerp(Vector3.up, neckAxis, 60f / Vector3.Angle(Vector3.up, neckAxis));
-
-            if (!okN || neckB.extents.x < 0.03f)
-                neckB = new Bounds(new Vector3(faceB.center.x, faceB.min.y - 0.02f, faceB.center.z - faceB.extents.z * 0.4f), new Vector3(faceB.size.x * 0.8f, 0.08f, faceB.size.z * 0.8f));
-
-            var gloves = RegionBounds(Region.Gloves, out bool okG);
-            var boots = RegionBounds(Region.Boots, out bool okB);
-            var pants = RegionBounds(Region.Pants, out bool okP);
-            var jacket = RegionBounds(Region.Jacket, out bool okJ);
-
-            anchor[Part.Head] = faceB.center;
-            anchor[Part.Neck] = new Vector3(faceB.center.x, faceB.min.y, faceB.center.z);
-            anchor[Part.Chest] = okJ ? new Vector3(0, Mathf.Lerp(jacket.min.y, jacket.max.y, 0.65f), jacket.center.z) : new Vector3(0, all.min.y + h * 0.62f, 0);
-            anchor[Part.Hips] = okP ? new Vector3(0, Mathf.Lerp(pants.min.y, pants.max.y, 0.75f), pants.center.z) : new Vector3(0, all.min.y + h * 0.45f, 0);
-            Vector3 hc = okG ? gloves.center : new Vector3(0, all.min.y + h * 0.5f, 0);
-            float hx = okG ? Mathf.Max(0.05f, gloves.extents.x * 0.85f) : h * 0.3f;
-            anchor[Part.HandL] = new Vector3(hc.x - hx, hc.y, hc.z);
-            anchor[Part.HandR] = new Vector3(hc.x + hx, hc.y, hc.z);
-            anchor[Part.Feet] = okB ? boots.center : new Vector3(0, all.min.y + 0.1f, 0);
-            Destroy(baked);
-            Debug.Log("SKIER_OUTFIT measured: all=" + all + " face=" + faceB + " hat=" + hatB + " gloves=" + gloves
-                      + " neck=" + neckB + " neckPoint=" + neckPoint + " neckAxis=" + neckAxis + " boots=" + boots + " pants=" + pants + " handL=" + anchor[Part.HandL] + " feet=" + anchor[Part.Feet]);
+            helmet.transform.SetParent(headBone, true);
+            goggles.transform.SetParent(headBone, true);
+            neckWarmer.transform.SetParent(chestBone, true);
+            carryRoot.SetParent(chestBone, true);
         }
 
         // ───────────────────────────── low-poly pieces ─────────────────────────────
@@ -445,7 +266,7 @@ namespace SlopeSmart
             // proportions tuned against the helmet icon with an offline preview of this exact shape
             float rx = Mathf.Clamp(hatB.extents.x + 0.015f, faceB.extents.x * 0.8f, faceB.extents.x * 1.6f);
             float rz = Mathf.Clamp(hatB.extents.z + 0.02f, faceB.extents.z * 0.8f, faceB.extents.z * 1.7f);
-            float baseY = faceB.max.y - 0.04f;                                   // front edge sits on the brow, above the eyes
+            float baseY = faceB.max.y - 0.02f;                                   // front edge sits on the brow, above the eyes
             float ry = Mathf.Clamp(hatB.max.y + 0.015f - baseY, 0.08f, 0.45f);   // top clears the head
             var hel = Piece("Helmet");
             if (helmetModel != null)
@@ -467,13 +288,10 @@ namespace SlopeSmart
                 model.transform.localPosition = Vector3.zero;
                 model.transform.localRotation = Quaternion.identity;
                 model.transform.localScale = Vector3.one;
-                var mb = LocalBounds(model.transform, hel);
-                float s = (hatB.size.x + 0.06f) / Mathf.Max(0.01f, mb.size.x);
-                model.transform.localScale = Vector3.one * s;
-                mb = LocalBounds(model.transform, hel);
                 hel.localPosition = Vector3.zero;
-                model.transform.localPosition += new Vector3(hatB.center.x - mb.center.x, hatB.max.y + 0.015f - mb.max.y, hatB.center.z - mb.center.z);
+                KidGear.FitHelmet(model.transform, hatB, transform);
                 helmet = hel.gameObject;
+                BuildTuckedHair(LocalBounds(model.transform, transform));
 
                 goggles = BuildGoggles(dark, lens, hatB.center, rx, rz);
                 BuildNeckAndPoles(dark, metal);
@@ -537,18 +355,15 @@ namespace SlopeSmart
             BuildNeckAndPoles(dark, metal);
         }
 
-        /// <summary>Where goggles.fbx sits in the skier's space (ORIGIN in Tools/gear/make_gear.py).</summary>
-        static readonly Vector3 GogglesOrigin = new Vector3(0f, 1.17f, 0.41f);
-
         /// <summary>Over the eyes, with one strap for over the helmet and one for the bare head. No model = a plain band and lens.</summary>
         GameObject BuildGoggles(Material dark, Material lens, Vector3 at, float rx, float rz)
         {
             var g = Piece("Goggles");
             if (gogglesModel != null)
             {
-                g.localPosition = GogglesOrigin;
                 goggleColour = new GearPaint(makeMat(Color.white), gogglesPaint);
                 var m = Dress(gogglesModel, g, "Goggles Model", goggleColour.Mat);
+                if (!WearAsBuilt(m, 1)) KidGear.FitGoggles(m, hatB, faceB, transform);
                 strapHelmet = m.Find("Strap Helmet")?.gameObject;
                 strapBare = m.Find("Strap Bare")?.gameObject;
                 return g.gameObject;
@@ -558,6 +373,23 @@ namespace SlopeSmart
             Prim(PrimitiveType.Sphere, g, new Vector3(0, -0.005f, rz * 1.06f), new Vector3(rx * 1.35f, 0.085f, 0.07f), lens);
             Prim(PrimitiveType.Cube, g, new Vector3(0, -0.005f, rz * 1.02f), new Vector3(rx * 1.45f, 0.1f, 0.03f), dark);
             return g.gameObject;
+        }
+
+        /// <summary>
+        /// Puts <paramref name="m"/> where the built-on gear (<see cref="KidLife.worn"/>) sits on the head bone. That was
+        /// fitted on the straight head; fitting again here, on the idle's turned head, left the goggles over one eye.
+        /// </summary>
+        bool WearAsBuilt(Transform m, int worn)
+        {
+            if (life == null || life.worn == null || worn >= life.worn.Length || life.worn[worn] == null) return false;
+            var built = life.worn[worn].transform;
+            var home = m.parent;
+            m.SetParent(built.parent, false);
+            m.localPosition = built.localPosition;
+            m.localRotation = built.localRotation;
+            m.localScale = built.localScale;
+            m.SetParent(home, true);
+            return true;
         }
 
         /// <summary>The strap goes over the helmet when there is one, else straight round the head.</summary>
@@ -589,13 +421,12 @@ namespace SlopeSmart
             // neck warmer: tube under the face
             var nw = Piece("Neck Warmer");
             // thick tube wrapped around the measured neck, reaching up to the chin
-            // snug: sized from the face (the measured slice also catches the shoulders), tucked up under the chin
-            float nrx = Mathf.Min(neckB.extents.x, faceB.extents.x * 0.72f) * 0.9f;
-            float nrz = Mathf.Min(neckB.extents.z, faceB.extents.z * 0.72f) * 0.9f;
+            const float th = 0.03f;
+            float nrx = neckB.extents.x - th, nrz = neckB.extents.z - th;
             // follows the neck: starts at the neck centre and tilts with the skier's forward lean
-            nw.localPosition = neckPoint + neckAxis * 0.07f + Vector3.forward * 0.076f;
+            nw.localPosition = neckPoint + neckAxis * -0.04f;
             nw.localRotation = Quaternion.FromToRotation(Vector3.up, neckAxis);
-            float th = 0.025f, h0 = 0f, h1 = 0.1f;
+            float h0 = 0f, h1 = 0.11f;
             if (neckModel != null)
             {
                 // user's neck warmer model: shading texture x the neck warmer icon's colour, same snug size
@@ -614,7 +445,7 @@ namespace SlopeSmart
                 m.transform.localScale = Vector3.one;
                 var mb = LocalBounds(m.transform, nw);
                 float s = 2f * (nrx + th) / Mathf.Max(0.01f, mb.size.x);
-                float sy = Mathf.Min(s, 0.12f / Mathf.Max(0.01f, mb.size.y));   // at most 12 cm tall: stays under the mouth
+                float sy = Mathf.Min(s, h1 / Mathf.Max(0.01f, mb.size.y));   // at most 11 cm tall: stays under the mouth
                 m.transform.localScale = new Vector3(s, sy, s * (nrz + th) / (nrx + th) * mb.size.x / Mathf.Max(0.01f, mb.size.z));
                 mb = LocalBounds(m.transform, nw);
                 // bottom at the warmer's base, top just over the chin
@@ -630,38 +461,42 @@ namespace SlopeSmart
             neckWarmer = nw.gameObject;
             }
 
-            // poles (indoors): both held together in the right hand, tips on the floor just outside the right foot;
-            // the left hand carries the skis (BuildCarriedSkis)
+            // poles (indoors): both in the left hand (the right stays free to wave), hanging straight down to the floor.
+            // Built around the grip; LateUpdate keeps that origin in the hand without turning them with the wrist.
             var po = Piece("Poles");
-            float floorY = anchor[Part.Feet].y - 0.1f;
+            po.localPosition = transform.InverseTransformPoint(WorldAnchor(Part.HandL));
+            float floor = -po.localPosition.y;
             for (int k = 0; k < 2; k++)
             {
-                Vector3 grip = anchor[Part.HandR] + new Vector3(0, 0, (k - 0.5f) * 0.035f);
-                Vector3 tip = new Vector3(grip.x + 0.1f + k * 0.05f, floorY, grip.z - 0.12f - k * 0.08f);
-                Vector3 mid = (grip + tip) * 0.5f;
-                float len = (grip - tip).magnitude;
-                var rot = Quaternion.FromToRotation(Vector3.up, (grip - tip).normalized);
-                Prim(PrimitiveType.Cylinder, po, mid, new Vector3(0.022f, len * 0.5f, 0.022f), metal, rot);
-                Prim(PrimitiveType.Cylinder, po, grip + (grip - tip).normalized * 0.02f, new Vector3(0.04f, 0.07f, 0.04f), poleGripMat, rot);
-                Prim(PrimitiveType.Cylinder, po, tip + (grip - tip).normalized * 0.1f, new Vector3(0.1f, 0.006f, 0.1f), dark, rot);
+                var grip = new Vector3(0, 0, (k - 0.5f) * 0.045f);
+                var tip = new Vector3(0, floor, grip.z);
+                Prim(PrimitiveType.Cylinder, po, (grip + tip) * 0.5f, new Vector3(0.022f, -floor * 0.5f, 0.022f), metal);
+                Prim(PrimitiveType.Cylinder, po, grip + Vector3.up * 0.02f, new Vector3(0.04f, 0.07f, 0.04f), poleGripMat);
+                Prim(PrimitiveType.Cylinder, po, tip + Vector3.up * 0.1f, new Vector3(0.1f, 0.006f, 0.1f), dark);
             }
             poles = po.gameObject;
             BuildCarriedSkis(dark);
         }
 
         [Header("Carried skis (under the left arm; tweak live in Play mode)")]
-        [Tooltip("Sideways position as a share of the left hand's x (1 = at the hand, smaller = closer to the body).")]
-        public float carryX = 0.62f;
-        [Tooltip("Height above the chest anchor (skier-local units).")]
-        public float carryY = 0.04f;
-        [Tooltip("Forward (+) / back (-) from the chest anchor.")]
-        public float carryZ = -0.02f;
+        [Tooltip("Sideways position as a share of the arm's x there (1 = in the arm, smaller = toward the body).")]
+        public float carryInward = 1.1f;
+        [Tooltip("How far the left arm is held out from the body over the skis (degrees).")]
+        public float carryArmOut = 24f;
+        [Tooltip("How far down the upper arm the skis are clamped (0 = shoulder, 1 = elbow).")]
+        [Range(0f, 1.2f)] public float carryDown = 0.9f;
+        [Tooltip("How far below the arm's bone the skis sit (m): under the sleeve, not through it.")]
+        public float carryBelow = 0.13f;
+        [Tooltip("Forward (+) / back (-) from the arm.")]
+        public float carryZ = 0f;
         [Tooltip("Tips down (degrees).")]
-        public float carryPitch = 4f;
+        public float carryPitch = 9f;
         [Tooltip("Tips outward to the left (degrees).")]
-        public float carryYaw = 4f;
+        public float carryYaw = 14f;
+        [Tooltip("Roll about the skis' length (degrees): 0 = on edge.")]
+        public float carryRoll = 0f;
         [Tooltip("Share of the ski length in front of the armpit (the rest sticks out behind).")]
-        [Range(0.1f, 0.9f)] public float carryFront = 0.35f;
+        [Range(0.1f, 0.9f)] public float carryFront = 0.5f;
 
         Transform carryRoot, carryPlanks;
         float carryLen;
@@ -676,7 +511,7 @@ namespace SlopeSmart
             carryRoot = Piece("Carried Skis");
             carryPlanks = new GameObject("Planks").transform;
             carryPlanks.SetParent(carryRoot, false);
-            float floorY = anchor[Part.Feet].y - 0.1f;
+            float floorY = 0f;
             float headTop = Mathf.Max(hatB.max.y, faceB.max.y);
             const float w = 0.075f, th = 0.022f;
             carryLen = Mathf.Clamp((headTop - floorY) * 0.9f, 0.7f, 1.2f);
@@ -711,12 +546,16 @@ namespace SlopeSmart
         void PlaceCarriedSkis()
         {
             if (carryRoot == null) return;
-            var chest = anchor[Part.Chest];
-            var at = new Vector3(anchor[Part.HandL].x * carryX, chest.y + carryY, chest.z + carryZ);
-            carryRoot.localPosition = at;
-            carryRoot.localRotation = Quaternion.Euler(carryPitch, -carryYaw, 0f);
+            // clamped between the upper arm and the body, under the armpit
+            var shoulder = transform.InverseTransformPoint(armL.position);
+            var elbow = transform.InverseTransformPoint(forearmL.position);
+            var on = Vector3.LerpUnclamped(shoulder, elbow, carryDown);
+            var at = new Vector3(on.x * carryInward, on.y - carryBelow, on.z + carryZ);
+            carryRoot.position = transform.TransformPoint(at);
+            carryRoot.rotation = transform.rotation * Quaternion.Euler(carryPitch, -carryYaw, carryRoll);
             carryPlanks.localPosition = new Vector3(0, 0, (carryFront - 0.5f) * carryLen);
-            anchor[Part.Carry] = at;
+            anchorBone[Part.Carry] = carryRoot;
+            anchor[Part.Carry] = Vector3.zero;
         }
 
         static Bounds LocalBounds(Transform t, Transform space)
@@ -813,23 +652,19 @@ namespace SlopeSmart
 
         // ───────────────────────────── outfit state ─────────────────────────────
 
-        void Tint(Region r, Color c)
-        {
-            if (!sub.TryGetValue(r, out int s)) return;
-            SetColor(mats[s], c);
-            baseColor[r] = c;
-        }
-
         /// <summary>Back to the plain base layer: no skis, bare hands, no gear.</summary>
         public void ResetPlain()
         {
             if (!EnsureReady()) return;
             Tint(Region.Jacket, Thermal);
             Tint(Region.Pants, Leggings);
-            Tint(Region.Shins, Leggings);
+            Tint(Region.Trim, Thermal);
             Tint(Region.Gloves, skin);
             Tint(Region.Boots, Sock);
-            Tint(Region.Hat, Hair);
+            bootsOn = false;
+            Tint(Region.Hat, hairColor);
+            TuckHair(false);
+            life.Express(KidLife.Face.Neutral, 0);
             if (skis != null) skis.enabled = false;   // never on the feet indoors
             if (carriedSkis != null) carriedSkis.SetActive(false);
             helmet.SetActive(false);
@@ -842,6 +677,12 @@ namespace SlopeSmart
             StopAllCoroutines();
         }
 
+        /// <summary>A hello as the dressing starts.</summary>
+        public void Wave()
+        {
+            if (EnsureReady()) life.Play("Wave");
+        }
+
         /// <summary>Show a correct item on the skier.</summary>
         public void Equip(GearItem it)
         {
@@ -849,13 +690,13 @@ namespace SlopeSmart
             Color c = it.tint;
             switch (it.label)
             {
-                case "Jacket": Tint(Region.Jacket, c); break;
+                case "Jacket": Tint(Region.Jacket, c); Tint(Region.Trim, Color.white); break;
                 case "Snow Pants": Tint(Region.Pants, c); break;
                 case "Ski Gloves": Tint(Region.Gloves, c); break;
-                case "Ski Boots": Tint(Region.Boots, c); break;
-                case "Ski Socks": Tint(Region.Shins, c); break;
+                case "Ski Boots": bootsOn = true; Tint(Region.Boots, c); break;
+                case "Ski Socks": if (!bootsOn) Tint(Region.Boots, c); break;
                 case "Skis": skiColour?.SetTint(c); if (carriedSkis != null) carriedSkis.SetActive(true); break;   // carried, not worn
-                case "Helmet": SetColor(helmetMat, c); helmet.SetActive(true); FitStrap(); break;
+                case "Helmet": SetColor(helmetMat, c); helmet.SetActive(true); TuckHair(true); FitStrap(); break;
                 case "Goggles": goggleColour?.SetTint(c); goggles.SetActive(true); FitStrap(); break;
                 case "Neck Warmer": SetColor(neckMat, c); neckWarmer.SetActive(true); break;
                 case "Poles": SetColor(poleGripMat, c); poles.SetActive(true); break;
@@ -869,13 +710,13 @@ namespace SlopeSmart
             if (!EnsureReady()) return;
             switch (it.label)
             {
-                case "Jacket": Tint(Region.Jacket, Thermal); break;
+                case "Jacket": Tint(Region.Jacket, Thermal); Tint(Region.Trim, Thermal); break;
                 case "Snow Pants": Tint(Region.Pants, Leggings); break;
                 case "Ski Gloves": Tint(Region.Gloves, skin); break;
-                case "Ski Boots": Tint(Region.Boots, Sock); break;
-                case "Ski Socks": Tint(Region.Shins, Leggings); break;
+                case "Ski Boots": bootsOn = false; Tint(Region.Boots, Sock); break;
+                case "Ski Socks": if (!bootsOn) Tint(Region.Boots, Sock); break;
                 case "Skis": if (carriedSkis != null) carriedSkis.SetActive(false); break;
-                case "Helmet": helmet.SetActive(false); FitStrap(); break;
+                case "Helmet": helmet.SetActive(false); TuckHair(false); FitStrap(); break;
                 case "Goggles": goggles.SetActive(false); break;
                 case "Neck Warmer": neckWarmer.SetActive(false); break;
                 case "Poles": poles.SetActive(false); break;
@@ -891,7 +732,8 @@ namespace SlopeSmart
                 case "Neck Warmer": case "Scarf": return Part.Neck;
                 case "Jacket": return Part.Chest;
                 case "Snow Pants": case "Jeans": return Part.Hips;
-                case "Ski Gloves": case "Knit Mittens": case "Hand Warmers": case "Poles": return Part.HandR;
+                case "Ski Gloves": case "Knit Mittens": case "Hand Warmers": return Part.HandR;
+                case "Poles": return Part.HandL;
                 case "Skis": return Part.Carry;   // the left hand / shoulder, where the skis are carried
                 default: return Part.Feet;
             }
@@ -910,7 +752,7 @@ namespace SlopeSmart
             }
         }
 
-        Vector3 WorldAnchor(Part p) => transform.TransformPoint(anchor[p]);
+        Vector3 WorldAnchor(Part p) => anchorBone[p].TransformPoint(anchor[p]);
 
         /// <summary>Pulse the body part an item belongs on (null = off).</summary>
         public void Highlight(GearItem it)
@@ -941,15 +783,6 @@ namespace SlopeSmart
             return Mathf.Abs(screen.x - sc.x) <= r && Mathf.Abs(screen.y - sc.y) <= r;
         }
 
-        void SetEmission(Region r, Color c)
-        {
-            if (!sub.TryGetValue(r, out int s)) return;
-            var m = mats[s];
-            if (!m.HasProperty("_EmissionColor")) return;
-            if (c.maxColorComponent > 0.001f) m.EnableKeyword("_EMISSION"); else m.DisableKeyword("_EMISSION");
-            m.SetColor("_EmissionColor", c);
-        }
-
         /// <summary>Correct drop: the item flies from the drop point onto its body part, then appears.</summary>
         public void FlyIn(GearItem it, Vector2 screenPos, Camera cam, Action onArrive = null)
         {
@@ -975,7 +808,7 @@ namespace SlopeSmart
                 float s = 0.45f / Mathf.Max(0.001f, Mathf.Max(it.icon.bounds.size.x, it.icon.bounds.size.y));
                 card.transform.localScale = Vector3.one * s;
                 card.transform.rotation = cam.transform.rotation;
-                for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / 0.35f)
+                for (float t = 0; t < 1f; t += GameClock.DeltaTime / 0.35f)
                 {
                     float e = t * t * (3f - 2f * t);
                     target = WorldAnchor(part);
@@ -989,6 +822,7 @@ namespace SlopeSmart
             Equip(it);
             Burst(sparkle, WorldAnchor(part), 28);
             PushTarget = WorldAnchor(part);
+            life.Express(KidLife.Face.Happy, 1.1f);
             StartCoroutine(Squash());
             StartCoroutine(Push());
             onArrive?.Invoke();
@@ -996,7 +830,7 @@ namespace SlopeSmart
 
         IEnumerator Squash()
         {
-            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / 0.3f)
+            for (float t = 0; t < 1f; t += GameClock.DeltaTime / 0.3f)
             {
                 float k = Mathf.Sin(t * Mathf.PI) * (1f - t);
                 transform.localScale = new Vector3(baseScale.x * (1f - 0.06f * k), baseScale.y * (1f + 0.1f * k), baseScale.z * (1f - 0.06f * k));
@@ -1007,7 +841,7 @@ namespace SlopeSmart
 
         IEnumerator Push()
         {
-            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / 0.5f)
+            for (float t = 0; t < 1f; t += GameClock.DeltaTime / 0.5f)
             {
                 PushAmount = Mathf.Sin(t * Mathf.PI);
                 yield return null;
@@ -1021,12 +855,13 @@ namespace SlopeSmart
             if (!EnsureReady()) return;
             flashRegion = RegionFor(PartOf(it));
             redFlash = 0.6f;
+            life.Express(KidLife.Face.Surprised, 0.9f);
             StartCoroutine(ShakeRoutine());
         }
 
         IEnumerator ShakeRoutine()
         {
-            for (float t = 0; t < 0.6f; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < 0.6f; t += GameClock.DeltaTime)
             {
                 // "no" wiggle inside a sine envelope: starts and ends at rest (no full-speed kick on the first frame)
                 YawOffset = Mathf.Sin(t * 16f) * 9f * Mathf.Sin(Mathf.PI * t / 0.6f);
@@ -1035,39 +870,49 @@ namespace SlopeSmart
             YawOffset = 0;
         }
 
-        /// <summary>All done: hop, spin and confetti, then call back (results screen).</summary>
+        /// <summary>All done: wave and confetti, then call back (results screen). No hop, spin or two-armed cheer:
+        /// they flung the poles about and dropped the skis.</summary>
         public void Finale(Action done)
         {
             if (!EnsureReady()) { done?.Invoke(); return; }
             Highlight(null);
+            life.Express(KidLife.Face.Happy, 3f);
+            life.Play("Wave");
             StartCoroutine(FinaleRoutine(done));
         }
 
         IEnumerator FinaleRoutine(Action done)
         {
             Burst(confetti, WorldAnchor(Part.Head) + Vector3.up * 0.4f, 90);
-            const float T = 1.4f;
-            for (float t = 0; t < T; t += Time.unscaledDeltaTime)
-            {
-                float k = t / T;
-                // two hops, smooth at the bottom (|sin| had a hard kink at each landing)
-                float hs = Mathf.Sin(k * Mathf.PI * 2f);
-                Hop = hs * hs * 0.25f;
-                float u = Mathf.Clamp01((k - 0.05f) / 0.85f);
-                YawOffset = 360f * u * u * u * (u * (u * 6f - 15f) + 10f);   // smootherstep: no jerk at start/end
-                yield return null;
-            }
-            Hop = 0; YawOffset = 0;
+            yield return GameClock.Wait(1.4f);
             Burst(sparkle, WorldAnchor(Part.Chest), 40);
-            yield return new WaitForSecondsRealtime(0.35f);
+            yield return GameClock.Wait(0.35f);
             done?.Invoke();
+        }
+
+        /// <summary>The arm lifts out over the skis in this long (in one frame it popped).</summary>
+        const float ArmOutSeconds = 0.45f;
+        float armEase;
+
+        /// <summary>After the clip has posed the arm: hold it out over the skis, put them under it, hang the poles.</summary>
+        void LateUpdate()
+        {
+            if (!ready) return;
+            bool carrying = carriedSkis != null && carriedSkis.activeSelf;
+            armEase = Mathf.MoveTowards(armEase, carrying ? 1f : 0f, GameClock.DeltaTime / ArmOutSeconds);
+            if (armEase > 0f)
+            {
+                float side = Mathf.Sign(transform.InverseTransformPoint(armL.position).x);
+                armL.rotation = Quaternion.AngleAxis(side * carryArmOut * Mathf.SmoothStep(0f, 1f, armEase), transform.forward) * armL.rotation;
+            }
+            if (carrying) PlaceCarriedSkis();
+            if (poles != null && poles.activeSelf) poles.transform.position = WorldAnchor(Part.HandL);
         }
 
         void Update()
         {
             if (!ready) return;
-            if (carriedSkis != null && carriedSkis.activeSelf) PlaceCarriedSkis();
-            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 7f);
+            float pulse = 0.5f + 0.5f * Mathf.Sin(GameClock.Time * 7f);
 
             if (hiPart.HasValue && glowQuad != null)
             {
@@ -1081,7 +926,7 @@ namespace SlopeSmart
 
             if (redFlash > 0)
             {
-                redFlash -= Time.unscaledDeltaTime;
+                redFlash -= GameClock.DeltaTime;
                 if (flashRegion.HasValue)
                     SetEmission(flashRegion.Value, redFlash > 0 ? new Color(1f, 0.1f, 0.1f) * (redFlash / 0.6f) : Color.black);
             }

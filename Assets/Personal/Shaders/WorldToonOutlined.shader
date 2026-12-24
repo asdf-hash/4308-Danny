@@ -16,6 +16,7 @@ Shader "SkiSafe/World Toon Outlined"
         [Enum(Mesh UV, 0, Box, 1, Box along longest side, 2, Box turned, 3, Picture per face, 4)] _MapMode ("Texture mapping", Float) = 0
         _MapScale ("Box mapping: tiles per metre", Float) = 1
         [Toggle] _EmitMap ("Texture colours the emission", Float) = 0
+        [HideInInspector] _StencilRef ("Outline group (stencil)", Float) = 6
     }
 
     SubShader
@@ -28,7 +29,7 @@ Shader "SkiSafe/World Toon Outlined"
             Tags { "LightMode" = "UniversalForward" }
             Cull Back
             ZWrite On
-            Stencil { Ref 6 ReadMask 255 WriteMask 255 Comp Always Pass Replace }   // "a character is here": the outline never draws on it
+            Stencil { Ref [_StencilRef] ReadMask 255 WriteMask 255 Comp Always Pass Replace }   // "a character is here": the outline never draws on it
 
             HLSLPROGRAM
             #pragma vertex ToonVert
@@ -53,7 +54,7 @@ Shader "SkiSafe/World Toon Outlined"
             Tags { "LightMode" = "ToonOutline" }
             Cull Front
             ZWrite On
-            Stencil { Ref 6 ReadMask 255 Comp NotEqual }
+            Stencil { Ref [_StencilRef] ReadMask 255 Comp NotEqual }
 
             HLSLPROGRAM
             #pragma vertex OutlineVert

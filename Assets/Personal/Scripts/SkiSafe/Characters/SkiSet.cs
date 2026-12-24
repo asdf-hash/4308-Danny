@@ -45,6 +45,43 @@ namespace SkiSafe
             return s;
         }
 
+        /// <summary>
+        /// One ski on its own, as worn (mesh and materials), for a loose ski lying in the world: its origin is where the
+        /// worn ski's binding point is (±<see cref="FallSkiPlace.OnFoot"/>), in the character's units. Null if unreadable.
+        /// </summary>
+        public Mesh Loose(bool right, out Material[] materials)
+        {
+            materials = null;
+            if (smr == null) return null;
+            materials = smr.sharedMaterials;
+            var m = Make(!right, right);
+            var at = FallSkiPlace.OnFoot(right).offset;
+            var v = m.vertices;
+            for (int i = 0; i < v.Length; i++) v[i] -= at;
+            var keep = new List<int>[m.subMeshCount];
+            // drop the other foot's (now unused) vertices so the bounds are this ski's alone
+            var map = new int[v.Length];
+            var pos = new List<Vector3>(); var nrm = new List<Vector3>(); var tan = new List<Vector4>();
+            var n = m.normals; var t = m.tangents;
+            for (int i = 0; i < v.Length; i++)
+            {
+                if (side[i] == (right ? -1 : 1)) continue;
+                map[i] = pos.Count;
+                pos.Add(v[i]); nrm.Add(n[i]); if (t.Length == v.Length) tan.Add(t[i]);
+            }
+            for (int s = 0; s < keep.Length; s++)
+            {
+                keep[s] = new List<int>();
+                foreach (int i in m.GetTriangles(s)) keep[s].Add(map[i]);
+            }
+            var loose = new Mesh { name = both.name + (right ? " loose R" : " loose L") };
+            loose.SetVertices(pos); loose.SetNormals(nrm); if (tan.Count == pos.Count) loose.SetTangents(tan);
+            loose.subMeshCount = keep.Length;
+            for (int s = 0; s < keep.Length; s++) loose.SetTriangles(keep[s], s);
+            Destroy(m);
+            return loose;
+        }
+
         /// <summary>Which skis are on the feet.</summary>
         public void Show(bool left, bool right)
         {

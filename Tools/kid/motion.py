@@ -20,6 +20,22 @@ def turn(x=0, y=0, z=0):
     return Matrix.Rotation(r(z), 3, "Z") @ Matrix.Rotation(r(y), 3, "Y") @ Matrix.Rotation(r(x), 3, "X")
 
 
+def elbow_roll(rest, n, turned, chest, upper, fore, out, weight):
+    """Rolls the upper arm about its own length until the elbow bends within 80 degrees of the way it can (the rest
+    pose's): the forearm is placed on its own, so it stays put. Without it a raised forearm bends the elbow backwards."""
+    u, l = rest["hand." + n], rest["hand_2." + n]
+    can = turned @ (u.tail_local - u.head_local).cross(l.tail_local - l.head_local)
+    r = math.radians(fore)
+    wants = upper.cross(chest @ Vector((out, math.sin(r), -math.cos(r))))
+    axis = upper.normalized()
+    can, wants = can - axis * can.dot(axis), wants - axis * wants.dot(axis)
+    if can.length < 1e-6 or wants.length < 1e-6:
+        return Matrix.Identity(3)
+    off = math.atan2(axis.dot(can.cross(wants)), can.dot(wants))
+    over = max(abs(off) - math.radians(80), 0.0)
+    return Matrix.Rotation(math.copysign(over * weight, off), 3, axis)
+
+
 def pose(rig, frame, p):
     """p: hips (offset, rotation), body, chest, head = rotations from rest; L and R = dicts with ankle, toe (radians,
     toe up), shrug, swing, bend, wrist, out (upper, lower); tail = two rotations. Returns how far the legs reach."""
@@ -70,7 +86,10 @@ def pose(rig, frame, p):
             r = math.radians(ang)
             to = chest @ Vector((s * out, math.sin(r), -math.cos(r)))
             was = rest[bone].tail_local - rest[bone].head_local
-            follow(bone, par, was.rotation_difference(to).to_matrix())
+            turned = was.rotation_difference(to).to_matrix()
+            if bone.startswith("hand.") and q.get("align", 0):
+                turned = elbow_roll(rest, n, turned, chest, to, fore, s * low, q["align"]) @ turned
+            follow(bone, par, turned)
     if "ponytail" in rest:
         follow("ponytail", "head", head @ p["tail"][0])
         follow("ponytail_2", "ponytail", head @ p["tail"][1])

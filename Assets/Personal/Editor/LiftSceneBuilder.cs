@@ -17,7 +17,7 @@ using UnityEngine.Rendering.Universal;
 public static class LiftSceneBuilder
 {
     const string Tag = "LIFT_BUILDER ";
-    const string Version = "3-20";
+    const string Version = "3-22";
     const string VersionKey = "SkiSafe.LiftScene.Version";
     const string Ski = "Assets/Imported/Ski - Props for Winter Runner/models/";
 
@@ -45,7 +45,7 @@ public static class LiftSceneBuilder
         var snow = AssetDatabase.LoadAssetAtPath<Material>(Ski + "Materials/snow.mat");
         if (snow == null) throw new System.Exception("snow.mat not found");
 
-        var path = new LiftPath();   // defaults: up line x 0, down line x −3.2, wheel z −9, cable 3.2 m, climbs 18° from z 4
+        var path = new LiftPath();   // defaults: up line x 0, down line x −3.2, wheel z −9, cable 3.06 m, climbs 18° from z 4
         BuildGround(root, snow);
         BuildTrees(root);
         BuildLight(root);
@@ -53,7 +53,8 @@ public static class LiftSceneBuilder
         Vector3 kid = new Vector3(path.upX + LiftChairGeo.KidSeatX, 0, 0);
         // front-right of the kid, looking back past them down the line (the chair comes from behind)
         Vector3 camPos = new Vector3(3.4f, 1.55f, 3.4f);
-        var camRot = Quaternion.LookRotation(new Vector3(-0.3f, 0.8f, -0.8f) - camPos);
+        // turned 15° to the left (yaw about the world up, from the camera's spot)
+        var camRot = Quaternion.Euler(0, -15f, 0) * Quaternion.LookRotation(new Vector3(-0.3f, 0.8f, -0.8f) - camPos);
         Vector3 lookPos = new Vector3(1.7f, 1.4f, 2.6f);
         var lookRot = Quaternion.LookRotation(new Vector3(-0.4f, 1.3f, -7f) - lookPos);
         BuildCamera(root, camPos, camRot);

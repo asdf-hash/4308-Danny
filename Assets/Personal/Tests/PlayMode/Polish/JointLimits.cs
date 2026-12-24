@@ -56,8 +56,8 @@ namespace SkiSafe.Tests
             JointSpec.Ball("shoulder.{0}", "H.{0}", "Body_2", "hand.{0}", 40f, 30f),
             // upper arm (hand.X against the girdle): flexion / abduction up to ~170° from the pole-grip bind, humeral roll about ±100°
             JointSpec.Ball("arm.{0}", "hand.{0}", "H.{0}", "hand_2.{0}", 170f, 100f),
-            // hip (leg.X against the hips): flexion to ~120° (from a ~40° crouch bind) with abduction: ~100° swing from bind; thigh roll about ±60°
-            JointSpec.Ball("hip.{0}", "leg.{0}", "Bone.002", "shin.{0}", 100f, 60f),
+            // hip (leg.X against the hips): flexion to ~135° with abduction, thigh roll about ±80° (chibi legs)
+            JointSpec.Ball("hip.{0}", "leg.{0}", "Bone.002", "shin.{0}", 135f, 80f),   // from an upright bind: sitting on the snow folds the thigh right up
             // head against the chest (Body_2, torso axis): nod down 50° / look up 55°, turn 75° each way, tilt 35°
             JointSpec.Euler("head", "head", "Body_2", new Vector3(-55f, -75f, -35f), new Vector3(50f, 75f, 35f), "Body", "head"),
             // spine (Body against the hips, one bone for the whole torso): bend back 45° / forward 50° from the crouch bind, twist 50° each way, side bend 35°

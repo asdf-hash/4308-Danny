@@ -18,6 +18,8 @@ public static class WebGLBuilder
     const string Tag = "WEBGL_BUILD ";
     const string OutDir = "Builds/WebGL";
     const string ZipPath = "Builds/SkiSafe-WebGL.zip";
+    /// <summary>The local test build (not compressed, no zip): its own folder, so it is never the one uploaded.</summary>
+    const string LocalDir = "Builds/WebGL-local";
 
     [MenuItem("Ski Safe/Build WebGL (itch.io)")]
     static void BuildMenu()
@@ -32,8 +34,19 @@ public static class WebGLBuilder
         if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
     }
 
-    public static bool Build()
+    [MenuItem("Ski Safe/Build WebGL (local test, faster)")]
+    static void BuildLocalMenu() => Build(true);
+
+    /// <summary>Batchmode: -executeMethod WebGLBuilder.BuildLocalBatch (.claude/launch.json serves the folder).</summary>
+    public static void BuildLocalBatch()
     {
+        bool ok = Build(true);
+        if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
+    }
+
+    public static bool Build(bool local = false)
+    {
+        string OutDir = local ? LocalDir : WebGLBuilder.OutDir;
         if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))
         {
             Debug.LogError(Tag + "error: WebGL Build Support is not installed (Unity Hub > Installs > 6000.6.7f1 > Add modules > WebGL Build Support)");
@@ -51,13 +64,14 @@ public static class WebGLBuilder
         }
         CheckPlugins();
 
-        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+        // compressing (and the browser unpacking it again) only pays off over the internet
+        PlayerSettings.WebGL.compressionFormat = local ? WebGLCompressionFormat.Disabled : WebGLCompressionFormat.Gzip;
         PlayerSettings.WebGL.decompressionFallback = true;
-        PlayerSettings.WebGL.dataCaching = true;
+        PlayerSettings.WebGL.dataCaching = !local;   // local: never serve yesterday's data
         PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
         PlayerSettings.WebGL.nameFilesAsHashes = false;
         // function-name map for crash stacks (wasm-function[N] -> C# name); kept out of the itch.io zip below
-        PlayerSettings.WebGL.debugSymbolMode = WebGLDebugSymbolMode.External;
+        PlayerSettings.WebGL.debugSymbolMode = local ? WebGLDebugSymbolMode.Off : WebGLDebugSymbolMode.External;
         PlayerSettings.runInBackground = false;
 
         if (Directory.Exists(OutDir)) Directory.Delete(OutDir, true);
@@ -70,12 +84,24 @@ public static class WebGLBuilder
             target = BuildTarget.WebGL,
             targetGroup = BuildTargetGroup.WebGL,
             options = BuildOptions.None,
+            extraScriptingDefines = local ? new string[0] : new[] { "SKISAFE_RELEASE" },   // the itch.io build leaves dev tools out (DevFreeCam)
         });
         var sum = report.summary;
+        if (local)   // leave the project as it ships
+        {
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.dataCaching = true;
+            PlayerSettings.WebGL.debugSymbolMode = WebGLDebugSymbolMode.External;
+        }
         if (sum.result != BuildResult.Succeeded)
         {
             Debug.LogError(Tag + "error: " + sum.result + ", " + sum.totalErrors + " errors (see the Console / log above)");
             return false;
+        }
+        if (local)
+        {
+            Debug.Log(Tag + "ok: " + OutDir + " (local, " + sum.totalTime.TotalSeconds.ToString("0") + " s)");
+            return true;
         }
         foreach (var sym in Directory.GetFiles(OutDir, "*.symbols.json*", SearchOption.AllDirectories))
         {

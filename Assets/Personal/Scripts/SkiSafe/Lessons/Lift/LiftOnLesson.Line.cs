@@ -127,6 +127,10 @@ namespace SkiSafe
         {
             Vector3 p = kidSpot.position;
             p.x = kidSpot.position.x - LiftChairGeo.KidSeatX + CoachStandX();
+            // the adult's boots reach further back than the kid's: stand where the chair's arrival leaves them clear of the seat
+            if (Coach != null)
+                p.z += Mathf.Max(0f, LiftChairGeo.InstructorRootLocal(Coach.transform.lossyScale.y).z
+                                     - (LiftChairGeo.SeatFrontZ - LiftChairGeo.KidLegBackZ * skierScale));
             return p;
         }
 
@@ -145,7 +149,7 @@ namespace SkiSafe
             Vector3 k1 = HeadingCorner(k0, kid.forward, k2, kidSpot.forward);
             Vector3 c0 = Coach != null ? Coach.transform.position : Vector3.zero, c2 = Coach != null ? CoachLinePos() : Vector3.zero;
             Vector3 c1 = Coach != null ? HeadingCorner(c0, Coach.transform.forward, c2, kidSpot.forward) : Vector3.zero;
-            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / LineGlideSeconds)
+            for (float t = 0; t < 1f; t += GameClock.DeltaTime / LineGlideSeconds)
             {
                 float e = Mathf.SmoothStep(0, 1, t);
                 Place(kid, k0, k1, k2, e);

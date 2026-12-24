@@ -200,6 +200,8 @@ namespace SkiSafe
             active = null;
         }
 
+        /// <summary>That arm is the one pointing at a cue.</summary>
+        public bool Pointing(bool rightArm) => active != null && active == Side(rightArm);
         public bool IsPointing => active != null && active.weight > 0.5f;
 
         // ── free drive (gestures) ──
@@ -241,7 +243,7 @@ namespace SkiSafe
 
         void Update()
         {
-            float dt = Time.unscaledDeltaTime;
+            float dt = GameClock.DeltaTime;
             // the model has no animation clip, so the rig reads last frame's IK result as its input pose and the
             // arms drift further every solve ("breaking one at a time"); put the arm bones back to the bind pose
             // before the rig evaluates, so each frame's IK starts from rest
@@ -273,8 +275,8 @@ namespace SkiSafe
                 Vector3 fwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
                 Vector3 o = Vector3.ProjectOnPlane(sh - transform.position, Vector3.up);
                 o = (o - Vector3.Project(o, fwd)).normalized;
-                a.goalPos = sh + o * (0.14f * L) - Vector3.up * (0.88f * L) + fwd * (0.14f * L);
-                a.goalHint = sh + o * (0.06f * L) - Vector3.up * (0.45f * L) - fwd * (0.3f * L);
+                a.goalPos = sh + o * (0.4f * L) - Vector3.up * (0.82f * L) + fwd * (0.16f * L);   // beside the jacket, not in it
+                a.goalHint = sh + o * (0.4f * L) - Vector3.up * (0.45f * L) - fwd * (0.3f * L);
                 a.orient = true;
                 a.goalAlong = (-Vector3.up + fwd * 0.15f).normalized;
                 a.goalFace = fwd;
@@ -289,6 +291,10 @@ namespace SkiSafe
                     a.goalHint = Vector3.Lerp(a.goalHint, elbow, seat);
                     a.goalAlong = Vector3.Slerp(a.goalAlong, along, seat);
                     a.goalFace = Vector3.Slerp(a.goalFace, face, seat);
+                    // from the lap to the side round the jacket, not through its corner
+                    Vector3 round = o * (4f * Posture.SeatedBlend * (1f - Posture.SeatedBlend) * 0.4f * L);
+                    a.goalPos += round;
+                    a.goalHint += round;
                 }
             }
             bool live = a.driven || a == active || idle;
@@ -300,9 +306,9 @@ namespace SkiSafe
                 float L = a.length * transform.lossyScale.y / a.lengthScale;
                 a.goalPos = sh + dir * L * Reach;
                 Vector3 o = Vector3.ProjectOnPlane(a.root.position - transform.position, Vector3.up).normalized;
-                // elbow down and in (toward the body), slightly back along the pointing line
+                // elbow down beside the body, slightly back along the pointing line
                 Vector3 back = Vector3.ProjectOnPlane(dir, Vector3.up);
-                a.goalHint = sh + dir * (0.4f * L) + (o * -0.3f - Vector3.up * 0.75f - back * 0.1f) * L;   // o +0.05: 103° (+0.25: 106°) pointing at the chair, elbow tucked in; back 0.2: upper arm rolled 102°
+                a.goalHint = sh + dir * (0.4f * L) + (o * 0.35f - Vector3.up * 0.75f - back * 0.1f) * L;   // tucked in further, the elbow went into the jacket
                 // fingers along the line, back of the hand up (the arm on the target's side never crosses the body)
                 a.orient = true;
                 a.goalAlong = dir;
@@ -358,6 +364,12 @@ namespace SkiSafe
             else a.rotWeight = Mathf.MoveTowards(a.rotWeight, 0, dt * BlendSpeed);
 
             Vector3 handW = body.TransformPoint(a.curPos);
+            // never through the own body, also on the way between two gestures
+            if (Posture != null)
+            {
+                float reach = 0.98f * a.length * body.lossyScale.y / a.lengthScale;
+                handW = Posture.ClearOfBody(a.root.position + Vector3.ClampMagnitude(handW - a.root.position, reach), body.rotation * a.curRot * a.alongLocal);
+            }
             a.target.SetPositionAndRotation(handW, body.rotation * a.curRot);
             a.hint.position = HintOffLine(a, a.root.position, handW, body.TransformPoint(a.curHint));
             a.ik.data.targetRotationWeight = a.rotWeight;
@@ -409,9 +421,26 @@ namespace SkiSafe
             return HandLimits.Roll(Quaternion.FromToRotation(bindAlong, along) * bindFace, along, face);
         }
 
+        const float MaxUpperArmTwist = 90f;
+
+        /// <summary>
+        /// The solver rolls the upper arm up to 175° to put the elbow where the hint is. Rolling it back about its own
+        /// length moves neither elbow nor hand (the forearm keeps its world rotation): the elbow skin takes the rest.
+        /// </summary>
+        static void Unwring(Arm a)
+        {
+            if (a == null) return;
+            var rest = a.root.parent.rotation * a.restRoot;
+            var fore = a.mid.rotation;
+            a.root.rotation = TwistLimit.Clamp(a.root.rotation, rest, rest * a.mid.localPosition, MaxUpperArmTwist);
+            a.mid.rotation = fore;
+        }
+
         void LateUpdate()
         {
-            // the rig has solved by now: remember each forearm's rotation for next frame's hand-roll limit
+            // the rig has solved by now: unwring the upper arms, then remember each forearm's rotation for next frame's hand-roll limit
+            Unwring(right);
+            Unwring(left);
             foreach (var arm in new[] { right, left })
                 if (arm != null)
                 {
@@ -419,8 +448,8 @@ namespace SkiSafe
                     arm.liveForeBody = transform.InverseTransformDirection(arm.tip.position - arm.mid.position);
                     arm.haveLive = true;
                 }
-            if (!Diagnostics || Time.unscaledTime < nextDiag) return;
-            nextDiag = Time.unscaledTime + 1f;
+            if (!Diagnostics || GameClock.Time < nextDiag) return;
+            nextDiag = GameClock.Time + 1f;
             foreach (var (a, n) in new[] { (right, "R"), (left, "L") })
             {
                 if (a == null || a.weight < 0.95f) continue;

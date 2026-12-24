@@ -56,9 +56,9 @@ namespace SkiSafe
             if (builder == null) return;
             float miss = WorstMiss();
             bad = miss > StallMiss * transform.lossyScale.y ? bad + 1 : 0;
-            if (bad < StallFrames || Time.unscaledTime - lastRebuild < MinInterval) return;
+            if (bad < StallFrames || GameClock.Time - lastRebuild < MinInterval) return;
             bad = 0;
-            lastRebuild = Time.unscaledTime;
+            lastRebuild = GameClock.Time;
             Rebuilds++;
             bool ok = builder.Build();
             Log.Warn(Area, name + ": IK stalled (tip " + miss.ToString("F2") + " m off its target for " + StallFrames + " frames): rig rebuilt " + ok);

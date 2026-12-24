@@ -59,7 +59,7 @@ namespace SkiSafe
             }
             FreezeAndChoose.Picked += OnPicked;
             BuildButtons();
-            nextCue = Time.unscaledTime + 4f;
+            nextCue = GameClock.Time + 4f;
         }
 
         void OnDestroy() => FreezeAndChoose.Picked -= OnPicked;
@@ -67,8 +67,8 @@ namespace SkiSafe
         void Update()
         {
             if (!autoCue || instructor == null || targets.Count == 0 || FreezeAndChoose.Active != null) return;
-            if (Time.unscaledTime < nextCue) return;
-            nextCue = Time.unscaledTime + autoCueSeconds;
+            if (GameClock.Time < nextCue) return;
+            nextCue = GameClock.Time + autoCueSeconds;
             CueNext();
         }
 

@@ -75,13 +75,45 @@ namespace SkiSafe.Tests
                 if (Good(items[i]) || i == FirstBad(items))
                 {
                     Call(lesson, "HandleGearDrop", i);
-                    for (float t = 0; t < 0.8f; t += Time.unscaledDeltaTime) yield return null;   // let each dressing animation play
+                    for (float t = 0; t < 0.8f; t += GameClock.DeltaTime) yield return null;   // let each dressing animation play
                 }
             Call(lesson, "HandleGearDone");
             yield return WaitFor(lesson, LessonPhase.Results, 15f);
             yield return AssertKidInResults(lesson, "dressSkier");
             yield return PolishEnd(watch);
             Assert.AreEqual(3, p.GetStars(GearUpRules.Lesson), "all good + 1 wrong = 3 stars");
+        }
+
+        /// <summary>Collision check: whichever way the instructor turns on the slope, its skis stay on the snow.</summary>
+        [UnityTest]
+        public IEnumerator Falling_InstructorTurns_SkisStayOnSnow()
+        {
+            ProfileStore.Default.Create(new ProfileAvatar(AvatarAnimal.Fox, 3), AgeTier.Little);
+            yield return Load(SceneFlow.Falling);
+            var coach = Instructor.Current;
+            Assert.IsNotNull(coach);
+            var t = coach.transform;
+            var target = new GameObject("Turn Target").transform;
+            float worst = 0f; string where = "";
+            for (int angle = 0; angle < 360; angle += 45)
+            {
+                target.position = SlopeGeo.On(t.position + Quaternion.Euler(0, angle, 0) * Vector3.forward * 3f);
+                coach.Cue(target);
+                for (int f = 0; f < 90; f++)
+                {
+                    yield return null;
+                    // the ski's ends (1.438 ahead of the boot, 0.679 behind, ×scale) against the slope
+                    foreach (float z in new[] { 1.438f, -0.679f })
+                    {
+                        Vector3 end = t.position + t.forward * (z * t.lossyScale.z);
+                        float sunk = SlopeGeo.On(end).y - end.y;
+                        if (sunk > worst) { worst = sunk; where = "facing " + angle + "°, " + (z > 0 ? "tip" : "tail"); }
+                    }
+                }
+            }
+            coach.ClearCue();
+            Object.Destroy(target.gameObject);
+            Assert.Less(worst, 0.05f, "ski " + worst.ToString("F2") + " m into the snow (" + where + ")");
         }
 
         [UnityTest]
@@ -103,7 +135,7 @@ namespace SkiSafe.Tests
                 if (k == 0) Call(lesson, "HandleGearDrop", Index(items, pair.bad));   // one wrong pick
                 Call(lesson, "HandleGearDrop", Index(items, pair.good));
                 float t = 0;
-                while (t < 40f && (int)Field(lesson, "pairIndex") == k && Flow(lesson).Is(LessonPhase.Play)) { t += Time.unscaledDeltaTime; yield return null; }
+                while (t < 40f && (int)Field(lesson, "pairIndex") == k && Flow(lesson).Is(LessonPhase.Play)) { t += GameClock.DeltaTime; yield return null; }
             }
             yield return WaitFor(lesson, LessonPhase.Results, 15f);
             yield return AssertKidInResults(lesson, "dressSkier");
@@ -137,7 +169,7 @@ namespace SkiSafe.Tests
             yield return Answer(lesson, FallStep.SkiOne, FallRules.FirstDownhill);
             yield return Answer(lesson, FallStep.SkiOne, FallRules.FirstUphill);
             float wait = 0;
-            while (hinted == null && wait < 20f) { wait += Time.unscaledDeltaTime; yield return null; }
+            while (hinted == null && wait < 20f) { wait += GameClock.DeltaTime; yield return null; }
             StrongHint.Given -= onHint;
             Assert.AreEqual(FallRules.FirstAcross, hinted, "after 2 wrong picks the right tile gets the strong hint");
             yield return Answer(lesson, FallStep.SkiOne, FallRules.FirstAcross);
@@ -207,14 +239,14 @@ namespace SkiSafe.Tests
 
         internal static IEnumerator PolishEnd(PolishWatch w)
         {
-            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime) yield return null;
+            for (float t = 0; t < 1f; t += GameClock.DeltaTime) yield return null;
             w.Finish();
         }
 
         /// <summary>Until the gear cards are out (after the instructor's line).</summary>
         static IEnumerator WaitGear(MonoBehaviour l)
         {
-            for (float t = 0; t < 40f && !(bool)Field(l, "gearReady"); t += Time.unscaledDeltaTime) yield return null;
+            for (float t = 0; t < 40f && !(bool)Field(l, "gearReady"); t += GameClock.DeltaTime) yield return null;
             Assert.IsTrue((bool)Field(l, "gearReady"), "the gear cards never came out");
             Assert.IsFalse(Instructor.Current.IsTalking, "cards only after the instructor's last line");
         }
@@ -253,7 +285,7 @@ namespace SkiSafe.Tests
                     Call(l, "HandleTap", id);
                     yield break;
                 }
-                t += Time.unscaledDeltaTime;
+                t += GameClock.DeltaTime;
                 yield return null;
             }
             Assert.Fail("no " + FallRules.Id(step) + " step to answer " + id + " in");
@@ -291,7 +323,7 @@ namespace SkiSafe.Tests
         static IEnumerator WaitFor(MonoBehaviour l, LessonPhase phase, float seconds)
         {
             float t = 0;
-            while (t < seconds && !Flow(l).Is(phase)) { t += Time.unscaledDeltaTime; yield return null; }
+            while (t < seconds && !Flow(l).Is(phase)) { t += GameClock.DeltaTime; yield return null; }
             Assert.AreEqual(phase, Flow(l).Phase);
         }
     }

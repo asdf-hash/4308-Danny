@@ -59,9 +59,11 @@ namespace SkiSafe
         protected override void Awake()
         {
             base.Awake();
-            Application.targetFrameRate = 60;
+            GameClock.CapFrameRate(60);
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Cam.nearClipPlane = 0.1f;
+            skierPrefab = KidModels.Player(skierPrefab);          // the own characters, over what the scene was built with
+            instructorPrefab = KidModels.Instructor(instructorPrefab);
             BuildPip(c => FlatMat(c, 0.3f));
             BuildKid();
             SpawnInstructor(instructorPrefab, instructorSpot, skierScale);
@@ -203,7 +205,7 @@ namespace SkiSafe
             ShowCorner(true);
             PlacePipAtSpot();
             ui.ShowTitle();
-            PipOnTitle();
+            PipOnTitle(true);   // beside the card, out of the way of the lift
         }
 
         void PlacePipAtSpot()
@@ -218,9 +220,9 @@ namespace SkiSafe
             Say("lift_on.coach.finale");   // no wave: seated, his hand stays on the bar while riding away
             rideCamPos = camMode == CamMode.Chair ? Cam.transform.position : cameraSpot != null ? cameraSpot.position : Cam.transform.position;
             camMode = CamMode.Ride;   // the camera stays where it is and watches the chair ride on
-            for (float t = 0; t < 6f; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < 6f; t += GameClock.DeltaTime)
             {
-                if (lift != null) lift.Speed = Mathf.MoveTowards(lift.Speed, RideSpeed, RideAccel * Time.unscaledDeltaTime);   // already riding: same speed
+                if (lift != null) lift.Speed = Mathf.MoveTowards(lift.Speed, RideSpeed, RideAccel * GameClock.DeltaTime);   // already riding: same speed
                 if (t > 4f && !(Coach != null && Coach.IsTalking)) break;
                 yield return null;
             }
@@ -251,7 +253,7 @@ namespace SkiSafe
 
         void Update()
         {
-            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            float dt = Mathf.Min(GameClock.DeltaTime, 0.05f);
             if (ui == null) return;
             ui.Tick();
             if (Flow.Is(LessonPhase.Play)) TickPlay(dt);
@@ -263,6 +265,8 @@ namespace SkiSafe
         {
             if (ui == null) return;
             bool lesson = Flow.Is(LessonPhase.Play) || Flow.Is(LessonPhase.Finale) || devIndex >= 0;
+            // title: the camera stays where the scene put it (the lesson's main shot), no move to Pip's spot
+            if (Flow.Is(LessonPhase.Title) && devIndex < 0) return;
             if (lesson && cameraSpot != null)
             {
                 Vector3 pos = cameraSpot.position;

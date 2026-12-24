@@ -214,7 +214,7 @@ namespace SkiSafe.Tests
             Vector3 root = LiftChairGeo.InstructorRootLocal(s);
             Assert.AreEqual(LiftChairGeo.CoachSeatX, root.x, 1e-5f, "under the instructor's seat");
             float drop = LiftChairGeo.SeatTopY - root.y;
-            Assert.That(drop, Is.InRange(0.4f, 0.75f), "skis hang below the seat, an adult's lower legs down");
+            Assert.That(drop, Is.InRange(0.25f, 0.75f), "skis hang below the seat, an adult's lower legs down");
             Assert.Greater(root.z, LiftChairGeo.SeatFrontZ, "feet under / in front of the seat's front edge");
             Assert.Less(root.z, LiftChairGeo.SeatFrontZ + 0.5f, "not stretched out in front");
             // the maths: hips HipsAboveSeat·s over the seat, level thigh, hanging shin, ankle above the root (−3.2865),

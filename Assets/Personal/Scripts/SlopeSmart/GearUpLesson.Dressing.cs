@@ -44,6 +44,7 @@ namespace SlopeSmart
             dressSkier.gameObject.SetActive(true);
             if (skierSpot != null) dressSkier.SetPositionAndRotation(skierSpot.position, skierSpot.rotation);
             outfit.ResetPlain();   // start in a plain base layer
+            outfit.Wave();
             AnimateDressSkier();
             GearItems.RandomizeTints();
 
@@ -163,7 +164,7 @@ namespace SlopeSmart
                 {
                     if (!pairWrong) pairsRightFirstTry++;
                     Say(GearUpRules.WhyKey(item.id));
-                    nextPairAt = Time.unscaledTime + 1.6f;
+                    nextPairAt = GameClock.Time + 1.6f;
                 }
                 else
                 {
@@ -230,7 +231,7 @@ namespace SlopeSmart
 
         void TickPairs()
         {
-            if (nextPairAt > 0 && Time.unscaledTime >= nextPairAt && !(Coach != null && Coach.IsTalking) && Flow.Is(LessonPhase.Play))
+            if (nextPairAt > 0 && GameClock.Time >= nextPairAt && !(Coach != null && Coach.IsTalking) && Flow.Is(LessonPhase.Play))
             {
                 nextPairAt = -1f;
                 ShowNextPair();
@@ -242,7 +243,7 @@ namespace SlopeSmart
         void AnimateDressSkier()
         {
             if (skierSpot == null) return;
-            float t = Time.unscaledTime;
+            float t = GameClock.Time;
             // idle bob, smooth at the bottom ((1 − cos)/2, same period as the old |sin|)
             dressSkier.position = skierSpot.position + Vector3.up * ((1f - Mathf.Cos(t * 4f)) * 0.02f + outfit.Hop);
             dressSkier.rotation = Quaternion.Euler(0, skierSpot.eulerAngles.y + Mathf.Sin(t * 0.9f) * 12f + outfit.YawOffset, 0);

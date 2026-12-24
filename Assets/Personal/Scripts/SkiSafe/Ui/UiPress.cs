@@ -57,7 +57,7 @@ namespace SkiSafe
         {
             if (!moving || !Squash || Target == null) return;
             float goal = held ? UiTheme.PressScale : 1f;
-            float dt = Mathf.Min(Time.unscaledDeltaTime, 1f / 30f);
+            float dt = Mathf.Min(GameClock.DeltaTime, 1f / 30f);
             float acc = UiTheme.PressSpring * (goal - scale) - UiTheme.PressDamping * velocity;
             velocity += acc * dt;
             scale += velocity * dt;

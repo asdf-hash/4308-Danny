@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Flame Inner
-  m_Shader: {fileID: 4800000, guid: 2a7018ab9e24f018f8fae6560963a8a6, type: 3}
+  m_Shader: {fileID: 4800000, guid: 4709488d789976323b8556339f6d0680, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -121,6 +121,7 @@ Material:
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
+    - _StencilRef: 7
     - _Surface: 0
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
@@ -128,7 +129,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 0.5, g: 0.35, b: 0.1, a: 1}
     - _Color: {r: 0.5, g: 0.34999996, b: 0.09999997, a: 1}
-    - _EmissionColor: {r: 5, g: 4, b: 1.5, a: 5}
+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

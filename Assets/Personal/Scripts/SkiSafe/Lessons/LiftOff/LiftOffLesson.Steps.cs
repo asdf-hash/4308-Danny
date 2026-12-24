@@ -197,7 +197,7 @@ namespace SkiSafe
                     RemoveClearSpots();
                     Say(LiftOffRules.GoodKey(s, Tier));
                     // the kid's turn to the clear spot must never cross his way: only this move waits for him (normally he arrived long ago)
-                    for (float w = 0; !coachSettled && w < 10f; w += Time.unscaledDeltaTime) yield return null;
+                    for (float w = 0; !coachSettled && w < 10f; w += GameClock.DeltaTime) yield return null;
                     yield return MoveClear();
                     break;
             }
@@ -208,7 +208,7 @@ namespace SkiSafe
 
         IEnumerator WaitTalk(float max)
         {
-            for (float t = 0; t < max && Coach != null && Coach.IsTalking; t += Time.unscaledDeltaTime) yield return null;
+            for (float t = 0; t < max && Coach != null && Coach.IsTalking; t += GameClock.DeltaTime) yield return null;
         }
 
         void ClearStep()

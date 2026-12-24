@@ -6,8 +6,8 @@ using UnityEngine.UI;
 namespace SkiSafe
 {
     /// <summary>
-    /// The cards that open over the main menu: who is skiing (avatar picker, no typing), settings (language, switch
-    /// player) and about. One at a time; rebuilt on a language or profile change.
+    /// The cards that open over the main menu: who is skiing (avatar picker, no typing), settings (language,
+    /// music, switch player) and about. One at a time; rebuilt on a language or profile change.
     /// </summary>
     public class BootPanels
     {
@@ -67,8 +67,16 @@ namespace SkiSafe
             {
                 string id = p.id;
                 var slot = UiKit.Box(grid, "Slot " + k, new Vector2(0.5f, 0.5f), Cell(k++), new Vector2(190, 190));
-                AvatarBadge.Create(slot, p.avatar, 180, () => Pick(id), out var ring);
+                bool named = !string.IsNullOrEmpty(p.name);
+                // a named player: smaller portrait, the name under it (same slot height)
+                var face = named ? UiKit.Box(slot, "Face", new Vector2(0.5f, 0.5f), new Vector2(0, 22), new Vector2(150, 150)) : slot;
+                AvatarBadge.Create(face, p.avatar, named ? 150 : 180, () => Pick(id), out var ring);
                 ring.enabled = active != null && active.id == id;
+                if (named)
+                {
+                    var label = UiKit.Text(UiKit.Box(slot, "Name", new Vector2(0.5f, 0.5f), new Vector2(0, -78), new Vector2(220, 46)), p.name, 34, UiKit.Ink);
+                    label.richText = false;
+                }
             }
             if (!store.IsFull)
             {
@@ -83,7 +91,8 @@ namespace SkiSafe
 
         void Settings()
         {
-            var card = Frame("menu.settings", 620);
+            bool player = ActiveProfile.Get != null;   // music is saved per player
+            var card = Frame("menu.settings", player ? 770 : 620);
             for (int i = 0; i < LangInfo.All.Length; i++)
             {
                 var l = LangInfo.All[i];
@@ -91,7 +100,21 @@ namespace SkiSafe
                 // each language in its own script, no flags; the current one is the blue pill
                 UiKit.Button(cell, l == Loc.Current ? UiKit.Blue : UiKit.Neutral, LangInfo.NativeName(l), 44, () => ActiveProfile.SetLanguage(l));
             }
-            UiKit.Button(Line(card, "Switch", 440, 620, 120), UiKit.Neutral, Loc.Get("map.switch_player"), 48, () => Show(Card.Players), UiIcon.Players);
+            if (player)
+            {
+                UiKit.Text(UiKit.Box(card, "Music", new Vector2(0.5f, 1), new Vector2(-310, -410), new Vector2(290, 110)), Loc.Get("settings.music"), 48, UiKit.Ink);
+                Music(card, true, 0);
+                Music(card, false, 310);
+            }
+            UiKit.Button(Line(card, "Switch", player ? 590 : 440, 620, 120), UiKit.Neutral, Loc.Get("map.switch_player"), 48, () => Show(Card.Players), UiIcon.Players);
+        }
+
+        /// <summary>One half of the music switch; the current one is the blue pill.</summary>
+        void Music(RectTransform card, bool on, float x)
+        {
+            var cell = UiKit.Box(card, on ? "Music On" : "Music Off", new Vector2(0.5f, 1), new Vector2(x, -410), new Vector2(290, 110));
+            UiKit.Button(cell, ActiveProfile.MusicOn == on ? UiKit.Blue : UiKit.Neutral, Loc.Get(on ? "settings.on" : "settings.off"), 44,
+                () => { ActiveProfile.SetMusic(on); Refresh(); }, on ? UiIcon.SoundOn : UiIcon.SoundOff);
         }
 
         void About()

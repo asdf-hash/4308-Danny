@@ -68,11 +68,11 @@ namespace SkiSafe.Tests
                 var sp = run?.GetType().GetProperty("Step");
                 if (sp != null) step = sp.GetValue(run)?.ToString() ?? "";
             }
-            if (step != lastStep) { lastStep = step; stepStart = Time.unscaledTime; }
+            if (step != lastStep) { lastStep = step; stepStart = GameClock.Time; }
             sb.Append('/').Append(step);
             foreach (var f in flags) if ((bool)f.GetValue(lesson)) sb.Append(' ').Append(f.Name);
             foreach (var f in modes) sb.Append(' ').Append(f.Name).Append('=').Append(f.GetValue(lesson));
-            sb.Append(" t=").Append((Time.unscaledTime - stepStart).ToString("F2"));
+            sb.Append(" t=").Append((GameClock.Time - stepStart).ToString("F2"));
             if (lastState.Length > 0) sb.Append(" | ").Append(lastState);
             return sb.ToString();
         }

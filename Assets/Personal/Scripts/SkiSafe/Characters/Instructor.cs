@@ -56,12 +56,20 @@ namespace SkiSafe
         /// <summary>Wave / reach-out arm gestures (null when the model has no arm bones).</summary>
         public InstructorGestures Gestures { get; private set; }
 
+        /// <summary>The drawn talking mouth (null when the model has none).</summary>
+        public InstructorMouth Mouth { get; private set; }
+
         /// <summary>What the head turns toward; null = the cue target, else the main camera.</summary>
         public Transform LookTarget;
         /// <summary>Head turn limits (degrees) relative to the body's facing.</summary>
         public float LookYawLimit = 50f, LookPitchLimit = 25f, LookSpeed = 6f;
         Transform head, mouth;
         Quaternion headRest, mouthRest;
+        /// <summary>Seconds the talking head bob takes to fade in or out.</summary>
+        const float TalkFade = 0.5f;
+        float talkBlend;
+        /// <summary>The head's bob right now, degrees (idle sway or talking nod).</summary>
+        public float Nod { get; private set; }
         float homeYaw;
         Coroutine lineRoutine;
         string state = "idle";
@@ -86,7 +94,9 @@ namespace SkiSafe
             SkiPoles.Remove(transform);   // never carries poles: pointing and gestures look clean, skis stay
             arms = InstructorArmIK.Build(transform);
             Gestures = InstructorGestures.Attach(gameObject, arms);
+            Mouth = InstructorMouth.Attach(this);
             posture = InstructorPosture.Build(transform);
+            if (posture != null && GetComponent<KidLife>() != null) posture.Straighten = 0f;   // our model already stands upright
             if (arms != null) arms.Posture = posture;
             SkiHalfSpan = SkiStance.Straighten(transform);   // parallel skis (the mesh splays them tips-out)
             RigWatchdog.Attach(transform);   // re-parenting (onto / off a chair) stalls the IK graph: rebuild it
@@ -232,7 +242,7 @@ namespace SkiSafe
             while (t < maxSeconds)
             {
                 if (busy != null && t > minSeconds && !busy()) yield break;
-                t += Time.unscaledDeltaTime;
+                t += GameClock.DeltaTime;
                 yield return null;
             }
         }
@@ -285,7 +295,7 @@ namespace SkiSafe
 
         void Update()
         {
-            float dt = Time.unscaledDeltaTime;
+            float dt = GameClock.DeltaTime;
             bool seated = posture != null && posture.IsSeated;
             // seated, the root rides in the chair's frame: its current facing is home (the chair may turn)
             float home = seated ? transform.eulerAngles.y : homeYaw;
@@ -327,9 +337,9 @@ namespace SkiSafe
             }
             else if (posture != null) posture.Twist = Mathf.Lerp(posture.Twist, 0f, ease);
             if (seated) return;   // seated: never turn the root (feet locked in the chair)
-            var e = transform.eulerAngles;
-            e.y = Mathf.LerpAngle(e.y, wantYaw, ease);
-            transform.eulerAngles = e;
+            // turn about the body's own up: on a slope, turning about the world's up tipped the skis into the snow
+            float turn = Mathf.DeltaAngle(transform.eulerAngles.y, wantYaw) * ease;
+            transform.rotation = Quaternion.AngleAxis(turn, transform.up) * transform.rotation;
         }
 
         bool noPoint;
@@ -380,13 +390,15 @@ namespace SkiSafe
         // talk bob after animation/IK: absolute rotations from the rest pose, so nothing accumulates
         void LateUpdate()
         {
-            float t = Time.unscaledTime;
+            float t = GameClock.Time;
             if (head != null)
             {
-                float nod = IsTalking ? Mathf.Sin(t * 7f) * 4f + Mathf.Sin(t * 2.3f) * 2f : Mathf.Sin(t * 1.2f) * 1f;
-                head.localRotation = headRest * Quaternion.Euler(nod, 0, 0);
+                // the talking bob fades in and out (switched, the head snapped at the end of a line)
+                talkBlend = Mathf.MoveTowards(talkBlend, IsTalking ? 1f : 0f, GameClock.DeltaTime / TalkFade);
+                Nod = Mathf.Lerp(Mathf.Sin(t * 1.2f), Mathf.Sin(t * 7f) * 4f + Mathf.Sin(t * 2.3f) * 2f, Mathf.SmoothStep(0f, 1f, talkBlend));
+                head.localRotation = headRest * Quaternion.Euler(Nod, 0, 0);
                 if (posture != null) head.rotation = posture.HeadCorrection * head.rotation;   // spine was straightened
-                look = Quaternion.Slerp(look, LookDelta(), 1 - Mathf.Exp(-LookSpeed * Time.unscaledDeltaTime));
+                look = Quaternion.Slerp(look, LookDelta(), 1 - Mathf.Exp(-LookSpeed * GameClock.DeltaTime));
                 head.rotation = look * head.rotation;
             }
             if (mouth != null)

@@ -29,13 +29,11 @@ namespace SkiSafe.Tests
         public Vector3 Pos(Transform t) => map[t.name].pos;
         public int Count => map.Count;
 
-        /// <summary>skier_1 / skier_2 (identical skeletons) from the prefab asset. Editor only (play-mode tests run in the editor): AssetDatabase by reflection, so the assembly needs no UnityEditor reference.</summary>
-        public static BindPose Skier()
+        /// <summary>The kid, or the instructor (same bone names, its own rest), from the game's character prefab.</summary>
+        public static BindPose Skier(bool coach = false)
         {
-            var adb = System.Type.GetType("UnityEditor.AssetDatabase, UnityEditor.CoreModule") ?? System.Type.GetType("UnityEditor.AssetDatabase, UnityEditor");
-            var load = adb?.GetMethod("LoadAssetAtPath", new[] { typeof(string), typeof(System.Type) });
-            var prefab = load?.Invoke(null, new object[] { "Assets/Imported/Ski - Props for Winter Runner/models/prefab/skier_1.prefab", typeof(GameObject) }) as GameObject;
-            if (prefab == null) { Debug.LogWarning("[SkiSafe] polish: skier_1 prefab not found: no joint limits"); return null; }
+            var prefab = Resources.Load<GameObject>(coach ? KidModels.Coach : KidModels.Boy);
+            if (prefab == null) { Debug.LogWarning("[SkiSafe] polish: kid prefab not found: no joint limits"); return null; }
             return new BindPose(prefab.transform);
         }
 

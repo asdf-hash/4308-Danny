@@ -53,9 +53,11 @@ namespace SkiSafe
         protected override void Awake()
         {
             base.Awake();
-            Application.targetFrameRate = 60;
+            GameClock.CapFrameRate(60);
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Cam.nearClipPlane = 0.1f;
+            skierPrefab = KidModels.Player(skierPrefab);          // the own characters, over what the scene was built with
+            instructorPrefab = KidModels.Instructor(instructorPrefab);
             BuildPip(c => FlatMat(c, 0.3f));
             BuildKid();
             SpawnInstructor(instructorPrefab, instructorSpot, skierScale);
@@ -145,7 +147,7 @@ namespace SkiSafe
             ShowCorner(true);
             PlacePipAtSpot();
             ui.ShowTitle();
-            PipOnTitle();
+            PipOnTitle(true);   // beside the card, out of the way of the lift
         }
 
         void PlacePipAtSpot()
@@ -175,6 +177,7 @@ namespace SkiSafe
             PlacePipAtSpot();
             resultStars = run != null ? run.Stars : StarRules.Max;
             AwardStars(resultStars);
+            if (resultStars >= 2 && pose != null) pose.Play(KidPoses.Cheer(pose.Current));
             RenderResults(true);
             Log.Info("lesson." + LessonId, "results: " + resultStars + " stars, first-try steps " + (run != null ? run.FirstTryRight : 0) + "/" +
                                            (run != null ? run.Count : 0) + (run != null && run.WrongIds.Count > 0 ? ", wrong " + string.Join(",", run.WrongIds) : ""));
@@ -191,9 +194,10 @@ namespace SkiSafe
 
         void Update()
         {
-            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            float dt = Mathf.Min(GameClock.DeltaTime, 0.05f);
             if (ui == null) return;
             TickLift(dt);
+            if (seated) CoachBarHands.Tick(Coach, KidBar, LiftTopGeo.CoachSeatX, CoachBarHands.Down(KidBar) > 0.6f);
             if (hum != null && lift != null) hum.volume = Mathf.Lerp(hum.volume, Mathf.Clamp01(Mathf.Abs(lift.Speed) / RideSpeed) * HumVolume, dt * 4f);
             if (Flow.Is(LessonPhase.Play)) TickPlay(dt);
         }

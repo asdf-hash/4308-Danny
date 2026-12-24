@@ -22,7 +22,7 @@ public static class GearUpSceneBuilder
     const string Lpi = "Assets/Imported/LowPolyInteriorsFree/";
     const string MatDir = "Assets/Personal/Materials";
     const string Log = "GEARUP_BUILDER ";
-    const string Version = "lodge-6";
+    const string Version = "lodge-8";
     const string VersionKey = "SlopeSmart.GearUpScene.Version";
 
     static GearUpSceneBuilder()
@@ -408,6 +408,11 @@ public static class GearUpSceneBuilder
 
         // in the Living room it sits on the +x wall facing -x; turn it to sit on the back (+z) wall facing -z
         group.rotation = Quaternion.Euler(0, -90f, 0);
+        // the Living room keeps its logs beside the surround: put them in the firebox (floor 0.07 up, just inside the opening)
+        logs.Rotate(0f, 90f, 0f, Space.World);
+        var hearth = BoundsOf(surround.gameObject);
+        var pile = BoundsOf(logs.gameObject);
+        logs.position += new Vector3(hearth.center.x - pile.center.x, hearth.min.y + 0.07f - pile.min.y, hearth.center.z - 0.15f - pile.center.z);
         var gb = BoundsOf(group.gameObject);
         group.position += new Vector3(wallPoint.x - gb.center.x, -gb.min.y, wallPoint.z - gb.max.z);
         gb = BoundsOf(group.gameObject);
@@ -415,7 +420,8 @@ public static class GearUpSceneBuilder
         var stone = MakeMat("Lodge Stone", new Color(0.56f, 0.53f, 0.49f), Color.black);
         float bw = gb.size.x + 0.3f, bd = 0.3f;
         group.position += new Vector3(0, 0, -bd);      // surround stands in front of the breast
-        Box("Chimney Breast", new Vector3(gb.center.x, CeilY * 0.5f, Z1 - bd * 0.5f), new Vector3(bw, CeilY, bd), stone, group);
+        Box("Chimney Breast", new Vector3(gb.center.x, CeilY * 0.5f, Z1 - bd * 0.5f), new Vector3(bw, CeilY, bd), stone, group)
+            .transform.rotation = Quaternion.identity;   // the group is turned: without this the breast sticks out into the room
 
         Vector3 fire = BoundsOf(logs.gameObject).center;
         fire.y = 0f;

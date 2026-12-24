@@ -94,7 +94,7 @@ namespace SkiSafe.Tests
                 {
                     if (!sawFinale) camFrom = Camera.main.transform.position;
                     sawFinale = true;
-                    finaleTime += Time.unscaledDeltaTime;
+                    finaleTime += GameClock.DeltaTime;
                     // the camera swings round while he walks: nobody waits for the other
                     if (finaleTime < 2.5f && Vector3.Distance(Camera.main.transform.position, camFrom) > 1f && Vector3.Distance(coachT.position, coachFrom) > 0.5f) together = true;
                     camToKid = Mathf.Min(camToKid, Vector3.Distance(Camera.main.transform.position, kid.position + Vector3.up * 0.8f));
@@ -103,7 +103,7 @@ namespace SkiSafe.Tests
                     nearest = Mathf.Min(nearest, cd);
                     if (Vector3.Distance(coachT.position, coachFrom) > 0.3f && InTree(trees, coachT.position, 0.5f, 2.2f)) inTrees++;
                 }
-                tf += Time.unscaledDeltaTime;
+                tf += GameClock.DeltaTime;
                 yield return null;
             }
             Assert.IsTrue(sawFinale, "went through the Finale");
@@ -317,6 +317,7 @@ namespace SkiSafe.Tests
             Assert.IsNotNull(l, "no lift-off lesson in scene");
             Assert.AreEqual(LessonPhase.Title, Flow(l).Phase);
             got(l);
+            yield return GameClock.Wait(0.5f);   // a player is on the title card at least this long: the seated instructor's hands settle onto his thighs
         }
 
         static LessonFlow Flow(MonoBehaviour l) =>
@@ -350,7 +351,7 @@ namespace SkiSafe.Tests
         static IEnumerator WaitClear(MonoBehaviour l)
         {
             float t = 0;
-            while (t < 40f && !(Run(l).Step == LiftOffStep.Clear && (bool)Field(l, "awaitingTap"))) { t += Time.unscaledDeltaTime; yield return null; }
+            while (t < 40f && !(Run(l).Step == LiftOffStep.Clear && (bool)Field(l, "awaitingTap"))) { t += GameClock.DeltaTime; yield return null; }
             Assert.AreEqual(LiftOffStep.Clear, Run(l).Step, "reached 'where now?'");
             Assert.IsTrue((bool)Field(l, "awaitingTap"));
         }
@@ -363,14 +364,14 @@ namespace SkiSafe.Tests
         static IEnumerator WaitFlag(MonoBehaviour l, string field, float seconds = 30f)
         {
             float t = 0;
-            while (t < seconds && !(bool)Field(l, field)) { t += Time.unscaledDeltaTime; yield return null; }
+            while (t < seconds && !(bool)Field(l, field)) { t += GameClock.DeltaTime; yield return null; }
             Assert.IsTrue((bool)Field(l, field), "never became true: " + field);
         }
 
         static IEnumerator WaitFor(MonoBehaviour l, LessonPhase phase, float seconds)
         {
             float t = 0;
-            while (t < seconds && !Flow(l).Is(phase)) { t += Time.unscaledDeltaTime; yield return null; }
+            while (t < seconds && !Flow(l).Is(phase)) { t += GameClock.DeltaTime; yield return null; }
             Assert.AreEqual(phase, Flow(l).Phase);
         }
     }

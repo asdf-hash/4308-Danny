@@ -609,6 +609,50 @@ MonoBehaviour:
     en: Please sign in again.
     fr: Veuillez vous reconnecter.
     zh: "\u8BF7\u91CD\u65B0\u767B\u5F55\u3002"
+  - key: cloud.delete
+    en: Delete account
+    fr: Supprimer le compte
+    zh: "\u5220\u9664\u8D26\u53F7"
+  - key: cloud.delete_ask
+    en: Delete your account?
+    fr: Supprimer votre compte?
+    zh: "\u8981\u5220\u9664\u8D26\u53F7\u5417\uFF1F"
+  - key: cloud.delete_help
+    en: This erases your account and its online backup. It cannot be undone. Players on this device stay.
+    fr: "Ceci efface votre compte et sa sauvegarde en ligne. C'est irr\xE9versible. Les joueurs sur cet appareil restent."
+    zh: "\u8FD9\u4F1A\u5220\u9664\u4F60\u7684\u8D26\u53F7\u548C\u5728\u7EBF\u5907\u4EFD\uFF0C\u800C\u4E14\u65E0\u6CD5\u6062\u590D\u3002\u672C\u8BBE\u5907\u4E0A\u7684\u73A9\u5BB6\u4F1A\u4FDD\u7559\u3002"
+  - key: cloud.delete_continue
+    en: Continue
+    fr: Continuer
+    zh: "\u7EE7\u7EED"
+  - key: cloud.delete_keep
+    en: Keep account
+    fr: Garder le compte
+    zh: "\u4FDD\u7559\u8D26\u53F7"
+  - key: cloud.delete_sure
+    en: Are you really sure?
+    fr: "\xCAtes-vous vraiment s\xFBr?"
+    zh: "\u771F\u7684\u786E\u5B9A\u5417\uFF1F"
+  - key: cloud.delete_password
+    en: Type the password for {0} to delete the account forever.
+    fr: Entrez le mot de passe de {0} pour supprimer le compte pour toujours.
+    zh: "\u8BF7\u8F93\u5165 {0} \u7684\u5BC6\u7801\uFF0C\u6C38\u4E45\u5220\u9664\u8D26\u53F7\u3002"
+  - key: cloud.delete_forever
+    en: Delete forever
+    fr: Supprimer pour toujours
+    zh: "\u6C38\u4E45\u5220\u9664"
+  - key: cloud.delete_need_password
+    en: Type your password first.
+    fr: Entrez d'abord votre mot de passe.
+    zh: "\u8BF7\u5148\u8F93\u5165\u5BC6\u7801\u3002"
+  - key: cloud.delete_wrong
+    en: Wrong password.
+    fr: Mot de passe incorrect.
+    zh: "\u5BC6\u7801\u4E0D\u5BF9\u3002"
+  - key: cloud.deleted
+    en: Your account was deleted.
+    fr: "Votre compte a \xE9t\xE9 supprim\xE9."
+    zh: "\u8D26\u53F7\u5DF2\u5220\u9664\u3002"
   - key: settings.parent_lock
     en: Grown-ups lock
     fr: Verrou des adultes
@@ -833,6 +877,10 @@ MonoBehaviour:
     en: ADD PLAYER
     fr: AJOUTER
     zh: "\u6DFB\u52A0\u73A9\u5BB6"
+  - key: boot.name_hint
+    en: Name (optional)
+    fr: "Pr\xE9nom (facultatif)"
+    zh: "\u540D\u5B57\uFF08\u53EF\u4E0D\u586B\uFF09"
   - key: menu.play
     en: Play
     fr: Jouer

@@ -53,3 +53,7 @@ offset, the model's removed pole vertices); those were fixed in the probe, not h
 - **Unload ramp**: hard-kinked primitive boxes. A real ramp model with a rounded lip removes the kink maths.
 - **skier_1 / skier_2 have no animation clips**: code poses can't give natural follow-through. Wanted: sit down, stand up, idle, side-step, wave clips.
 - **Skis/poles are one skinned mesh**: poles are cut by dropping triangles; a model with separate pole meshes would be cleaner.
+
+## Poses refitted to the new characters (2026-12-23)
+
+Exact mesh crossings (`MeshCross`), not capsules. Arms through the own torso / head / legs: hundreds of triangle edges per frame before, near none now. Left: the instructor's forearm grazes his jacket while pointing (up to ~140 edges), boots / shins against the chair's front edge, his outer arm brushing the bar's side arm as it swings, the kid's mitt on the thigh for a moment while sitting down.

@@ -4,7 +4,7 @@
     {
       "name": "webgl-build",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "Builds/WebGL"],
+      "runtimeArgs": ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "Builds/WebGL-local"],
       "port": 8765
     }
   ]

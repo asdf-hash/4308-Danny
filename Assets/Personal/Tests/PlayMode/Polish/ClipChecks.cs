@@ -13,7 +13,7 @@ namespace SkiSafe.Tests
     {
         public const int GroundLayer = 31;
 
-        public class Prop { public Renderer r; public Vector3[] local; public int[] tris; public Vector3[] allLocal; public string name; public bool pole; }
+        public class Prop { public Renderer r; public Vector3[] local; public int[] tris; public Vector3[] allLocal; public string name; public bool pole, held; }
 
         public readonly List<Prop> props = new List<Prop>();
         public readonly List<Collider> added = new List<Collider>();
@@ -46,7 +46,8 @@ namespace SkiSafe.Tests
                 var s = new List<Vector3>(); for (int i = 0; i < v.Length; i += step) s.Add(v[i]);
                 // held poles: the grip is in the hand, so only legs and torso count (not the arms)
                 bool pole = t.GetComponentInParent<LiftPoles>() != null;
-                props.Add(new Prop { r = r, local = s.ToArray(), name = n + " (" + (pole ? t.parent.name : Top(t).name) + ")", allLocal = v, tris = mf.sharedMesh.triangles, pole = pole });
+                bool held = pole || n.StartsWith("Safety Bar");   // mitts close round these
+                props.Add(new Prop { r = r, local = s.ToArray(), name = n + " (" + (pole ? t.parent.name : Top(t).name) + ")", allLocal = v, tris = mf.sharedMesh.triangles, pole = pole, held = held });
             }
             Physics.SyncTransforms();
         }
@@ -103,12 +104,13 @@ namespace SkiSafe.Tests
             return Mathf.Max(l, r);
         }
 
-        /// <summary>Forearm and hand points into the torso core (worst arm).</summary>
+        /// <summary>Forearm and hand points into the torso or head core (worst arm).</summary>
         public static float Self(BodyModel b, out string what)
         {
             what = null; float worst = 0;
             if (b.torso == null) return 0;
-            Vector3 a = b.torso.a.position, c = b.torso.b.position;
+            Vector3 a = b.torso.A, c = b.torso.B;
+            var head = b.capsules.Find(x => x.name == "head");
             foreach (var arm in new[] { b.forearmL, b.forearmR })
             {
                 if (arm[0] == null || arm[1] == null) continue;
@@ -116,7 +118,11 @@ namespace SkiSafe.Tests
                 {
                     Vector3 p = Vector3.Lerp(arm[0].position, arm[1].position, k * 0.5f);
                     float pen = b.torso.r - BodyModel.Seg(p, a, c);
-                    if (pen > worst) { worst = pen; what = arm[1].name + (k == 0 ? " elbow" : k == 1 ? " forearm" : " wrist"); }
+                    string at = arm[1].name + (k == 0 ? " elbow" : k == 1 ? " forearm" : " wrist");
+                    if (pen > worst) { worst = pen; what = at; }
+                    if (head == null) continue;
+                    pen = head.r - BodyModel.Seg(p, head.A, head.B);
+                    if (pen > worst) { worst = pen; what = at + " in head"; }
                 }
             }
             return worst;
@@ -138,7 +144,8 @@ namespace SkiSafe.Tests
                     foreach (var c in b.capsules)
                     {
                         if (p.pole && (c.name.StartsWith("upperarm") || c.name.StartsWith("forearm"))) continue;
-                        float pen = c.r - BodyModel.Seg(v, c.a.position, c.b.position);
+                        if (p.held && c.name.StartsWith("mitt")) continue;
+                        float pen = c.r - BodyModel.Seg(v, c.A, c.B);
                         if (pen > worst) { worst = pen; what = c.name + " in " + p.name; }
                     }
                 }
@@ -154,7 +161,7 @@ namespace SkiSafe.Tests
             foreach (var a in x.capsules)
                 foreach (var b in y.capsules)
                 {
-                    float o = a.r + b.r - BodyModel.SegSeg(a.a.position, a.b.position, b.a.position, b.b.position);
+                    float o = a.r + b.r - BodyModel.SegSeg(a.A, a.B, b.A, b.B);
                     if (o > worst) { worst = o; what = x.who + " " + a.name + " / " + y.who + " " + b.name; }
                 }
             return Mathf.Max(0, worst);
@@ -180,7 +187,7 @@ namespace SkiSafe.Tests
             foreach (var body in bodies)
                 foreach (var c in body.capsules)
                 {
-                    float pen = c.r + near - BodyModel.Seg(cam, c.a.position, c.b.position);
+                    float pen = c.r + near - BodyModel.Seg(cam, c.A, c.B);
                     if (pen > worst) { worst = pen; what = body.who + " " + c.name; }
                 }
             return worst;

@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace SkiSafe
 {
     /// <summary>
-    /// New player (opened by a grown-up after the parent gate): pick an animal, a colour and an age group.
-    /// No typing. Avatars already used on this device can't be picked again.
+    /// New player (opened by a grown-up after the parent gate): pick an animal, a colour and an age group,
+    /// and optionally type a name. Avatars already used on this device can't be picked again.
     /// </summary>
     public class AvatarCreator : MonoBehaviour
     {
@@ -17,11 +18,14 @@ namespace SkiSafe
         AvatarAnimal animal = AvatarAnimal.Fox;
         int color;
         AgeTier tier = AgeTier.Little;
+        int character = 1; // 1 = first skier, 2 = second (never named on screen)
+        readonly List<(int id, Image ring)> skierButtons = new List<(int, Image)>();
         readonly List<(AvatarAnimal a, Image ring)> animalButtons = new List<(AvatarAnimal, Image)>();
         readonly List<(int c, Image ring, Button b)> colorButtons = new List<(int, Image, Button)>();
         Button littleButton, bigButton;
         RectTransform preview;
         Button create;
+        TMP_InputField nameField;
 
         public static AvatarCreator Open(Action<ProfileData> onDone)
         {
@@ -36,7 +40,7 @@ namespace SkiSafe
         {
             Log.State(Area, "closed", "open");
             UiKit.Blocker(transform);
-            var card = UiKit.Box(transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000, 1040));
+            var card = UiKit.Box(transform, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000, 1260));
             UiKit.Fit(card);
             UiKit.Panel(card);
             UiKit.TitleTab(card, Loc.Get("boot.new_player"), UiKit.Blue, 600, 116);
@@ -84,6 +88,34 @@ namespace SkiSafe
             littleButton = TierButton(card, -230, AgeTier.Little, "settings.tier.little");
             bigButton = TierButton(card, 230, AgeTier.Big, "settings.tier.big");
 
+            // skier: two pictures, no words
+            for (int k = 1; k <= 2; k++)
+            {
+                int id = k;
+                var cell = UiKit.Box(card, "Skier " + id, new Vector2(0.5f, 1), new Vector2(id == 1 ? -130 : 130, -880), new Vector2(190, 190));
+                var ringRt = UiKit.Fill(cell, "Ring");
+                ringRt.offsetMin = new Vector2(-10, -10);
+                ringRt.offsetMax = new Vector2(10, 10);
+                var ring = UiKit.Image(ringRt, Color.white, UiSprites.Disc(UiTheme.Gold));
+                var disc = UiKit.Image(UiKit.Fill(cell, "Disc"), Color.white, UiSprites.Disc(id == 1 ? UiTheme.Cream : UiTheme.Cream), true);
+                var pic = Resources.Load<Sprite>("SkiSafe/Menu/" + (id == 1 ? "skier_girl" : "skier_boy"));   // faces cut from the character sheets
+                if (pic != null)
+                {
+                    var face = UiKit.Fill(cell, "Portrait");   // inside the disc's rim and lip
+                    face.offsetMin = new Vector2(14, 18);
+                    face.offsetMax = new Vector2(-14, -10);
+                    UiKit.Image(face, Color.white, pic);
+                }
+                var b = cell.gameObject.AddComponent<Button>();
+                b.targetGraphic = disc;
+                UiPress.Add(cell.gameObject);
+                b.onClick.AddListener(() => { character = id; Refresh(); });
+                skierButtons.Add((id, ring));
+            }
+
+            var nameBox = UiKit.Box(card, "Name", new Vector2(0.5f, 1), new Vector2(0, -1028), new Vector2(620, 84));
+            nameField = NameField.Make(nameBox, Loc.Get("boot.name_hint"));
+
             preview = UiKit.Box(card, "Preview", new Vector2(0.5f, 0), new Vector2(-330, 120), new Vector2(160, 160));
             var cancel = UiKit.Box(card, "Cancel", new Vector2(0.5f, 0), new Vector2(-20, 120), new Vector2(260, 120));
             UiKit.Button(cancel, UiKit.Neutral, Loc.Get("ui.cancel"), 44, () => Close(null), UiIcon.Close);
@@ -112,6 +144,7 @@ namespace SkiSafe
                 b.interactable = !taken;
                 ring.enabled = c == color;
             }
+            foreach (var (id, ring) in skierButtons) ring.enabled = id == character;
             UiKit.Recolor(littleButton, tier == AgeTier.Little ? UiKit.Green : UiKit.Neutral);
             UiKit.Recolor(bigButton, tier == AgeTier.Big ? UiKit.Blue : UiKit.Neutral);
             for (int i = preview.childCount - 1; i >= 0; i--) Destroy(preview.GetChild(i).gameObject);
@@ -123,6 +156,9 @@ namespace SkiSafe
         {
             var p = ProfileStore.Default.Create(new ProfileAvatar(animal, color), tier, Loc.Current);
             if (p == null) { Refresh(); return; }
+            p.character = character;
+            p.name = ProfileName.Clean(nameField.text);
+            ProfileStore.Default.Save();
             Close(p);
         }
 

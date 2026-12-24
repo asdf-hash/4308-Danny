@@ -26,6 +26,12 @@ namespace SkiSafe
         /// <summary>Background music off (stored inverted so older saves default to music on).</summary>
         public bool musicOff;
 
+        /// <summary>Which kid appears in lessons: 0 = picked from the avatar, 1 = girl, 2 = boy.</summary>
+        public int character;
+
+        /// <summary>Optional name typed by a grown-up; empty = shown by avatar only. See <see cref="ProfileName"/>.</summary>
+        public string name = "";
+
         public static ProfileData Create(ProfileAvatar avatar, AgeTier tier, Lang lang)
         {
             return new ProfileData
@@ -91,6 +97,7 @@ namespace SkiSafe
             if (outfit == null) outfit = new List<OutfitPiece>();
             if (string.IsNullOrEmpty(language)) language = "en";
             if (string.IsNullOrEmpty(lostRule)) lostRule = "default";
+            name = ProfileName.Clean(name);
             stars.RemoveAll(s => s == null || string.IsNullOrEmpty(s.lesson));
             outfit.RemoveAll(o => o == null);
         }

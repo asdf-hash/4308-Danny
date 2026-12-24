@@ -54,6 +54,7 @@ namespace SkiSafe
             rt.pivot = new Vector2(0.5f, 0f);
             rt.anchoredPosition = new Vector2(0, 24);
             UiKit.Fit(rt, 16f, 0.62f);
+            MenuUp.Mark(rt);
             return rt;
         }
 

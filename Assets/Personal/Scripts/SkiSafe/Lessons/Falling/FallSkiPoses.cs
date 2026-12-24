@@ -10,7 +10,7 @@ namespace SkiSafe
     public static class FallSkiPoses
     {
         /// <summary>Where a boot without its ski waits (character space, left foot; the right mirrors x).</summary>
-        public static readonly Vector3 BootAside = new Vector3(-0.18f, 0f, -0.25f);
+        public static readonly Vector3 BootAside = new Vector3(-0.095f, 0f, -0.133f);
 
         static Vector3 Mirror(Vector3 v) => new Vector3(-v.x, v.y, v.z);
 

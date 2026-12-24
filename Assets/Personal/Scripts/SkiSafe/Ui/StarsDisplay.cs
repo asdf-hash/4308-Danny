@@ -37,10 +37,10 @@ namespace SkiSafe
         {
             for (int i = 0; i < count && i < stars.Length; i++)
             {
-                yield return new WaitForSecondsRealtime(0.35f);
+                yield return GameClock.Wait(0.35f);
                 stars[i].sprite = UiSprites.StarIcon(true);
                 UiClick.Play();
-                for (float t = 0; t < 1; t += Time.unscaledDeltaTime * 4f)
+                for (float t = 0; t < 1; t += GameClock.DeltaTime * 4f)
                 {
                     float s = 1 + Mathf.Sin(t * Mathf.PI) * 0.45f;
                     stars[i].rectTransform.localScale = Vector3.one * s;

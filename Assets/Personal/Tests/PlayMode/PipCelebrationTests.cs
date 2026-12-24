@@ -64,7 +64,7 @@ namespace SkiSafe.Tests
             Assert.IsNotNull(card, scene + ": 3 stars put Pip on the card");
             Assert.AreEqual(stars >= 3 ? PipMascot.Mood.Celebrate : stars == 2 ? PipMascot.Mood.Cheer : PipMascot.Mood.Sad, pip.Current, scene);
 
-            yield return new WaitForSecondsRealtime(stars >= 3 ? 2.2f : 0.5f);      // the results shot settles (sad / cheer are short)
+            yield return GameClock.Wait(stars >= 3 ? 2.2f : 0.5f);      // the results shot settles (sad / cheer are short)
             var overlay = card.OverlayCamera;
             Assert.IsNotNull(overlay, scene + ": overlay camera");
             Assert.AreEqual(PipOnCard.Layer, pip.GetComponentInChildren<Renderer>().gameObject.layer, scene + ": Pip on the stage layer");
@@ -76,11 +76,11 @@ namespace SkiSafe.Tests
             Vector3 p0 = cam.transform.position; Quaternion r0 = cam.transform.rotation; float fov0 = cam.fieldOfView;
             float maxMove = 0, maxTurn = 0, maxFov = 0;
             int seen = 0, frames = 0;
-            float until = Time.realtimeSinceStartup + 10f;
+            float until = GameClock.Time + 10f;
             var smr = pip.GetComponentInChildren<SkinnedMeshRenderer>();
             int outside = 0;
             var baked = new Mesh(); float topmost = 0f;
-            while (pip.Current != PipMascot.Mood.Idle && Time.realtimeSinceStartup < until)
+            while (pip.Current != PipMascot.Mood.Idle && GameClock.Time < until)
             {
                 maxMove = Mathf.Max(maxMove, Vector3.Distance(cam.transform.position, p0));
                 maxTurn = Mathf.Max(maxTurn, Quaternion.Angle(cam.transform.rotation, r0));
@@ -109,8 +109,8 @@ namespace SkiSafe.Tests
                 {
                     move();
                     joints.label = scene + "/" + tier + "/" + pip.Current;
-                    float stop = Time.realtimeSinceStartup + 8f;
-                    while (pip.Current != PipMascot.Mood.Idle && Time.realtimeSinceStartup < stop) yield return null;
+                    float stop = GameClock.Time + 8f;
+                    while (pip.Current != PipMascot.Mood.Idle && GameClock.Time < stop) yield return null;
                 }
                 for (int i = 0; i < 60; i++) yield return null;   // idle
             }

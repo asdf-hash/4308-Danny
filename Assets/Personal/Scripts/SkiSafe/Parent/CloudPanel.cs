@@ -7,7 +7,7 @@ namespace SkiSafe
     /// <summary>
     /// Grown-ups' account card (main menu > Account, or settings; always behind the parent gate). Signed out: sign in, create
     /// an account, forgot password (<c>CloudPanel.Auth.cs</c>). Signed in: back up now, restore (tap twice, replaces every
-    /// player on this device), sign out.
+    /// player on this device), sign out, delete account (<c>CloudPanel.Delete.cs</c>).
     /// </summary>
     public partial class CloudPanel : MonoBehaviour
     {
@@ -54,7 +54,8 @@ namespace SkiSafe
             }
             email = password = again = null;
             var acct = CloudAccount.Current;
-            if (!acct.IsSignedIn) { BuildAuth(); return; }
+            if (!acct.IsSignedIn) { deleteStep = DeleteStep.None; BuildAuth(); return; }
+            if (deleteStep != DeleteStep.None) { BuildDelete(acct.Email); return; }
             UiKit.Text(UiKit.Rect(content, "Who", new Vector2(0, 0.8f), new Vector2(1, 1)),
                 Loc.Format("cloud.signed_in", acct.Email), 42, UiKit.Ink);
             UiKit.Text(UiKit.Rect(content, "Help", new Vector2(0, 0.62f), new Vector2(1, 0.8f)),
@@ -63,7 +64,9 @@ namespace SkiSafe
             var row = UiKit.Rect(content, "Row1", new Vector2(0, 0.27f), new Vector2(1, 0.46f));
             UiKit.Button(UiKit.Cell(row, 0, 2), UiKit.Blue, Loc.Get("cloud.backup"), 46, Backup, UiIcon.Export);
             UiKit.Button(UiKit.Cell(row, 1, 2), UiKit.Green, Loc.Get(confirmRestore ? "cloud.restore_again" : "cloud.restore"), 46, Restore, UiIcon.Import);
-            UiKit.Button(UiKit.Rect(content, "Out", new Vector2(0.25f, 0.05f), new Vector2(0.75f, 0.21f)), UiKit.Red, Loc.Get("cloud.sign_out"), 44, SignOut, UiIcon.Lock);
+            var row2 = UiKit.Rect(content, "Row2", new Vector2(0, 0.05f), new Vector2(1, 0.21f));
+            UiKit.Button(UiKit.Cell(row2, 0, 2), UiKit.Neutral, Loc.Get("cloud.sign_out"), 44, SignOut, UiIcon.Lock);
+            UiKit.Button(UiKit.Cell(row2, 1, 2), UiKit.Red, Loc.Get("cloud.delete"), 44, () => SetDeleteStep(DeleteStep.Warn), UiIcon.Trash);
         }
 
         /// <summary>Moves the status line onto a slot of the current view (it lives on the card, so it survives a refresh).</summary>
@@ -121,6 +124,7 @@ namespace SkiSafe
 
         void SignOut()
         {
+            if (busy) return;
             CloudAccount.Current.SignOut();
             confirmRestore = false;
             Refresh();
